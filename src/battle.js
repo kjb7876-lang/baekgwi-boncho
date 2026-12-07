@@ -507,14 +507,15 @@ const Battle = (() => {
     }
     const raid=raidStatus();
     const enemies=(b.enemies||[]).filter(e=>e.hp>0&&!e.gone),boss=enemies.find(e=>e.boss);
-    if(boss?.campaignFinal&&boss.phase===2&&(boss.seals||0)>0)return make('악령의 계약 '+boss.seals+'겹','목사의 축귀를 쓰세요. 사물탕 지원 영웅이 있으면 두 겹이 함께 풀립니다.',null,true);
-    if(boss?.campaignFinal)return make('백귀무당 '+boss.phase+'단계 · '+CampaignEnemies.phases[boss.phase].label,boss.trait+' · 대응 약첩 '+boss.rx,null,true);
-    if(boss&&boss.channel>0)return make('성문 저주',boss.castRx+' 명중 '+boss.breakHits+'/2 · 수호패로 피해 흡수',boss.channel,true);
+    const chanting=enemies.filter(e=>e.boss&&e.channel>0).sort((a,c)=>a.channel-c.channel)[0];
+    if(chanting)return make('성문 저주',chanting.castRx+' 명중 '+chanting.breakHits+'/2 · '+(b.pastor?'축귀로 차단 · ':'')+'수호패로 방어',chanting.channel,true);
     if(raid?.open)return make('성문 잠행',laneName[raid.lane]+' 지휘 북 · 제한시간에 차단',raid.seconds,true);
     if(b.message&&b.messageUntil>b.elapsed)return make(b.message,b.messageDetail||'',null,true);
     if(k==='judgment'&&b.verdict==='pending')return make('심판 · 선봉장','선봉장을 처치하면 총돌격 해제',Math.max(0,11-b.elapsed),11-b.elapsed<=4);
     const incoming=(b.plan||[]).slice(b.spawned).find(ev=>ev.first);
     if(incoming&&incoming.at-b.elapsed<=3)return make(incoming.near?'매복 출현':'증원 도착',laneName[incoming.lane]+(incoming.near?' · 전방 안개':' · 질병귀 집결'),Math.max(0,incoming.at-b.elapsed),true);
+    if(boss?.campaignFinal&&boss.phase===2&&(boss.seals||0)>0)return make('악령의 계약 '+boss.seals+'겹','축귀로 계약 해제 · 사물탕 지원 영웅이 있으면 두 겹 해제',null,true);
+    if(boss?.campaignFinal)return make('백귀무당 '+boss.phase+'단계 · '+CampaignEnemies.phases[boss.phase].label,boss.trait+' · 대응 약첩 '+boss.rx,null,true);
     const nearest=enemies.reduce((a,e)=>!a||e.x<a.x?e:a,null);
     if(nearest&&nearest.x<337)return make('방어선 접근',nearest.name+' · '+laneName[clamp(Math.round((nearest.y-210)/47),0,2)],null,true);
     if(boss&&boss.castAt>boss.age)return make('보스 주술 예고',boss.rx+' 준비',boss.castAt-boss.age);
@@ -958,8 +959,12 @@ const Battle = (() => {
       line(g,[[-13,-6],[-13,-32]],'#c9a66d',1.5);
       path(g,'M-12 -32l11 2-3 7-8-1Z','#b36b49','#e0c798',.75);g.restore();
     }
-    const boss=(b.enemies||[]).find(e=>e.boss&&e.channel>0);
+    const boss=(b.enemies||[]).filter(e=>e.hp>0&&!e.gone&&e.boss&&e.channel>0).sort((a,c)=>a.channel-c.channel)[0];
     if(boss){
+      // Ground telegraph points at the real damage target, not a unit lane.
+      g.save();g.globalAlpha=.35+.25*clamp(1-boss.channel/4.2,0,1);
+      g.setLineDash([8,8]);line(g,[[boss.x,boss.y-6],[147,247]],'#ffd3a0',2.5);g.setLineDash([]);
+      g.strokeStyle='#ffd3a0';g.lineWidth=2.5;g.beginPath();g.ellipse(147,247,25,11,0,0,TAU);g.stroke();g.restore();
       const x=boss.x,y=boss.y-84;
       g.strokeStyle='#e6a788';g.lineWidth=3;g.beginPath();g.arc(x,y,12,-Math.PI/2,-Math.PI/2+TAU*clamp(1-boss.channel/4.2,.003,1));g.stroke();
       line(g,[[x,y-5],[x,y+2]],'#ffdec4',2);ellipse(g,x,y+6,1.6,1.6,'#ffdec4');
@@ -980,12 +985,14 @@ const Battle = (() => {
       const shade=g.createLinearGradient(0,0,0,H);
       shade.addColorStop(0,'#586d84');shade.addColorStop(.62,'#829899');shade.addColorStop(1,'#9ba9a3');
       g.fillStyle=shade;g.fillRect(0,0,W,H);g.restore();
+      if(CampaignScenery.profile(Campaign.nodeId()).key==='rural'){
       const mx=W*.704,my=H*.176;
       glow(g,mx,my,43,'rgba(209,220,187,.22)');
       ellipse(g,mx,my,26.1,24.6,'#c2cbb8');
       ellipse(g,mx-3,my-1,23.9,22.6,'#d7d9be');
       line(g,[[mx-29,my+5],[mx-3,my+4],[mx+24,my+5]],'rgba(107,136,144,.55)',1.9);
       line(g,[[mx-23,my+12],[mx-4,my+11],[mx+18,my+12]],'rgba(115,142,149,.5)',1.4);
+      }
       for(const x of [16,154]){glow(g,x,154,19,'rgba(223,175,95,.55)');ellipse(g,x,154,2.3,3.1,'#f4cd89');}
     }
     const washes={snow:'rgba(140,177,191,.13)',flood:'rgba(59,106,122,.18)',drought:'rgba(198,122,69,.12)',rain:'rgba(66,116,132,.13)',frost:'rgba(171,207,208,.10)',bumper:'rgba(208,175,90,.06)'};
@@ -1019,14 +1026,12 @@ const Battle = (() => {
     }
     g.restore();
   }
-  let art=null,artURI=null;
   function back(g){
-    if(window.BATTLE_LANDSCAPE&&artURI!==window.BATTLE_LANDSCAPE){
-      artURI=window.BATTLE_LANDSCAPE;art=new Image();art.src=artURI;
-    }
-    if(art?.complete&&art.naturalWidth){g.drawImage(art,0,0,W,H);return;}
-    if(!scenery)scenery=buildScenery();g.drawImage(scenery,0,0,W,H);
+    CampaignScenery.background(g,Campaign.nodeId(),()=>{
+      if(!scenery)scenery=buildScenery();g.drawImage(scenery,0,0,W,H);
+    });
   }
+  const motionPreference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
   function draw(canvas,t=0){
     if(!canvas)return;
     const rect=canvas.getBoundingClientRect(),dpr=Math.min(S.meta.graphics==='economy'?1.35:2,window.devicePixelRatio||1);
@@ -1036,6 +1041,7 @@ const Battle = (() => {
     const g=canvas.getContext('2d');g.setTransform(cw/W,0,0,ch/H,0,0);
     g.lineCap='round';g.lineJoin='round';back(g);CampaignScenery.paint(g,Campaign.nodeId(),path,line);
     const weather=climate();skyWash(g,weather,S.phase==='prep'?S.day?.stage:null);drawGrid(g,t);
+    CampaignScenery.atmosphere(g,Campaign.nodeId(),t,S.meta.graphics==='economy',motionPreference?.matches);
     const b=S.battle,live=S.phase==='combat'||S.phase==='loss';
     if(live&&b)drawSignals(g,b,t);
     if(live&&b?.pastor)CampaignEnemies.pastorArt(g,t,path,line,ellipse,(b.riteGlow||0)>b.elapsed);

@@ -1,12 +1,45 @@
 /* Ink silhouettes in the distance mark the garrison's move. Units use the same logical grid in every region. */
 const CampaignScenery = (() => {
+  // Four decoded backgrounds at most, shared by the eleven campaign nodes.
+  // Images do not participate in the seeded game RNG or the save payload.
+  const regions={soljae:'rural',ferry:'coast',pyeongyang:'fortress',hwanghae:'rural',hanyang:'fortress',peninsula:'fortress',qing:'coast',japan:'rural',ryukyu:'coast',vietnam:'coast',baekdu:'baekdu'};
+  const labels={rural:'산자락 약방',coast:'나루 구휼소',fortress:'성곽 방어선',baekdu:'백두산 봉인단'};
+  const pictures=new Map();
+  function profile(id){
+    const key=regions[id]||'rural';
+    return {key,label:labels[key],source:key==='rural'?window.BATTLE_LANDSCAPE:window.CAMPAIGN_LANDSCAPES?.[key]};
+  }
+  function background(g,id,fallback){
+    const p=profile(id);let item=pictures.get(p.key);
+    if(!item&&p.source&&typeof Image!=='undefined'){
+      item={image:new Image(),failed:false};pictures.set(p.key,item);
+      const repaint=()=>{if(typeof MobilePlay!=='undefined')MobilePlay.relayout();};
+      item.image.onload=repaint;
+      item.image.onerror=()=>{item.failed=true;repaint();};item.image.src=p.source;
+    }
+    if(item&&!item.failed&&item.image.complete&&item.image.naturalWidth){g.drawImage(item.image,0,0,900,350);return true;}
+    fallback(g);return false;
+  }
+  function atmosphere(g,id,t,economy,reducedMotion){
+    if(reducedMotion)return;
+    const key=profile(id).key,n=economy?3:7;
+    g.save();g.lineWidth=.7;
+    // Sparse decorative particles; the slot's climate is still the only weather modifier.
+    for(let i=0;i<n;i++){
+      const x=(i*139.7+t*(key==='baekdu'?12:5))%940-20;
+      const y=key==='baekdu'?(i*71+t*10)%330:179+Math.sin(t*.18+i)*3;
+      g.fillStyle=key==='baekdu'?'rgba(220,231,232,.35)':'rgba(217,224,207,.13)';
+      g.beginPath();g.ellipse(x,y,key==='baekdu'?1.1:24+i*5,key==='baekdu'?.8:1.3,0,0,Math.PI*2);g.fill();
+    }
+    g.restore();
+  }
   const hills = {
     baekdu:'M425 141 511 113 542 80 575 86 612 61 645 71 683 46 714 63 739 51 787 89 819 80 864 124 900 133V160H425Z',
     vietnam:'M437 152q52-8 63-24 10-48 23-49 22-1 20 42 27-9 38-50 13-29 27 13l14 43q20 6 31-8 21-40 33-29 16 14 17 39 31 12 43-6 15-29 26-21 11 10 18 33l110 14v15H437Z'
   };
   const vessels = new Set(['ferry','ryukyu','vietnam','qing']);
   function paint(g, id, path, line) {
-    if(id==='soljae')return;
+    if(['soljae','ferry','pyeongyang','hanyang','peninsula','baekdu'].includes(id))return;
     const ink='#333d3a', pale='#a9afa0';
     g.save();g.globalAlpha=.72;
     if(hills[id]){
@@ -45,5 +78,5 @@ const CampaignScenery = (() => {
     }
     g.restore();
   }
-  return {paint};
+  return {paint,profile,background,atmosphere};
 })();

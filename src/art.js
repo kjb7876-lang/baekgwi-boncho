@@ -1,4 +1,9 @@
 window.BATTLE_LANDSCAPE="data:image/png;base64,@@base64(src/assets/battle-landscape.png)@@";
+window.CAMPAIGN_LANDSCAPES={
+  coast:"data:image/webp;base64,@@base64(src/assets/coastal-outpost.webp)@@",
+  fortress:"data:image/webp;base64,@@base64(src/assets/fortress-outpost.webp)@@",
+  baekdu:"data:image/webp;base64,@@base64(src/assets/baekdu-outpost.webp)@@"
+};
 window.SPIRIT_ART="data:image/svg+xml;base64,@@base64(src/assets/spirit-art.svg)@@";
 window.COLD_ART="data:image/svg+xml;base64,@@base64(src/assets/cold-art.svg)@@";
 window.FIRE_ART="data:image/svg+xml;base64,@@base64(src/assets/fire-art.svg)@@";

@@ -99,6 +99,8 @@ const CampaignAtlas = (() => {
     const n=node(chosen)||node(v.nodeId),scope=getScale(n),state=status(n.id,v);
     const current=n.id===v.nodeId&&!v.finished,cleared=state==='clear';
     let html='<article class="at-card"><div class="at-cardhead"><span class="at-seal" aria-hidden="true">'+escape(n.seal||scope.seal)+'</span><div><small>'+escape(scope.label)+' · '+escape(n.place)+'</small><h3>'+escape(n.name)+'</h3></div><span class="at-state" data-state="'+state+'">'+stateLabel[state]+'</span></div><p class="at-brief">'+escape(cleared?n.success:n.brief)+'</p>';
+    const scene=CampaignScenery.profile(n.id);
+    if(scene.source)html+='<figure class="at-landscape"><img src="'+attr(scene.source)+'" width="1350" height="450" alt="'+attr(n.place+'의 '+scene.label+' 전장 풍경')+'" loading="lazy" decoding="async"><figcaption>'+escape(scene.label)+'<span>창작 전장</span></figcaption></figure>';
     if(current){
       const remaining=v.requirements||[];
       html+='<h4 class="at-subtitle">'+(v.armed?'백두산 결전':'이번 거점의 목표')+'</h4>'+goals(remaining);

@@ -115,3 +115,15 @@
 .at-stages button{width:100%;text-align:left;min-height:40px;padding:4px 7px;border:1px solid #b8baa2;background:#e0e1ca;color:#364c3a;border-radius:3px;font-size:11px}
 .at-stages button span{display:block;color:#56614e;font-size:10px}
 
+/* A field sketch previews the same embedded asset used by the battle renderer. */
+.at-landscape{margin:10px 0 13px;border:1px solid #9e9d7c;border-radius:5px;overflow:hidden;background:#293e38;position:relative}
+.at-landscape img{display:block;width:100%;height:auto;aspect-ratio:3/1;object-fit:cover}
+.at-landscape figcaption{position:absolute;bottom:0;left:0;right:0;display:flex;justify-content:space-between;padding:6px 9px;color:#f1e5c6;background:linear-gradient(transparent,#142c28e8);font-size:13px;text-shadow:0 1px 2px #10241f}
+.at-landscape figcaption span{color:#d1d9c9;font-size:12px}
+/* The generic dark-sheet paragraph rules must not wash out this hanji page. */
+#sheetContent .at-atlas .at-card h3,#sheetContent .at-atlas .at-lore h3{color:#293f32}
+#sheetContent .at-atlas p{color:#354b3e}
+#sheetContent .at-atlas small{color:#4d614d}
+#sheetContent .at-atlas h4{color:#2d4836}
+#sheetContent .at-atlas .at-mast p{color:#e2e2c9}
+#sheetContent .at-atlas .at-cardhead small{color:#52604b}
