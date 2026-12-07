@@ -1,0 +1,232 @@
+'use strict';
+const SAVE_VERSION=2, AUTO_KEY='hanyakbang2_sinsa_auto_v2', MANUAL_KEY='hanyakbang2_sinsa_slot_v2';
+const $=id=>document.getElementById(id);
+const menus={atlas:'백귀본초 순행첩',learning:'약방 배움첩',catalogue:'처방 총람',heroes:'영웅 모집',fusion:'영웅 합성',farm:'약밭',store:'약장',brew:'전탕실',research:'연구',market:'약재 장터',auto:'자동화',settings:'게임 설정',relics:'유물 선택',codex:'본초도감',formation:'영웅 편성',result:'방어 기록',help:'플레이 안내',difficulty:'도전 난이도',climate:'고을 기상 장부',chronicle:'솔재현 읍지',books:'약방의 의서',soldier:'병사 능력치',operations:'약방 운영',orders:'야간 군령',journey:'솔재현 장정록'};
+const ops=['heroes','fusion','farm','store','brew','research','market','auto'];
+var S;
+let activePanel='', userPaused=false, nextAuto=1.5, lastTick=0, uiClock=0, saveClock=0, scenicClock=0, saveIssue=false, toastTimer, comboTimer, soundCtx=null, ready=false, lastSquad='', gameTime=0, heroStatusKey='', pendingSeed='', warnedEvent='';
+const modes={manual:'수동',semi:'반자동',auto:'완전 자동'};
+const difficultyNames={story:'입문',standard:'표준',hard:'악몽'};
+const recovery={
+ story:{heal:.20,revive:.30,extension:Infinity},
+ standard:{heal:.10,revive:.18,extension:6},
+ hard:{heal:.07,revive:.15,extension:4}
+};
+function setDifficulty(id){
+ if(S.phase!=='prep'||S.day.stage!=='intel'||!Object.prototype.hasOwnProperty.call(difficultyNames,id))return;
+ S.difficulty=id;S.meta.defaultDifficulty=id;refresh();saveGame();toast(difficultyNames[id]+' 난이도로 출전합니다.');
+}
+function difficultyPanel(){
+ const desc={story:'약밭 기본 32초 · 느린 공세 · 방어 성공 뒤 영웅 체력 20% 회복.',standard:'약밭 기본 24초 · 제5일에 첫 심판 군세 · 첫 이틀 이후 영웅 체력 10% 회복.',hard:'약밭 기본 18초 · 빠르고 강한 공세 · 열흘째부터 일부 밤에 성문 잠행 · 방어 뒤 영웅 체력 7% 회복.'};
+ return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 4초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div>';
+}
+function rng(){S.rngState=(((S.rngState>>>0)+0x6D2B79F5)>>>0);let t=S.rngState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
+function freshSeed(){const numbers=new Uint32Array(1);if(window.crypto?.getRandomValues)return window.crypto.getRandomValues(numbers)[0];return Date.now()>>>0;}
+function randomizeSeed(){const input=$('seedEntry');if(input)input.value=String(freshSeed());}
+function seedCode(str){const x=String(str==null||str===''?1821:str);if(/^\d{1,10}$/.test(x))return Number(x)>>>0;let n=2166136261;for(const c of x)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0}
+function paused(){return userPaused||document.hidden||MobilePlay.utilityPaused()||($('chronicleWrap')?.hidden===false)}
+function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
+function sfx(key){if(!S?.meta?.sound||document.hidden)return;const f={match:480,brew:310,move:280,fusion:650,relic:590,shot:105,fire:105,gun:105,cannon:75,clear:740,coin:620,hit:130,wave:250,alarm:152};try{soundCtx=soundCtx||new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state!=='running')return;const at=soundCtx.currentTime,osc=soundCtx.createOscillator(),amp=soundCtx.createGain();osc.type=key==='cannon'||key==='shot'?'triangle':'sine';osc.frequency.setValueAtTime(f[key]||230,at);osc.frequency.exponentialRampToValueAtTime(Math.max(60,(f[key]||230)*.65),at+.085);amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(key==='shot'?.022:.05,at+.012);amp.gain.exponentialRampToValueAtTime(.0001,at+.14);osc.connect(amp);amp.connect(soundCtx.destination);osc.start(at);osc.stop(at+.15);osc.onended=()=>{osc.disconnect();amp.disconnect()}}catch{}}
+function enableAudio(){if(!S?.meta?.sound)return;try{soundCtx=soundCtx||new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{})}catch{}}
+function base(seed,meta={}){
+ const wall=100+15*(meta.facilities?.wall||0);
+ return {version:SAVE_VERSION,revision:13,difficulty:meta.defaultDifficulty||'standard',prepExtensionUsed:0,seed,rngState:seed,meta:{best:0,...meta},gold:90,wave:1,phase:'prep',prepLeft:8,launched:false,speed:1,wall,maxWall:wall,level:1,xp:0,kills:0,cleared:0,volleyBoost:0,chain:0,chainBest:0,tickets:0,mode:'manual',units:[],relics:{},inventory:{당귀:4,황기:2,홍화:3,감초:3,작약:2,진피:1,생강:2},seeded:true};
+}
+function validateSave(obj){
+ if(!obj||obj.version!==SAVE_VERSION||!obj.meta||!obj.inventory||!Array.isArray(obj.units)||!Array.isArray(obj.puzzle)||obj.puzzle.length!==49||!Number.isFinite(obj.gold)||!Number.isFinite(obj.wall)||!Number.isInteger(obj.wave)||obj.wave<1||!['prep','combat','relic','loss','victory'].includes(obj.phase))return false;
+ if(!obj.units.every(u=>u&&Roster.heroes[u.type]&&Number.isInteger(u.uid)&&Number.isInteger(u.slot)&&u.slot>=0&&u.slot<15&&[1,2,3].includes(u.star)))return false;
+ if(obj.phase==='combat'&&(!obj.battle||!Array.isArray(obj.battle.enemies)||!Array.isArray(obj.battle.shots)))return false;
+ return true;
+}
+function readSave(key){try{const str=localStorage.getItem(key);if(!str)return null;const obj=JSON.parse(str);return validateSave(obj)?obj:null}catch{return null}}
+function saveGame(manual=false){if(!ready)return false;try{const blob=JSON.stringify(S);localStorage.setItem(manual?MANUAL_KEY:AUTO_KEY,blob);if(manual)toast('현재 상태를 수동 저장했습니다.');return true}catch{if(manual||!saveIssue)toast('브라우저 저장 공간을 사용할 수 없습니다.');saveIssue=true;return false}}
+function initState(old=null,seed=18210321,meta={}){
+ ready=false;S=old||base(seed,meta);lastSquad='';heroStatusKey='';warnedEvent='';nextAuto=1.5;userPaused=old?.userPaused===true;pendingSeed='';clearTimeout(comboTimer);if(!old)S.battle=Battle.fresh();
+ if(!Object.prototype.hasOwnProperty.call(difficultyNames,S.difficulty))S.difficulty='standard';
+ const previousRevision=Number.isFinite(S.revision)?S.revision:0;
+ const preserveOutbreak=!!old&&previousRevision<5;
+ const legacyJourney=!!old&&previousRevision<7;
+ const legacyDeck=!!old&&previousRevision<8;
+ const legacyEighteen=!!old&&previousRevision===8;
+ S.revision=13;MobilePlay.reset();
+ if(old&&!S.day&&S.meta.readChronicle==null&&S.phase!=='prep')S.meta.readChronicle=true;
+ $('chronicleWrap').hidden=true;Daybook.init(preserveOutbreak,legacyDeck,legacyEighteen);
+ if(old&&previousRevision<12&&S.day.formula)S.day.legacyMaterials=true;
+ Campaign.init(!!old);Economy.init();if(!old)Roster.init();Rx.init();Weather.initDay();Puzzle.init();Tactics.init();Tactics.enterWave(S.wave);Journey.init(legacyJourney);ready=true;
+}
+function loadManual(){const o=readSave(MANUAL_KEY);if(!o){toast('불러올 수동 저장이 없습니다.');return false}initState(o);activePanel='';closePanel(true);restoreSpecial();refresh();saveGame();toast('수동 저장을 불러왔습니다.');return true}
+function setText(id,value){const e=$(id),s=String(value);if(e.textContent!==s)e.textContent=s}
+function setHTML(id,value){const e=$(id);if(e._lastHTML!==value){e._lastHTML=value;e.innerHTML=value}}
+function harvest(id,n){if(!Number.isFinite(n)||n<=0)return 0;const bonus=Roster.mod('harvest')||0;S.harvestCarry=S.harvestCarry||{};const total=n*(1+bonus)+(S.harvestCarry[id]||0);S.harvestCarry[id]=total-Math.floor(total);return Economy.add(id,Math.floor(total))}
+function puzzleRules(){return {specialRadius:Roster.mod('specialRadius'),bonusSpecialChance:Math.min(.8,Roster.mod('bonusSpecialChance'))}}
+function fieldMessage(msg){const e=document.createElement('div');e.className='fieldFloat';e.textContent=msg;$('fieldVfx').append(e);setTimeout(()=>e.remove(),1300)}
+function onCombo(depth,count,automated=false){S.chain=depth;S.chainBest=Math.max(S.chainBest||0,depth);Rx.onCombo(depth);if(depth===3){const bonus=automated?3:6;S.gold+=bonus+Roster.mod('comboGold');fieldMessage('삼연쇄 · 엽전 +'+(bonus+Roster.mod('comboGold')))}if(depth===5)fieldMessage('오연쇄 · 초벌 땔감 비축');if(depth===7){S.day.nightVolley=8;fieldMessage('칠연쇄 · 야간 전군 강화 예약')}if(depth===10){S.day.nightBarrage=Math.min(3,(S.day.nightBarrage||0)+1);fieldMessage('천지풍년 · 야간 포격 비축');$('fieldVfx').classList.remove('flash');void $('fieldVfx').offsetWidth;$('fieldVfx').classList.add('flash')}clearTimeout(comboTimer);comboTimer=setTimeout(()=>{if(S)S.chain=0},3500);hud()}
+function resolveTactics(result){
+ if(S.phase!=='combat')return;
+ const gun=Math.min(3,result.gun||0),ward=Math.min(3,result.ward||0),brew=Math.min(3,result.brew||0);
+ const effects=[];
+ if(gun){Battle.support('gun',gun);effects.push('지원 포격');}
+ if(ward){Battle.support('ward',ward);effects.push('수호 결계');}
+ if(brew||result.blank){
+   const target=Rx.current(),cost=Rx.materialCost(target),amount=brew?brew*2:1;
+   let supplied=0;const supplyNames=new Set();
+   for(let i=0;i<amount;i++){
+     const ingredient=Object.keys(cost).filter(id=>Economy.room(id)>0).sort((a,b)=>(S.inventory[a]||0)/cost[a]-(S.inventory[b]||0)/cost[b])[0];
+     if(!ingredient)break;
+     supplied+=Economy.add(ingredient,1);supplyNames.add(ingredient);
+   }
+   if(brew){const hadJob=S.rx.jobs.length>0;for(const j of S.rx.jobs)j.left=Math.max(0,j.left-3*brew);if(hadJob)effects.push('제작 '+(brew*3)+'초 단축');}
+   effects.push(supplied?[...supplyNames].join('·')+' +'+supplied:'약장 가득 참');
+ }
+ fieldMessage(effects.join(' · '));sfx('relic');
+}
+function addXP(n){S.xp+=n;let threshold=12+S.level*8;while(S.xp>=threshold){S.xp-=threshold;S.level++;threshold=12+S.level*8;toast('약방 주인 '+S.level+'레벨 · 편성 성장')}}
+function onKill(e){
+ Campaign.onKill(e);S.kills++;const b=S.battle;b.killsThisWave=(b.killsThisWave||0)+1;
+ const vanguard=!e.tiny&&b.killsThisWave<=5;
+ S.gold+=e.boss?18:e.elite?8:vanguard?2:1;addXP(e.boss?10:e.elite?5:vanguard?2:1);
+}
+function hurtWall(n){if(S.phase!=='combat'||n<=0)return;S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall===0){S.phase='loss';Journey.endRun('loss');openPanel('result');saveGame()}}
+function startWave(){
+ if(S.phase!=='prep'||S.day.stage!=='camp'||paused())return false;
+ if(!S.units.some(u=>u.slot<9&&u.hp>0)){toast('살아 있는 영웅을 한 명 이상 배치하세요.');return false}
+ S.launched=true;S.day.stage='night';S.phase='combat';S.rosterSelected=null;
+ Battle.start();Tactics.enterWave(S.wave);S.volleyBoost=S.day.nightVolley||0;
+ if(S.day.nightBarrage)Battle.barrage(S.day.nightBarrage);
+ sfx('wave');closePanel(true);refresh();saveGame();return true;
+}
+function waveAction(){
+ if(S.phase==='prep'){
+   if(S.day.stage==='camp')startWave();
+   else if(S.day.stage==='harvest')showHint();
+   else $('dailyWorkspace').scrollIntoView?.({block:'center',behavior:'smooth'});
+ }else if(S.phase==='relic')openPanel('relics');else if(['victory','loss'].includes(S.phase))openPanel('result');
+}
+function endWave(){
+ if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0);const gold=8+Math.min(35,Math.floor(w/2))+(flawless?6:0);S.gold+=gold;addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
+ const early=w<=2&&S.difficulty==='standard', heal=early?.16:recovery[S.difficulty].heal, revive=early?.25:recovery[S.difficulty].revive;
+ for(const u of S.units){const h=Roster.stats(u).hp;u.hp=Math.min(h,Math.max(h*revive,u.hp+h*heal))}
+ S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall)};
+ sfx('clear');toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 6냥 포함':''));if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices();openPanel('relics')}else nextWave();if(campaignEnded){S.meta.campaign.epiloguePending=true;if(S.phase==='prep')showCampaignEnding();}saveGame()
+}
+function showCampaignEnding(){
+ if(!S.meta.campaign?.epiloguePending||S.phase!=='prep')return;
+ delete S.meta.campaign.epiloguePending;
+ openPanel('atlas');CampaignAtlas.tab('lore');
+}
+function nextWave(){S.wave=S.cleared+1;S.phase='prep';S.prepLeft=8;S.prepExtensionUsed=0;S.battle=Battle.fresh();Daybook.reset();Journey.init();Tactics.enterWave(S.wave);S.volleyBoost=0;closePanel(true);refresh();showCampaignEnding()}
+function finishRelic(){if(S.phase!=='relic')return;if(S.cleared===30&&!S.endless){S.phase='victory';openPanel('result')}else nextWave();saveGame()}
+function enterEndless(){if(S.phase!=='victory')return;S.endless=true;nextWave();saveGame()}
+function restoreSpecial(){if(S.meta.campaign?.epiloguePending&&S.phase==='prep'){showCampaignEnding();return}if(S.phase==='relic')openPanel('relics');if(['victory','loss'].includes(S.phase))openPanel('result');else if(S.phase==='prep'&&!S.meta.readChronicle)openChronicle(false)}
+function restart(){Journey.endRun('restart');RunBook.remember();const m=S.meta,seed=seedCode(pendingSeed===''?S.seed:pendingSeed);initState(null,seed,m);closePanel(true);refresh();saveGame();if(!S.meta.readChronicle)openChronicle(false);toast('영구 성장을 이어 첫날 새벽으로 돌아왔습니다.')}
+function planRestart(){pendingSeed=$('seedEntry')?.value.trim()||String(S.seed);const el=$('resetConfirm');if(el)el.hidden=false}
+function toggleSpeed(){S.speed=S.speed===2?1:2;refresh();saveGame()}
+function togglePause(){userPaused=!userPaused;S.userPaused=userPaused;lastTick=0;MobilePlay.hideTimers();refresh();saveGame()}
+function quickBrew(){if(paused()||!Rx.canGive())return;Rx.quick()}
+function assignBrew(){
+ const name=Rx.current();if(!Rx.canGive())return;
+ if(S.rx.assigned===name){S.rx.assigned=null;toast('자동 배정을 취소했습니다.');refresh();return}
+ if(!(S.rx.stock[name]>0)&&!S.rx.jobs.some(j=>j.name===name)&&!Rx.start(name,false)){toast('자동 배정에 필요한 약재나 빈 탕기를 확인하세요.');return}
+ S.rx.assigned=name;deliverAssigned();if(S.rx.assigned)toast(name+' 완성 후 적합한 영웅에게 '+Rx.verbs(name).use+'합니다.');refresh()
+}
+function deliverAssigned(){const n=S.rx.assigned;if(!Rx.canGive()||!n||!(S.rx.stock[n]>0))return;const u=Rx.autoTarget(n);if(u&&Rx.give(n,u)){S.rx.assigned=null}}
+function showHint(){if(Puzzle.hint())toast('점선 테두리로 표시한 두 약재를 교환하세요.')}
+function soundSwitch(){S.meta.sound=!S.meta.sound;enableAudio();sfx('coin');refresh();saveGame()}
+function debugAuto(){Economy.act('autoDebug')}
+function describeSettings(){return '<div class="settingsRow"><b>전투 난이도</b><button onclick="openPanel(\'difficulty\')">'+difficultyNames[S.difficulty]+' · 변경</button></div><div class="settingsRow"><b>진행 상태</b><span>'+S.wave+'웨이브 · '+S.kills+'처치 · 주인 Lv.'+S.level+' ('+S.xp+'/'+(12+S.level*8)+' 경험치)</span></div><div class="settingsRow"><b>효과음</b><button onclick="soundSwitch()">'+(S.meta.sound?'소리 켜짐':'소리 꺼짐')+'</button></div><div class="settingsRow"><b>전장 표시</b><button onclick="MobilePlay.setGraphics()">'+(S.meta.graphics==='economy'?'절전 · 30프레임':'자동 · 최대 60프레임')+'</button></div>'+((typeof navigator.vibrate==='function')?'<div class="settingsRow"><b>터치 진동</b><button onclick="hapticSwitch()">'+(S.meta.haptics?'진동 켜짐':'진동 꺼짐')+'</button></div>':'')+'<div class="settingsRow"><b>진행 저장</b><div class="actions"><button onclick="saveGame(true)">수동 저장</button><button onclick="loadManual()">불러오기</button></div></div><p>같은 브라우저에서 자동으로 이어집니다. 탭을 벗어나면 전투는 멈춥니다.</p><div class="actions"><button onclick="openChronicle()">솔재현 읍지</button><button onclick="openPanel(\'help\')">플레이 안내</button><button onclick="openPanel(\'relics\')">보유 유물</button><button onclick="openPanel(\'codex\')">본초도감</button></div><details><summary>새 도전 · 시험 설정</summary><p>새 도전은 영웅 수련·시설·품종·연구·도감·최고 기록을 이어갑니다. 현재 편성, 약재, 엽전 및 유물은 첫 웨이브 상태로 돌아갑니다.</p><label>난수 시드 <input id="seedEntry" maxlength="32" value="'+S.seed+'"></label> <button onclick="randomizeSeed()">새 시드 뽑기</button><div class="actions"><button onclick="planRestart()">새 도전 준비</button><button onclick="debugAuto()">시험용 자동화 해금</button></div><div id="resetConfirm" hidden><button onclick="restart()">현재 판을 마치고 새 도전</button></div></details>'}
+function guide(){return '<button class="study-inline" type="button" onclick="StudyUI.open()">약방 배움첩 열기</button><h3>솔재현의 하루</h3><ol class="guideList"><li><b>새벽 정찰.</b> 옆 고을과 성 밖에서 온 소문이 두루뭉술하면 먼저 한 곳에 다시 물으세요. 첫 문답은 무료입니다. 확인한 증상과 의서의 기록을 대조한 뒤 원방을 직접 골라 봉인하세요. 가진 의서에 따라 읽을 수 있는 단서와 예측 범위가 달라집니다. 서고와 보부상에서 의서를 얻을 수 있습니다. 전날 기상이 남아 있으면 보고의 신뢰도와 추가 정찰비가 달라집니다.</li><li><b>천기패.</b> 밭에 따른 풍년·재해 확률을 비교하세요. 전날 탁본을 쓰면 첫 패가 고정됩니다. 세 패가 멈추면 하나를 눌러 새 기상의 확률을 확인하고 하루 한 번 다시 뽑을 수 있습니다.</li><li><b>낮 수확.</b> 제한시간 안에 두 이웃 약재를 교환해 셋 이상 맞춥니다. 날씨마다 다른 지형과 두레를 이용하세요. 넷은 줄 수확, 다섯은 같은 종류 수확, T·십자는 주변 수확을 만듭니다. 수동 교환에 성공하고 다음 수를 4초 안에 이어 세 번 맞추면 마지막 교환 방향의 줄 수확 약재가 자랍니다. 약재가 떨어지는 동안에는 속수확 시계가 멈춥니다. 성공 교환 세 번마다 밤 군령패도 한 장씩, 하루 두 장까지 추가됩니다.</li><li><b>해질녘 야영.</b> 수확한 약재로 전탕·재탕하고 복용 영웅을 고르세요. 장터에서 부족한 약재를 사거나 처방 몫을 남겨 팔 수 있습니다. 수량과 체결 견적을 확인하세요. 값이 맞지 않으면 경매에 위탁할 수 있습니다. 모집 후보에서 승급까지 남은 수와 출전 시너지를 확인하세요. 명단을 잠그면 다음 날에도 남은 자리를 보존합니다. 진형은 병사를 끌거나 출발 칸과 도착 칸을 눌러 바꿉니다.</li><li><b>밤 방어.</b> 전장의 병사나 출전 명단을 누르면 일곱 능력치와 기력을 볼 수 있습니다. 기력을 모은 병사는 고유 기술을 발동합니다. 진군로를 보고 집중 사격을 지휘하거나 비축한 군령을 발령하세요. 심판 선봉은 5일째부터, 보스는 열흘마다 출현합니다. 사흘마다 유물 셋 중 하나를 고르고 30일을 방어하면 무한 모드가 열립니다.</li></ol><p><b>사흘 장정.</b> 첫날 새벽에 날짜 옆 장정록을 열어 의뢰의 경비와 보상을 비교합니다. 원방을 봉인하면 선택이 확정됩니다. 사흘 동안 의뢰를 마치면 해당 계통 유물이 한 장 이상 후보에 오릅니다. 같은 계통의 서로 다른 유물을 두 종, 네 종 모으면 전투와 약방에서 추가 효과가 생깁니다. 새 도전에서 유물과 의뢰는 처음부터 시작합니다.</p><p>기상 장부를 열면 수확·재배·전탕·교역·징집·정찰·전투에 함께 적용되는 시간과 보정값을 볼 수 있습니다. 자리를 비울 때는 일시정지를 사용하세요.</p><p>조총·천보총·화포는 역사적 시각 모티브입니다. 퇴마 탄환, 미래 행상, 배합의 전투 효과는 백귀본초의 창작 설정입니다.</p>'}
+function resultPanel(){return '<div class="major"><h3>'+(S.phase==='victory'?'제30파 약방 방어 성공':'약방 방어선 붕괴')+'</h3><p>'+S.cleared+'개 웨이브 방어 · 질병귀 '+S.kills+'마리 퇴치 · 최고 '+S.chainBest+'연쇄</p>'+RunBook.result()+StudyBridge.recap(S.phase==='victory'?S.lastNight?.comparison:Daybook.comparison())+(S.phase==='victory'?'<button onclick="enterEndless()">무한 방어 시작 ▸</button>':'<p>시설·연구·수련과 도감 기록은 다음 도전으로 이어집니다.</p><button onclick="RunBook.retry(false)">새 시드로 출발</button> <button onclick="RunBook.retry(true)">같은 시드로 재도전</button>')+'</div>'}
+function panelContent(k){if(k==='atlas')return CampaignAtlas.panel();if(k==='learning')return StudyUI.panel();if(k==='catalogue')return RxLibrary.panel();if(k==='journey')return RunBook.panel();if(k==='operations')return MobilePlay.panelMarkup();if(k==='orders')return '<div id="ordersDock"></div>';if(k==='books')return Rx.bookPanel('research');if(['heroes','fusion','formation','relics','soldier'].includes(k))return (k==='relics'&&S.phase==='relic'?Journey.brief():'')+Roster.panel(k)+(k==='relics'&&S.phase==='relic'&&S.mode==='auto'?'<p>완전 자동 운용 중 · <strong id="relicClock">'+Math.ceil(S.relicTimer??5)+'</strong>초 뒤 유물을 선택합니다.</p>':'');if(['brew','codex'].includes(k))return Rx.panel(k);if(['farm','store','research','market','auto'].includes(k))return Economy.panel(k);if(k==='climate')return DayClimate.panel();if(k==='difficulty')return difficultyPanel();if(k==='settings')return describeSettings();if(k==='help')return guide();if(k==='result')return resultPanel();return ''}
+function renderPanel(reset=false){if(!activePanel)return;if(!reset&&activePanel==='atlas'&&document.querySelector('.at-atlas'))return;if(!reset&&activePanel==='learning'&&document.querySelector('.stg-study'))return;if(!reset&&activePanel==='catalogue'&&document.querySelector('.rxc-library'))return;if(!reset&&document.activeElement?.dataset?.ingredientSearch!==undefined)return;if(!reset&&activePanel==='settings'&&document.activeElement?.id==='seedEntry')return;const el=$('sheetContent'),y=reset?0:el.scrollTop;const details=reset?[]:[...el.querySelectorAll('details')].map(d=>d.open);el.innerHTML=panelContent(activePanel);el.querySelectorAll('details').forEach((d,i)=>{if(details[i]!==undefined)d.open=details[i]});el.scrollTop=y;if(activePanel==='orders')Tactics.hud()}
+function openPanel(k){if(k==='chronicle'){openChronicle();return}if(!menus[k]||!$('chronicleWrap').hidden)return;const changed=k!==activePanel;MobilePlay.opening(k);if(changed&&k==='atlas')CampaignAtlas.reset();activePanel=k;$('sheetWrap').dataset.panel=k;$('sheetWrap').hidden=false;let label=menus[k];if(k==='relics'&&S.phase!=='relic')label='보유 유물';setText('sheetTitle',label);$('sheetIcon').innerHTML=icon(k==='journey'||k==='learning'?'research':k==='operations'||k==='orders'?'formation':k==='books'?'research':k==='soldier'?'heroes':k==='climate'?'sprout':k==='result'?'gate':k==='settings'||k==='help'?'settings':k==='formation'?'formation':k);renderPanel(changed);if(changed)MobilePlay.focusPanel();document.querySelectorAll('.navItem').forEach(b=>b.classList.toggle('chosen',b.dataset.menu===k));hud()}
+function closePanel(force=false,skipHistory=false){activePanel='';$('sheetWrap').hidden=true;MobilePlay.closed(skipHistory);document.querySelectorAll('.navItem.chosen').forEach(b=>b.classList.remove('chosen'));if(ready)hud()}
+function doseText(u){const d=u.rxBuff;return (d.batch?.score<40?'역류 · ':'')+d.name;}
+function squad(){
+ const list=S.units.filter(u=>u.slot<9).sort((a,b)=>a.slot-b.slot);
+ const read=u=>{
+   const stats=Roster.combatStats(u),hp=Math.ceil(u.hp),maxHP=Math.round(stats.hp);
+   const energy=Math.floor(S.phase==='combat'?stats.energy:stats.energyStart);
+   return {u,hp,maxHP,energy,cap:stats.energyMax,percent:Math.ceil(100*hp/maxHP),name:Roster.heroes[u.type].name};
+ };
+ const squadRows=list.map(read);
+ const key=JSON.stringify([Roster.cap(),squadRows.map(({u,hp,maxHP,energy,cap})=>[u.uid,u.type,u.slot,u.star,hp,maxHP,energy,cap,u.rxBuff?.name,u.rxBuff?.batch?.score])]);
+ if(key===lastSquad)return;
+ lastSquad=key;
+ const desktop=[],mobile=[];
+ for(const {u,hp,maxHP,energy,cap,percent,name} of squadRows){
+   const cast='기력 '+energy+'/'+cap,health='체력 '+hp+'/'+maxHP;
+   const action='onclick="Roster.inspect('+u.uid+')"',title='title="'+name+' · '+health+' · '+cast+' · 병사 능력치 보기"';
+   const buff=u.rxBuff?doseText(u):'★'.repeat(u.star);
+   desktop.push('<button class="squadUnit" '+action+' '+title+'><span class="face">'+Roster.portrait(u.type,u.star)+'</span><span class="squadInfo"><b>'+name+'</b><small class="'+(u.rxBuff?'buff':'')+'">'+buff+'</small><span class="squadVital"><span>'+health+'</span><span>'+cast+'</span></span></span></button>');
+   mobile.push('<button '+action+' '+title+'>'+name+' <b>'+percent+'%</b>'+(u.rxBuff?' <em>'+buff+'</em>':'')+'</button>');
+ }
+ setHTML('squadList',desktop.join(''));setHTML('mobileTeam',mobile.join(''));setText('squadCap',list.length+' / '+Roster.cap());
+}
+function hud(){
+ if(!ready)return;Daybook.hud();const z=Rx.hud(),a=S.phase,b=S.battle;if($('relicClock'))setText('relicClock',Math.max(0,Math.ceil(S.relicTimer||0)));
+ setText('money',Math.floor(S.gold).toLocaleString('ko-KR'));setText('waveDigit',String(S.wave).padStart(2,'0'));setText('waveGoal',S.endless?'/ ∞':'/ 30');setText('speedBtn',S.speed+'×');$('speedBtn').title='현재 '+S.speed+'배속';
+ setText('wallNum',Math.ceil(S.wall)+' / '+S.maxWall);$('wallBar').style.width=Math.max(0,S.wall/S.maxWall*100)+'%';setText('difficultyBtn',difficultyNames[S.difficulty]);
+ const p=a==='prep'?Daybook.hours[S.day.stage]+' · '+Daybook.labels[S.day.stage]:a==='combat'?(S.wave%10===0?'보스 출현':'방어 중'):a==='relic'?'유물 선택':a==='loss'?'약방 함락':'방어 성공';
+ const status=Battle.status();const signal=$('battleSignal');
+ setText('signalTitle',status.label);setText('signalDetail',status.detail);
+ setText('signalClock',Number.isFinite(status.seconds)?Math.max(0,Math.ceil(status.seconds))+'초':'');
+ signal.hidden=a!=='combat'&&S.day.stage!=='camp';signal.dataset.level=status.alert?'urgent':status.kind;
+ if(a==='combat'&&status.alert){
+   const tag=S.wave+'|'+status.label;
+   if(warnedEvent!==tag){if((status.label==='성문 저주'||status.label==='매복 출현')&&S.meta.sound)sfx('alarm');warnedEvent=tag}
+ }else warnedEvent='';
+ $('fieldArt').dataset.alarm=a==='combat'&&Number.isFinite(b.lastBreach)&&b.elapsed-b.lastBreach<.65?'hit':status.alert?'warn':'quiet';
+ const phaseLabel=a==='combat'&&status.kind==='judgment'?'심판 군세':p;
+ setHTML('phaseTag','<i></i>'+phaseLabel);$('phaseTag').classList.toggle('active',a==='combat');
+ const daytimeAction={intel:'첩보 읽기 ↓',weather:'천기 살피기 ↓',harvest:Weather.preparing()?'수확 준비':'수확 힌트',camp:'야간 방어 시작 ▸'};
+ const txt=a==='prep'?daytimeAction[S.day.stage]:a==='combat'?(b.spawned<b.total?'출현 '+b.spawned+' / '+b.total:'잔여 '+b.enemies.length+'마리'):a==='relic'?'유물 선택 ▸':'결과 보기 ▸';
+ setText('waveBtn',txt);$('waveBtn').disabled=a==='combat'||Weather.preparing();$('waveBtn').classList.toggle('inCombat',a==='combat');
+ const mkt=Economy.forecast(),herb=mkt.demand||'당귀',q=Economy.quote(herb),delta=q.price-(S.econ.prev[herb]??q.price);setText('marketWeather',mkt.weather);setText('marketQuote',herb+' '+q.price+'냥 · '+(delta>0?'▲ '+delta+'냥':delta<0?'▼ '+(-delta)+'냥':'보합'));setText('rxSymptom',z.trait);const artKey=['갈근탕','이중탕'].includes(z.name)?'COLD_ART':z.name==='황련해독탕'?'FIRE_ART':'SPIRIT_ART';const pic=$('rxPic');if(pic.dataset.art!==artKey){pic.dataset.art=artKey;pic.style.backgroundImage='url('+window[artKey]+')'}$('rxAssign').disabled=!Rx.canGive();setText('rxAssign',S.rx.assigned===z.name?'배정 취소':'자동 배정');setText('rxName',z.name);setText('rxGhost',z.ghost);setText('rxTrait',z.effect);$('rxGhost').title=z.trait;
+ const visibleIngredients=z.ingredients.slice(0,5);
+ setHTML('rxIngredients',visibleIngredients.map(it=>'<span class="'+(it.owned<it.need?'need':'')+'">'+it.name+' '+it.owned+'/'+it.need+'</span>').join('')+(z.ingredients.length>5?'<button class="rx-all-ingredients" type="button" onclick="openPanel(&quot;brew&quot;)">전체 '+z.ingredients.length+'종</button>':''));
+ setText('rxAct',z.action);$('rxAct').disabled=!z.canAct||['loss','victory'].includes(a);$('rxProgress').style.width=z.progress*100+'%';
+ setHTML('comboTag','<span>연쇄</span><b>×'+(S.chain||0)+'</b>');setText('modeFoot',modes[S.mode]+' 운용');setText('stageFoot',Economy.stage());setText('footerRecord','최고 기록 '+S.meta.best+' 웨이브');
+ setHTML('pauseBtn',icon(userPaused?'play':'pause'));$('pauseBtn').setAttribute('aria-label',userPaused?'게임 재개':'일시정지');$('pauseVeil').hidden=!userPaused;squad();Tactics.hud();MobilePlay.hud();CampaignAtlas.hud()
+}
+function refresh(){if(!ready)return;Daybook.board(true);hud();renderPanel(false);Puzzle.render()}
+function tick(dt){
+ if(paused()||!(dt>0))return;
+ if(S.phase==='relic')DayClimate.tick(dt*S.speed);
+ if(S.phase==='relic'&&S.mode==='auto'){S.relicTimer=(S.relicTimer??5)-dt*S.speed;if(S.relicTimer<=0){const offer=Roster.relicChoices();Roster.takeRelic(Roster.chooseAutoRelic(offer))}return}
+ if(!['prep','combat'].includes(S.phase))return;
+ const playableDt=Weather.stepCountdown(dt);
+ if(!playableDt)return;
+ const gdt=playableDt*S.speed;gameTime+=gdt;
+ DayClimate.tick(gdt);Economy.step(gdt);Rx.step(gdt);deliverAssigned();Tactics.step(gdt);
+ if(S.phase==='prep'){
+   Daybook.auto(gdt);Puzzle.tick(gdt);Weather.tick(gdt);
+   if(S.mode==='auto'&&S.day.stage==='harvest'&&!Weather.preparing()){
+     nextAuto-=gdt;
+     if(nextAuto<=0){nextAuto=1.9;Puzzle.auto(Rx.hud().ingredients.filter(i=>i.owned<i.need).map(i=>i.name));if(S.day.harvest?.moves>=6)Weather.rotateField();}
+   }
+ }else{
+   S.volleyBoost=Math.max(0,(S.volleyBoost||0)-gdt);
+   if(Battle.step(gdt)&&S.phase==='combat')endWave();
+ }
+
+}
+function frame(ms){if(!lastTick)lastTick=ms;const dt=Math.max(0,Math.min(.10,(ms-lastTick)/1000));lastTick=ms;if(!document.hidden){
+ tick(dt);if(!paused())scenicClock+=dt;MobilePlay.draw(ms);uiClock+=dt;saveClock+=dt;
+ if(uiClock>=.24){uiClock=0;hud();if(activePanel==='brew')Rx.updatePanel();if(activePanel==='soldier'||activePanel==='formation')Roster.live();if(activePanel)Economy.live()}
+ if(saveClock>5){saveClock=0;if(!paused())saveGame()}}
+ requestAnimationFrame(frame)}
+function boot(){
+ MobilePlay.init();paintIcons();$('navButtons').innerHTML=ops.map(k=>'<button class="navItem" data-menu="'+k+'" onclick="openPanel(\''+k+'\')">'+icon(k)+'<span>'+menus[k]+'</span></button>').join('');
+ $('rxPic').style.backgroundImage='url('+window.SPIRIT_ART+')';if(window.CREST_ART){document.querySelector('.brandSeal').innerHTML='<img alt="" src="'+window.CREST_ART+'">';document.querySelector('.brandSeal').classList.add('illustrated')}
+ const saved=readSave(AUTO_KEY);initState(saved,saved?.seed??freshSeed());refresh();restoreSpecial();
+ $('battle').addEventListener('pointerup',e=>{if(paused())return;
+   if(activePanel&&MobilePlay.compact())return;const ix=Battle.pick($('battle'),e);if(ix<0)return;
+   if(S.day.stage==='camp'&&S.phase==='prep')Roster.slot(ix);
+   else if(S.phase==='combat'){const unit=S.units.find(u=>u.slot===ix);if(unit)Roster.inspect(unit.uid);}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('chronicleWrap').hidden)closeChronicle();else if(activePanel)MobilePlay.returnPanel();else togglePause()}});
+ document.addEventListener('pointerdown',enableAudio,{passive:true});
+ document.addEventListener('visibilitychange',()=>{lastTick=0;MobilePlay.hideTimers();if(document.hidden)saveGame()});
+ window.addEventListener('pagehide',()=>saveGame());window.addEventListener('pageshow',()=>{lastTick=0;MobilePlay.hideTimers()});
+ saveGame();requestAnimationFrame(frame)
+}
+boot();

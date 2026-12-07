@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="갈라진 탈을 쓴 어혈귀">
+<defs>
+ <radialGradient id="bg" cx=".42" cy=".33" r=".85" gradientUnits="objectBoundingBox"><stop stop-color="#696a50"/><stop offset=".64" stop-color="#343f34"/><stop offset="1" stop-color="#202c26"/></radialGradient>
+ <linearGradient id="iv" x1="0" y1="0" x2=".88" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#eee0ac"/><stop offset=".35" stop-color="#cbbd8d"/><stop offset=".73" stop-color="#a8996e"/><stop offset="1" stop-color="#786e50"/></linearGradient>
+ <linearGradient id="hdr"><stop stop-color="#192b25"/><stop offset=".52" stop-color="#495344"/><stop offset="1" stop-color="#172b25"/></linearGradient>
+ <pattern id="pap" width="11" height="13" patternUnits="userSpaceOnUse"><path d="M0 8l2-1.2m5 5.4l1-.5M4 3l2-.8m4 1.5l.8-.4" fill="none" stroke="#cfbe8e" stroke-width=".55" opacity=".55"/><circle cx="3" cy="10" r=".45" fill="#111f1b"/><circle cx="9" cy="6" r=".45" fill="#efe5b5"/></pattern>
+ <pattern id="cut" width="3" height="4" patternUnits="userSpaceOnUse" patternTransform="rotate(19)"><path d="M.5 0v3" stroke="#354037" stroke-width=".48"/></pattern>
+ <g id="fog"><path d="M1 124q10-12 25-10c13 1 16-6 10-10q11 5 3 12c-9 6-19-2-38 8zm8 7q14-8 26-9c12-1 16-6 15-12 5 8-2 14-12 15q-19 1-29 6z" /></g>
+ <clipPath id="frame"><rect x="0" y="0" width="160" height="160" rx="3"/></clipPath>
+</defs>
+<g clip-path="url(#frame)">
+<rect width="160" height="160" fill="url(#bg)"/>
+<circle cx="79" cy="65" r="45" fill="#ac8861" opacity=".26"/>
+<circle cx="79" cy="65" r="49" fill="none" stroke="#caae79" stroke-opacity=".42" stroke-width=".8" stroke-dasharray="109 8 22 33 23 20 83 12"/>
+<!-- Water-stained paper shadows and wind blowing shroud tails -->
+<path d="M-3 66c17-10 15-20 33-25-12 10-5 15-19 22 12-2 21-12 33-12-10 6-16 16-32 19-7 2-11 6-16 12zm138-25c7-15 18-12 28-27v10c-10 10-20 10-28 17zm-8 8c13-8 20-4 34-16v9c-11 9-20 3-34 7z" fill="#a7aa83" opacity=".31"/>
+<g fill="#a5a583" opacity=".33"><use href="#fog"/><use href="#fog" transform="translate(163 -46) scale(-1 1)"/></g>
+<path d="M2 24q17-8 21-15m-11 19q12-5 18-11m119 77q8-4 13-10M-4 92q14-5 16-8" fill="none" stroke="#cfbe8c" stroke-width=".7" opacity=".42"/>
+<!-- Boiling hair and horn outlines -->
+<path d="M6 153c18-10 21-22 36-35-16 7-23 4-31 10 8-13 23-12 32-26-10 4-15 4-21 3 12-5 17-10 21-21-6 6-13 6-17 5 12-8 13-20 16-31 2-8 5-15 13-20-9 2-13 6-16 10 2-12 12-19 24-22l-7-4 15 1c6-5 15-5 20-2 4-5 6-8 4-14 9 4 10 13 9 19 15-4 24-13 22-21 10 11 9 21-2 32 8-2 14-6 19-12-2 12-12 16-18 21 8-1 11-5 17-6-2 10-12 17-17 22 10-2 20-10 22-17 2 14-9 22-19 29l14-4c-1 6-8 11-12 14 14-2 21-8 27-15-1 12-12 21-23 29 10-2 17-1 24-7-2 9-13 14-19 22l14-3-15 15 22-2-15 14 12 5-30 12H1z" fill="#1d2b25"/>
+<path d="M132 6c4 12-3 21-12 30l6-3c7-9 10-17 6-27zM63 32c-9 4-15 9-19 18 6-8 13-11 19-18z" fill="#9b976e"/>
+<path d="M105 27c4-1 9-7 12-12-1 8-8 13-12 14m10 11c5-3 13-6 17-12m-7 37c6-6 13-11 15-16m-109 51c9-3 15-8 21-15m-22 33q12-4 20-15m63 9q17-5 26-17m-18 23q16-4 24-12" stroke="#707863" stroke-width="1" fill="none"/>
+<!-- Worn scholar's mourning robe, embroidered edging and ties -->
+<path d="M-6 164c11-14 22-19 29-32 11-20 23-19 33-29l8-14 39-8c4 20 15 24 32 34 12 6 16 20 31 29l7 18z" fill="#2b3830" stroke="#14251e" stroke-width="2"/>
+<path d="M2 160c10-10 17-14 24-27 6-11 18-15 25-22-2 8-11 12-11 20-13 11-16 17-22 29zm149-1c-6-16-17-18-22-29-5-9-15-13-23-23 12 7 25 10 31 21 7 11 16 13 24 20l1 16z" fill="#4f5848"/>
+<path d="M49 108l14-12c5 14 14 25 24 34l-13 15c-16-17-21-25-25-37z" fill="#847c59" stroke="#1b2a22" stroke-width="2"/>
+<path d="M112 97c5 7 9 11 17 15-26 10-40 26-52 51H55c12-24 35-48 57-66z" fill="#939577" stroke="#1b2a22" stroke-width="2.3"/>
+<path d="M118 105c-26 16-46 39-57 58m60-55q-31 19-53 52M56 107q8 16 22 28" fill="none" stroke="#443f30" stroke-width="1.2"/>
+<path d="M37 129q-12 13-14 21m18-25q-5 14-14 24m82-17q17 7 28 23m-39-12q5 4 7 12m-7-43q-14-3-26-13" fill="none" stroke="#68725b" stroke-width="1.1"/>
+<g transform="rotate(-10 80 70)">
+<!-- carved mask profile -->
+<path d="M46 55c-5-5-9-4-10-2-3 6 1 14 7 17l6-1m62-18c4-8 12-9 13-4 2 8-4 16-11 18l-5-4" fill="#968868" stroke="#253128" stroke-width="2.6"/>
+<path d="M42 56c-1 3 1 7 4 8m74-15q-2-1-5 7" fill="none" stroke="#5b5640" stroke-width="1.8"/>
+<path d="M47 53c1-14 12-22 23-25 12-4 27-2 36 5 9 7 12 20 8 33-2 9-4 17-10 26-6 8-10 16-20 20-7 2-14-1-18-6-5-5-9-9-13-16-6-10-8-23-6-37z" fill="url(#iv)" stroke="#26332b" stroke-width="2.7"/>
+<path d="M108 37c4 10 3 20-1 28l2 7-5 8c0-5-1-5-2-6 0 8-3 18-9 24-3 5-10 9-15 11 6 3 15-1 19-7 8-11 14-19 17-33 4-13 4-23-6-32z" fill="#807752"/>
+<path d="M50 61c2 2 3 5 6 6l3 10-7-5c0 7 4 14 6 19l-4-3-5-14z" fill="#928960"/>
+<!-- Hollow brows and red ember eyes -->
+<path d="M49 46q6-7 15-4l7 5-9-3-10 5zM84 45c4-8 11-11 20-10l5 4c-10-2-17 0-23 7z" fill="#3e4636"/>
+<path d="M49 54l5-5 9 1 9 8q-4 6-10 5-8-1-13-9zm33 3c2-8 8-15 15-16 5-1 8 0 12 3-1 9-10 16-18 16z" fill="#29382c"/>
+<path d="M52 54c6-3 11-1 15 3-5 3-10 2-15-3zm35 0q8-10 18-9c-2 7-10 11-18 9z" fill="#ad5134"/>
+<path d="M57 54q5-1 9 3l-7-1zm36-3q5-5 10-5l-4 4z" fill="#f5be74"/>
+<path d="M50 63q6 7 20 3m17-3q11 2 20-9" stroke="#706b4e" stroke-width="1.8" fill="none"/>
+<!-- long worn tal nose & paired straining cheeks -->
+<path d="M73 47c3-4 7-6 9-4 1 6 0 11 2 17 1 4 5 8 4 12-2 6-10 10-15 7l-4-5 3-4z" fill="#b1a67a"/>
+<path d="M76 48l-1 17-3 7 3 3 5-2-1-6 1-16z" fill="#e4d3a0"/>
+<path d="M81 48c-1 10 2 17 6 22l-2 5-4 1m-11-5q-4 6 3 8m2 0q3 2 6 0" fill="none" stroke="#655e43" stroke-width="1.35"/>
+<path d="M53 74q6-4 13 0l3 4q-8-3-12 2zm41-6q6-6 13-5l-2 5q-6-2-11 3z" fill="#d6c69a"/>
+<!-- Snarl and worn bone fangs -->
+<path d="M58 82c6 4 12 6 17 5 8 0 17-3 24-12-1 11-6 21-13 26-7 5-15 3-21-4q-5-6-7-15z" fill="#30392c" stroke="#6b6249" stroke-width="1.2"/>
+<path d="M61 84l7 4 1 7-5-5zm32-2l5-6c-1 9-3 15-7 20l-1-4z" fill="#f5deb1" stroke="#847a59" stroke-width=".8"/>
+<path d="M70 88l5 1-1 3-3-1zm7 1l5-1-1 4-3-1zm7-2l4-2v4l-3 2z" fill="#c7bb8d"/>
+<path d="M72 98q9 4 16-3-6 9-15 5z" fill="#ac684b"/>
+<path d="M75 104q6 3 13-1" stroke="#726d4f" fill="none"/>
+<!-- Mask surface cracks. These are thin engraved details rather than blood -->
+<g fill="none" stroke="#5c6148" stroke-width=".95" stroke-linejoin="miter">
+<path d="M63 32l4 5-2 4 4 3m-5-8 5 1m30-7-4 8-4 1-2 4m8 27-2 5 1 2-5 4m-38-17 4 2-1 4 5 2m6 25 1 4 5 4"/>
+</g>
+<path d="M48 45q0-15 15-22c11-6 30-8 43-2l6 9-13-4 5 5-17-5 2 4-11-3 3 5-11-2-10 4 1-4q-10 3-18 15z" fill="#2b382e"/>
+<!-- Headband and painted brass center rosette -->
+<path d="M46 45c15-16 41-22 62-14l1 5c-22-5-43-2-61 13z" fill="#6d4935" stroke="#26352b" stroke-width="1.4"/>
+<path d="M48 44c17-14 42-20 60-12" fill="none" stroke="#b39d68" stroke-width="1"/>
+<path d="M76 29l4-5 4 2 2 5-4 4-5-1z" fill="#b19a65" stroke="#3b4130" stroke-width="1.3"/>
+<path d="M78.7 29l2.5-2 2.1 3-2 2z" fill="#884c35"/>
+</g>
+<path d="M23 153c16 0 21-12 31-11 10 1 13 4 23 0-9 8-19 2-28 7l-14 11H14zm89-7c10-6 16-5 25-4 10 1 13-4 19-5-6 6-12 10-22 8-12-1-13 5-22 1z" fill="#75816a" opacity=".47"/>
+<rect width="160" height="160" fill="url(#pap)" opacity=".65"/>
+</g></svg>

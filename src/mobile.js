@@ -1,0 +1,153 @@
+/* Mobile controls share the same actions and simulation clock as the play field. */
+const MobilePlay=(()=>{
+  const catalog=[['atlas','순행 지도'],['heroes','모집'],['formation','편성'],['fusion','합성'],['farm','약밭'],['store','약장'],['brew','전탕실'],['market','약재 장터'],['research','시설·연구'],['books','의서 서고'],['catalogue','처방 총람'],['learning','약방 배움첩'],['auto','자동화'],['journey','장정·유물'],['settings','게임 설정']];
+  const utility=new Set(['atlas','operations','settings','help','journey','catalogue','learning']);
+  const iconFor=k=>({learning:'research',catalogue:'research',journey:'research',books:'research',operations:'formation',help:'research'}[k]||k);
+  let lastStage='',lastPress=-Infinity,origin=null,fieldVisible=true,lastPaint=-Infinity,paintInvalid=true;
+  let panelPath=[],pendingBack=false,motion=null,phone=null,observer=null;
+  function compact(){return phone?.matches??false;}
+  function panelMarkup(){return '<div class="mobileOpsGrid">'+catalog.map(([k,n])=>'<button type="button" onclick="openPanel(&quot;'+k+'&quot;)">'+icon(iconFor(k))+'<span>'+n+'</span></button>').join('')+'</div>';}
+  function primary(){
+    if(userPaused)return ['게임 재개','play',false];
+    if(S.phase==='loss'||S.phase==='victory')return ['방어 기록','gate',false];
+    if(S.phase==='relic')return ['유물 선택','relics',false];
+    if(S.phase==='combat')return ['군령 지휘','formation',false];
+    switch(S.day.stage){
+      case 'intel':return [Rx.hasDraft()?'처방 봉인':'원방 선택','research',false];
+      case 'weather':return !S.day.sky?.faces?['천기패 돌리기','sprout',false]:S.day.sky.rolling>0?['패 펼치는 중','sprout',true]:['수확 시작','sprout',false];
+      case 'harvest':return Weather.preparing()?['수확 준비','sprout',true]:['수확 힌트','hint',false];
+      case 'camp':return ['야간 방어 시작','gate',false];
+      default:return ['진행','play',true];
+    }
+  }
+  function scrollTop(){
+    if(!compact()||typeof window.scrollTo!=='function')return;
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+  }
+  function hud(){
+    const key=S.wave+'|'+S.phase+'|'+S.day.stage;
+    if(key!==lastStage){
+      if(lastStage&&!activePanel)scrollTop();
+      lastStage=key;paintInvalid=true;
+    }
+    const [label,glyph,locked]=primary();
+    setText('thumbLabel',label);setHTML('thumbIcon',icon(glyph));$('thumbAction').disabled=locked;
+    if(activePanel&&utility.has(activePanel))setText('sheetClimate','시간 멈춤');
+  }
+  function press(){
+    const now=performance.now();
+    if(now-lastPress<340||activePanel||document.hidden||!$('chronicleWrap').hidden)return;
+    lastPress=now;
+    if(userPaused){togglePause();return;}
+    if(S.phase==='relic'){openPanel('relics');return;}
+    if(S.phase==='loss'||S.phase==='victory'){openPanel('result');return;}
+    if(S.phase==='combat'){openPanel('orders');return;}
+    switch(S.day.stage){
+      case 'intel':{
+        if(Rx.hasDraft()){Rx.lockFormula();break;}
+        RxLibrary.open('base');
+        break;
+      }
+      case 'weather':S.day.sky?.faces?Weather.beginHarvest():Weather.spin();break;
+      case 'harvest':showHint();break;
+      case 'camp':startWave();break;
+    }
+  }
+  function opening(next){
+    const first=!activePanel;
+    if(first){origin=document.activeElement;panelPath=[];}
+    else if(next!==activePanel&&activePanel==='operations')panelPath=['operations'];
+    const wrap=$('sheetWrap');
+    if(compact()&&first&&window.history?.pushState){
+      try{if(!history.state?.hanyakSheet)history.pushState({hanyakSheet:true},'');}catch{}
+    }
+    document.body.dataset.panelOpen='yes';wrap.dataset.layer=compact()?'modal':'dock';
+    $('sheet').setAttribute('aria-modal',compact()?'true':'false');
+    const shell=document.querySelector('.shell');if(shell&&compact()&&'inert' in shell)shell.inert=true;
+    const back=$('sheetBack');if(back)back.hidden=!panelPath.length||next==='operations';
+  }
+  function returnPanel(){
+    if(panelPath.length){const prev=panelPath.pop();openPanel(prev);return;}
+    closePanel();
+  }
+  function closed(skipHistory=false){
+    const wasOpen=!!document.body.dataset.panelOpen;
+    delete document.body.dataset.panelOpen;
+    const shell=document.querySelector('.shell');if(shell&&'inert' in shell)shell.inert=false;
+    panelPath=[];
+    if(!wasOpen)return;
+    if(!skipHistory&&window.history?.state?.hanyakSheet){try{pendingBack=true;history.back();}catch{pendingBack=false;}}
+    if(origin?.isConnected&&typeof origin.focus==='function')origin.focus({preventScroll:true});origin=null;
+    lastPaint=-Infinity;
+  }
+  function relayout(){
+    paintInvalid=true;
+    if(activePanel){
+      const modal=compact(),shell=document.querySelector('.shell');
+      $('sheetWrap').dataset.layer=modal?'modal':'dock';$('sheet').setAttribute('aria-modal',String(modal));
+      if(shell&&'inert' in shell)shell.inert=modal;
+    }
+  }
+  function draw(ms){
+    if(!fieldVisible||document.hidden||!$('chronicleWrap').hidden)return;
+    const halted=paused(),mode=S.meta.graphics||'auto';
+    const fps=halted?0:S.phase==='combat'?(mode==='economy'||motion?.matches?30:60):(mode==='economy'||motion?.matches?6:15);
+    if(!paintInvalid&&Number.isFinite(lastPaint)&&(!fps||ms-lastPaint+1<1000/fps))return;
+    const interval=fps?1000/fps:0;
+    if(!paintInvalid&&interval&&Number.isFinite(lastPaint)){
+      const frames=Math.max(1,Math.floor((ms-lastPaint+1)/interval));
+      lastPaint+=frames*interval;
+    }else lastPaint=ms;
+    paintInvalid=false;Battle.draw($('battle'),scenicClock);
+  }
+  function init(){
+    phone=window.matchMedia?.('(max-width:820px), (orientation:landscape) and (max-width:960px) and (max-height:500px)');motion=window.matchMedia?.('(prefers-reduced-motion:reduce)');
+    if(window.IntersectionObserver){
+      observer=new IntersectionObserver(entries=>{for(const e of entries){fieldVisible=e.isIntersecting;if(fieldVisible)paintInvalid=true;}});
+      observer.observe($('battle'));
+    }
+    window.addEventListener('popstate',()=>{
+      if(pendingBack){
+        pendingBack=false;
+        if(activePanel&&compact()&&!history.state?.hanyakSheet){try{history.pushState({hanyakSheet:true},'');}catch{}}
+        return;
+      }
+      if(activePanel&&!window.history.state?.hanyakSheet)closePanel(true,true);
+    });
+    const dismiss=$('sheetClose');
+    let touchStart=null;
+    dismiss.addEventListener('touchstart',e=>{
+      const p=e.changedTouches[0];
+      touchStart=e.touches.length===1?[p.identifier,p.clientX,p.clientY]:null;
+    },{passive:true});
+    dismiss.addEventListener('touchcancel',()=>{touchStart=null;},{passive:true});
+    dismiss.addEventListener('touchend',e=>{
+      const p=e.changedTouches[0],start=touchStart;
+      touchStart=null;
+      if(!p||!start||p.identifier!==start[0]||Math.hypot(p.clientX-start[1],p.clientY-start[2])>12)return;
+      e.preventDefault();
+      if(activePanel)closePanel();
+    },{passive:false});
+    $('sheetWrap').addEventListener('click',e=>{if(e.target===$('sheetWrap')&&compact())closePanel();});
+    document.addEventListener('keydown',e=>{
+      if(e.key!=='Tab'||!activePanel||!compact())return;
+      const focusable=[...$('sheet').querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled),a[href],summary')].filter(el=>el.getClientRects().length);
+      if(!focusable.length)return;
+      const first=focusable[0],last=focusable[focusable.length-1];
+      if(e.shiftKey&&(document.activeElement===first||document.activeElement===$('sheetTitle'))){e.preventDefault();last.focus();}
+      else if(!e.shiftKey&&document.activeElement===last){e.preventDefault();first.focus();}
+    });
+    window.addEventListener('resize',relayout);
+  }
+  function focusPanel(){if(compact())$('sheetTitle').focus?.({preventScroll:true});}
+  function hideTimers(){lastPress=-Infinity;lastPaint=-Infinity;}
+  function setGraphics(){S.meta.graphics=S.meta.graphics==='economy'?'auto':'economy';paintInvalid=true;refresh();saveGame();}
+  function reset(){lastStage='';paintInvalid=true;lastPress=-Infinity;}
+  return {init,draw,compact,hud,press,opening,closed,returnPanel,focusPanel,reset,hideTimers,relayout,setGraphics,panelMarkup,utilityPaused:()=>utility.has(activePanel)};
+})();
+function haptic(kind='tap'){
+  if(!S?.meta?.haptics||document.hidden||typeof navigator.vibrate!=='function')return;
+  const patterns={tap:8,match:12,combo:[14,24,20],invalid:6,cast:[12,25,12],success:22};
+  try{navigator.vibrate(patterns[kind]||patterns.tap);}catch{}
+}
+function hapticSwitch(){S.meta.haptics=!S.meta.haptics;haptic('match');refresh();saveGame();}

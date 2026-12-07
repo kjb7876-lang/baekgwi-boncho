@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" role="img" aria-label="서리 깃을 두른 풍한귀">
+<defs><radialGradient id="a"><stop stop-color="#708a81"/><stop offset="1" stop-color="#263d3b"/></radialGradient><linearGradient id="m" x2="1" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#e0ddbd"/><stop offset=".6" stop-color="#b0c0af"/><stop offset="1" stop-color="#6d918a"/></linearGradient><pattern id="gr" width="17" height="13" patternUnits="userSpaceOnUse"><circle cx="2" cy="3" r=".5" fill="#d1d5bc"/><path d="m5 10 2-1m6-1 1-1" fill="none" stroke="#c0cab7" stroke-width=".55"/></pattern></defs>
+<rect width="160" height="160" fill="url(#a)"/><circle cx="79" cy="68" r="45" fill="#9fae99" opacity=".25"/><circle cx="79" cy="68" r="49" fill="none" stroke="#b0bc9f" stroke-dasharray="104 15 60 5 47 91" opacity=".6"/>
+<g fill="#b5c8bb" opacity=".56"><path d="M-6 69c8-21 28-9 38-21-3 15-20 7-31 20 14-10 32-1 45-14-9 18-33 6-52 23zm126-43c13-11 25-5 40-16v8c-13 9-28 4-40 8zm5 9c12-8 22-4 35-13v6c-11 6-23 3-35 7zM3 132c14-6 26-4 39-17-8 15-26 11-39 17z"/></g>
+<!-- Crescent headdress on a spirit whose mane is blown sideways by mountain wind -->
+<path d="M-2 162c12-10 5-21 14-31l16-17-13 3c13-13 21-14 26-24l-20 9c5-12 18-17 22-28l-17 8c10-13 16-23 18-37 1-11 9-20 21-26-12 1-21 7-26 13 5-16 26-26 45-24 18 2 30 11 36 22l10 16c2 8 0 17 4 23l19 17-14-1c3 12 14 17 21 23l-15-2c1 13 11 23 19 31l-8 2 10 19z" fill="#273b39" stroke="#203331" stroke-width="2"/>
+<path d="M9 158c16-23 23-35 42-46L68 92l36 1 7 12c24 9 23 23 47 42l9 16z" fill="#506a65"/>
+<path d="M42 119q10-8 15-18l22-9 22 1c-5 12-11 20-22 30 9 3 15-2 23-6l-13 21-9-7c-2 12-14 18-17 29l-19 3 7-20-13 9 10-24-12 7z" fill="#b3c4b7" stroke="#415754" stroke-width="1.5"/>
+<path d="m103 102 11 2-2 9 10-3c-9 17-5 29-24 50H75c11-16 24-36 28-58z" fill="#78958b" stroke="#384e4b" stroke-width="1.5"/>
+<path d="M81 119q-14 12-24 30m53-39q-4 21-18 38m-39-25-8 11m81-10q4 11 15 17" fill="none" stroke="#455e58" stroke-width="1.5"/>
+<path d="M54 50c1-14 11-22 25-24 16-3 29 5 34 19l1 14c-2 7-3 13-11 17-5 4-6 6-8 14l-5 13c-2 3-6 1-10-2-9-6-12-12-17-19-7-9-12-19-9-32z" fill="url(#m)" stroke="#314741" stroke-width="2.5"/>
+<path d="M101 31q12 7 13 20c1 12-4 19-12 24l-5 4-6 18-4-1 5-18c8-6 10-12 13-20z" fill="#77968c"/>
+<path d="M56 59q6-10 14-6l7 4c-5 5-11 8-20 6l-3-2zm31-6c3-8 8-13 17-14l4 2c-4 8-11 13-19 14z" fill="#324b46"/>
+<path d="M59 61q7-6 12-4l2 1q-9 5-14 3zm33-10q6-6 12-8-3 5-12 8z" fill="#d4f0df"/>
+<path d="M58 53q3-8 12-9l5 2m12-2q5-9 13-10" fill="none" stroke="#526b60" stroke-width="2"/>
+<path d="M75 47q2-4 5-2c0 9 4 15 7 20l-1 4-5 4-5-2 3-6z" fill="#92a99b"/><path d="m80 51 1 12 3 5-4 1" fill="none" stroke="#e1dfc2" stroke-width="1.5"/>
+<path d="M64 74q5-4 9-2l-3-4zm29-11 10-7-4 8z" fill="#d0d3b8"/>
+<path d="M73 81q7 3 19-6-6 10-15 12z" fill="#526d62"/><path d="m64 64 1 6-3 3 4 5m34-15-1 4-5 3 1 3m-8-40-2 7-3 1" fill="none" stroke="#697e6e" stroke-width="1"/>
+<path d="M44 53c-1-11 5-23 14-30l12-7c-10 .7-17 3-20 7 12-15 35-18 51-8l14 13-14-5 5 6-10-3 2 5-14 1c-12 0-17 7-20 14l1-8-9 13v-8l-8 15z" fill="#405a54"/>
+<path d="M45 51c2-15 13-26 26-31m-19 25c5-9 13-17 27-22m30 2q9 2 15 11m-7 4q9 8 11 20m-84 47q-5 12-20 20" fill="none" stroke="#789187" stroke-width="1.1"/>
+<!-- branching pale frost-antlers -->
+<g fill="#bcc7af" stroke="#647971" stroke-width=".8"><path d="m64 35-7-1-1-12-8-9 7 4-2-12 6 13 1 8 4 3 2-9 2 10z"/><path d="m94 25 4-14 1 8 5-7 4-12-1 15-8 10 10-3-9 7z"/></g>
+<g fill="#bccebd" opacity=".85"><path d="m21 53 1-5 2 3 4 .5-4 1-2 3zM130 82l2-6 1 4 4 1-4 1-2 4zM33 141l1-4 1 3 3 1-3 .5-1 2zM115 14l1-4 1 3 4 .6-4 1-1 2zM15 109l1-4 2 3 4 .5-4 1-2 3z"/></g>
+<rect width="160" height="160" fill="url(#gr)" opacity=".68"/></svg>
