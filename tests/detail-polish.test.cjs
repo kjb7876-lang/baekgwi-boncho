@@ -15,11 +15,16 @@ function sourceFiles(dir,out=[]){
   return out;
 }
 
-test('제목 글꼴 부분집합이 게임에 쓰인 모든 한글 음절을 담고 있다',()=>{
+test('제목 글꼴 부분집합이 게임에 쓰인 모든 한글 음절과 화면용 한자를 담고 있다',()=>{
   // seogwan.chars.txt is written by scripts/subset_font.py from the font's own character map.
   const have=new Set(fs.readFileSync('src/assets/seogwan.chars.txt','utf8'));
   const missing=new Set();
-  for(const file of sourceFiles('src'))for(const ch of fs.readFileSync(file,'utf8'))if(ch>='가'&&ch<='힣'&&!have.has(ch))missing.add(ch);
+  // Hanja inside reference data and study cards deliberately stay on the device font.
+  const reference=file=>/^src\/(data|study)\//.test(file.split(path.sep).join('/'))||file.endsWith('rx-evidence.js');
+  for(const file of sourceFiles('src'))for(const ch of fs.readFileSync(file,'utf8')){
+    const code=ch.codePointAt(0),hangul=code>=0xac00&&code<=0xd7a3,hanja=code>=0x4e00&&code<=0x9fff&&!reference(file);
+    if((hangul||hanja)&&!have.has(ch))missing.add(ch);
+  }
   assert.deepEqual([...missing].join(''),'','글꼴에 없는 음절은 기기 글꼴로 바뀌어 제목 서체가 섞인다. scripts/subset_font.py로 다시 만든다.');
 });
 

@@ -837,7 +837,6 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
 #sheetContent .rxc-record h4{color:#6d3b2d}
 #sheetContent .rxc-record .rxc-source,#sheetContent .rxc-record .rxc-note,#sheetContent .rxc-record small,#sheetContent .rxc-rows small{color:var(--lib-dim)}
 #sheetContent .rxc-filters button[aria-pressed=true] small,#sheetContent .rxc-subtabs button[aria-pressed=true] small{color:#3c5444}
-.ro-tiers i.off{color:#929a84}
 .chronicleFolio{color:#8f4535}
 
 /* The night's closing seal. It never takes input and leaves by itself. */
@@ -872,3 +871,8 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
 }
 /* mobile.js measures the room above the thumb bar and caps the harvest board so its last row is never hidden. */
 @media(max-width:820px) and (orientation:portrait){.boardWrap #board{width:min(100%,var(--board-fit,100%));margin-inline:auto}}
+/* The day title must stay on one line next to the climate chip; on short phones the harvest drops its caption. */
+.calendarTitle h2,.rbCalendar .rbCaption{white-space:nowrap}
+.calendarTitle>div{min-width:0}
+@media(max-width:820px) and (max-height:700px) and (orientation:portrait){body[data-stage=harvest] .rbCalendar .rbCaption{display:none}}
+@media(max-width:350px){.calendarTitle h2{font-size:14px}.rbCalendar .rbCaption{font-size:9px}}
