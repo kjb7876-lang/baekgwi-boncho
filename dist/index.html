@@ -492,6 +492,12 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
   .fieldFoot .brassBtn,.tacBar .tacOpen{min-height:38px}
   button{touch-action:manipulation}
   #board .hb-tile{touch-action:none}
+  /* The dawn wall readout shares the terrain row instead of covering its label. */
+  body:is([data-stage=intel],[data-stage=weather]) .fieldFrame{display:grid;grid-template-columns:auto minmax(0,1fr)}
+  body:is([data-stage=intel],[data-stage=weather]) .fieldFrame>*{grid-column:1/-1}
+  body:is([data-stage=intel],[data-stage=weather]) .fieldFrame>.fieldFoot{position:static;grid-column:1;order:1;align-self:stretch;border-radius:0;border-top:1px solid #69735d40;background:#1d3329;padding:3px 8px}
+  body:is([data-stage=intel],[data-stage=weather]) .fieldFrame>#terrainBrief{grid-column:2;order:2;min-width:0}
+  #terrainBrief>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
 @media(max-width:370px){
   .shell{padding-inline:3px;padding-left:max(3px,env(safe-area-inset-left,0px));padding-right:max(3px,env(safe-area-inset-right,0px))}
@@ -5644,18 +5650,29 @@ const Battle = (() => {
   function holdsCounter(u,name){
     return typeof Rx.validCounter==='function'?Rx.validCounter(u,name):u.rxBuff?.left>0&&u.rxBuff.name===name;
   }
+  // Campaign threat follows the battlefields already recovered, so a restarted run cannot
+  // reach later regions against first-night enemies. The value is fixed when a night starts.
+  const threatFloor={story:0,standard:.55,hard:.7};
+  function campaignThreat(){
+    const w=Math.max(1,S.wave||1),factor=threatFloor[S.difficulty]??threatFloor.standard;
+    if(!factor||typeof Battlefields==='undefined'||typeof Campaign==='undefined'||!Campaign.isJourneyDay?.())return w;
+    // After a restart the floor is reached over eight nights while the new muster grows.
+    const floor=1+Math.floor(Battlefields.total()*factor),ramp=Math.min(1,.25+.75*(w-1)/7);
+    return Math.max(w,Math.round(floor*ramp));
+  }
+  function threatWave(){const t=Number(S.battle?.threat);return Number.isFinite(t)&&t>=1?t:campaignThreat();}
   function kind(){return CampaignEnemies.leadBoss()||S.wave%10===0?'boss':S.wave%10===5?'judgment':'normal';}
   function curve(){return curves[S.difficulty]||curves.standard;}
   function rngn(){return rng();}
   // Three telegraphed beats. Spawn positions and lanes are committed before the player sees the warning.
   function planWave(){
-    const w=S.wave,mode=kind(),trials=mode==='judgment',diff=curve();
-    const total=(w===1?5:7+Math.floor(w*.47))+(trials?4:0)+diff.count;
+    const w=S.wave,mode=kind(),trials=mode==='judgment',diff=curve(),threat=threatWave();
+    const total=(threat===1?5:7+Math.floor(threat*.47))+(trials?4:0)+diff.count;
     const count=Math.min(25,Math.max(4,total));
     const lanes=[Math.floor(rngn()*3),Math.floor(rngn()*3),Math.floor(rngn()*3)];
     const first=Math.max(2,Math.floor(count*.33)),second=Math.max(2,Math.floor(count*.32));
     const groups=[first,second,count-first-second];
-    const beats=w===1?[0,5.2,12.2]:trials?[0,4.3,11]:[0,4.8,11.2];
+    const beats=threat===1?[0,5.2,12.2]:trials?[0,4.3,11]:[0,4.8,11.2];
     const events=[];
     for(let group=0;group<3;group++){
       const near=group===1&&w>=2;
@@ -5686,9 +5703,9 @@ const Battle = (() => {
     return !boss&&w%5===0&&index===0?{...base,name:base.name+' 선봉장',elite:true}:base;
   }
   function makeEnemy(spec,x,y,small=false){
-    const b=S.battle,w=Math.max(1,S.wave),stage=Math.min(w,100000);
+    const b=S.battle,w=threatWave(),stage=Math.min(w,100000);
     const hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-    const hp=hardened*(33+stage*3.65+Math.pow(stage,.92)*1.12)*(spec.boss?5.7:spec.elite?3.35:1)*(small?.42:1)*(S.wave===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality;
+    const hp=hardened*(33+stage*3.65+Math.pow(stage,.92)*1.12)*(spec.boss?5.7:spec.elite?3.35:1)*(small?.42:1)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality;
     const secondary=w>=16&&!small?FOES[(w+Math.floor(y/20)+3)%cohortSize(w)]:null;
     const rxs=[spec.rx];if(secondary&&!rxs.includes(secondary.rx))rxs.push(secondary.rx);
     const e={...spec,id:++b.seq,x,y,hp,maxHp:hp,tiny:small,rxs,secondaryKey:secondary?.key||'',shield:0,age:0,
@@ -5709,11 +5726,11 @@ const Battle = (() => {
     const event=S.battle.plan[index];
     if(!event)return null;
     const e=spawn(wavespec(S.wave,index),event.x,207+event.lane*47+rngn()*7);
-    if(e&&event.near)e.tempo=S.wave===1?0:.65;
+    if(e&&event.near)e.tempo=threatWave()===1?0:.65;
     return e;
   }
   function start(){
-    S.battle=fresh();const b=S.battle;b.fieldId=Battlefields.current().id;
+    S.battle=fresh();const b=S.battle;b.fieldId=Battlefields.current().id;b.threat=campaignThreat();
     b.plan=planWave();b.total=b.plan.length;b.verdict=kind()==='judgment'?'pending':'none';
     const lane=shadowLane();
     if(lane>=0)b.shadowRaid={lane,rx:wavespec(S.wave,0).rx,open:4.8,end:8.8,power:8+Math.min(9,Math.floor(S.wave/4)),done:''};
@@ -5754,7 +5771,7 @@ const Battle = (() => {
     b.riteAt=b.elapsed+(altar?3.2:6.5);b.riteGlow=b.elapsed+.9;b.prayers=(b.prayers||0)+1;
     if(altar){e.seals=Math.max(0,(e.seals??2)-(supported?2:1));e.stun=Math.max(e.stun||0,.65);}
     if(e.boss&&e.channel>0)breakRite(e);
-    damage(e,(11+Math.min(S.wave,200)*.8)*(supported?1.6:1),.85);
+    damage(e,(11+Math.min(threatWave(),200)*.8)*(supported?1.6:1),.85);
     if(e.campaignFinal)advanceMudang(e);
     fx(155,202,'ray','#e6d5aa',2.5,e.x,e.y-36);fx(e.x,e.y-34,'seal','#dce2ba',1.45);
     if(altar&&e.phase===2)notify(b,'계약에 금이 가다','남은 계약 '+e.seals+'겹 · '+(supported?'대응 약첩으로 기도 지속':'약방 수비대가 남은 저주를 버팁니다.'));
@@ -5831,7 +5848,7 @@ const Battle = (() => {
     const target=live.reduce((a,e)=>!a||e.x<a.x?e:a,null);
     if(!target)return;
     b.gunStock--;b.gunClock=1.1;
-    const raw=(17+Math.min(S.wave,150)*1.25)*(1+.20*(b.gunPower-1));
+    const raw=(17+Math.min(threatWave(),150)*1.25)*(1+.20*(b.gunPower-1));
     damage(target,raw,.35);area(target.x,target.y,69,raw*.6,target,.2);
     fx(182,237,'ray','#edc48a',2.6,target.x,target.y-21);fx(target.x,target.y-19,'explosion','#d5ac6c',1);
   }
@@ -5846,7 +5863,7 @@ const Battle = (() => {
     if(e.channel>0){
       e.channel=Math.max(0,e.channel-dt);
       if(!e.channel){
-        e.castAt=e.age+7.8;const power=10+Math.min(14,Math.ceil(S.wave/3));
+        e.castAt=e.age+7.8;const power=10+Math.min(14,Math.ceil(threatWave()/3));
         const before=S.wall;strikeWall(power);
         fx(e.x,e.y-38,'ray','#e1987b',4,146,219);
         notify(b,'성문 저주 발동',before===S.wall?'결계가 피해를 흡수했습니다.':'성문 내구 −'+Math.ceil(before-S.wall));
@@ -6017,7 +6034,7 @@ const Battle = (() => {
     e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.tempo=Math.max(0,e.tempo-dt);e.cool-=dt;e.skillClock-=dt;e.stun=Math.max(0,e.stun-dt);
     if(e.boss&&channelTurn(e,S.battle,dt))return;
     if(e.stun>0)return;
-    const threat=6+Math.min(500,S.wave*.62)+(e.boss?8:e.elite?3:0),hpRatio=e.hp/e.maxHp;
+    const threat=6+Math.min(500,threatWave()*.62)+(e.boss?8:e.elite?3:0),hpRatio=e.hp/e.maxHp;
     if(e.boss&&!e.campaignFinal&&e.phase===1&&(hpRatio<.55||e.age>11)){
       e.phase=2;
       const next=FOES[e.key==='plague'?9:e.key==='iceking'?4:e.key==='ooze'?5:e.key==='charge'?0:1];
@@ -6071,7 +6088,7 @@ const Battle = (() => {
     if(e.x<=142){
       if(e.boss){
         e.x=142;e.siegeClock=(e.siegeClock||0)-dt;
-        if(e.siegeClock<=0){e.siegeClock=1.4;strikeWall(15+Math.min(35,Math.round(S.wave*.2)));fx(142,e.y-26,'explosion','#cc925f',1.3);}
+        if(e.siegeClock<=0){e.siegeClock=1.4;strikeWall(15+Math.min(35,Math.round(threatWave()*.2)));fx(142,e.y-26,'explosion','#cc925f',1.3);}
       }else{
         e.gone=true;strikeWall((e.elite?17:e.tiny?3:7)+(has(e,'siege')?4:0));
         fx(142,e.y-26,'explosion','#cc925f',1);
@@ -6128,7 +6145,7 @@ const Battle = (() => {
   }
   function barrage(strength=1){
     const b=S.battle;if(!b||S.phase!=='combat')return;
-    const raw=(22+S.wave*2)*Math.max(1,Number(strength)||1);
+    const raw=(22+threatWave()*2)*Math.max(1,Number(strength)||1);
     for(const e of b.enemies){damage(e,raw,.6);fx(e.x,e.y-20,'explosion','#f7cf7c',1.1);}
     reap(b);
   }
@@ -6350,7 +6367,7 @@ const Battle = (() => {
     }
     return best;
   }
-  return {fresh,start,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,cell,foes:FOES,bosses:BOSSES};
+  return {fresh,start,threat:threatWave,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,cell,foes:FOES,bosses:BOSSES};
 })();
 </script>
 <script>'use strict';
@@ -7131,7 +7148,7 @@ const Chronicle = (() => {
   }
   return {init,reset,stage,begin,board,hud,auto,total,comparison,outbreak,dayName,labels,hours};
 })();
-function enterWeather(){if(S.phase==='prep'&&S.day.stage==='intel'&&S.day.formula)Daybook.begin('weather');}
+function enterWeather(){if(S.phase==='prep'&&S.day.stage==='intel'&&S.day.formula){dismissToast();Daybook.begin('weather');}}
 function enterCamp(){
   if(S.phase!=='prep'||S.day.stage!=='harvest')return false;
   S.day.stage='camp';Economy.enterCamp();Economy.autoSupplies();Daybook.begin('camp');fieldMessage('수확 종료 · 약방으로 귀환');return true;
@@ -8657,6 +8674,8 @@ function randomizeSeed(){const input=$('seedEntry');if(input)input.value=String(
 function seedCode(str){const x=String(str==null||str===''?1821:str);if(/^\d{1,10}$/.test(x))return Number(x)>>>0;let n=2166136261;for(const c of x)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0}
 function paused(){return userPaused||document.hidden||MobilePlay.utilityPaused()||($('chronicleWrap')?.hidden===false)}
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
+// A notice about the previous step must not linger over the next stage's controls.
+function dismissToast(){clearTimeout(toastTimer);$('toast').classList.remove('show')}
 function sfx(key){if(!S?.meta?.sound||document.hidden)return;const f={match:480,brew:310,move:280,fusion:650,relic:590,shot:105,fire:105,gun:105,cannon:75,clear:740,coin:620,hit:130,wave:250,alarm:152};try{soundCtx=soundCtx||new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state!=='running')return;const at=soundCtx.currentTime,osc=soundCtx.createOscillator(),amp=soundCtx.createGain();osc.type=key==='cannon'||key==='shot'?'triangle':'sine';osc.frequency.setValueAtTime(f[key]||230,at);osc.frequency.exponentialRampToValueAtTime(Math.max(60,(f[key]||230)*.65),at+.085);amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(key==='shot'?.022:.05,at+.012);amp.gain.exponentialRampToValueAtTime(.0001,at+.14);osc.connect(amp);amp.connect(soundCtx.destination);osc.start(at);osc.stop(at+.15);osc.onended=()=>{osc.disconnect();amp.disconnect()}}catch{}}
 function enableAudio(){if(!S?.meta?.sound)return;try{soundCtx=soundCtx||new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{})}catch{}}
 function base(seed,meta={}){
@@ -8749,7 +8768,10 @@ function nextWave(){S.wave=S.cleared+1;S.phase='prep';S.prepLeft=8;S.prepExtensi
 function finishRelic(){if(S.phase!=='relic')return;if(S.cleared===30&&!S.endless){S.phase='victory';openPanel('result')}else nextWave();saveGame()}
 function enterEndless(){if(S.phase!=='victory')return;S.endless=true;nextWave();saveGame()}
 function restoreSpecial(){if(S.meta.campaign?.epiloguePending&&S.phase==='prep'){showCampaignEnding();return}if(S.phase==='relic')openPanel('relics');if(['victory','loss'].includes(S.phase))openPanel('result');else if(S.phase==='prep'&&!S.meta.readChronicle)openChronicle(false)}
-function restart(){Journey.endRun('restart');RunBook.remember();const m=S.meta,seed=seedCode(pendingSeed===''?S.seed:pendingSeed);initState(null,seed,m);closePanel(true);refresh();saveGame();if(!S.meta.readChronicle)openChronicle(false);toast('영구 성장을 이어 첫날 새벽으로 돌아왔습니다.')}
+// A new muster in a recovered campaign receives war funds from the regions already restored.
+// The stipend is granted once per restart and never depends on the lost run's purse.
+function restartStipend(meta){const regions=meta?.campaign?.record?.length||0;return S.difficulty==='story'?0:Math.min(180,regions*18);}
+function restart(){Journey.endRun('restart');RunBook.remember();const m=S.meta,seed=seedCode(pendingSeed===''?S.seed:pendingSeed);initState(null,seed,m);const fund=restartStipend(m);S.gold+=fund;closePanel(true);refresh();saveGame();if(!S.meta.readChronicle)openChronicle(false);toast('영구 성장을 이어 첫날 새벽으로 돌아왔습니다.'+(fund?' · 수복 고을 군자금 '+fund+'냥':''))}
 function planRestart(){pendingSeed=$('seedEntry')?.value.trim()||String(S.seed);const el=$('resetConfirm');if(el)el.hidden=false}
 function toggleSpeed(){S.speed=S.speed===2?1:2;refresh();saveGame()}
 function togglePause(){userPaused=!userPaused;S.userPaused=userPaused;lastTick=0;MobilePlay.hideTimers();refresh();saveGame()}

@@ -26,6 +26,8 @@ function randomizeSeed(){const input=$('seedEntry');if(input)input.value=String(
 function seedCode(str){const x=String(str==null||str===''?1821:str);if(/^\d{1,10}$/.test(x))return Number(x)>>>0;let n=2166136261;for(const c of x)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0}
 function paused(){return userPaused||document.hidden||MobilePlay.utilityPaused()||($('chronicleWrap')?.hidden===false)}
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
+// A notice about the previous step must not linger over the next stage's controls.
+function dismissToast(){clearTimeout(toastTimer);$('toast').classList.remove('show')}
 function sfx(key){if(!S?.meta?.sound||document.hidden)return;const f={match:480,brew:310,move:280,fusion:650,relic:590,shot:105,fire:105,gun:105,cannon:75,clear:740,coin:620,hit:130,wave:250,alarm:152};try{soundCtx=soundCtx||new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state!=='running')return;const at=soundCtx.currentTime,osc=soundCtx.createOscillator(),amp=soundCtx.createGain();osc.type=key==='cannon'||key==='shot'?'triangle':'sine';osc.frequency.setValueAtTime(f[key]||230,at);osc.frequency.exponentialRampToValueAtTime(Math.max(60,(f[key]||230)*.65),at+.085);amp.gain.setValueAtTime(.0001,at);amp.gain.exponentialRampToValueAtTime(key==='shot'?.022:.05,at+.012);amp.gain.exponentialRampToValueAtTime(.0001,at+.14);osc.connect(amp);amp.connect(soundCtx.destination);osc.start(at);osc.stop(at+.15);osc.onended=()=>{osc.disconnect();amp.disconnect()}}catch{}}
 function enableAudio(){if(!S?.meta?.sound)return;try{soundCtx=soundCtx||new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{})}catch{}}
 function base(seed,meta={}){
@@ -118,7 +120,10 @@ function nextWave(){S.wave=S.cleared+1;S.phase='prep';S.prepLeft=8;S.prepExtensi
 function finishRelic(){if(S.phase!=='relic')return;if(S.cleared===30&&!S.endless){S.phase='victory';openPanel('result')}else nextWave();saveGame()}
 function enterEndless(){if(S.phase!=='victory')return;S.endless=true;nextWave();saveGame()}
 function restoreSpecial(){if(S.meta.campaign?.epiloguePending&&S.phase==='prep'){showCampaignEnding();return}if(S.phase==='relic')openPanel('relics');if(['victory','loss'].includes(S.phase))openPanel('result');else if(S.phase==='prep'&&!S.meta.readChronicle)openChronicle(false)}
-function restart(){Journey.endRun('restart');RunBook.remember();const m=S.meta,seed=seedCode(pendingSeed===''?S.seed:pendingSeed);initState(null,seed,m);closePanel(true);refresh();saveGame();if(!S.meta.readChronicle)openChronicle(false);toast('영구 성장을 이어 첫날 새벽으로 돌아왔습니다.')}
+// A new muster in a recovered campaign receives war funds from the regions already restored.
+// The stipend is granted once per restart and never depends on the lost run's purse.
+function restartStipend(meta){const regions=meta?.campaign?.record?.length||0;return S.difficulty==='story'?0:Math.min(180,regions*18);}
+function restart(){Journey.endRun('restart');RunBook.remember();const m=S.meta,seed=seedCode(pendingSeed===''?S.seed:pendingSeed);initState(null,seed,m);const fund=restartStipend(m);S.gold+=fund;closePanel(true);refresh();saveGame();if(!S.meta.readChronicle)openChronicle(false);toast('영구 성장을 이어 첫날 새벽으로 돌아왔습니다.'+(fund?' · 수복 고을 군자금 '+fund+'냥':''))}
 function planRestart(){pendingSeed=$('seedEntry')?.value.trim()||String(S.seed);const el=$('resetConfirm');if(el)el.hidden=false}
 function toggleSpeed(){S.speed=S.speed===2?1:2;refresh();saveGame()}
 function togglePause(){userPaused=!userPaused;S.userPaused=userPaused;lastTick=0;MobilePlay.hideTimers();refresh();saveGame()}
