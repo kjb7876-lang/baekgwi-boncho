@@ -141,6 +141,15 @@ const StudyCore=(()=>{
         if(wrong.length>=2)out.push(choiceCard({id:cardId,type:'herb',herb:name,title:'본초 이름 읽기',prompt:'약재 표기 ‘'+h.hanja+'’를 우리말 이름과 짝지어 보세요.',refs:[]},
           [{label:name,note:name+'('+h.hanja+')의 약용 부위는 ‘'+h.part+'’입니다.',right:true},...wrong.map(([k,v])=>({label:k,note:k+'의 한자 표기는 ‘'+v.hanja+'’입니다. ‘'+h.hanja+'’는 '+name+'입니다.'}))]));
       }
+      // Efficacy class questions quote the user-provided study text only.
+      const eff=typeof HerbEfficacy!=='undefined'?HerbEfficacy.find(name,h.hanja):null;
+      if(eff&&eff.family!=='보충 본초'){
+        const classId='herb:분류:'+name,fams=[...new Set(HerbEfficacy.entries.map(e=>e.family))].filter(f=>f!==eff.family&&f!=='보충 본초');
+        const wrong=shuffled(fams,classId+' opts').slice(0,3),src=' (제공 학습자료 '+eff.no+'번, 전통 용어 정리)';
+        out.push(choiceCard({id:classId,type:'herb',herb:name,title:name+'의 효능 분류',prompt:'본초 효능 학습자료에서 '+name+'('+eff.effects+')는 어느 약물군에 실렸나요?',refs:[]},
+          [{label:eff.family,note:name+'은(는) ‘'+eff.group+'’에 실렸습니다. 대표 전통 주치: '+eff.indications+src,right:true},
+           ...wrong.map(f=>({label:f,note:name+'은(는) ‘'+eff.group+'’에 실렸습니다'+src+'.'}))]));
+      }
     }
     return out;
   }
