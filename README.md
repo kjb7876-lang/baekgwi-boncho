@@ -6,6 +6,9 @@
 
 11개 지역에 네 전장씩 총 **44개 전장**이 연결된다. 각 전장은 독립 원화, 지형 효과, 증원 유형과 진입 계획을 갖는다. 지도에서 미개척 전장도 미리 볼 수 있지만, 실제 방어전은 순서대로 열린다. 백두산은 세 전장을 지나 결전을 준비하고 마지막 봉인단에서 백귀무당을 쓰러뜨려야 완주한다.
 
+## 배포
+`main`에 푸시하면 `.github/workflows/pages.yml`이 `dist/`를 GitHub Pages에 게시한다. 저장소 Settings → Pages의 Source를 **GitHub Actions**로 한 번 설정해야 한다. 게시 주소는 `https://kjb7876-lang.github.io/baekgwi-boncho/`이며 누구나 열 수 있다.
+
 ## 개발 환경
 Python 3.9 이상과 Node.js 20 이상에서 추가 패키지 설치 없이 개발할 수 있다.
 
