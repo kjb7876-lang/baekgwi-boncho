@@ -206,15 +206,33 @@ const CampaignAtlas = (() => {
     examineResult=result?choice+' 정화 · 약장에 1개를 넣었습니다.':choice!==sample.id?'견본과 맞지 않습니다. 단서를 다시 살펴보세요.':'약장 여유분과 현재 일과를 확인하세요.';
     rerender('.at-options button:not(:disabled)');
   }
+  // The map button and terrain strip say when the map holds something to do; the dawn departure window closes once scouts leave.
+  function cue() {
+    if(!Campaign.isJourneyDay()||S.phase!=='prep')return null;
+    const v=Campaign.view(),open=new Set(v.requirements.filter(g=>g.have<g.need).map(g=>g.key));
+    if(v.canAdvance)return {kind:'go',text:v.nodeId==='baekdu'?'결전 선포 가능 ›':'정찰 전 출정 가능 ›',tip:v.when};
+    if(v.finished||v.armed)return null;
+    if(!open.size)return {kind:'wait',text:'내일 새벽 출정 ›',tip:v.when};
+    if(v.canPurify&&open.has('purified'))return {kind:'task',text:'표본 감별 ›',tip:'격리 표본을 지도에서 감별·정화할 수 있습니다.'};
+    if(v.canSupply&&open.has('supply'))return {kind:'task',text:'구휼 납품 ›',tip:'구휼 물자를 지도에서 인계할 수 있습니다.'};
+    return null;
+  }
   function hud() {
     const n=node(Campaign.nodeId());if(!n)return;
     const f=Battlefields.current(),active=Battlefields.active();
     setText('atCurrentPlace',n.name);setText('fieldTitle',f.name);setText('chapter','전장 '+(f.index+1)+' / 4');
     setText('terrainBriefLabel',active?['윗길','가운뎃길','아랫길'][f.lane]+' · '+Battlefields.terrain[f.terrain].name:'이전 기록의 하루 · 다음 날 지형 적용');
     const brief=$('terrainBrief');if(brief)brief.title=active?Battlefields.summary():'진행하던 의뢰와 전투를 보존합니다.';
+    const c=cue(),door=$('atlasDoor'),tag=c?c.kind+'|'+c.text:'';
+    if(door&&door.dataset.cueTag!==tag){
+      door.dataset.cueTag=tag;door.dataset.cue=c?c.kind:'';if(brief)brief.dataset.cue=c?c.kind:'';
+      setText('terrainBriefCue',c?c.text:'전장 효과 ›');
+      door.dataset.node='';
+    }
+    const place=n.name+(c?' · '+c.text.replace(' ›',''):'')+' · 순행 지도 열기';
     const e=$('atlasDoor');if(e&&e.dataset.node!==f.id){
       $('battle').setAttribute('aria-label',n.name+' '+f.name+' 전장. 야영 중 두 칸을 눌러 배치하고 전투 중 아군을 누르면 능력치를 봅니다.');
-      e.dataset.node=f.id;e.title=n.name+' · 순행 지도 열기';e.setAttribute('aria-label',e.title);
+      e.dataset.node=f.id;e.title=place;e.setAttribute('aria-label',e.title);
     }
   }
   return {panel,reset,tab,showPlate,inspect,field,stage,home,work,route,cycle,identify,hud};

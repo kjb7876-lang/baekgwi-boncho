@@ -24,6 +24,20 @@ const MobilePlay=(()=>{
     if(!compact()||typeof window.scrollTo!=='function')return;
     window.scrollTo({top:0,left:0,behavior:'instant'});
   }
+  // Seven rows must stay above the thumb bar on short phones; a timed harvest cannot rely on scrolling.
+  let boardFit='';
+  function fitBoard(){
+    const board=$('board'),wrap=board?.parentElement;if(!wrap?.style)return;
+    let next='';
+    if(compact()&&S.day?.stage==='harvest'&&S.phase==='prep'&&window.innerHeight>window.innerWidth){
+      const nav=document.querySelector('.opsNav'),top=board.getBoundingClientRect().top+(window.scrollY||0);
+      const room=Math.floor(window.innerHeight-top-(nav?nav.getBoundingClientRect().height:0)-4);
+      if(room>0&&room<wrap.clientWidth)next=Math.max(216,room)+'px';
+    }
+    if(next===boardFit)return;
+    boardFit=next;
+    if(next)wrap.style.setProperty('--board-fit',next);else wrap.style.removeProperty('--board-fit');
+  }
   function hud(){
     const key=S.wave+'|'+S.phase+'|'+S.day.stage;
     if(key!==lastStage){
@@ -31,6 +45,7 @@ const MobilePlay=(()=>{
       lastStage=key;paintInvalid=true;
     }
     const [label,glyph,locked]=primary();
+    fitBoard();
     setText('thumbLabel',label);setHTML('thumbIcon',icon(glyph));$('thumbAction').disabled=locked;
     if(activePanel&&utility.has(activePanel))setText('sheetClimate','시간 멈춤');
   }

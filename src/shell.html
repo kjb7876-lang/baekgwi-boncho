@@ -114,7 +114,7 @@
     <div id="pauseVeil" hidden>일시정지 <button onclick="togglePause()">재개 ▶</button></div>
    </div>
    <div class="battleSignal" id="battleSignal" aria-label="전황"><span class="signalMark" aria-hidden="true">◆</span><span class="signalTitle" id="signalTitle"></span><span class="signalDetail" id="signalDetail"></span><b class="signalClock" id="signalClock"></b></div>
-   <button id="terrainBrief" type="button" onclick="openPanel('atlas');CampaignAtlas.home()"><span>地形</span><b id="terrainBriefLabel">가운뎃길 · 낮은 담장</b><small>전장 효과 ›</small></button>
+   <button id="terrainBrief" type="button" onclick="openPanel('atlas');CampaignAtlas.home()"><span>地形</span><b id="terrainBriefLabel">가운뎃길 · 낮은 담장</b><small id="terrainBriefCue">전장 효과 ›</small></button>
    <div class="fieldFoot"><div class="wallBox"><span class="wallIcon" data-icon="gate"></span><div class="wallTrack"><div><b>약방 내구도</b><span id="wallNum">100 / 100</span></div><div class="meter"><i id="wallBar"></i></div></div></div><button id="waveBtn" class="brassBtn" onclick="waveAction()">방어 시작 ▸</button></div>
   </section>
   <div id="tacticDock"></div>
@@ -139,7 +139,7 @@
  </section>
 </main>
 <nav class="opsNav" aria-label="약방 운영"><div class="navTitle"><span>藥</span> 약방 운영</div><div id="navButtons"></div><button class="mobileMenuBtn" type="button" onclick="openPanel('operations')"><span data-icon="formation"></span><span>운영</span></button><button id="thumbAction" type="button" onclick="MobilePlay.press()"><span id="thumbIcon" data-thumb-icon></span><span id="thumbLabel" data-thumb-main>처방 봉인</span></button></nav>
-<footer class="footLine"><span><i></i><span id="modeFoot">수동 운용</span><em></em><span id="stageFoot">시골 약방</span></span><span id="footerRecord">최고 기록 0 웨이브</span></footer>
+<footer class="footLine"><span><i></i><span id="modeFoot">수동 운용</span><em></em><span id="stageFoot">시골 약방</span></span><span id="footerRecord">최고 기록 없음</span></footer>
 </div>
 <div id="chronicleWrap" hidden><section id="chronicleBook" role="dialog" aria-modal="true" aria-label="솔재현 읍지 서문"></section></div>
 <div id="sheetWrap" hidden><section id="sheet" role="dialog" aria-modal="false" aria-labelledby="sheetTitle"><div class="sheetHead"><div><button id="sheetBack" type="button" hidden onclick="MobilePlay.returnPanel()" aria-label="운영 메뉴로 돌아가기">‹</button><span id="sheetIcon"></span><h2 id="sheetTitle" tabindex="-1"></h2></div><small id="sheetClimate"></small><button id="sheetClose" class="iconBtn" onclick="closePanel()" aria-label="닫기"><span data-icon="close"></span></button></div><div id="sheetContent"></div></section></div>
