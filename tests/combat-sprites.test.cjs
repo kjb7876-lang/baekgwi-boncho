@@ -104,3 +104,22 @@ test('실제 전투 Canvas에서 아군·목사·질병귀를 그리고 그림 �
   game.run('window.Image=undefined;painted.length=0;S.battle.enemies.push({...original});render()');
   assert.equal(game.run('painted.length'),0);
 });
+
+test('휴대폰 전장에서는 원화를 키우고, 세로로 눌린 띠에서도 원화 비율을 지킨다',()=>{
+  const game=openGame(),seed=game.run('S.rngState');
+  game.run(`window.Image=class {constructor(){this.complete=true;this.naturalWidth=192;}};window.ACTOR_FOOT_X={};
+    window.calls=[];
+    window.fakeBrush=(a,d)=>({getTransform:()=>({a,b:0,c:0,d}),save(){calls.push('save')},restore(){calls.push('restore')},
+      scale(x,y){calls.push(['scale',x,+y.toFixed(3)])},rotate(){},drawImage(i,...r){calls.push(['blit',...r.map(v=>+v.toFixed(2))])}});`);
+  game.run("CombatSprites.frame(1200);CombatSprites.draw(fakeBrush(1,1),'gunner',64)");
+  assert.deepEqual(game.read('calls'),[['blit',-32,-60,64,64]]);
+  assert.equal(game.run('CombatSprites.top'),60);
+  game.run("calls.length=0;CombatSprites.frame(374);CombatSprites.draw(fakeBrush(.83,.523),'gunner',64)");
+  const calls=game.read('calls');
+  assert.equal(calls[0],'save');
+  assert.equal(calls[1][0],'scale');
+  assert.ok(Math.abs(calls[1][2]-.83/.523)<.01,'vertical squeeze is undone');
+  assert.deepEqual(calls[2],['blit',-37.76,-70.8,75.52,75.52]);
+  assert.ok(Math.abs(game.run('CombatSprites.top')-70.8*.83/.523)<.1);
+  assert.equal(game.run('S.rngState'),seed);
+});

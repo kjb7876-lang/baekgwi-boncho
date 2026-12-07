@@ -49,6 +49,16 @@ const CombatSprites=(()=>{
     image.src=source;
     return image;
   }
+  // Phones show the 900-unit field at ~0.42x, so figures get a modest boost there.
+  // Some stages squeeze the strip vertically; sprites keep their own proportions instead of stretching.
+  let boost=1,top=0;
+  function frame(cssWidth){boost=cssWidth>0&&cssWidth<560?1.18:1;}
+  function aspect(g){
+    const m=typeof g.getTransform==='function'?g.getTransform():null;
+    if(!m)return 1;
+    const sx=Math.hypot(m.a,m.b),sy=Math.hypot(m.c,m.d);
+    return sx>0&&sy>0?Math.min(1.8,Math.max(.6,sx/sy)):1;
+  }
   function draw(g,key,size,tilt=0){
     const source=window.ACTOR_SPRITES?.[key];
     if(!source||failed.has(key)||typeof Image==='undefined')return false;
@@ -58,11 +68,13 @@ const CombatSprites=(()=>{
       pictures.set(key,image);
     }else image=request(key,source);
     if(!image.complete||!image.naturalWidth)return false;
-    if(tilt){g.save();g.rotate(tilt);}
+    const ratio=aspect(g),side=size*boost,reshape=tilt||ratio!==1;
+    if(reshape){g.save();if(ratio!==1)g.scale(1,ratio);if(tilt)g.rotate(tilt);}
     const footX=window.ACTOR_FOOT_X?.[key]??.5;
-    g.drawImage(image,-size*footX,-size*(960/1024),size,size);
-    if(tilt)g.restore();
+    g.drawImage(image,-side*footX,-side*(960/1024),side,side);
+    if(reshape)g.restore();
+    top=side*(960/1024)*ratio;
     return true;
   }
-  return {enemyKey,draw};
+  return {enemyKey,draw,frame,get top(){return top;}};
 })();
