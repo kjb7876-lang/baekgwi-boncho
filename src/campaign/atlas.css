@@ -139,3 +139,13 @@
 .at-fieldbrief dt{font-weight:750;color:#536148}.at-fieldbrief dd{margin:0;color:#334a39}
 #terrainBrief{display:flex;align-items:center;gap:7px;width:100%;min-height:34px;padding:4px 11px;text-align:left;border:0;border-top:1px solid #69735d40;border-radius:0;background:#243c31;color:#e4d9b9;font:500 11px var(--sans)}
 #terrainBrief>span{color:#c6b180;border:1px solid #817d5d;padding:1px 3px;font-family:var(--serif);font-size:10px}#terrainBrief>b{font-weight:600}#terrainBrief>small{margin-left:auto;color:#bccab2;white-space:nowrap}
+
+/* A pending map action is signalled where the player already looks: the map button and the terrain strip. */
+#atlasDoor[data-cue=go]::after,#atlasDoor[data-cue=task]::after,#atlasDoor[data-cue=wait]::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#e0694b;border:2px solid #14221d;box-shadow:0 0 0 1px #f0c9a0}
+#atlasDoor[data-cue=wait]::after{background:#c9a763}
+#atlasDoor[data-cue=go]{border-color:#e9c98a;box-shadow:inset 0 0 0 2px #273c34,0 0 0 2px #e9c98a55}
+#atlasDoor[data-cue=go]::after{animation:atCue 1.6s ease-in-out infinite}
+#terrainBrief[data-cue=go]>small,#terrainBrief[data-cue=task]>small,#terrainBrief[data-cue=wait]>small{color:#1d2a22;background:#e6c98c;border-radius:3px;padding:3px 7px;font-weight:700}
+#terrainBrief[data-cue=wait]>small{background:#b9c2a4}
+@keyframes atCue{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
+@media(prefers-reduced-motion:reduce){#atlasDoor[data-cue=go]::after{animation:none}}

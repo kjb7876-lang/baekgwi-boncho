@@ -454,7 +454,7 @@ const Economy = (() => {
     return true;
   }
   function drawTicket(s){
-    if(!(s.tickets>0)){tell('웨이브를 방어하면 풍년패를 한 장 받습니다.');return}
+    if(!(s.tickets>0)){tell('밤을 지켜 내면 풍년패를 한 장 받습니다.');return}
     --s.tickets;
     const g=garden(s),r=rnd(),id=board[randIndex(board.length)];
     let text='';
@@ -549,7 +549,7 @@ const Economy = (() => {
   }
   function ticketPanel(s){
     const g=garden(s);
-    return box('풍년패',note('웨이브 방어 보상으로 받는 무료 패입니다. 약재는 매매에서, 영웅은 모집의 지정 영입에서 직접 고를 수 있습니다.')+
+    return box('풍년패',note('밤 방어 보상으로 받는 무료 패입니다. 약재는 매매에서, 영웅은 모집의 지정 영입에서 직접 고를 수 있습니다.')+
       `<div class="eco-list">${[['일반','60%','약재 4개와 종자 1개'],['희귀','27%','개량 종자 2개와 총포 부품 1개'],['영웅','10%','영웅 영입 또는 출정 유물'],['전설','3%','전설 유물 별군의 교지']].map(x=>`<div class="eco-row"><span>${x[0]} · ${x[2]}</span><b>${x[1]}</b></div>`).join('')}</div><div class="eco-actions">${btn('풍년패 1장 사용','draw',!(s.tickets>0),'major')}</div>`+
       (s.econ.lastCard?note('최근 보상 · '+s.econ.lastCard):''),labelTag((s.tickets||0)+'장 보유'))+
       note(`보관 중인 개량 종자 ${g.seeds}개 · 총포 부품 ${g.parts}개`);
@@ -615,7 +615,7 @@ const Economy = (() => {
           `<div class="eco-list">${facilities.map(f=>facilityBox(s,f.id)).join('')}</div>`,labelTag('영구 성장')));
   }
   function autoPanel(s){
-    const options=[['manual','수동','퍼즐, 처방 선택과 복용 대상 직접 지정'],['semi','반자동','퍼즐 직접 조작 · 대응 처방 자동 전탕 및 복용'],['auto','완전 자동','퍼즐, 처방, 복용, 웨이브 진행 자동']];
+    const options=[['manual','수동','퍼즐, 처방 선택과 복용 대상 직접 지정'],['semi','반자동','퍼즐 직접 조작 · 대응 처방 자동 전탕 및 복용'],['auto','완전 자동','퍼즐, 처방, 복용, 밤 방어 진행 자동']];
     return box('약방 운용',options.map(([id,name,desc])=>`<div class="eco-item"><div><b>${name}</b><small>${desc}</small></div>${btn(s.mode===id?'운용 중':modeAllowed(id)?'선택':(id==='semi'?'시설 합계 2':'시설 합계 5')+' 필요','mode:'+id,!modeAllowed(id)||s.mode===id,s.mode===id?'major':'')}</div>`).join(''))+
       box('시험본 디버그',note('시험을 위해 세 가지 운용 방식을 즉시 해금합니다.')+
         btn(s.meta.automationDebug?'전체 모드 해금됨':'테스트용 전체 모드 해금','autoDebug',!!s.meta.automationDebug));
