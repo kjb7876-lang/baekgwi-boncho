@@ -71,9 +71,9 @@ test('작은 화면의 새벽 내구도 표시는 지형 줄과 같은 행에 �
   assert.match(css,/\.fieldFrame>#terrainBrief\{grid-column:2/);
 });
 
-test('새 본초 카드 일곱 종은 약전 개별 원문에 연결되고 재고·부위 문제와 이어진다',()=>{
+test('새 본초 카드 22종은 약전 개별 원문에 연결되고 재고·부위 문제와 이어진다',()=>{
   const game=openGame();
-  const added=['천궁','인삼','육계','시호','황금','길경','아출'];
+  const added=['천궁','인삼','육계','시호','황금','길경','아출','대추','방풍','창출','맥문동','마황','방기','지황','숙지황','강활','독활','오미자','목단피','산약','승마','백지'];
   const cards=game.read(`${JSON.stringify(added)}.map(n=>({n,h:StudyHerbs[n],known:IngredientStock.known(n)}))`);
   for(const {n,h,known} of cards){
     assert.ok(h,n);assert.ok(known,n+' 재고 연결');
