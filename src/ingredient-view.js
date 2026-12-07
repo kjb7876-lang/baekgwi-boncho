@@ -11,6 +11,7 @@ const IngredientView=(()=>{
     jar:'<path fill="#92b7a4" d="M36 13h18v8q13 7 14 18 1 15-21 17-25-1-25-16 1-11 14-19Z"/><path fill="#b98658" d="M31 7h28v9H31Z"/><path fill="#ece0ab" stroke="none" d="M29 33h31v11H29z"/>'
   };
   function icon(id) {
+    if(id==='생강')return '<span class="herb-illustration ginger-art" aria-hidden="true"></span>';
     return '<svg class="herb-illustration" viewBox="13 1 63 63" aria-hidden="true" focusable="false"><g stroke="#493d2e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">'+shapes[IngredientStock.iconType(id)]+'</g></svg>';
   }
   function preferred(s,selected) {

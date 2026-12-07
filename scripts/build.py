@@ -8,7 +8,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src"
 OUTPUT = ROOT / "dist" / "index.html"
-DIRECTIVE = re.compile(r"@@(text|base64|json)\((src/[a-z0-9./-]+)\)@@")
+DIRECTIVE = re.compile(r"@@(text|base64|json|actors)\((src/[a-z0-9./-]+)\)@@")
 
 
 def render(path, parents=()):
@@ -25,6 +25,16 @@ def render(path, parents=()):
         if kind == "base64":
             return base64.b64encode(child.read_bytes()).decode("ascii")
         data = json.loads(child.read_text(encoding="utf-8"))
+        if kind == "actors":
+            actors = {}
+            for entry in data:
+                if entry["group"] == "herb":
+                    continue
+                sprite = (ROOT / entry["path"]).resolve()
+                if SOURCE not in sprite.parents or sprite.suffix != ".webp":
+                    raise ValueError(f"Invalid actor asset {sprite}")
+                actors[entry["id"]] = "data:image/webp;base64," + base64.b64encode(sprite.read_bytes()).decode("ascii")
+            data = actors
         # JSON is embedded inside a script element; a record may contain HTML text.
         return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 

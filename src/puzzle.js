@@ -203,7 +203,7 @@ globalThis.Puzzle = (() => {
   }
   function icon(id) {
     const k=KEYS.indexOf(id);
-    if(k<0&&IngredientStock.known(id))return IngredientView.icon(id);
+    if(id==='생강'||(k<0&&IngredientStock.known(id)))return IngredientView.icon(id);
     injectSymbols();
     return '<svg class="herb-illustration" viewBox="13 1 63 63" aria-hidden="true" focusable="false"><use href="#hb-herb-'+(k<0?art.length:k)+'"/></svg>';
   }

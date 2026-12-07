@@ -51,3 +51,6 @@ window.FIELD_LANDSCAPES={
   "baekdu-2":"data:image/webp;base64,@@base64(src/assets/fields/baekdu-2.webp)@@",
   "baekdu-3":"data:image/webp;base64,@@base64(src/assets/fields/baekdu-3.webp)@@"
 };
+
+window.ACTOR_SPRITES=@@actors(src/data/sprite-art.json)@@;
+window.ACTOR_FOOT_X=@@json(src/data/actor-foot-x.json)@@;
