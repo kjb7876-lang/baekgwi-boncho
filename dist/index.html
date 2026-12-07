@@ -7699,6 +7699,91 @@ const StudyHerbs=(()=>{
     '네 기원 종의 뿌리줄기를 함께 수재합니다. 바깥면은 어두운 갈색~회흑색이고 잔뿌리가 많습니다.',89);
   addMonograph('백지','白芷','뿌리','구릿대(Angelica dahurica) 또는 항백지(A. dahurica var. formosana).',
     '식물 이름은 구릿대, 생약 이름은 백지입니다. 당귀와 같은 Angelica 속입니다.',59);
+  // 무료 공개 원문으로 기원·약용 부위만 대조한 카드. 전통 효능 용어는 검수 전 문구를 그대로 둔다.
+  const guideline={title:'식약처 · 식·약 공용 한약재 관능검사지침(Ⅰ), 2009 (현행 약전과 다를 수 있음)',
+    url:'https://m.korea.kr/expertWeb/resources/files/data/document_file/2009/%EC%8B%9D%EC%95%BD%EA%B3%B5%EC%9A%A9%ED%95%9C%EC%95%BD%EC%9E%AC%EA%B4%80%EB%8A%A5%EA%B2%80%EC%82%AC%EC%A7%80%EC%B9%A8%EB%82%B4%EC%A7%80%5B1%5D.pdf'};
+  const hkcmms=path=>({title:'홍콩 위생서 · 홍콩중약재표준(HKCMMS) 원문 (한국 약전 기원과 다를 수 있음)',url:'https://'+path});
+  const checkedBy={
+    guide:'기원·약용 부위: 2009 식·약 공용 한약재 관능검사지침 대조',
+    kp:'기원·약용 부위: 대한민국약전 개별 생약 원문 대조',
+    khp:'기원·약용 부위: 대한민국약전외한약(생약)규격집 개별 원문 대조',
+    hk:'기원·약용 부위: 홍콩중약재표준 원문 대조(한국 공정서 기원과 다를 수 있음)'};
+  function addSourced(kind,name,hanja,latin,part,origin,ref){
+    data[name]={hanja,part,origin,tip:'생약 라틴명은 '+latin+'입니다. 약용 부위가 '+part+'인 약재로 기억해 두세요.',
+      traditional:unchecked,checked:checkedBy[kind],refs:[ref]};
+  }
+  const kpRef=(name,no)=>({title:'식약처 · 대한민국약전 생약 규격 원문 · '+name,url:monograph(no)});
+  const khpRef=(name,file)=>({title:'식약처 · 대한민국약전외한약(생약)규격집 원문 · '+name,url:'https://www.mfds.go.kr/files/upload/herbmed/photo_data/'+file+'.pdf'});
+  [
+    ['감국','甘菊','Chrysanthemi Flos','꽃','감국(Chrysanthemum indicum) 또는 국화(C. morifolium), 국화과.'],
+    ['검인','芡仁','Euryales Semen','잘 익은 씨','가시연꽃(Euryale ferox), 수련과.'],
+    ['계지','桂枝','Cinnamomi Ramulus','어린 가지','육계나무(Cinnamomum cassia) 등, 녹나무과.'],
+    ['고량강','高良薑','Alpiniae Officinari Rhizoma','뿌리줄기','고량강(Alpinia officinarum), 생강과.'],
+    ['고본','藁本','Angelicae Tenuissimae Radix','뿌리줄기 및 뿌리','고본(Angelica tenuissima) 등, 산형과.'],
+    ['구기자','枸杞子','Lycii Fructus','열매','구기자나무(Lycium chinense) 또는 영하구기(L. barbarum), 가지과.'],
+    ['금앵자','金櫻子','Rosae Laevigatae Fructus','잘 익은 열매','금앵자(Rosa laevigata), 장미과.'],
+    ['금은화','金銀花','Lonicerae Flos','꽃봉오리 또는 막 피기 시작한 꽃','인동덩굴(Lonicera japonica), 인동과.'],
+    ['내복자','萊菔子','Raphani Semen','잘 익은 씨','무(Raphanus sativus), 십자화과.'],
+    ['노근','蘆根','Phragmitis Rhizoma','뿌리줄기','갈대(Phragmites communis), 벼과.'],
+    ['노회','蘆薈','Aloe','잎의 액즙을 말린 것','알로에 페록스(Aloe ferox) 등, 백합과.'],
+    ['녹용','鹿茸','Cervi Parvum Cornu','골질화되기 전의 어린 뿔','매화록(Cervus nippon)·마록(C. elaphus)·C. canadensis, 사슴과.'],
+    ['단삼','丹參','Salviae Miltiorrhizae Radix','뿌리','단삼(Salvia miltiorrhiza), 꿀풀과.'],
+    ['동과자','冬瓜子','Benincasae Semen','씨','동아(Benincasa hispida), 박과.'],
+    ['두충','杜仲','Eucommiae Cortex','줄기껍질','두충(Eucommia ulmoides), 두충과.'],
+    ['마인','麻仁','Cannabis Semen','씨','삼(Cannabis sativa), 뽕나무과.'],
+    ['모근','茅根','Imperatae Rhizoma','뿌리줄기','띠(Imperata cylindrica var. koenigii), 벼과.'],
+    ['몰약','沒藥','Myrrha','고무수지','Commiphora molmol 또는 C. myrrha, 감람나무과.'],
+    ['박하','薄荷','Menthae Herba','지상부','박하(Mentha arvensis var. piperascens), 꿀풀과.'],
+    ['백강잠','白殭蠶','Batryticatus Bombyx','충체','백강병으로 죽은 누에(Bombyx mori) 유충, 누에과.'],
+    ['백합','百合','Lilii Bulbus','비늘줄기','참나리(Lilium lancifolium) 등, 백합과.']
+  ].forEach(([n,h,l,p,o])=>addSourced('guide',n,h,l,p,o,guideline));
+  [
+    ['오가피','五加皮','Acanthopanacis Cortex','뿌리껍질 및 줄기껍질','오갈피나무(Acanthopanax sessiliflorum) 또는 기타 동속식물, 두릅나무과.',100],
+    ['백선피','白鮮皮','Dictamni Radicis Cortex','뿌리껍질','백선(Dictamnus dasycarpus), 운향과.',57],
+    ['오약','烏藥','Linderae Radix','뿌리','오약(Lindera strichnifolia), 녹나무과.',1051],
+    ['인동','忍冬','Lonicerae Folium et Caulis','잎 및 덩굴성 줄기','인동덩굴(Lonicera japonica), 인동과.',1221],
+    ['형개','荊芥','Schizonepetae Spica','꽃대','형개(Schizonepeta tenuifolia), 꿀풀과.',168],
+    ['연교','連翹','Forsythiae Fructus','열매','의성개나리(Forsythia viridissima) 또는 연교(F. suspensa), 물푸레나무과.',98],
+    ['산수유','山茱萸','Corni Fructus','씨를 뺀 잘 익은 열매','산수유나무(Cornus officinalis), 층층나무과.',72],
+    ['우슬','牛膝','Achyranthis Radix','뿌리','쇠무릎(Achyranthes japonica) 또는 우슬(A. bidentata), 비름과.',110],
+    ['세신','細辛','Asiasari Radix et Rhizoma','뿌리 및 뿌리줄기','북세신(Asiasarum heterotropoides var. mandshuricum) 또는 서울족도리풀(A. sieboldii var. seoulense), 쥐방울과.',80],
+    ['상백피','桑白皮','Mori Radicis Cortex','주피를 벗긴 뿌리껍질','뽕나무(Morus alba), 뽕나무과.',77],
+    ['천마','天麻','Gastrodiae Rhizoma','덩이줄기','천마(Gastrodia elata), 난초과.',144],
+    ['산사','山査','Crataegi Fructus','잘 익은 열매','산사나무(Crataegus pinnatifida) 및 그 변종, 장미과.',71],
+    ['오수유','吳茱萸','Evodiae Fructus','거의 익은 열매','오수유(Evodia rutaecarpa)와 그 변종, 운향과.',104],
+    ['천문동','天門冬','Asparagi Tuber','덩이뿌리','천문동(Asparagus cochinchinensis), 백합과.',145],
+    ['의이인','薏苡仁','Coicis Semen','씨껍질을 벗긴 잘 익은 씨','율무(Coix lacryma-jobi var. ma-yuen), 벼과.',119],
+    ['백편두','白扁豆','Dolichoris Semen','잘 익은 씨','편두(Dolichos lablab), 콩과.',61],
+    ['결명자','決明子','Cassiae Semen','잘 익은 씨','결명차(Cassia tora) 또는 결명(C. obtusifolia), 콩과.',13],
+    ['정향','丁香','Syzygii Flos','꽃봉오리','정향(Syzygium aromaticum), 정향나무과.',130],
+    ['목통','木通','Akebiae Caulis','주피를 벗긴 줄기','으름덩굴(Akebia quinata), 으름덩굴과.',50]
+  ].forEach(([n,h,l,p,o,no])=>addSourced('kp',n,h,l,p,o,kpRef(n,no)));
+  addSourced('khp','소자','蘇子','Perillae Fructus','열매','차즈기(Perilla frutescens var. acuta) 또는 주름소엽(P. frutescens var. crispa), 꿀풀과.',khpRef('소자','KHP276'));
+  [
+    ['향부자','香附子','Cyperi Rhizoma','뿌리줄기','향부자(Cyperus rotundus), 사초과.','www.cmro.gov.hk/hkcmms/vol5/pdf_e/Cyperi_Rhizoma_v5_e.pdf'],
+    ['택사','澤瀉','Alismatis Rhizoma','덩이줄기','Alisma orientale, 택사과.','www.cmro.gov.hk/hkcmms/vol1/pdf_e/Rhizoma_Alismatis_v1_e.pdf'],
+    ['지실','枳實','Aurantii Fructus Immaturus','어린 열매','광귤(Citrus aurantium)과 재배 품종 또는 C. sinensis, 운향과.','cmro.gov.hk/hkcmms/vol4/pdf_e/Aurantii_Fructus_Immaturus_v4_e.pdf'],
+    ['지각','枳殼','Aurantii Fructus','덜 익은 열매','광귤(Citrus aurantium)과 재배 품종, 운향과.','cmro.gov.hk/hkcmms/vol4/pdf_e/Aurantii_Fructus_v4_e.pdf'],
+    ['사인','砂仁','Amomi Fructus','잘 익은 열매','Amomum villosum, 그 변종 xanthioides 또는 A. longiligulare, 생강과.','www.cmro.gov.hk/hkcmms/vol9/pdf_e/Amomi_Fructus_v9_e.pdf'],
+    ['백두구','白豆蔲','Amomi Fructus Rotundus','잘 익은 열매','Amomum compactum, 생강과.','cmro.gov.hk/hkcmms/vol8/pdf_e/Amomi_Fructus_Rotundus_v8_e.pdf'],
+    ['빈랑','檳榔','Arecae Semen','잘 익은 씨','빈랑나무(Areca catechu), 야자과.','cmro.gov.hk/hkcmms/vol6/pdf_e/Arecae_Semen_v6_e.pdf'],
+    ['지골피','地骨皮','Lycii Cortex','뿌리껍질','구기자나무(Lycium chinense), 가지과.','cmro.gov.hk/hkcmms/vol6/pdf_e/Lycii_Cortex_v6_e.pdf'],
+    ['익지인','益智仁','Alpiniae Oxyphyllae Fructus','잘 익은 열매','익지(Alpinia oxyphylla), 생강과.','cmro.gov.hk/hkcmms/vol6/pdf_e/Alpiniae_Oxyphyllae_Fructus_v6_e.pdf'],
+    ['초과','草果','Tsaoko Fructus','잘 익은 열매','초과(Amomum tsao-ko), 생강과.','www.cmro.gov.hk/hkcmms/vol5/pdf_e/Tsaoko_Fructus_v5_e.pdf'],
+    ['석창포','石菖蒲','Acori Tatarinowii Rhizoma','뿌리줄기','Acorus tatarinowii, 천남성과.','www.cmro.gov.hk/hkcmms/vol5/pdf_e/Acori_Tatarinowii_Rhizoma_v5_e.pdf'],
+    ['도인','桃仁','Persicae Semen','잘 익은 씨','복숭아나무(Prunus persica) 또는 산복숭아(P. davidiana), 장미과.','www.cmro.gov.hk/hkcmms/vol5/pdf_e/Persicae_Semen_v5_e.pdf'],
+    ['차전자','車前子','Plantaginis Semen','잘 익은 씨','질경이(Plantago asiatica), 질경이과.','www.cmro.gov.hk/hkcmms/vol5/pdf_e/Plantaginis_Semen_v5_e.pdf'],
+    ['편축','萹蓄','Polygoni Avicularis Herba','지상부','마디풀(Polygonum aviculare), 마디풀과.','www.cmro.gov.hk/hkcmms/vol5/pdf_e/Polygoni_Avicularis_Herba_v5_e.pdf'],
+    ['대황','大黃','Rhei Radix et Rhizoma','뿌리 및 뿌리줄기','장엽대황(Rheum palmatum)·탕구트대황(R. tanguticum)·약용대황(R. officinale), 마디풀과.','cmro.gov.hk/hkcmms/vol2/pdf_e/Radix_et_Rhizoma_Rhei_v2_e.pdf'],
+    ['지모','知母','Anemarrhenae Rhizoma','뿌리줄기','지모(Anemarrhena asphodeloides), 백합과.','cmro.gov.hk/hkcmms/vol3/pdf_e/Rhizoma_Anemarrhenae_v3_e.pdf'],
+    ['황백','黃柏','Phellodendri Cortex','나무껍질','황벽나무(Phellodendron amurense), 운향과.','www.cmro.gov.hk/hkcmms/vol1/pdf_e/Cortex_Phellodendri_Amurensis_v1_e.pdf'],
+    ['토사자','菟絲子','Cuscutae Semen','잘 익은 씨','Cuscuta australis 또는 갯실새삼(C. chinensis), 메꽃과.','cmro.gov.hk/hkcmms/vol6/pdf_e/Cuscutae_Semen_v6_e.pdf'],
+    ['현삼','玄參','Scrophulariae Radix','뿌리','Scrophularia ningpoensis, 현삼과.','cmro.gov.hk/hkcmms/vol4/pdf_e/Scrophulariae_Radix_v4_e.pdf'],
+    ['저령','猪苓','Polyporus','균핵','저령(Polyporus umbellatus), 구멍장이버섯과.','cmro.gov.hk/hkcmms/vol7/pdf_e/Polyporus_v7_e.pdf'],
+    ['육종용','肉蓯蓉','Cistanches Herba','비늘잎이 붙은 육질 줄기','Cistanche deserticola 또는 C. tubulosa, 열당과.','cmro.gov.hk/hkcmms/vol4/pdf_e/Cistanches_Herba_v4_e.pdf'],
+    ['위령선','威靈仙','Clematidis Radix et Rhizoma','뿌리 및 뿌리줄기','Clematis chinensis 또는 으아리(C. manshurica) 등, 미나리아재비과.','cmro.gov.hk/hkcmms/vol6/pdf_e/Clematidis_Radix_et_Rhizoma_v6_e.pdf'],
+    ['전호','前胡','Peucedani Radix','뿌리','Peucedanum praeruptorum, 산형과.','cmro.gov.hk/hkcmms/vol4/pdf_e/Peucedani_Radix_v4_e.pdf']
+  ].forEach(([n,h,l,p,o,path])=>addSourced('hk',n,h,l,p,o,hkcmms(path)));
   data.작약.refs.push({title:'약학정보원 본초정보 · 백작약의 양혈렴음',url:'https://health.kr/drug-info/herbal?idx=422'});
   return Object.freeze(data);
 })();

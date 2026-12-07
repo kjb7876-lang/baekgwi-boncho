@@ -88,6 +88,27 @@ test('새 본초 카드 22종은 약전 개별 원문에 연결되고 재고·�
   for(const n of added)assert.ok(quiz.includes('herb:부위:'+n),n+' 약용 부위 문제');
 });
 
+test('본초 카드는 100종을 넘고 새 카드마다 공개 원문 출처·검수 범위·부위 문제를 갖는다',()=>{
+  const game=openGame();
+  const cards=game.read(`Object.entries(StudyHerbs).map(([n,h])=>({n,checked:h.checked||'',url:(h.refs[0]||{}).url||'',known:IngredientStock.known(n),traditional:h.traditional}))`);
+  assert.ok(cards.length>=100,'본초 카드 '+cards.length+'종');
+  const sourced=cards.filter(c=>/관능검사지침|홍콩중약재표준|규격집|대한민국약전/.test(c.checked));
+  assert.ok(sourced.length>=86,'출처 대조 카드 '+sourced.length);
+  const allowed=/^https:\/\/(www\.mfds\.go\.kr\/files\/upload\/herbmed\/photo_data\/|m\.korea\.kr\/expertWeb\/|(www\.)?cmro\.gov\.hk\/hkcmms\/vol\d+\/pdf_e\/)/;
+  for(const c of sourced){
+    assert.match(c.url,allowed,c.n+' 출처');
+    assert.ok(c.known,c.n+' 재고 연결');
+  }
+  // Foreign standards are labelled as possibly differing from the Korean compendia.
+  const hk=game.read(`StudyHerbs.석창포`);
+  assert.match(hk.checked,/홍콩중약재표준.*다를 수 있음/);
+  assert.match(hk.refs[0].title,/한국 약전 기원과 다를 수 있음/);
+  // New cards never carry made-up efficacy wording.
+  for(const n of ['감국','형개','향부자','소자'])assert.match(game.run(`StudyHerbs.${n}.traditional`),/아직 별도 문헌으로 검수하지 않았습니다/);
+  const quiz=game.read(`StudyCore.cards().filter(c=>c.type==='herb').map(c=>c.id)`);
+  for(const c of sourced)assert.ok(quiz.includes('herb:부위:'+c.n),c.n+' 약용 부위 문제');
+});
+
 test('전탕실의 약첩 설명은 창작 전투 효과임을 실제 약효와 구분해 표시한다',()=>{
   const game=openGame();enterCamp(game);
   const html=game.run("Rx.panel?Rx.panel('brew'):panelContent('brew')");
