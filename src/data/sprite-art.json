@@ -1,0 +1,331 @@
+[
+  {
+    "id": "h01-eohyeol",
+    "label": "어혈귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h01-eohyeol.webp",
+    "size": 192
+  },
+  {
+    "id": "h02-heoro",
+    "label": "허로귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h02-heoro.webp",
+    "size": 192
+  },
+  {
+    "id": "h03-punghan",
+    "label": "풍한귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h03-punghan.webp",
+    "size": 192
+  },
+  {
+    "id": "h04-giheo",
+    "label": "기허귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h04-giheo.webp",
+    "size": 192
+  },
+  {
+    "id": "h05-hyeolheo",
+    "label": "혈허귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h05-hyeolheo.webp",
+    "size": 192
+  },
+  {
+    "id": "h06-dameum",
+    "label": "담음귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h06-dameum.webp",
+    "size": 192
+  },
+  {
+    "id": "h07-seupche",
+    "label": "습체귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h07-seupche.webp",
+    "size": 192
+  },
+  {
+    "id": "h08-hwayeol",
+    "label": "화열귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h08-hwayeol.webp",
+    "size": 192
+  },
+  {
+    "id": "h09-bulmyeon",
+    "label": "불면귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h09-bulmyeon.webp",
+    "size": 192
+  },
+  {
+    "id": "h10-hanri",
+    "label": "한리귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h10-hanri.webp",
+    "size": 192
+  },
+  {
+    "id": "h11-angae-dorong",
+    "label": "안개도롱귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h11-angae-dorong.webp",
+    "size": 192
+  },
+  {
+    "id": "h12-deungjan-dokkaebi",
+    "label": "등잔도깨비",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h12-deungjan-dokkaebi.webp",
+    "size": 192
+  },
+  {
+    "id": "h13-gyeoptal",
+    "label": "겹탈귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h13-gyeoptal.webp",
+    "size": 192
+  },
+  {
+    "id": "h14-maedeup",
+    "label": "매듭귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h14-maedeup.webp",
+    "size": 192
+  },
+  {
+    "id": "h15-binseom",
+    "label": "빈섬귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h15-binseom.webp",
+    "size": 192
+  },
+  {
+    "id": "h16-munteok",
+    "label": "문턱귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h16-munteok.webp",
+    "size": 192
+  },
+  {
+    "id": "h17-gitbal",
+    "label": "깃발귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h17-gitbal.webp",
+    "size": 192
+  },
+  {
+    "id": "h18-wolsik",
+    "label": "월식귀",
+    "group": "foe",
+    "path": "src/assets/sprites/foes/h18-wolsik.webp",
+    "size": 192
+  },
+  {
+    "id": "seo-cheongpung",
+    "label": "청풍 서귀",
+    "group": "scroll",
+    "path": "src/assets/sprites/foes/seo-cheongpung.webp",
+    "size": 192
+  },
+  {
+    "id": "seo-hobyeok",
+    "label": "호벽 서귀",
+    "group": "scroll",
+    "path": "src/assets/sprites/foes/seo-hobyeok.webp",
+    "size": 192
+  },
+  {
+    "id": "seo-cheonrang",
+    "label": "천랑 서귀",
+    "group": "scroll",
+    "path": "src/assets/sprites/foes/seo-cheonrang.webp",
+    "size": 192
+  },
+  {
+    "id": "seo-yeonwol",
+    "label": "연월 서귀",
+    "group": "scroll",
+    "path": "src/assets/sprites/foes/seo-yeonwol.webp",
+    "size": 192
+  },
+  {
+    "id": "seo-nakseong",
+    "label": "낙성 서귀",
+    "group": "scroll",
+    "path": "src/assets/sprites/foes/seo-nakseong.webp",
+    "size": 192
+  },
+  {
+    "id": "seo-geumseong",
+    "label": "금성 서귀",
+    "group": "scroll",
+    "path": "src/assets/sprites/foes/seo-geumseong.webp",
+    "size": 192
+  },
+  {
+    "id": "gwiyaksu-insam",
+    "label": "인삼 귀약수",
+    "group": "campaign",
+    "path": "src/assets/sprites/campaign/gwiyaksu-insam.webp",
+    "size": 192
+  },
+  {
+    "id": "gwiyaksu-danggwi",
+    "label": "당귀 귀약수",
+    "group": "campaign",
+    "path": "src/assets/sprites/campaign/gwiyaksu-danggwi.webp",
+    "size": 192
+  },
+  {
+    "id": "gwiyaksu-hwangryeon",
+    "label": "황련 귀약수",
+    "group": "campaign",
+    "path": "src/assets/sprites/campaign/gwiyaksu-hwangryeon.webp",
+    "size": 192
+  },
+  {
+    "id": "sigeun-gwi",
+    "label": "시근귀",
+    "group": "campaign",
+    "path": "src/assets/sprites/campaign/sigeun-gwi.webp",
+    "size": 192
+  },
+  {
+    "id": "yunghap-gwi",
+    "label": "뿌리 융합귀",
+    "group": "campaign",
+    "path": "src/assets/sprites/campaign/yunghap-gwi.webp",
+    "size": 192
+  },
+  {
+    "id": "h20-geomeun-sangyeo",
+    "label": "검은 상여",
+    "group": "boss",
+    "path": "src/assets/sprites/foes/h20-geomeun-sangyeo.webp",
+    "size": 288
+  },
+  {
+    "id": "h21-hyeolgoe-daejang",
+    "label": "혈괴대장",
+    "group": "boss",
+    "path": "src/assets/sprites/foes/h21-hyeolgoe-daejang.webp",
+    "size": 288
+  },
+  {
+    "id": "h22-hanbing-goewang",
+    "label": "한빙괴왕",
+    "group": "boss",
+    "path": "src/assets/sprites/foes/h22-hanbing-goewang.webp",
+    "size": 288
+  },
+  {
+    "id": "h23-gudam-gwimo",
+    "label": "구담귀모",
+    "group": "boss",
+    "path": "src/assets/sprites/foes/h23-gudam-gwimo.webp",
+    "size": 288
+  },
+  {
+    "id": "h24-sinsa-goejil-daegwi",
+    "label": "신사괴질대귀",
+    "group": "boss",
+    "path": "src/assets/sprites/foes/h24-sinsa-goejil-daegwi.webp",
+    "size": 288
+  },
+  {
+    "id": "mudang-1",
+    "label": "백귀무당 1단계 · 색동의 무당",
+    "group": "final",
+    "path": "src/assets/sprites/boss/mudang-1.webp",
+    "size": 288
+  },
+  {
+    "id": "mudang-2",
+    "label": "백귀무당 2단계 · 악령의 계약",
+    "group": "final",
+    "path": "src/assets/sprites/boss/mudang-2.webp",
+    "size": 288
+  },
+  {
+    "id": "mudang-3",
+    "label": "백귀무당 3단계 · 재가 되는 노파",
+    "group": "final",
+    "path": "src/assets/sprites/boss/mudang-3.webp",
+    "size": 288
+  },
+  {
+    "id": "gunner",
+    "label": "조총수",
+    "group": "ally",
+    "path": "src/assets/sprites/units/gunner.webp",
+    "size": 192
+  },
+  {
+    "id": "marksman",
+    "label": "명포수",
+    "group": "ally",
+    "path": "src/assets/sprites/units/marksman.webp",
+    "size": 192
+  },
+  {
+    "id": "cannon",
+    "label": "화포장",
+    "group": "ally",
+    "path": "src/assets/sprites/units/cannon.webp",
+    "size": 192
+  },
+  {
+    "id": "hunter",
+    "label": "산포수",
+    "group": "ally",
+    "path": "src/assets/sprites/units/hunter.webp",
+    "size": 192
+  },
+  {
+    "id": "guard",
+    "label": "별무사",
+    "group": "ally",
+    "path": "src/assets/sprites/units/guard.webp",
+    "size": 192
+  },
+  {
+    "id": "swordsman",
+    "label": "환도무사",
+    "group": "ally",
+    "path": "src/assets/sprites/units/swordsman.webp",
+    "size": 192
+  },
+  {
+    "id": "healer",
+    "label": "약방 조제관",
+    "group": "ally",
+    "path": "src/assets/sprites/units/healer.webp",
+    "size": 192
+  },
+  {
+    "id": "exorcist",
+    "label": "퇴마군관",
+    "group": "ally",
+    "path": "src/assets/sprites/units/exorcist.webp",
+    "size": 192
+  },
+  {
+    "id": "pastor",
+    "label": "목사 (NPC)",
+    "group": "ally",
+    "path": "src/assets/sprites/units/pastor.webp",
+    "size": 192
+  },
+  {
+    "id": "saenggang",
+    "label": "생강",
+    "group": "herb",
+    "path": "src/assets/herbs/saenggang.webp",
+    "size": 96
+  }
+]

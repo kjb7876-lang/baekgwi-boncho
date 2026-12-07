@@ -474,7 +474,9 @@ const Roster = (() => {
     const deff=reduction<0?'받는 피해 +'+(-reduction)+'%':'받는 피해 −'+reduction+'%';
     const label={damage:'기술 추가 피해',heal:'기술 회복량',shield:'기술 보호막'}[tech.kind];
     const gap=m.energyMax-cur>0?Math.ceil(m.energyMax-cur)+' 더 모으면 발동':'발동 대기';
-    return '<div class="roStatHead">'+portrait(u.type,u.star)+'<div><small>'+tech.role+' · '+(u.uid==null?'영입 예상':u.slot<9?'출전':'대기석')+'</small><h3>'+d.name+' <em>'+'★'.repeat(u.star)+'</em></h3><span>'+d.tags.join(' · ')+(u.contractEnd?' · 용병':'')+'</span></div></div>'+
+    const art=window.ACTOR_SPRITES?.[u.type];
+    const figure=art?'<img class="ro-battle-portrait" src="'+art+'" alt="">':portrait(u.type,u.star);
+    return '<div class="roStatHead">'+figure+'<div><small>'+tech.role+' · '+(u.uid==null?'영입 예상':u.slot<9?'출전':'대기석')+'</small><h3>'+d.name+' <em>'+'★'.repeat(u.star)+'</em></h3><span>'+d.tags.join(' · ')+(u.contractEnd?' · 용병':'')+'</span></div></div>'+
       '<div class="roStats">'+statTile('체력',Math.ceil(m.health)+' / '+m.hp,'','남은 체력 / 최대')+
       statTile('방어력',fmt(m.defense),'',deff)+statTile('공격력',fmt(m.attack),'','기본 1타 · 방어 전')+
       statTile('공격속도',rate,'회/초','한 번에 '+(1/m.attackSpeed).toFixed(2)+'초')+

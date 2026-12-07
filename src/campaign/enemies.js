@@ -79,13 +79,6 @@ const CampaignEnemies=(()=>{
         l(g,[[-16,-33],[-23,-44]],'#867451',.8);l(g,[[-16,-33],[-17,-46]],'#867451',.8);
         for(let j=0;j<3;j++){const y=-33+j*3;oval(g,17+j*.9,y,1.25,1.4,'#d9c080');}
       }
-      if(phase===2){
-        for(let i=0;i<(e.seals||0);i++){
-          const y=-20-i*11;
-          l(g,[[-25,y],[0,y+3],[25,y-3]],'#d9add0',1.8);
-          p(g,'M-2 -3l3 -2 3 3 -4 4Z','#dabcdb');
-        }
-      }
       g.restore();return true;
     }
     if(e.campaignFamily==='귀약수'){
@@ -114,14 +107,23 @@ const CampaignEnemies=(()=>{
     }
     return false;
   }
+  function contractArt(g,e,p,l){
+    for(let i=0;i<(e.seals||0);i++){
+      const y=-20-i*11;
+      l(g,[[-25,y],[0,y+3],[25,y-3]],'#d9add0',1.8);
+      p(g,'M-2 -3l3 -2 3 3 -4 4Z','#dabcdb');
+    }
+  }
   function pastorArt(g,t,p,l,oval,lit){
     g.save();g.translate(156,235);g.scale(.88,.88);oval(g,0,1,16,3,'rgba(22,28,23,.38)');
-    p(g,'M-4 -31q-8 3 -8 14l-5 15q11 5 22 1L3 -18l8 -4 -2 -3 -8 2Z','#444c47','#28332d',1);
-    p(g,'M-5 -30l5 2 5 -4 -3 13 -5 -1Z','#817d68');oval(g,-2,-38,6.6,7.6,'#c3a082',-.1);
-    p(g,'M-10 -41q1 -12 11 -9l4 9 6 2 -1 3 -22 -1 -4 -3Z','#373e39','#2c332d',1);
-    p(g,'M3 -22l7 -5 6 3 -1 8 -7 2 -5 -2Z','#876d50','#3c4238',1);l(g,[[5,-22],[9,-20],[14,-22]],'#e5dbb8',1);
+    if(!CombatSprites.draw(g,'pastor',60)){
+      p(g,'M-4 -31q-8 3 -8 14l-5 15q11 5 22 1L3 -18l8 -4 -2 -3 -8 2Z','#444c47','#28332d',1);
+      p(g,'M-5 -30l5 2 5 -4 -3 13 -5 -1Z','#817d68');oval(g,-2,-38,6.6,7.6,'#c3a082',-.1);
+      p(g,'M-10 -41q1 -12 11 -9l4 9 6 2 -1 3 -22 -1 -4 -3Z','#373e39','#2c332d',1);
+      p(g,'M3 -22l7 -5 6 3 -1 8 -7 2 -5 -2Z','#876d50','#3c4238',1);l(g,[[5,-22],[9,-20],[14,-22]],'#e5dbb8',1);
+    }
     if(lit){l(g,[[9,-29],[9,-41]],'#f3deb1',1.7);l(g,[[5,-37],[13,-37]],'#f3deb1',1.5);}
     g.restore();
   }
-  return {active,leadBoss,decorate,phase,phases,floor,nextPhase,enemyArt,pastorArt};
+  return {active,leadBoss,decorate,phase,phases,floor,nextPhase,enemyArt,contractArt,pastorArt};
 })();
