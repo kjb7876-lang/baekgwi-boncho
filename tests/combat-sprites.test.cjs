@@ -123,3 +123,23 @@ test('휴대폰 전장에서는 원화를 키우고, 세로로 눌린 띠에서�
   assert.ok(Math.abs(game.run('CombatSprites.top')-70.8*.83/.523)<.1);
   assert.equal(game.run('S.rngState'),seed);
 });
+
+test('휴대폰의 낮은 전장 띠는 배경을 납작하게 누르지 않고 하늘을 잘라 보이며, 터치 좌표도 같은 창을 쓴다',()=>{
+  const game=openGame();
+  const near=game.read('Battle.view(390,152)');
+  assert.deepEqual([near.x,near.y],[0,0],'near 900:350 the whole field fills the box');
+  for(const [w,h] of [[312,76],[374,92],[396,116],[549,135]]){
+    const v=game.read(`Battle.view(${w},${h})`);
+    assert.ok(v.sx/v.sy<=1.1001,'horizontal/vertical scale stays within 10%');
+    assert.equal(v.x,0);
+    assert.ok(v.y>0&&v.y+h/v.sy<=350.001,'crop stays inside the field');
+    assert.ok(v.y+h/v.sy>=322,'the back formation row stays visible');
+    // Tapping the centre of a formation tile selects that tile.
+    const slot=game.read(`(()=>{const p=Battle.cell(4),v=Battle.view(${w},${h});
+      const canvas={getBoundingClientRect:()=>({left:0,top:0,width:${w},height:${h}})};
+      return Battle.pick(canvas,{clientX:(p.x-v.x)*v.sx,clientY:(p.y-v.y)*v.sy});})()`);
+    assert.equal(slot,4);
+  }
+  const tall=game.read('Battle.view(400,300)');
+  assert.ok(tall.x>0&&tall.y===0&&tall.sy/tall.sx<=1.1001);
+});
