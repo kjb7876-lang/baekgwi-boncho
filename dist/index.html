@@ -6482,13 +6482,24 @@ const Battle = (() => {
     });
   }
   const motionPreference=window.matchMedia?.('(prefers-reduced-motion: reduce)');
+  // CSS px per field unit and the visible window of the 900x350 field.
+  // Near 900:350 the field fills the box exactly. Wider strips (phone dawn stages are ~4:1) keep one
+  // scale (within a barely visible 10% squeeze) so the pharmacy, sun and figures stay round,
+  // and crop sky above the formation instead.
+  const FIELD_FLOOR=328,SQUEEZE=1.1;
+  function view(w,h){
+    const sx=w/W,sy=h/H,ratio=sx/sy;
+    if(!(w>0&&h>0)||(ratio<=SQUEEZE&&ratio>=1/SQUEEZE))return {sx,sy,x:0,y:0};
+    if(ratio>1){const ky=sx/SQUEEZE,shown=h/ky;return {sx,sy:ky,x:0,y:clamp(FIELD_FLOOR-shown,0,H-shown)};}
+    const kx=sy/SQUEEZE,shown=w/kx;return {sx:kx,sy,x:(W-shown)/2,y:0};
+  }
   function draw(canvas,t=0){
     if(!canvas)return;
     const rect=canvas.getBoundingClientRect(),dpr=Math.min(S.meta.graphics==='economy'?1.35:2,window.devicePixelRatio||1);
     if(rect.width<1||rect.height<1)return;
     const cw=Math.round(rect.width*dpr),ch=Math.round(rect.height*dpr);
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
-    const g=canvas.getContext('2d');g.setTransform(cw/W,0,0,ch/H,0,0);CombatSprites.frame(rect.width);
+    const g=canvas.getContext('2d'),v=view(rect.width,rect.height);g.setTransform(v.sx*dpr,0,0,v.sy*dpr,-v.x*v.sx*dpr,-v.y*v.sy*dpr);CombatSprites.frame(rect.width);
     g.lineCap='round';g.lineJoin='round';back(g);CampaignScenery.paint(g,Campaign.nodeId(),path,line);
     const weather=climate();skyWash(g,weather,S.phase==='prep'?S.day?.stage:null);drawGrid(g,t);
     Battlefields.paint(g,path,line);
@@ -6522,7 +6533,7 @@ const Battle = (() => {
     }
   }
   function pick(canvas,ev){
-    const r=canvas.getBoundingClientRect(),x=(ev.clientX-r.left)/r.width*W,y=(ev.clientY-r.top)/r.height*H;
+    const r=canvas.getBoundingClientRect(),v=view(r.width,r.height),x=v.x+(ev.clientX-r.left)/v.sx,y=v.y+(ev.clientY-r.top)/v.sy;
     let best=-1,score=Infinity;
     for(let i=0;i<9;i++){
       const p=cell(i),u=S.units.find(u=>u.slot===i);
@@ -6533,7 +6544,7 @@ const Battle = (() => {
     }
     return best;
   }
-  return {fresh,start,threat:threatWave,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,cell,foes:FOES,bosses:BOSSES};
+  return {fresh,start,threat:threatWave,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();
 </script>
 <script>'use strict';
