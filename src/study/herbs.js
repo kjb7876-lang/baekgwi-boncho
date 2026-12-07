@@ -76,6 +76,32 @@ const StudyHerbs=(()=>{
     '땅속에서 굵어진 줄기를 활용합니다. 약전은 주피를 제거한 것과 그대로인 것을 함께 수재합니다.',
     '보기건비(補氣健脾)는 기를 보하고 비(脾)의 기능을 튼튼하게 한다는 전통 용어입니다.',
     'KP',mobile(58999));
+  // Cards below were checked against the individual Korean Pharmacopoeia monograph PDFs that MFDS
+  // publishes. Only origin and medicinal part are taken from them. A traditional term is added
+  // only where a separate reference was read; otherwise the card says so instead of guessing.
+  const monograph=n=>'https://www.mfds.go.kr/files/upload/herbmed/photo_data/KP_'+n+'.pdf';
+  const unchecked='이 카드의 전통 효능 용어는 아직 별도 문헌으로 검수하지 않았습니다. 처방 총람에서 원문 주치와 함께 읽으세요.';
+  function addMonograph(name,hanja,part,origin,tip,no,traditional,extra){
+    data[name]={hanja,part,origin,tip,traditional:traditional||unchecked,checked:'기원·약용 부위: 대한민국약전 개별 생약 원문 대조',
+      refs:[{title:'식약처 · 대한민국약전 생약 규격 원문 · '+name,url:monograph(no)},...(extra?[extra]:[])]};
+  }
+  addMonograph('천궁','川芎','뿌리줄기','천궁(Cnidium officinale) 또는 중국천궁(Ligusticum chuanxiong).',
+    '두 기원 식물의 뿌리줄기를 함께 수재합니다. 약전은 그대로 쓰거나 끓는 물에 데친 것을 모두 인정합니다.',142);
+  addMonograph('인삼','人蔘','뿌리','인삼(Panax ginseng).',
+    '그대로 쓰거나 가는 뿌리와 코르크층을 제거한 뿌리입니다. 같은 뿌리를 찐 홍삼(紅蔘)은 약전에서 별도 생약으로 다룹니다.',123,null,
+    {title:'식약처 · 대한민국약전 생약 규격 원문 · 홍삼',url:monograph(174)});
+  addMonograph('육계','肉桂','줄기껍질','육계(Cinnamomum cassia).',
+    '나무줄기의 껍질이며, 그대로 쓰거나 바깥 주피를 다소 제거한 것도 수재합니다. 후박도 줄기껍질이므로 기원 식물로 구별합니다.',114);
+  addMonograph('시호','柴胡','뿌리','시호(Bupleurum falcatum) 또는 그 변종.',
+    '약전은 기본종과 변종의 뿌리를 함께 수재합니다. 땅 위의 줄기와 잎은 약용 부위가 아닙니다.',90);
+  addMonograph('황금','黃芩','뿌리','속썩은풀(Scutellaria baicalensis).',
+    '식물 이름은 속썩은풀, 생약 이름은 황금입니다. 금(芩)은 쇠붙이 금(金)이 아닙니다. 그대로 쓰거나 주피를 제거한 뿌리입니다.',176);
+  addMonograph('길경','桔梗','뿌리','도라지(Platycodon grandiflorum).',
+    '식물 이름은 도라지, 생약 이름은 길경입니다. 주피를 벗긴 것과 벗기지 않은 뿌리를 모두 수재합니다.',29,
+    '선폐거담(宣肺祛痰)은 폐의 기운을 펴서 가래를 없앤다는 전통 용어입니다. 본초 자료에는 배농(排膿), 곧 고름을 빼낸다는 표현도 함께 실립니다.',
+    {title:'약학정보원 본초정보 · 길경의 효능 용어',url:'https://health.kr/researchInfo/herbalMedicine1_detail.asp?idx=441'});
+  addMonograph('아출','莪朮','뿌리줄기','봉아출(Curcuma phaeocaulis), 광서아출(C. kwangsiensis) 또는 온울금(C. wenyujin).',
+    '세 기원 식물의 뿌리줄기를 그대로 또는 수증기로 쪄서 말린 것입니다. 같은 속의 울금·강황과 이름을 혼동하지 마세요.',95);
   data.작약.refs.push({title:'약학정보원 본초정보 · 백작약의 양혈렴음',url:'https://health.kr/drug-info/herbal?idx=422'});
   return Object.freeze(data);
 })();

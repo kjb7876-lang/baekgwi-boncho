@@ -21,7 +21,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | --- | --- |
 | 지역, 선행 거점, 인물, 실록 출처와 창작 읍지 | `src/campaign/chapters.js` |
 | 임무, 지역 수입, 구휼 비용과 표본 정화, 저장 이전 | `src/campaign/campaign.js` |
-| 지역별 군세와 백귀무당의 계약 단계 | `src/campaign/enemies.js`와 `src/battle.js` |
+| 지역별 군세와 백귀무당의 계약 단계, 수복 전장 기반 위협도 | `src/campaign/enemies.js`와 `src/battle.js` |
 | 44개 전장의 지형·진입·돌파 기록 | `src/campaign/battlefields.js` |
 | 순행 지도, 지역 풍경 | `src/campaign/atlas.js`, `atlas.css`, `scenery.js` |
 | 날짜, 전투 종료, 저장 수명 주기 | `src/daybook.js`와 `src/main.js` |
@@ -36,7 +36,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 ## 처방과 재료 범위
 고시 100방을 포함한 처방 표제 614개 중, 구성 기록이 있는 543개를 게임 조제에 연결한다. 출전별 구성은 1,700개다. 재고 식별자 1,003개는 포제품·추출물·부재료를 포함한 이름이며 서로 다른 약초 생물종 수가 아니다. 필수 소모 재료는 997개, 선택적 매체만으로 연결된 재료는 6개다. 구성 미확인 71방은 문헌 참고 전용으로 표시하고 조제를 차단한다.
 
-[재료 감사 보고서](docs/materia-audit-2026-12-07.md)에 전수 검사와 남은 한계를 기록했다. 본초의 상세 기원·약용부위 해설은 현재 16종이다. 모든 처방의 임상 용량·가감까지 새로 재검증한 자료라고 주장하지 않는다.
+[2차 플레이 점검·밸런스 보고서](docs/playtest-balance-2026-12-07.md)와 [재료 감사 보고서](docs/materia-audit-2026-12-07.md)에 전수 검사와 남은 한계를 기록했다. 본초의 상세 기원·약용부위 해설은 현재 23종이다(추가 7종은 약전 개별 원문과 대조). 모든 처방의 임상 용량·가감까지 새로 재검증한 자료라고 주장하지 않는다.
 
 ## GitHub에서 개발 이어가기
 저장소는 `kjb7876-lang/baekgwi-boncho`이며 기본 브랜치는 `main`이다. 본인 GitHub 계정에 로그인한 개발 환경에서 복제한다.

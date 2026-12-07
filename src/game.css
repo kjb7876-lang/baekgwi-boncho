@@ -497,6 +497,7 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
   body:is([data-stage=intel],[data-stage=weather]) .fieldFrame>.fieldFoot{position:static;grid-column:1;order:1;align-self:stretch;border-radius:0;border-top:1px solid #69735d40;background:#1d3329;padding:3px 8px}
   body:is([data-stage=intel],[data-stage=weather]) .fieldFrame>#terrainBrief{grid-column:2;order:2;min-width:0}
   #terrainBrief>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #terrainBrief>span{white-space:nowrap;flex:0 0 auto}
 }
 @media(max-width:370px){
   .shell{padding-inline:3px;padding-left:max(3px,env(safe-area-inset-left,0px));padding-right:max(3px,env(safe-area-inset-right,0px))}

@@ -498,6 +498,7 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
   body:is([data-stage=intel],[data-stage=weather]) .fieldFrame>.fieldFoot{position:static;grid-column:1;order:1;align-self:stretch;border-radius:0;border-top:1px solid #69735d40;background:#1d3329;padding:3px 8px}
   body:is([data-stage=intel],[data-stage=weather]) .fieldFrame>#terrainBrief{grid-column:2;order:2;min-width:0}
   #terrainBrief>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #terrainBrief>span{white-space:nowrap;flex:0 0 auto}
 }
 @media(max-width:370px){
   .shell{padding-inline:3px;padding-left:max(3px,env(safe-area-inset-left,0px));padding-right:max(3px,env(safe-area-inset-right,0px))}
@@ -3023,7 +3024,7 @@ const Rx = (() => {
     const supplyLabel=d.barter?'약첩 조달에 낼 교환 물자':v.make+'에 드는 게임 자원';
     const supplyNote=d.barter?'아래 약재는 서고에 맡기는 교환 물자입니다. 서고가 이 원방의 약첩을 조달합니다.':'선택한 자료의 재료를 약재별 게임 단위로 소모합니다. 기록의 용량은 처방 총람에서 확인하세요.';
     return '<div class="rx-headrow"><strong>'+supplyLabel+'</strong><button '+(current()?'':'disabled')+' onclick="Rx.act(\'recommend\')">선택한 원방 보기</button></div><p class="rx-caption">'+supplyNote+'</p>'+buttons('brew',n)+
-      '<section class="rx-entry"><div class="rx-headrow"><div><span class="rx-caption">'+d.ghost+' 대응</span><h3>'+n+'</h3></div>'+(v.route==='oral'?kettle(r.jobs.some(j=>j.name===n)):'<span class="daySeal">'+(v.route==='external'?'敷':v.route==='aromatic'?'香':'印')+'</span>')+'</div><p><strong>'+d.effect+'</strong> · '+descriptions[d.kind]+'</p>'+buildNote+'<div class="rx-quantities">'+portions+'</div><p class="rx-caption">'+ArchivePlay.escape(materialLabel(n))+' · 게임 재료 '+Object.keys(materialCost(n)).length+'종</p><p class="rx-caption">'+reason+' '+timing+'</p><p class="rx-batchnote">'+v.make+' 예정 · '+brewForecast+'</p>'+
+      '<section class="rx-entry"><div class="rx-headrow"><div><span class="rx-caption">'+d.ghost+' 대응</span><h3>'+n+'</h3></div>'+(v.route==='oral'?kettle(r.jobs.some(j=>j.name===n)):'<span class="daySeal">'+(v.route==='external'?'敷':v.route==='aromatic'?'香':'印')+'</span>')+'</div><p><span class="rx-caption">창작 전투 효과 · 실제 약효·복용 정보 아님</span><br><strong>'+d.effect+'</strong> · '+descriptions[d.kind]+'</p>'+buildNote+'<div class="rx-quantities">'+portions+'</div><p class="rx-caption">'+ArchivePlay.escape(materialLabel(n))+' · 게임 재료 '+Object.keys(materialCost(n)).length+'종</p><p class="rx-caption">'+reason+' '+timing+'</p><p class="rx-batchnote">'+v.make+' 예정 · '+brewForecast+'</p>'+
       selection(n)+'<div class="rx-actionzone"><span class="rx-caption">완성 약첩 <b>'+(r.stock[n]||0)+'</b></span><div class="rx-actions"><button '+(canGive()&&r.stock[n]>0&&targetUnit?'':'disabled')+' onclick="Rx.act(\'give\')">'+v.use+'하기</button><button class="rx-prime" '+(brewOkay?'':'disabled')+' onclick="Rx.act(\'start\')">'+v.make+' 시작</button></div></div>'+ (r.stock[n]>0?'<p class="rx-caption">먼저 쓸 약첩 · '+stockForecast+'</p><button '+(canRefine(n)?'':'disabled')+' onclick="Rx.refine()">'+v.refine+' · 감초 1, 8냥</button><p class="rx-caption">한 첩에 한 번 · 전투 조응 +12점(최대 100점), 약효 +3초</p>':'')+'</section>'+
       '<div class="rx-headrow"><strong>조제 자리 '+r.jobs.length+' / '+slotsNow+'</strong><span class="rx-caption">약첩 한 장 · 한 명 적용</span></div><div class="rx-queue">'+q+'</div><p class="rx-caption">약효 시간은 야간 전투에서 흐릅니다. 영웅마다 마지막에 적용한 약첩 하나가 적용됩니다. 대응 질병귀에게 추가 피해를 주며, 전투 조응 40점 미만은 역류합니다.</p>';
   }
@@ -3053,7 +3054,7 @@ const Rx = (() => {
     const seen=Object.values(S.meta.rxCodex).filter(e=>e.seen).length, brewed=Object.values(S.meta.rxCodex).filter(e=>e.brewed>0).length;
     return '<div class="rx-headrow"><strong>본초도감</strong><span class="rx-caption">질병귀 조우 '+seen+' / '+names.length+' · 전탕 '+brewed+' / '+names.length+'</span></div>'+buttons('codex',n)+'<section class="rx-entry"><span class="rx-caption">'+x.status+(x.number?' · 제'+x.number+'번':'')+'</span><h3>'+n+'</h3><p class="rx-muted">'+x.classic+(x.heading?' · 고시 표제 '+x.heading:'')+'</p><strong>문헌 구성</strong><table aria-label="문헌 구성 약재와 원문 용량"><tbody>'+rows.join('')+'</tbody></table>'+
       (x.added?'<p class="rx-caption">'+x.added+'</p>':'')+'<strong>문헌 적응증 요약</strong><p>'+x.indication+'</p><p class="rx-source">'+src.title+' <a target="_blank" rel="noopener noreferrer" href="'+src.url+'">원문 열기 ↗</a></p></section>'+
-      historical+modern+'<div class="rx-entry"><span class="rx-caption">게임 속 약첩</span><p>'+d.ghost+' · '+d.effect+'</p><p>'+d.lore+'</p><p class="rx-caption">전탕 '+(c.brewed||0)+'회 · 영웅 복용 '+(c.fed||0)+'회</p></div><p class="rx-caption">도감은 문헌 기록을 제공합니다. 전투 효과와 퍼즐 수량은 창작 게임 규칙이며 실제 진료·조제와 무관합니다.</p>';
+      historical+modern+'<div class="rx-entry"><span class="rx-caption">게임 속 약첩 · 창작 전투 효과</span><p>'+d.ghost+' · '+d.effect+'</p><p>'+d.lore+'</p><p class="rx-caption">전탕 '+(c.brewed||0)+'회 · 영웅 복용 '+(c.fed||0)+'회</p></div><p class="rx-caption">도감은 문헌 기록을 제공합니다. 전투 효과와 퍼즐 수량은 창작 게임 규칙이며 실제 진료·조제와 무관합니다.</p>';
   }
   function panel(which='brew'){
     const section=which==='codex'?'codex':'brew';
@@ -7642,6 +7643,32 @@ const StudyHerbs=(()=>{
     '땅속에서 굵어진 줄기를 활용합니다. 약전은 주피를 제거한 것과 그대로인 것을 함께 수재합니다.',
     '보기건비(補氣健脾)는 기를 보하고 비(脾)의 기능을 튼튼하게 한다는 전통 용어입니다.',
     'KP',mobile(58999));
+  // Cards below were checked against the individual Korean Pharmacopoeia monograph PDFs that MFDS
+  // publishes. Only origin and medicinal part are taken from them. A traditional term is added
+  // only where a separate reference was read; otherwise the card says so instead of guessing.
+  const monograph=n=>'https://www.mfds.go.kr/files/upload/herbmed/photo_data/KP_'+n+'.pdf';
+  const unchecked='이 카드의 전통 효능 용어는 아직 별도 문헌으로 검수하지 않았습니다. 처방 총람에서 원문 주치와 함께 읽으세요.';
+  function addMonograph(name,hanja,part,origin,tip,no,traditional,extra){
+    data[name]={hanja,part,origin,tip,traditional:traditional||unchecked,checked:'기원·약용 부위: 대한민국약전 개별 생약 원문 대조',
+      refs:[{title:'식약처 · 대한민국약전 생약 규격 원문 · '+name,url:monograph(no)},...(extra?[extra]:[])]};
+  }
+  addMonograph('천궁','川芎','뿌리줄기','천궁(Cnidium officinale) 또는 중국천궁(Ligusticum chuanxiong).',
+    '두 기원 식물의 뿌리줄기를 함께 수재합니다. 약전은 그대로 쓰거나 끓는 물에 데친 것을 모두 인정합니다.',142);
+  addMonograph('인삼','人蔘','뿌리','인삼(Panax ginseng).',
+    '그대로 쓰거나 가는 뿌리와 코르크층을 제거한 뿌리입니다. 같은 뿌리를 찐 홍삼(紅蔘)은 약전에서 별도 생약으로 다룹니다.',123,null,
+    {title:'식약처 · 대한민국약전 생약 규격 원문 · 홍삼',url:monograph(174)});
+  addMonograph('육계','肉桂','줄기껍질','육계(Cinnamomum cassia).',
+    '나무줄기의 껍질이며, 그대로 쓰거나 바깥 주피를 다소 제거한 것도 수재합니다. 후박도 줄기껍질이므로 기원 식물로 구별합니다.',114);
+  addMonograph('시호','柴胡','뿌리','시호(Bupleurum falcatum) 또는 그 변종.',
+    '약전은 기본종과 변종의 뿌리를 함께 수재합니다. 땅 위의 줄기와 잎은 약용 부위가 아닙니다.',90);
+  addMonograph('황금','黃芩','뿌리','속썩은풀(Scutellaria baicalensis).',
+    '식물 이름은 속썩은풀, 생약 이름은 황금입니다. 금(芩)은 쇠붙이 금(金)이 아닙니다. 그대로 쓰거나 주피를 제거한 뿌리입니다.',176);
+  addMonograph('길경','桔梗','뿌리','도라지(Platycodon grandiflorum).',
+    '식물 이름은 도라지, 생약 이름은 길경입니다. 주피를 벗긴 것과 벗기지 않은 뿌리를 모두 수재합니다.',29,
+    '선폐거담(宣肺祛痰)은 폐의 기운을 펴서 가래를 없앤다는 전통 용어입니다. 본초 자료에는 배농(排膿), 곧 고름을 빼낸다는 표현도 함께 실립니다.',
+    {title:'약학정보원 본초정보 · 길경의 효능 용어',url:'https://health.kr/researchInfo/herbalMedicine1_detail.asp?idx=441'});
+  addMonograph('아출','莪朮','뿌리줄기','봉아출(Curcuma phaeocaulis), 광서아출(C. kwangsiensis) 또는 온울금(C. wenyujin).',
+    '세 기원 식물의 뿌리줄기를 그대로 또는 수증기로 쪄서 말린 것입니다. 같은 속의 울금·강황과 이름을 혼동하지 마세요.',95);
   data.작약.refs.push({title:'약학정보원 본초정보 · 백작약의 양혈렴음',url:'https://health.kr/drug-info/herbal?idx=422'});
   return Object.freeze(data);
 })();
@@ -8183,7 +8210,7 @@ const StudyCore=(()=>{
     return '<label class="stg-input">본초 선택<select id="stg-herb" onchange="StudyUI.herbChoice(Number(this.value))">'+keys.map((k,i)=>'<option value="'+i+'" '+(k===key?'selected':'')+'>'+esc(k)+' · '+esc(StudyHerbs[k].hanja)+'</option>').join('')+'</select></label>'+
       '<article class="stg-card"><div class="stg-herb-head"><div class="stg-art" aria-hidden="true">'+(typeof Puzzle!=='undefined'&&Puzzle.keys?.includes(key)?Puzzle.icon(key):'<span>'+esc(h.hanja)+'</span>')+'</div><div><h3 class="stg-heading" tabindex="-1">'+esc(key)+' <small lang="zh">'+esc(h.hanja)+'</small></h3><p class="stg-part">'+esc(h.part)+'</p></div></div>'+
       '<dl class="stg-facts"><div><dt>기원</dt><dd>'+esc(h.origin)+'</dd></div><div><dt>구별점</dt><dd>'+esc(h.tip)+'</dd></div>'+
-      (h.traditional?'<div><dt>전통적 효능</dt><dd>'+esc(h.traditional)+'</dd></div>':'')+'</dl>'+
+      (h.traditional?'<div><dt>전통적 효능</dt><dd>'+esc(h.traditional)+'</dd></div>':'')+(h.checked?'<div><dt>검수 범위</dt><dd>'+esc(h.checked)+'</dd></div>':'')+'</dl>'+
       '<div class="stg-sources">'+(h.refs||[]).map(x=>link(x.url,x.title)).join('')+'</div>'+
       conceptButton(key+' 기억 확인','herb',keys.indexOf(key))+'</article>'+
       '<section class="stg-block"><h4>고시 100방에서 '+esc(key)+' 찾기 <small>'+matches.length+'방</small></h4>'+

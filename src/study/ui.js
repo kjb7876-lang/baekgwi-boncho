@@ -73,7 +73,7 @@ const StudyUI=(()=>{
     return '<label class="stg-input">본초 선택<select id="stg-herb" onchange="StudyUI.herbChoice(Number(this.value))">'+keys.map((k,i)=>'<option value="'+i+'" '+(k===key?'selected':'')+'>'+esc(k)+' · '+esc(StudyHerbs[k].hanja)+'</option>').join('')+'</select></label>'+
       '<article class="stg-card"><div class="stg-herb-head"><div class="stg-art" aria-hidden="true">'+(typeof Puzzle!=='undefined'&&Puzzle.keys?.includes(key)?Puzzle.icon(key):'<span>'+esc(h.hanja)+'</span>')+'</div><div><h3 class="stg-heading" tabindex="-1">'+esc(key)+' <small lang="zh">'+esc(h.hanja)+'</small></h3><p class="stg-part">'+esc(h.part)+'</p></div></div>'+
       '<dl class="stg-facts"><div><dt>기원</dt><dd>'+esc(h.origin)+'</dd></div><div><dt>구별점</dt><dd>'+esc(h.tip)+'</dd></div>'+
-      (h.traditional?'<div><dt>전통적 효능</dt><dd>'+esc(h.traditional)+'</dd></div>':'')+'</dl>'+
+      (h.traditional?'<div><dt>전통적 효능</dt><dd>'+esc(h.traditional)+'</dd></div>':'')+(h.checked?'<div><dt>검수 범위</dt><dd>'+esc(h.checked)+'</dd></div>':'')+'</dl>'+
       '<div class="stg-sources">'+(h.refs||[]).map(x=>link(x.url,x.title)).join('')+'</div>'+
       conceptButton(key+' 기억 확인','herb',keys.indexOf(key))+'</article>'+
       '<section class="stg-block"><h4>고시 100방에서 '+esc(key)+' 찾기 <small>'+matches.length+'방</small></h4>'+
