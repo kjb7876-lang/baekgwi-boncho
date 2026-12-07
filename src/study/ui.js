@@ -65,16 +65,35 @@ const StudyUI=(()=>{
     v.a=e.key;if(v.a===v.b)v.b=list().find(x=>x.key!==v.a).key;
     v.returnTab='herb';v.tab='formula';redraw(true,'.stg-heading');
   }
+  function efficacyOf(key){
+    return typeof HerbEfficacy!=='undefined'?HerbEfficacy.find(key,StudyHerbs[key]?.hanja):null;
+  }
+  // Traditional terms from the user-provided study text, shown apart from
+  // monograph facts and from the game's invented battle effects.
+  function efficacyBlock(e){
+    if(!e)return '';
+    const src=HerbEfficacy.source,none=/개별 주의 미기재/.test(e.caution);
+    return '<section class="stg-block stg-efficacy"><h4>전통 효능·주치 <small>제공 학습자료 '+esc(e.no)+'번</small></h4>'+
+      '<p class="stg-muted">'+esc(src.scope)+'</p>'+
+      '<dl class="stg-facts"><div><dt>효능 분류</dt><dd>'+esc(e.group)+'</dd></div>'+
+      '<div><dt>전통 효능</dt><dd>'+esc(e.effects)+'</dd></div>'+
+      '<div><dt>대표 전통 주치</dt><dd>'+esc(e.indications)+'</dd></div>'+
+      '<div><dt>안전·감별 메모</dt><dd>'+esc(e.caution)+(none?' <small>('+esc(src.noCaution)+')</small>':'')+'</dd></div>'+
+      (e.terms.length?'<div><dt>용어 풀이</dt><dd>'+e.terms.map(t=>'<b>'+esc(t)+'</b>: '+esc(HerbEfficacy.terms[t])).join('<br>')+'</dd></div>':'')+
+      '<div><dt>자료 표기</dt><dd>'+esc(e.tag)+' · '+esc(src.tags[e.tag]||'')+'</dd></div></dl>'+
+      '<p class="stg-muted">출처: '+esc(src.title)+'. 게임 속 약첩의 전투 효과는 이 내용과 별개인 창작입니다.</p></section>';
+  }
   function herbPage(){
     const key=v.herb,h=StudyHerbs[key],keys=hers(),matches=herbFormulas(key);
     if(!h)return '<p>본초 자료를 찾을 수 없습니다.</p>';
+    const eff=efficacyOf(key),pending=/아직 별도 문헌으로 검수하지/.test(h.traditional||'');
     const index=new Map(list().map((e,i)=>[e.key,i]));
     const visible=v.herbAll?matches:matches.slice(0,4);
     return '<label class="stg-input">본초 선택<select id="stg-herb" onchange="StudyUI.herbChoice(Number(this.value))">'+keys.map((k,i)=>'<option value="'+i+'" '+(k===key?'selected':'')+'>'+esc(k)+' · '+esc(StudyHerbs[k].hanja)+'</option>').join('')+'</select></label>'+
       '<article class="stg-card"><div class="stg-herb-head"><div class="stg-art" aria-hidden="true">'+(typeof Puzzle!=='undefined'&&Puzzle.keys?.includes(key)?Puzzle.icon(key):'<span>'+esc(h.hanja)+'</span>')+'</div><div><h3 class="stg-heading" tabindex="-1">'+esc(key)+' <small lang="zh">'+esc(h.hanja)+'</small></h3><p class="stg-part">'+esc(h.part)+'</p></div></div>'+
       '<dl class="stg-facts"><div><dt>기원</dt><dd>'+esc(h.origin)+'</dd></div><div><dt>구별점</dt><dd>'+esc(h.tip)+'</dd></div>'+
-      (h.traditional?'<div><dt>전통적 효능</dt><dd>'+esc(h.traditional)+'</dd></div>':'')+'</dl>'+
-      '<div class="stg-sources">'+(h.refs||[]).map(x=>link(x.url,x.title)).join('')+'</div>'+
+      (h.traditional?'<div><dt>'+(eff&&pending?'공개 문헌 검수':'전통적 효능')+'</dt><dd>'+esc(eff&&pending?'효능 용어는 아직 공개 문헌과 따로 대조하지 않았습니다. 아래는 제공 학습자료의 정리입니다.':h.traditional)+'</dd></div>':'')+(h.checked?'<div><dt>검수 범위</dt><dd>'+esc(h.checked)+'</dd></div>':'')+'</dl>'+
+      '<div class="stg-sources">'+(h.refs||[]).map(x=>link(x.url,x.title)).join('')+'</div>'+efficacyBlock(eff)+
       conceptButton(key+' 기억 확인','herb',keys.indexOf(key))+'</article>'+
       '<section class="stg-block"><h4>고시 100방에서 '+esc(key)+' 찾기 <small>'+matches.length+'방</small></h4>'+
       '<p class="stg-muted">조성표에서 관련 이름을 함께 찾고, 기원·부위·포제 비교를 위해 표기를 그대로 보여 줍니다. 용법란에만 적힌 재료는 별도로 봅니다.</p>'+
@@ -209,5 +228,5 @@ const StudyUI=(()=>{
     const body=v.card?question():v.tab==='herb'?herbPage():v.tab==='formula'?formulaPage():v.tab==='case'?casesPage():reviewPage();
     return '<div class="stg-study">'+tabNav()+body+'</div>';
   }
-  return {open,panel,navigate,herbChoice,pickFromHerb,moreHerbs,readOriginal,chooseSlot,quiz,pickCard,nextCard,reveal,back};
+  return {open,panel,efficacyBlock,navigate,herbChoice,pickFromHerb,moreHerbs,readOriginal,chooseSlot,quiz,pickCard,nextCard,reveal,back};
 })();

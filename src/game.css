@@ -491,6 +491,13 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
   .fieldFoot .brassBtn,.tacBar .tacOpen{min-height:38px}
   button{touch-action:manipulation}
   #board .hb-tile{touch-action:none}
+  /* The dawn wall readout shares the terrain row instead of covering its label. */
+  body:is([data-stage=intel],[data-stage=weather]) .fieldFrame{display:grid;grid-template-columns:auto minmax(0,1fr)}
+  body:is([data-stage=intel],[data-stage=weather]) .fieldFrame>*{grid-column:1/-1}
+  body:is([data-stage=intel],[data-stage=weather]) .fieldFrame>.fieldFoot{position:static;grid-column:1;order:1;align-self:stretch;border-radius:0;border-top:1px solid #69735d40;background:#1d3329;padding:3px 8px}
+  body:is([data-stage=intel],[data-stage=weather]) .fieldFrame>#terrainBrief{grid-column:2;order:2;min-width:0}
+  #terrainBrief>b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #terrainBrief>span{white-space:nowrap;flex:0 0 auto}
 }
 @media(max-width:370px){
   .shell{padding-inline:3px;padding-left:max(3px,env(safe-area-inset-left,0px));padding-right:max(3px,env(safe-area-inset-right,0px))}
@@ -699,6 +706,8 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
 #sheetContent .stg-study .stg-soft,#sheetContent .stg-study .stg-text{background:#293b2d;color:var(--stg-fg);border:1px solid var(--stg-border);border-radius:6px}
 #sheetContent .stg-study .stg-text{background:transparent;justify-self:start;color:var(--stg-jade)}
 #sheetContent .stg-block{display:grid;gap:8px}
+#sheetContent .stg-efficacy .stg-facts>div{grid-template-columns:6.4em minmax(0,1fr)}
+.ingredient-efficacy{margin:6px 0;font-size:13px;line-height:1.5}.ingredient-efficacy small{opacity:.8}
 #sheetContent .stg-ref-list,#sheetContent .stg-exercises{display:grid;gap:5px;list-style:none;padding:0}
 #sheetContent .stg-ref-list button,#sheetContent .stg-exercises button{display:flex;justify-content:space-between;width:100%;text-align:left;border:1px solid #4d604e;border-radius:6px;background:#25372c;color:var(--stg-fg);align-items:center;gap:8px}
 #sheetContent .stg-ref-list small{text-align:right}

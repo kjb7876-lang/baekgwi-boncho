@@ -37,7 +37,7 @@ test('고시 100방은 1–100번을 빠짐없이 보존하고 모든 출전 조
   })()`);
   assert.deepEqual(result.errors,[]);
   assert.deepEqual(result.official,Array.from({length:100},(_,i)=>i+1));
-  assert.deepEqual(result.counts,{entries:614,variants:1700,materials:1003,referenceOnly:71,clinicalHerbs:16});
+  assert.deepEqual(result.counts,{entries:614,variants:1700,materials:1003,referenceOnly:71,clinicalHerbs:102});
 });
 
 test('1,700개 출전별 재료 선택은 부족 시 차감 없이 거절되고 충족 시 정확히 한 번 차감·완성된다',()=>{
