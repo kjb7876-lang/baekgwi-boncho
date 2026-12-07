@@ -578,9 +578,9 @@ const Economy = (() => {
     const group=crop==='mixed'?'봉인한 처방의 부족한 재료부터 확보합니다.':`이 재료가 수확판에 나올 때 가중치 ×${w[crop].toFixed(2)}`;
     const qty=crop==='mixed'?'여러 약재':crop;
     return box(label,`<div class="eco-row">${herbSelect(s,'crop',crop)}<span data-eco-farmtime>${Math.ceil((1-g.harvest)*duration(s))}초</span></div><div class="eco-bar"><i data-eco-farmbar style="width:${g.harvest*100}%"></i></div>`+
-      note(group)+note(`조달이 끝나면 ${qty}를 약장에 넣습니다. 약초밭을 한 단계 증축하면 최대 2시간의 미접속 수확도 정산합니다.`),labelTag('자동 수확'))+
-      box('품종 개량',note('선택한 품종의 수확량과 전문밭 출현 가중치를 높입니다. 장터에서 종자를 확정 구입할 수 있습니다.')+
-        `<div class="eco-row"><span>개량 종자 <b>${g.seeds}개</b></span><span>${crop==='mixed'?'전문밭 선택':crop+' 품종 Lv.'+(g.varieties[crop]||0)}</span></div><div class="eco-actions">${btn('종자 1개 구매 · 8냥','seedBuy',cash(s)<8)}${btn('품종 개량 · 종자 1개','variety',crop==='mixed'||g.seeds<1,'major')}</div>`)+
+      note(group)+note('약초 재배와 교역·가공을 함께 표현하는 게임 공급선입니다.')+note(`조달이 끝나면 ${qty}를 약장에 넣습니다. 약초밭을 한 단계 증축하면 최대 2시간의 미접속 수확도 정산합니다.`),labelTag('자동 수확'))+
+      box('품종·조달 개량',note('선택한 재료의 공급량과 수확판 출현 가중치를 높입니다. 장터에서 종자를 확정 구입할 수 있습니다.')+
+        `<div class="eco-row"><span>개량 종자 <b>${g.seeds}개</b></span><span>${crop==='mixed'?'전문밭 선택':crop+' 공급 Lv.'+(g.varieties[crop]||0)}</span></div><div class="eco-actions">${btn('종자 1개 구매 · 8냥','seedBuy',cash(s)<8)}${btn('공급 개량 · 종자 1개','variety',crop==='mixed'||g.seeds<1,'major')}</div>`)+
       facilityBox(s,'farm')+facilityBox(s,'seed');
   }
   function facilityBox(s,id){
@@ -595,7 +595,7 @@ const Economy = (() => {
       '<details class="eco-fold"><summary>보유 재고</summary><div class="eco-book">'+
       Object.entries(stocks(s)).filter(([key,n])=>IngredientStock.known(key)&&n>0).map(([key,n])=>'<span>'+key+' <b>'+n+'</b></span>').join('')+
       '</div></details>',labelTag('품목당 '+cabinet(s)+'개'))+
-      box('약재 도감',note(`발견 ${seen} / ${ids.length}종 · 조달 ${garden(s).harvestCount}회`))+facilityBox(s,'cabinet');
+      box('재료 도감',note(`발견 ${seen} / ${ids.length}개 이름 · 조달 ${garden(s).harvestCount}회`))+facilityBox(s,'cabinet');
   }
   let researchView='facility',selectedStudy=null;
   function studyPanel(s){
@@ -662,10 +662,10 @@ const Economy = (() => {
       case 'buy':spotTrade(s,id,'buy');break;
       case 'sell':spotTrade(s,id,'sell');break;
       case 'draw':drawTicket(s);break;
-      case 'studySel':if(typeof Rx!=='undefined'&&Rx.data[param])selectedStudy=param;break;
+      case 'studySel':if(typeof Rx!=='undefined'&&Rx.data[param]&&!Rx.data[param].referenceOnly)selectedStudy=param;break;
       case 'study':{
         const name=selectedStudy||s.day?.formula?.base||'당귀수산';
-        if(!name||!Rx.data[name])break;
+        if(!name||!Rx.data[name]||Rx.data[name].referenceOnly)break;
         const lv=g.study[name]||0,amount=14+8*lv+lv*lv;
         if(cash(s)>=amount){changeCash(s,-amount);g.study[name]=lv+1;tell(name+' 연구를 마쳤습니다.')}break;
       }

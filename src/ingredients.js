@@ -78,5 +78,5 @@ const IngredientStock=(()=>{
     const base=id.replace(/\([^)]{4,}\)/g,'').trim();
     return base.length>6?base.slice(0,5)+'…':base;
   }
-  return {field,core,ids,get,forms,known,find,uses,hash,iconType,fieldPool,shortName};
+  return {field,core,ids,get,forms,known,find,uses,hash,iconType,fieldPool,shortName,normalizeName:name};
 })();

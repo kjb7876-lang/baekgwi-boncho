@@ -26,12 +26,12 @@ const CampaignAtlas = (() => {
     }
   };
   const pinGroup = id => id in sheets.land.pins ? 'land' : 'sea';
-  let page='map', plate='land', chosen='', lastNode='', selectedSample='', examineResult='';
+  let page='map', plate='land', chosen='', lastNode='', selectedSample='', examineResult='', selectedField='';
   const node = id => CampaignBook.nodes.find(n => n.id === id);
   const getScale = n => CampaignBook.scales[n.scale];
   function reset() {
     const id=Campaign.nodeId();
-    chosen=id; plate=pinGroup(id); page='map'; lastNode=id; selectedSample=''; examineResult='';
+    chosen=id; plate=pinGroup(id); page='map'; lastNode=id; selectedSample=''; examineResult=''; selectedField='';
   }
   function woodcut(type) {
     const defs='<defs><linearGradient id="atSea" x2=".2" y2="1"><stop stop-color="#acb5a8"/><stop offset="1" stop-color="#778d86"/></linearGradient><linearGradient id="atLand" x2=".8" y2="1"><stop stop-color="#ece0be"/><stop offset="1" stop-color="#c7bc94"/></linearGradient><pattern id="atWater" width="34" height="14" patternUnits="userSpaceOnUse"><path d="M-8 7q6 3 16 0m4 4 12-1m3-7 9-.7" fill="none" stroke="#4e6863" stroke-width=".65" opacity=".36"/></pattern><g id="atMountain"><path d="m-16 6 6-4 3-5 3 1 5-9 7 8 4 2 6 7q-9-4-16-3l-9 2z" fill="#647565" fill-opacity=".35"/><path d="m-15 5 7-6 1-3 3 1 5-8 2 6 4 3 4 2 4 4m-15-13 1 6-3 4m7-6 3 4" fill="none" stroke="#596b5a" stroke-width=".9" stroke-linejoin="round"/></g><g id="atPine" fill="#617361"><path d="m0 0-.5-7-4 .3 4-3.9-2.2.3 3.6-4.7 3.2 4.3-2.5-.3 4.7 5.1-4.5-.7L1.6 0z"/></g><g id="atShip" fill="none" stroke="#52645a" stroke-width=".85" stroke-linejoin="round"><path d="m-10 3 3 3 12 .6 5-3.6z" fill="#536459"/><path d="M0 3V-9m1 1q5 3 5.8 8H1z" fill="#e2d3aa"/><path d="m-1-6-5 7h5z" fill="#b2ac87"/></g><g id="atVillage" fill="#68755e" stroke="#596657" stroke-width=".6"><path d="m-7-4 6-3 5 3 3 .5-1 1-12 .5-2-.4zm2 2 7 .1v4h-7zm9 .6 4-2 5 2-1 .7-7 .4zm1 2 5-.4-.2 2.4H5z"/></g></defs>';
@@ -99,8 +99,15 @@ const CampaignAtlas = (() => {
     const n=node(chosen)||node(v.nodeId),scope=getScale(n),state=status(n.id,v);
     const current=n.id===v.nodeId&&!v.finished,cleared=state==='clear';
     let html='<article class="at-card"><div class="at-cardhead"><span class="at-seal" aria-hidden="true">'+escape(n.seal||scope.seal)+'</span><div><small>'+escape(scope.label)+' · '+escape(n.place)+'</small><h3>'+escape(n.name)+'</h3></div><span class="at-state" data-state="'+state+'">'+stateLabel[state]+'</span></div><p class="at-brief">'+escape(cleared?n.success:n.brief)+'</p>';
-    const scene=CampaignScenery.profile(n.id);
-    if(scene.source)html+='<figure class="at-landscape"><img src="'+attr(scene.source)+'" width="1350" height="450" alt="'+attr(n.place+'의 '+scene.label+' 전장 풍경')+'" loading="lazy" decoding="async"><figcaption>'+escape(scene.label)+'<span>창작 전장</span></figcaption></figure>';
+    const fields=Battlefields.list(n.id),count=Battlefields.cleared(n.id);
+    const field=fields.find(f=>f.id===selectedField)||fields[Math.min(3,count)],scene=CampaignScenery.profile(n.id,field.id);
+    html+='<div class="at-fieldhead"><h4>거점 안의 네 전장</h4><span>'+count+' / 4 돌파</span></div><div class="at-fields" role="group" aria-label="전장 풍경과 지형 살펴보기">'+fields.map((f,i)=>{
+      const done=i<count,now=current&&i===Math.min(3,count);
+      return '<button type="button" data-at-field="'+f.id+'" aria-pressed="'+(f.id===field.id)+'" onclick="CampaignAtlas.field(\''+f.id+'\')"><b>'+('0'+(i+1))+' '+escape(f.name)+'</b><span>'+(done?'수복 완료':now?'다음 방어전':'미개척 · 미리보기')+'</span></button>';
+    }).join('')+'</div>';
+    if(scene.source)html+='<figure class="at-landscape"><img src="'+attr(scene.source)+'" width="1050" height="350" alt="'+attr(n.place+'의 '+scene.label+' 전장 풍경')+'" loading="lazy" decoding="async"><figcaption>'+escape(scene.label)+'<span>창작 전장 '+(field.index+1)+'/4</span></figcaption></figure>';
+    html+='<div class="at-fieldbrief"><p>'+escape(field.story)+'</p><dl><dt>지형</dt><dd>'+escape(['윗길','가운뎃길','아랫길'][field.lane]+' · '+Battlefields.terrain[field.terrain].name)+'</dd><dt>전투 효과</dt><dd>'+escape(Battlefields.terrain[field.terrain].tip)+'</dd><dt>적의 진입</dt><dd>'+escape(Battlefields.approachNames[field.approach])+'</dd><dt>증원</dt><dd>'+escape(Battlefields.traitNames[field.trait])+'</dd></dl></div>';
+    if(current)html+='<p class="at-cue">밤 방어에 성공하면 다음 전장이 열립니다. '+(n.id==='baekdu'?'앞의 세 전장을 돌파하고 결전을 준비하면 마지막 봉인단에서 백귀무당을 만납니다.':count===4?'네 전장을 지켰습니다. 남은 거점 과업을 마치면 다음 지역으로 이동할 수 있습니다.':'네 전장과 거점 과업을 모두 마쳐야 다음 지역으로 이동합니다.')+'</p>';
     if(current){
       const remaining=v.requirements||[];
       html+='<h4 class="at-subtitle">'+(v.armed?'백두산 결전':'이번 거점의 목표')+'</h4>'+goals(remaining);
@@ -141,7 +148,7 @@ const CampaignAtlas = (() => {
       const state=v.finished||i<v.index?'수복':i===v.index?'현재':'미개척';
       return '<li><button type="button" onclick="CampaignAtlas.stage('+i+')"><b>'+escape(scale.label)+'</b><span>'+state+'</span></button></li>';
     }).join('')+'</ol></details>';
-    const bar='<header class="at-mast"><div class="at-kicker">百鬼本草 <i></i> 순행첩</div><div class="at-mastline"><h3>'+escape(v.finished?'동아시아 제패':s.label)+'</h3><span>수복 <b>'+v.record.length+'</b> / '+CampaignBook.nodes.length+'곳</span></div><div class="at-mastfoot">'+escape(active.place)+' · '+escape(active.name)+'</div></header>';
+    const bar='<header class="at-mast"><div class="at-kicker">百鬼本草 <i></i> 순행첩</div><div class="at-mastline"><h3>'+escape(v.finished?'동아시아 제패':s.label)+'</h3><span>전장 <b>'+Battlefields.total()+'</b> / 44</span></div><div class="at-mastfoot">'+escape(active.place)+' · '+escape(active.name)+' · 지역 수복 '+v.record.length+' / 11</div></header>';
     return '<section class="at-atlas" aria-label="백귀본초 순행첩">'+bar+tabs()+(page==='lore'?lore(v):regions()+mapCanvas(v)+nodePanel(v)+stages)+'</section>';
   }
   function rerender(focusSelector) {
@@ -164,12 +171,16 @@ const CampaignAtlas = (() => {
   }
   function inspect(id) {
     if(!node(id))return;
-    chosen=id;examineResult='';rerender('.at-pin[aria-pressed=true]');
+    chosen=id;examineResult='';selectedField='';rerender('.at-pin[aria-pressed=true]');
+  }
+  function field(id){
+    if(!Battlefields.list(chosen).some(f=>f.id===id))return;
+    selectedField=id;rerender('.at-fields [aria-pressed=true]');
   }
   function stage(i) {
     const n=CampaignBook.nodes.find(item=>item.scale===i);
     if(!n)return;
-    chosen=n.id;plate=pinGroup(chosen);page='map';examineResult='';
+    chosen=n.id;plate=pinGroup(chosen);page='map';examineResult='';selectedField='';
     rerender('.at-pin[aria-pressed=true]');
     $('sheetContent').querySelector('.at-mapbox')?.scrollIntoView({block:'start',behavior:'instant'});
   }
@@ -197,12 +208,15 @@ const CampaignAtlas = (() => {
   }
   function hud() {
     const n=node(Campaign.nodeId());if(!n)return;
-    setText('atCurrentPlace',n.name);setText('fieldTitle',n.id==='soljae'?'솔재현 방어선':n.name+' 방어선');setText('chapter',n.subtitle);
-    const e=$('atlasDoor');if(e&&e.dataset.node!==n.id){
-      $('battle').setAttribute('aria-label',n.name+' 전장. 야영 중 두 칸을 눌러 배치하고 전투 중 아군을 누르면 능력치를 봅니다.');
-      e.dataset.node=n.id;e.title=n.name+' · 순행 지도 열기';e.setAttribute('aria-label',e.title);
+    const f=Battlefields.current(),active=Battlefields.active();
+    setText('atCurrentPlace',n.name);setText('fieldTitle',f.name);setText('chapter','전장 '+(f.index+1)+' / 4');
+    setText('terrainBriefLabel',active?['윗길','가운뎃길','아랫길'][f.lane]+' · '+Battlefields.terrain[f.terrain].name:'이전 기록의 하루 · 다음 날 지형 적용');
+    const brief=$('terrainBrief');if(brief)brief.title=active?Battlefields.summary():'진행하던 의뢰와 전투를 보존합니다.';
+    const e=$('atlasDoor');if(e&&e.dataset.node!==f.id){
+      $('battle').setAttribute('aria-label',n.name+' '+f.name+' 전장. 야영 중 두 칸을 눌러 배치하고 전투 중 아군을 누르면 능력치를 봅니다.');
+      e.dataset.node=f.id;e.title=n.name+' · 순행 지도 열기';e.setAttribute('aria-label',e.title);
     }
   }
-  return {panel,reset,tab,showPlate,inspect,stage,home,work,route,cycle,identify,hud};
+  return {panel,reset,tab,showPlate,inspect,field,stage,home,work,route,cycle,identify,hud};
 })();
 

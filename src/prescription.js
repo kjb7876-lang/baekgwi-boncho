@@ -77,7 +77,7 @@ const Rx = (() => {
     if(!Array.isArray(r.jobs))r.jobs=[];
     if(!r.stock)r.stock={};
     if(!r.batches||typeof r.batches!=='object')r.batches={};
-    if(!data[r.selected])r.selected=names[0];
+    if(!data[r.selected]||data[r.selected].referenceOnly)r.selected=names[0];
     if(!Number.isFinite(r.autoClock))r.autoClock=.7;
     if(!S.meta.rxCodex)S.meta.rxCodex={};if(!S.meta.medicalBooks||typeof S.meta.medicalBooks!=='object')S.meta.medicalBooks={};
   }
@@ -87,6 +87,7 @@ const Rx = (() => {
   for(const [name,entry] of Object.entries(data)){
     const source=IngredientStock.get(name);
     if(source){entry.legacyCost=entry.cost;entry.cost=source.cost;entry.barter=false;}
+    else {entry.referenceOnly=true;entry.cost={};entry.barter=false;}
   }
   function materialRef(name,state=S){
     const variant=state.day?.formula?.base===name?state.day.formula.materialVariant:
@@ -95,7 +96,7 @@ const Rx = (() => {
   }
   function materialCost(name,state=S){
     const entry=data[name];
-    if(!entry)return {};
+    if(!entry||entry.referenceOnly)return {};
     if(state.day?.legacyMaterials)return entry.legacyCost||entry.cost;
     return materialRef(name,state)?.cost||entry.cost;
   }
@@ -105,11 +106,12 @@ const Rx = (() => {
     closePanel();refresh();saveGame();return true;
   }
   function materialLabel(name){
+    if(data[name]?.referenceOnly)return '구성 미확인 · 문헌 참고 전용';
     if(S.day?.legacyMaterials)return '이전 출정의 조제 재료';
     return materialRef(name)?.label||'구성 미확인 · 교환 물자';
   }
 
-  const names=Object.keys(data), nameIndex=new Map(names.map((n,i)=>[n,i]));
+  const names=Object.keys(data).filter(name=>!data[name].referenceOnly), nameIndex=new Map(names.map((n,i)=>[n,i]));
   const guideNames=ArchivePlay.officialKeys;
   const knownClinical=new Set(ArchivePlay.curated);
   const useLabels={
@@ -282,7 +284,7 @@ const Rx = (() => {
   }
   function draftFields(){
     const saved=S.day?.draft||{};
-    const base=data[saved.base]?saved.base:null;
+    const base=data[saved.base]&&!data[saved.base].referenceOnly?saved.base:null;
     return {base,guide:guideNames.includes(saved.guide)?saved.guide:null,materialVariant:base&&IngredientStock.get(base,saved.materialVariant)?saved.materialVariant:null};
   }
   function clinicalDebrief(){
@@ -305,7 +307,7 @@ const Rx = (() => {
   function batchLabel(q){return q?'실측 조응 '+q.score+'점 · '+q.stance+(q.refined?' · 정제':''):'표준 약첩';}
   function writeDraft(field,value){
     if(S.day?.stage!=='intel'||S.phase!=='prep')return false;
-    if(field==='base'&&!data[value]||field==='guide'&&value&&(!ownsBook('future')||!guideNames.includes(value))||!['base','guide'].includes(field))return false;
+    if(field==='base'&&(!data[value]||data[value].referenceOnly)||field==='guide'&&value&&(!ownsBook('future')||!guideNames.includes(value))||!['base','guide'].includes(field))return false;
     const draft=draftFields();
     if(field==='base'&&value!==draft.base)draft.materialVariant=null;
     S.day.draft={...draft,[field]:value||null};
@@ -358,7 +360,7 @@ const Rx = (() => {
     return S.phase==='prep'&&S.day?.stage==='intel'&&S.wave%5!==0&&!CampaignEnemies.leadBoss()&&!S.day.formula&&!S.day.catalogueCommission&&!S.day.scoutConfirmed&&!Object.keys(S.day.scoutNotes||{}).length;
   }
   function commission(name){
-    if(!data[name]||!canCommission())return false;
+    if(!data[name]||data[name].referenceOnly||!canCommission())return false;
     S.day.catalogueCommission=name;S.day.draft={base:name,guide:null};
     if(activePanel)closePanel(true);
     refresh();saveGame();toast('서고에 '+name+' 조달을 약속했습니다.');return true;
@@ -425,7 +427,7 @@ const Rx = (() => {
     return i!==undefined&&(S.day?.formula?.base===name || i<3+Economy.level('library')*2 || S.meta.rxCodex[name]?.seen===true || (S.meta.rxCodex[name]?.brewed||0)>0);
   }
   function has(name){
-    return data[name]&&Object.entries(materialCost(name)).every(([herb,n])=>(S.inventory[herb]||0)>=n);
+    return !!data[name]&&!data[name].referenceOnly&&Object.entries(materialCost(name)).every(([herb,n])=>(S.inventory[herb]||0)>=n);
   }
   function brewTime(){return Math.max(1.2,4.8/(1+Roster.mod('brewSpeed')+.08*Math.sqrt(Economy.level('brew'))));}
   function brewMultiplier(){return Math.max(.3,Number(typeof DayClimate!=='undefined'?DayClimate.current()?.brew:1)||1);}

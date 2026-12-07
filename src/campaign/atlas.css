@@ -127,3 +127,15 @@
 #sheetContent .at-atlas h4{color:#2d4836}
 #sheetContent .at-atlas .at-mast p{color:#e2e2c9}
 #sheetContent .at-atlas .at-cardhead small{color:#52604b}
+/* The four field previews never change the active battlefield or its RNG. */
+.at-fieldhead{display:flex;justify-content:space-between;align-items:center;margin:13px 0 6px}
+.at-fieldhead h4{font-size:13px}.at-fieldhead>span{font-size:11px;color:#4d614d}
+.at-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
+.at-fields button{min-height:49px;text-align:left;padding:7px 8px;border:1px solid #939c7e;background:#e1e0c8;border-radius:4px;color:#324a37}
+.at-fields button b{font-size:12px;display:block}.at-fields button span{font-size:10px;display:block;margin-top:3px;color:#53604a}
+.at-fields button[aria-pressed=true]{background:#34513f;border-color:#34513f;color:#fff0d2}.at-fields button[aria-pressed=true] span{color:#d1dec8}
+.at-fieldbrief{padding:9px 10px;background:#e0dfc6;border-left:3px solid #7c8f68;border-radius:0 3px 3px 0}
+.at-fieldbrief p{font-family:var(--serif);font-size:13px}.at-fieldbrief dl{display:grid;grid-template-columns:58px 1fr;gap:4px;margin:8px 0 0;font-size:11px}
+.at-fieldbrief dt{font-weight:750;color:#536148}.at-fieldbrief dd{margin:0;color:#334a39}
+#terrainBrief{display:flex;align-items:center;gap:7px;width:100%;min-height:34px;padding:4px 11px;text-align:left;border:0;border-top:1px solid #69735d40;border-radius:0;background:#243c31;color:#e4d9b9;font:500 11px var(--sans)}
+#terrainBrief>span{color:#c6b180;border:1px solid #817d5d;padding:1px 3px;font-family:var(--serif);font-size:10px}#terrainBrief>b{font-weight:600}#terrainBrief>small{margin-left:auto;color:#bccab2;white-space:nowrap}

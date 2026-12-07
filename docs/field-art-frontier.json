@@ -1,0 +1,176 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-07",
+  "generationMode": "built-in image_gen__imagegen",
+  "processing": "ImageMagick resize and crop to1050x350; WebP quality82; original generated PNG preserved",
+  "assets": [
+    {
+      "id": "japan-4",
+      "theme": "의가 약초정원",
+      "path": "src/assets/fields/japan-4.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-ffe44916-027d-4d94-a8de-4c81ad794506.png",
+      "prompt": "Use case: stylized-concept. Asset: single production game battlefield background, extra wide 3:1 panoramic. Original detailed Japanese Edo-period herbal physician's garden in 1821, ink-wash dark fantasy painted on aged hanji. Upper half has a low cedar medicine house at far left 0-15%, elegant tiny stone lanterns, layers of irregular medicinal herb beds beyond a low fence, a curving garden wall and a silver maple over distant tiled rooftops. Composition delicately asymmetric with dusk lilac sky and dark jade foliage, warm windows, ivory mist. Slightly elevated SIDE-ON tactical defense view. LOWER 42 percent MUST be uninterrupted EMPTY flat muted dark earth for real game troops; no plants, stones, lanterns, water or structures on this foreground. Put garden, fence and lanterns above horizon at 55 percent canvas height. Strong dry-brush contours, painterly texture, atmospheric depth. No characters, no people, no monsters, no words, no text, no interface, no border. Region-specific Edo Japanese details, not Chinese pagodas or Korean palace. Distinctive tranquil haunted medicinal garden.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 63376,
+      "sha256": "d3203425f0a1a6b36cfab0dd73df99279351a714de22e8de7088c96b41450431"
+    },
+    {
+      "id": "ryukyu-1",
+      "theme": "산호빛 선착장",
+      "path": "src/assets/fields/ryukyu-1.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-0849f587-e436-4130-917f-ff9b71579e1d.png",
+      "prompt": "Use case: stylized-concept. Single production game battlefield background, very wide 3:1 panorama. Original 1821 Ryukyu coral coast, painted in textured ink wash and dry-brush on aged hanji. Slightly elevated SIDE-ON tactical defense view. Lower 42% entire frame is uninterrupted EMPTY flat chalky beige packed ground, subtle dry brush texture, absolutely no water, stones, plants, boats or objects obstructing foreground. Beyond that horizontal foreground, upper 55% shows brilliant but muted turquoise shallow sea, ivory coral shoals, a little timber pier offset right, distant low island ridge, white sails and heavy storm-purple clouds opening to pale sun. Far left 0-15% small Ryukyuan red tile apothecary shelter with timber boxes clustered behind horizon, a single low wind-bent pine. Broad airy lateral composition; distinctly tropical Ryukyu, not Japanese pagodas. Dark fantasy atmosphere and pale aquamarine highlights, elegant restrained watercolor, strong atmospheric depth. No people, enemies, characters, modern objects, text, logos or UI. Foreground remains completely clear for game units.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 70564,
+      "sha256": "8d610801ba47b02f2cda6bf71a61b9e3f7a9c1bb3a07d4f31ce01b7efa4e4fef"
+    },
+    {
+      "id": "ryukyu-2",
+      "theme": "류큐 돌담 마을",
+      "path": "src/assets/fields/ryukyu-2.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-13416f83-e60d-44b4-81c6-941f81d1bfd9.png",
+      "prompt": "Use case: stylized-concept. Original production game battlefield background, 3:1 extra wide panorama. 1821 Ryukyuan CORAL-LIMESTONE VILLAGE in restrained ink wash on fibrous aged hanji, dark fantasy. A wavy dry-stacked coral stone boundary wall crosses upper middle, low red terracotta tile homes beyond wall, a gnarled tropical tree at distant center, humid slate-teal cloudy sky, coral beige stone textures, one hibiscus bush high above foreground on right, distant hill. Far left 0-15% small island relief pharmacy with open shutters and two dim lamps. Slightly elevated SIDE-ON tactical defense viewpoint. CRITICAL lower42% is continuous flat empty ochre-brown dry earth path across entire width for game units, subtle paper grain only, no obstructing stones, structures, foliage, water or objects. All architectural detail and vegetation located in upper55%. Intimate horizontal village composition, weathered hand drawn construction, subtly haunted mood. Distinctive Ryukyuan vernacular architecture, no tall pagoda. Sophisticated dry brush contours, layered mist, original game concept painting. No people, characters, enemies, signage, writing, text, logos or UI.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 87858,
+      "sha256": "92121405a1eae5c28bf4f81146dbca15f18d4341d9bf4ce3d414fbaef08fd747"
+    },
+    {
+      "id": "ryukyu-3",
+      "theme": "반얀나무 길",
+      "path": "src/assets/fields/ryukyu-3.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-631116c4-313b-4a55-bd9a-17d89cf12da6.png",
+      "prompt": "Use case: stylized-concept. Original side-on tactical game battlefield background 3:1 panoramic. 1821 Ryukyu ANCIENT BANYAN ROAD at blue hour. Monumental banyan tree perched BEHIND the field on upper right, knotted broad trunk and hanging aerial roots form a dramatic canopy spanning upper half only; roots stop at back edge of field. Smoky blue-green shadows, moss, softly glowing fireflies in upper canopy, thin pale moonlight falling across distant forest opening on left-center. Far-left0-15% small weathered timber and palm-thatch medicine shelter with a warm oil lamp, tucked behind play area. Lower42% entire image remains completely EMPTY continuous flat dark umber packed earth for game units. NO roots, rocks, grass, objects or trees anywhere in lower42%. Horizon at55%, slightly elevated side-on viewpoint, extremely wide lateral composition rather than path receding toward distance. Painterly East Asian ink wash on aged hanji, hand drawn dry-brush contours, wisps of mist behind field, layered haunted tropical forest depth. Avoid any figures, monsters, people, visible ghosts, modern objects, text, words or interface. Distinctive gnarled living banyan landmark with clear usable foreground.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 58496,
+      "sha256": "94e5c4bfbedc1e3c66ff680632ac027217fd1d1fea8857a24436361da696b027"
+    },
+    {
+      "id": "ryukyu-4",
+      "theme": "해상 약방",
+      "path": "src/assets/fields/ryukyu-4.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-aa3cf390-051b-4017-9353-94730d43b6d8.png",
+      "prompt": "Use case: stylized-concept. Single original extra-wide 3:1 production battlefield environment painting. 1821 Ryukyu MARITIME RELIEF PHARMACY HARBOR, atmospheric aged-hanji ink-wash dark fantasy. Upper55% features layered old wooden trading junks with furled ochre sails in harbor, little dark teal sea visible behind quay, an arched coral-stone sea gate center-right and red-tiled customs depot in far distance; evening heavy fog drifts through tall rigging. Far-left0-15% modest red-tiled timber medicine depot open to view shelves and hanging herb bundles, warm amber lamp. Slightly elevated SIDE-ON lateral defense composition. Lower42% uninterrupted EMPTY wide flat dark ochre packed-earth quay; no water, crates, ropes, barrels, stones, posts, plants or architecture in the foreground. All detail stays behind that clear game battlefield. Distinctive port silhouettes rather than open beach, storm green and oxidized bronze palette, fine hand drawn rigging and dry brush texture, restrained haunting atmosphere. No people, monsters, characters, modern objects, letters, signage, text, border or UI.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 77346,
+      "sha256": "5e43aad818e4e2080f042d2f2c81ba156ea38377d4885fc2408c0674380f1810"
+    },
+    {
+      "id": "vietnam-1",
+      "theme": "회안 포구",
+      "path": "src/assets/fields/vietnam-1.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-ef64307a-bcc2-443f-aeba-3844fcecc7c7.png",
+      "prompt": "Use case: stylized-concept. Original production game battlefield, ultra-wide3:1 landscape panorama. Early nineteenth-century HOI AN Vietnam waterfront, 1821 Nguyen period, dark fantasy ink-wash watercolor on aged hanji. Slightly elevated SIDE-ON tactical defense view. Upper55% shows canal across middle distance with distinctive low yellow-ochre plaster merchant houses, curved weathered tile roofs and dark wooden shutters; historic covered timber bridge at right distance, two small trading junks with rust-red battened sails, hazy palms and mauve monsoon cloud reflected in background water. Far-left0-15% humble ochre pharmacy shelter, jars and warm light just within door. Lower42% is absolutely clear uninterrupted flat muted beige packed-earth riverside embankment across entire frame for game units. No water, vegetation, boats, baskets, stones, posts or architecture in foreground. Everything detailed beyond straight back edge of field. Broad lateral viewpoint, NO vanishing street into center. Hoi An vernacular, no giant Chinese palace, no later European colonial facades. Hand drawn sophisticated dry-brush grain, washed terracotta and dusty violet tones, evocative humid nightfall. No people, monsters, writing, signs, UI, border or modern objects.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 94356,
+      "sha256": "fe8347de771437d32b2acd0d085f50d56c41e965e85e14c949b7244e404c33be"
+    },
+    {
+      "id": "vietnam-2",
+      "theme": "등불 골목",
+      "path": "src/assets/fields/vietnam-2.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-a72be187-ad0f-4f29-b33f-eacd0939d3c1.png",
+      "prompt": "Use case: stylized-concept. 3:1 panoramic ORIGINAL game battlefield painting, early nineteenth-century Vietnamese merchant lantern lane in1821. Slightly elevated SIDE-ON lateral view with facades running horizontally, NOT perspective street receding into center. Upper55% has low old weathered ochre plaster shopfronts, dark heavy timber shutters and curved tile eaves, several gently lit small amber silk lanterns under eaves with subdued crimson accents, narrow tropical plants glimpsed behind low roofs, a modest closed archway at right. Far-left0-15% humble open relief apothecary, shelves of herb jars and hanging dried plants behind threshold. Ink wash on aged hanji, deep plum-black night shadows, caramel lamplight and dusty amber plaster, exquisite dry-brush grain; haunting deserted street after curfew, no festival decorations. CRITICAL lower42% entire image uninterrupted EMPTY flat warm-gray packed earth lane for game units. No lanterns on ground, obstacles, plants, furniture, water, rocks or figures in foreground. Architecture sits entirely above field boundary. Region-specific early Nguyen Vietnam, no modern colonial objects. No people, enemies, characters, text, signage, writing, logos, borders or UI.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 71790,
+      "sha256": "75f6bbff82c932efba3fd69e72c4a7f8e6e34c75479ca7c4cfcc2232c11764ca"
+    },
+    {
+      "id": "vietnam-3",
+      "theme": "남방 약초원",
+      "path": "src/assets/fields/vietnam-3.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-74c4eee9-6ae0-419f-8ba8-9ccdf76b640f.png",
+      "prompt": "Use case: stylized-concept. Original game battlefield background, 3:1 extra wide panorama, 1821 rural Vietnam tropical MEDICINAL GARDEN. Aged hanji paper East Asian ink wash, dry-brush hand painted dark fantasy. Upper55% has leafy structured herb terraces behind a low bamboo fence, broad banana leaves, fern and ginger foliage, a slender Vietnamese rural timber pavilion with plain curved clay-tile roof at distant center-right, pale misty green hills, tall areca palms cutting yellow-gray dawn sky. Far-left0-15% small rustic bamboo-and-thatch medicine shed with hanging herbs and softly lit ceramic jars. Dramatically lush vertical leaves above a calm clear foreground. Slightly elevated SIDE-ON defense view, architecture and all foliage BEHIND horizon at55%. Lower42% entire frame completely EMPTY continuous flat reddish-brown earth for game troops, very subtle dry-brush texture only; no weeds, stalks, pots, stones, fences, water or objects there. Diverse subtle olive, celadon and rust color with fine ink veins and atmospheric distance, gloomy monsoon humidity yet readable environment. No people, monsters, characters, writing, text, borders, UI or modern tools.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 86798,
+      "sha256": "8146135883bb6f433f60871a33bcd4e1db589ad837d9f37a8116db56db35806a"
+    },
+    {
+      "id": "vietnam-4",
+      "theme": "석회암 협곡",
+      "path": "src/assets/fields/vietnam-4.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-48baeda2-ee1c-41bb-9b82-bb871f734f9a.png",
+      "prompt": "Use case: stylized-concept. Extra wide3:1 ORIGINAL production game battlefield environment.1821 northern Vietnam LIMESTONE KARST PASS with small herbal caravan relief camp. Slightly elevated SIDE-ON tactical defense view. Upper55% huge vertical pale limestone cliffs cut by tropical vegetation rise behind field, a dramatic narrow notch at center reveals layers of faint jade karst towers and luminous ivory fog, clinging vines on right cliff. Far-left0-15% little dark bamboo medicine shelter beneath cliff with a muted rust canvas awning, shelves of jars; all camp equipment behind field. Cool jade, silver limestone, smoky blue-green atmosphere; East Asian ink wash on aged hanji with dry brush geological linework, haunting dark-fantasy terrain and deep atmospheric scale. CRITICAL lower42% is continuous completely EMPTY flat dusty gray-brown packed earth stretching horizontally across image, no rocks, shrubs, roots, tents, obstacles, river or water in playable foreground. Keep rock formations only above55% boundary. No people, animals, monsters, characters, text, writing, UI, borders or modern structures. Wide lateral level field, not a vanishing path.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 84314,
+      "sha256": "b8483ca2aaf568a5d3ec5a35c26c62a7060c49b4fe4c4c127fd5a39f5bd84cb7"
+    },
+    {
+      "id": "baekdu-1",
+      "theme": "자작나무 숲",
+      "path": "src/assets/fields/baekdu-1.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-48e34bd0-59b5-4c81-892e-d897cf9d90bc.png",
+      "prompt": "Use case: stylized-concept. Original production game battlefield background3:1 ultrawide.1821 Korean Mount Baekdu WHITE BIRCH FOREST in freezing dark mist, not summit. Slightly elevated SIDE-ON tactical defense viewpoint. Upper55% distinctive pale silver birch trunks densely layered with fine black bark scars, black branching silhouettes and sparse copper leaves, deep midnight-indigo fog behind trees, an icy cream moon partially obscured. Far-left0-15% modest Korean hunter's timber-and-bark-roof medicine refuge with warm orange oil lamp and drying herbs just inside doorway, a faint curl of stove smoke. Trees all start BEHIND the field edge at55% image height, none in foreground. Lower42% uninterrupted EMPTY flat dark gray frozen earth for game units across full width, slight pale frost grain, no trunks, roots, fallen branches, bushes, rocks or thick snow piles. Cold monochrome silver-blue and muted rust accent, handmade Korean ink-wash on aged hanji with dry-brush textures and atmospheric depth. Haunted and quiet, readable flat battle plane. No people, enemies, monsters, animals, writing, text, logos, borders, UI or modern objects.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 84726,
+      "sha256": "e67d66ff3d7f30b1fafd04aba665d3f5539d9375127fd1c1f5fe20e8c7288615"
+    },
+    {
+      "id": "baekdu-2",
+      "theme": "흑요석 골짜기",
+      "path": "src/assets/fields/baekdu-2.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-ff87364f-6ce8-4b67-9294-13d585744bef.png",
+      "prompt": "Use case: stylized-concept. Single ORIGINAL3:1 panoramic production game battlefield.1821 Korean Mount Baekdu BLACK OBSIDIAN RAVINE, not summit. Slightly elevated SIDE-ON defense viewpoint. Upper55% has immense fractured glossy charcoal volcanic cliffs with cold violet reflections and thin frost seams, dramatic layered basalt columns on right, narrow misty blue-white ravine opening center-left, distant wind-bent larch silhouettes, low storm clouds with pale yellow break. Far-left0-15% primitive Korean timber medicine camp tucked safely beneath rock overhang, rough bark roof, one tiny amber oil lamp and jars inside. CRITICAL entire lower42% stays uninterrupted completely EMPTY flat charcoal-gray compacted volcanic ash ground for game troops. NO rocks, crystals, cracks, gaps, trees, structures, deep snow, river or obstacles within foreground. All cliff edges and camp end behind the flat field boundary at55%. Dark ink-wash Korean painting on fibrous aged hanji, sharp dry-brush geological contours with translucent violet wash, atmospheric black-silver desolation. No bright magical crystals or lava. No people, monsters, animals, text, lettering, writing, logos, UI or borders.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 61274,
+      "sha256": "e79dd1aff3043f53882b4b572b85a1afd68cf8c19e7fafa34b23723274cf4f62"
+    },
+    {
+      "id": "baekdu-3",
+      "theme": "무너진 제단",
+      "path": "src/assets/fields/baekdu-3.webp",
+      "sourceImagegenPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-90a77f3b-923d-40e6-a88c-2000b102fe8f.png",
+      "prompt": "Use case: stylized-concept. Single ORIGINAL extra-wide3:1 game battlefield environment painting.1821 Korean Mount Baekdu RUINED MOUNTAIN SHRINE, not summit. Slightly elevated SIDE-ON tactical defense view. Upper55% ancient Korean rustic shrine with partially collapsed giwa roof and leaning timber pillars center-right, a low broken granite altar under the eaves, thick creeping tree roots gripping the ruin BEHIND battlefield, sparse weathered white and muted crimson ritual ribbons flutter from one twisted pine. Clouded mauve moon above distant jagged mountain silhouettes, dried moss and faint incense-like gray fog. Far-left0-15% tiny intact Korean relief medicine shelter with one warm lamp, separated visually from shrine. Lower42% entire image must be totally EMPTY uninterrupted flat ash-brown earth for game units, subtle paper texture only, no stones, roots, rubble, weeds, debris, stairs, structures or water in foreground. All ruin details stop behind straight field boundary55% down image. Korean ink-wash dark fantasy on aged hanji, faded cinnabar wood, soot-black branches, subtle bone-white accents, fine dry-brush linework and layered atmospheric depth. Korean shrine, no Chinese pagoda or Japanese torii. No people, enemies, monsters, statues of persons, writing, text, logos, UI, borders or modern objects.",
+      "dimensions": {
+        "width": 1050,
+        "height": 350
+      },
+      "visualReview": "Generated image visually inspected; continuous clear foreground; no characters or text",
+      "bytes": 63894,
+      "sha256": "28aabb82bfa37bc59daf7a83fea8aba1cb3b0c479682534428f82b1447c6ee97"
+    }
+  ]
+}

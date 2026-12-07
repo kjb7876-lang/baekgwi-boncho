@@ -25,6 +25,7 @@ const RxLibrary=(()=>{
     if(e.common?.length)a.push('표준한약처방');
     if(e.insured?.length)a.push('보험 기준처방');
     if(!a.length&&expert.has(e.key))a.push('고전 대조');
+    if(!IngredientStock.forms(e.key).length)a.push('구성 미확인 · 참고 전용');
     return a;
   }
   function newView(mode,key){
@@ -174,7 +175,7 @@ const RxLibrary=(()=>{
       (pages>1?'<nav class="rxc-pages" aria-label="제제 품목 페이지"><button type="button" '+(!p?'disabled':'')+' onclick="RxLibrary.moreProducts(-1)">이전 품목</button><span>'+(p+1)+' / '+pages+'</span><button type="button" '+(p+1===pages?'disabled':'')+' onclick="RxLibrary.moreProducts(1)">다음 품목</button></nav>':'')+'</section>';
   }
   function actions(e){
-    const inIntel=S.phase==='prep'&&S.day?.stage==='intel',game=!!Rx.data[e.key],guide=view.mode==='guide';
+    const inIntel=S.phase==='prep'&&S.day?.stage==='intel',game=!!Rx.data[e.key]&&!Rx.data[e.key].referenceOnly,guide=view.mode==='guide';
     let html='';
     if(view.mode==='study'){
       return game?'<div class="rxc-actions"><button class="rxc-primary" type="button" onclick="RxLibrary.apply(&quot;study&quot;)">연구 대상으로 선택</button></div>':'';
@@ -189,13 +190,13 @@ const RxLibrary=(()=>{
     return html?'<div class="rxc-actions">'+html+'</div>':'';
   }
   function details(e){
-    const aliases=(e.aliases||[]).filter(n=>n!==e.name),p=properties(e),game=Rx.data[e.key],known=expert.has(e.key);
+    const aliases=(e.aliases||[]).filter(n=>n!==e.name),p=properties(e),game=Rx.data[e.key]?.referenceOnly?null:Rx.data[e.key],known=expert.has(e.key);
     const stamp=e.official?'方':e.editions?.length?'書':'藥',record=S.meta?.rxCodex?.[e.key];
     const evidence=view.field==='indication'?results().find(hit=>hit.entry===e)?.evidence:[];
     const witness=evidence?.length?'<section class="rxc-record"><h4>검색어가 나온 기록</h4>'+evidence.map(evidenceLine).join('')+'</section>':'';
     return '<button class="rxc-back" type="button" onclick="RxLibrary.back()">처방 목록</button>'+
       '<div class="rxc-heading"><span class="rxc-seal" aria-hidden="true">'+stamp+'</span><div><small>'+esc(p.join(' · '))+'</small><h3>'+esc(e.name)+(e.hanja?' <span lang="zh">'+esc(e.hanja)+'</span>':'')+'</h3></div></div>'+
-      (aliases.length?'<p class="rxc-note">이명 · '+esc(aliases.join(' · '))+'</p>':'')+actions(e)+(e.official?StudyBridge.button(e.key,'이 방제 공부하기'):'')+
+      (aliases.length?'<p class="rxc-note">이명 · '+esc(aliases.join(' · '))+'</p>':'')+(!game?'<p class="rxc-note">구성 미확인 · 문헌 참고 전용. 수록 이름과 출전만 확인된 처방은 임의 조성이나 교환 물자로 조제하지 않습니다.</p>':'')+actions(e)+(e.official?StudyBridge.button(e.key,'이 방제 공부하기'):'')+
       witness+officialRecord(e.official,e.key)+editionRecords(e.editions,e.key)+commonRecords(e.common)+insuredRecords(e.insured,e.key)+productRecords(e)+
       (known?'<button class="rxc-expert" type="button" onclick="RxLibrary.expertRecord()">정찰 단서와 대조 문헌 보기</button>':'')+
       (game?'<section class="rxc-game"><h4>'+(e.route==='external'?'게임 외용 약첩':e.route==='aromatic'?'게임 향용 약첩':'게임 약첩')+'</h4><p>'+esc(game.effect)+'</p><p>'+esc(Rx.materialLabel(e.key))+' · 게임 재료 '+Object.entries(Rx.materialCost(e.key)).map(([k,n])=>esc(k)+' ×'+esc(n)).join(' · ')+'</p>'+
@@ -242,7 +243,7 @@ const RxLibrary=(()=>{
     const pos=box.scrollTop;redraw();box.scrollTop=pos;
   }
   function apply(action){
-    const e=C.entries[view?.index];if(!e||!Rx.data[e.key])return;
+    const e=C.entries[view?.index];if(!e||!Rx.data[e.key]||Rx.data[e.key].referenceOnly)return;
     if(action==='study'){
       Economy.act('studySel:'+e.key);openPanel('research');return;
     }

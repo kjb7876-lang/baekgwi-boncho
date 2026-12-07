@@ -402,13 +402,13 @@ const Battle = (() => {
         events.push({at,lane,group,first:i===0,near,x:x+Math.min(3,i)*19+rngn()*24});
       }
     }
-    return events;
+    return Battlefields.plan(events);
   }
   function cohortSize(w){
     const size=S.day?.number===w?S.day.cohortSize:null;
     return Number.isInteger(size)&&size>0&&size<=FOES.length?size:FOES.length;
   }
-  function wavespec(w,index=0){return CampaignEnemies.decorate(baseSpec(w,index),w,index,FOES);}
+  function wavespec(w,index=0){return Battlefields.decorate(CampaignEnemies.decorate(baseSpec(w,index),w,index,FOES),w,index);}
   function baseSpec(w,index=0){
     const boss=bossOf(w);
     if(boss && index===0) return {...FOES[boss.base],...boss,boss:true};
@@ -430,6 +430,7 @@ const Battle = (() => {
       phase:1,hit:0,cool:1.3+rngn(),skillClock:4,tempo:0,stun:0,
       armor:(spec.key==='armor'||spec.key==='charge'?4.6:spec.boss?3:1.4)+Math.min(12,w*.095),
       speed:(spec.key==='fast'?55:spec.key==='siege'?46:spec.boss?30:36)*(1+Math.min(.3,w*.007))*(w===1?1.06:1.27)*curve().pace*(small?1.13:1)};
+    if(spec.fieldTrait){e.secondaryKey=spec.fieldTrait;if(spec.fieldTrait==='armor')e.armor+=3;if(spec.fieldTrait==='fast')e.speed*=1.14;}
     if(spec.boss){e.castAt=4.6;e.channel=0;e.breakHits=0;}
     if(has(e,'ward'))e.shield=hp*.32;
     return e;
@@ -447,7 +448,7 @@ const Battle = (() => {
     return e;
   }
   function start(){
-    S.battle=fresh();const b=S.battle;
+    S.battle=fresh();const b=S.battle;b.fieldId=Battlefields.current().id;
     b.plan=planWave();b.total=b.plan.length;b.verdict=kind()==='judgment'?'pending':'none';
     const lane=shadowLane();
     if(lane>=0)b.shadowRaid={lane,rx:wavespec(S.wave,0).rx,open:4.8,end:8.8,power:8+Math.min(9,Math.floor(S.wave/4)),done:''};
@@ -620,12 +621,13 @@ const Battle = (() => {
     const focused=combat&&b&&enemy&&Number.isFinite(enemy.y)&&activeLane(b)===laneOf(enemy);
     const isGun=['gunner','marksman','hunter','cannon'].includes(u.type);
     const gun=isGun&&typeof Economy!=='undefined'&&typeof Economy.gunBonus==='function'?1+Economy.gunBonus():1;
-    const damageFactor=(ex.damage??1)*gun*(combat&&S.volleyBoost>0?1.3:1)*(focused?1.12:1)*
+    const ground=Battlefields.bonus(u);
+    const damageFactor=ground.damage*(ex.damage??1)*gun*(combat&&S.volleyBoost>0?1.3:1)*(focused?1.12:1)*
       (enemy?.boss||enemy?.elite?(s.eliteDamage||1):1);
-    const incomingFactor=35/(35+s.def)*(ex.defense??1);
+    const incomingFactor=ground.incoming*35/(35+s.def)*(ex.defense??1);
     const speed=haste(combat?u:{},ex,climate().ally||1);
     return {attack:s.atk*damageFactor,attackSpeed:speed/Math.max(.12,s.period),damageFactor,
-      defense:s.def,reduction:1-incomingFactor,incomingFactor,hp:s.hp,health:Math.min(s.hp,u.hp??s.hp),range:s.range,
+      defense:s.def,reduction:1-incomingFactor,incomingFactor,hp:s.hp,health:Math.min(s.hp,u.hp??s.hp),range:s.range*ground.range,
       energy:combat?energyOf(u,tech):(tech?.start||0),energyStart:tech?.start||0,energyMax:tech?.cost||0,
       skillPower:(s.skillPower||0)*(tech?.kind==='damage'?damageFactor:1),ex};
   }
@@ -647,7 +649,7 @@ const Battle = (() => {
   function lowest(units){return units.reduce((a,u)=>u.hp/Roster.stats(u).hp<a.hp/Roster.stats(a).hp?u:a,units[0]);}
   function harmUnit(u,amount,e){
     const stats=Roster.stats(u),ex=outcomes(u,e);
-    let dmg=Math.max(.8,amount*35/(35+stats.def)*(ex.defense??1));
+    let dmg=Math.max(.8,amount*35/(35+stats.def)*(ex.defense??1)*Battlefields.bonus(u).incoming);
     const guard=Math.min(u.skillShield||0,dmg);u.skillShield=(u.skillShield||0)-guard;dmg-=guard;
     const shield=Math.min(u.rxShield||0,dmg);u.rxShield=(u.rxShield||0)-shield;dmg-=shield;
     const lost=Math.min(u.hp,dmg);u.hp-=lost;
@@ -726,8 +728,8 @@ const Battle = (() => {
       u._cd=Math.max(0,(u._cd||0)-dt*speed);u._fire=Math.max(0,(u._fire||0)-dt);
       u._skillGlow=Math.max(0,(u._skillGlow||0)-dt);u._slow=Math.max(0,(u._slow||0)-dt);
       if(u._cd>0&&!(tech?.kind==='heal'&&u.energy>=tech.cost))continue;
-      const p=cell(u.slot),stats=Roster.stats(u),reach=stats.range;
-      if(tech?.kind==='heal'&&u.energy>=tech.cost)aid(u,p,tech,stats);
+      const p=cell(u.slot),stats=Roster.stats(u),reach=stats.range*Battlefields.bonus(u).range;
+      if(tech?.kind==='heal'&&u.energy>=tech.cost)aid(u,p,tech,{...stats,range:reach});
       if(u._cd>0)continue;
       const targets=b.enemies.filter(e=>e.hp>0&&dist(e,p)<=reach&&(e.x>=p.x-48||!closeTypes.includes(u.type))).sort((a,c)=>a.x-c.x);
       if(focus>=0)targets.sort((a,c)=>Number(laneOf(c)===focus)-Number(laneOf(a)===focus));
@@ -798,7 +800,7 @@ const Battle = (() => {
       }
     }else{
       const pace=(S.battle.verdict==='failed'?1.32:1)*((S.battle.wardTime||0)>0&&e.x<405?.60:1);
-      e.x-=e.speed*(e.tempo>0?1.55:1)*pace*weatherPace*dt;
+      e.x-=e.speed*(e.tempo>0?1.55:1)*pace*weatherPace*Battlefields.pace(e)*dt;
       if(target && dist(target.p,e)<29 && e.cool<=0){harmUnit(target.u,threat,e);e.cool=1.4;}
     }
     if(e.x<=142){
@@ -833,7 +835,7 @@ const Battle = (() => {
     while(b.spawned<b.total&&b.plan[b.spawned].at<=b.elapsed)spawnWave(b.spawned++);
     const weather=climate();
     if((S.mode==='auto'||S.mode==='semi')&&b.pastor&&b.elapsed>=(b.riteAt||0))exorcise(true);
-    supportTurn(b,dt);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
+    Battlefields.step(dt);supportTurn(b,dt);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
     const next=b.plan[b.spawned];
     const signaled=b.plan.slice(b.spawned).find(ev=>ev.first);
     if(signaled&&signaled.at-b.elapsed<=4.5&&signaled.noticeAt==null)signaled.noticeAt=b.elapsed;
@@ -1041,6 +1043,7 @@ const Battle = (() => {
     const g=canvas.getContext('2d');g.setTransform(cw/W,0,0,ch/H,0,0);
     g.lineCap='round';g.lineJoin='round';back(g);CampaignScenery.paint(g,Campaign.nodeId(),path,line);
     const weather=climate();skyWash(g,weather,S.phase==='prep'?S.day?.stage:null);drawGrid(g,t);
+    Battlefields.paint(g,path,line);
     CampaignScenery.atmosphere(g,Campaign.nodeId(),t,S.meta.graphics==='economy',motionPreference?.matches);
     const b=S.battle,live=S.phase==='combat'||S.phase==='loss';
     if(live&&b)drawSignals(g,b,t);

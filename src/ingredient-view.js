@@ -38,7 +38,7 @@ const IngredientView=(()=>{
   function record(s,id){
     const links=IngredientStock.uses(id),records=links.slice(0,4).map(key=>MateriaCatalogue.get(key)).filter(Boolean);
     return '<div class="ingredient-record">'+icon(id)+'<div><strong>'+esc(id)+'</strong><p>보유 '+(s.inventory[id]||0)+'개 · 수록 처방 '+links.length+'종</p>'+
-      records.map(p=>'<button type="button" class="eco-btn" data-formula="'+esc(p.key)+'" onclick="RxLibrary.open(&quot;browse&quot;,this.dataset.formula)">'+esc(p.name)+'</button>').join('')+
+      '<p>출전의 재료 표기입니다. 포제품·추출물·부재료를 포함하며, 별도 이름의 재고는 임의로 대체하지 않습니다.</p>'+records.map(p=>'<button type="button" class="eco-btn" data-formula="'+esc(p.key)+'" onclick="RxLibrary.open(&quot;browse&quot;,this.dataset.formula)">'+esc(p.name)+'</button>').join('')+
       (Object.hasOwn(StudyHerbs,id)?'<button type="button" class="eco-btn" data-herb="'+esc(id)+'" onclick="StudyUI.open({tab:&quot;herb&quot;,herb:this.dataset.herb})">본초 공부</button>':'')+'</div></div>';
   }
   function variantButton(key,id){

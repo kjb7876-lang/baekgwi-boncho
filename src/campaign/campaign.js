@@ -50,6 +50,7 @@ const Campaign = (() => {
     c.finished=c.record.includes('baekdu');
     c.armed=restoring && c.node==='baekdu' && !c.finished && c.armed===true;
     progress();
+    Battlefields.init(restoring);
     return c;
   }
   const state=()=>S?.meta?.campaign;
@@ -76,10 +77,10 @@ const Campaign = (() => {
     if(!missions[id])return [];
     const complete=state()?.record?.includes(id);
     const p=state()?.progress?.[id]||{};
-    return Object.entries(missions[id]).map(([key,value])=>{
+    return [Battlefields.goal(id),...Object.entries(missions[id]).map(([key,value])=>{
       const need=key==='supply'?1:value;
       return {key,label:labels[key],have:complete?need:Math.min(need,count(p[key])),need};
-    });
+    })];
   }
   function increment(key) {
     if(!state()||state().finished||state().record.includes(nodeId()))return;
@@ -125,6 +126,7 @@ const Campaign = (() => {
       m.shipment={nodeId:delivery.nodeId,herb:delivery.herb,name:delivery.name};
     }
     increment('wins');
+    Battlefields.win();
     if(finalReady() && m.finalSlain) {
       const c=state();c.record.push('baekdu');c.finished=true;c.armed=false;
       c.ending={day:S.wave,seed:S.seed};m.ending=true;

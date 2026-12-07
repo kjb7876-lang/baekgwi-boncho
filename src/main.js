@@ -30,7 +30,7 @@ function sfx(key){if(!S?.meta?.sound||document.hidden)return;const f={match:480,
 function enableAudio(){if(!S?.meta?.sound)return;try{soundCtx=soundCtx||new (window.AudioContext||window.webkitAudioContext)();if(soundCtx.state==='suspended')soundCtx.resume().catch(()=>{})}catch{}}
 function base(seed,meta={}){
  const wall=100+15*(meta.facilities?.wall||0);
- return {version:SAVE_VERSION,revision:13,difficulty:meta.defaultDifficulty||'standard',prepExtensionUsed:0,seed,rngState:seed,meta:{best:0,...meta},gold:90,wave:1,phase:'prep',prepLeft:8,launched:false,speed:1,wall,maxWall:wall,level:1,xp:0,kills:0,cleared:0,volleyBoost:0,chain:0,chainBest:0,tickets:0,mode:'manual',units:[],relics:{},inventory:{당귀:4,황기:2,홍화:3,감초:3,작약:2,진피:1,생강:2},seeded:true};
+ return {version:SAVE_VERSION,revision:14,difficulty:meta.defaultDifficulty||'standard',prepExtensionUsed:0,seed,rngState:seed,meta:{best:0,...meta},gold:90,wave:1,phase:'prep',prepLeft:8,launched:false,speed:1,wall,maxWall:wall,level:1,xp:0,kills:0,cleared:0,volleyBoost:0,chain:0,chainBest:0,tickets:0,mode:'manual',units:[],relics:{},inventory:{당귀:4,황기:2,홍화:3,감초:3,작약:2,진피:1,생강:2},seeded:true};
 }
 function validateSave(obj){
  if(!obj||obj.version!==SAVE_VERSION||!obj.meta||!obj.inventory||!Array.isArray(obj.units)||!Array.isArray(obj.puzzle)||obj.puzzle.length!==49||!Number.isFinite(obj.gold)||!Number.isFinite(obj.wall)||!Number.isInteger(obj.wave)||obj.wave<1||!['prep','combat','relic','loss','victory'].includes(obj.phase))return false;
@@ -48,7 +48,7 @@ function initState(old=null,seed=18210321,meta={}){
  const legacyJourney=!!old&&previousRevision<7;
  const legacyDeck=!!old&&previousRevision<8;
  const legacyEighteen=!!old&&previousRevision===8;
- S.revision=13;MobilePlay.reset();
+ S.revision=14;MobilePlay.reset();
  if(old&&!S.day&&S.meta.readChronicle==null&&S.phase!=='prep')S.meta.readChronicle=true;
  $('chronicleWrap').hidden=true;Daybook.init(preserveOutbreak,legacyDeck,legacyEighteen);
  if(old&&previousRevision<12&&S.day.formula)S.day.legacyMaterials=true;

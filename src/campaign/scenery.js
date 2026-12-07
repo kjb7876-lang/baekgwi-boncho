@@ -1,28 +1,33 @@
 /* Ink silhouettes in the distance mark the garrison's move. Units use the same logical grid in every region. */
 const CampaignScenery = (() => {
-  // Four decoded backgrounds at most, shared by the eleven campaign nodes.
+  // Forty-four authored backgrounds, with at most four decoded for Canvas.
   // Images do not participate in the seeded game RNG or the save payload.
   const regions={soljae:'rural',ferry:'coast',pyeongyang:'fortress',hwanghae:'rural',hanyang:'fortress',peninsula:'fortress',qing:'coast',japan:'rural',ryukyu:'coast',vietnam:'coast',baekdu:'baekdu'};
   const labels={rural:'산자락 약방',coast:'나루 구휼소',fortress:'성곽 방어선',baekdu:'백두산 봉인단'};
   const pictures=new Map();
-  function profile(id){
-    const key=regions[id]||'rural';
-    return {key,label:labels[key],source:key==='rural'?window.BATTLE_LANDSCAPE:window.CAMPAIGN_LANDSCAPES?.[key]};
+  function profile(id,fieldId){
+    const fields=typeof Battlefields==='undefined'?[]:Battlefields.list(id);
+    const f=fields.find(f=>f.id===fieldId)||fields.find(f=>f.id===Battlefields.current().id)||fields[Math.min(3,Battlefields.cleared(id))];
+    const region=regions[id]||'rural',key=f?.art||region;
+    const fallback=region==='rural'?window.BATTLE_LANDSCAPE:window.CAMPAIGN_LANDSCAPES?.[region];
+    return {key,label:f?.name||labels[key],source:window.FIELD_LANDSCAPES?.[key]||(key==='rural'?window.BATTLE_LANDSCAPE:window.CAMPAIGN_LANDSCAPES?.[key])||fallback};
   }
   function background(g,id,fallback){
     const p=profile(id);let item=pictures.get(p.key);
+    if(item){pictures.delete(p.key);pictures.set(p.key,item);}
     if(!item&&p.source&&typeof Image!=='undefined'){
       item={image:new Image(),failed:false};pictures.set(p.key,item);
-      const repaint=()=>{if(typeof MobilePlay!=='undefined')MobilePlay.relayout();};
+      const repaint=()=>{if(pictures.get(p.key)===item&&typeof MobilePlay!=='undefined')MobilePlay.relayout();};
       item.image.onload=repaint;
       item.image.onerror=()=>{item.failed=true;repaint();};item.image.src=p.source;
+      while(pictures.size>4){const oldest=pictures.keys().next().value,old=pictures.get(oldest);old.image.onload=old.image.onerror=null;pictures.delete(oldest);}
     }
     if(item&&!item.failed&&item.image.complete&&item.image.naturalWidth){g.drawImage(item.image,0,0,900,350);return true;}
     fallback(g);return false;
   }
   function atmosphere(g,id,t,economy,reducedMotion){
     if(reducedMotion)return;
-    const key=profile(id).key,n=economy?3:7;
+    const key=id==='baekdu'?'baekdu':regions[id],n=economy?3:7;
     g.save();g.lineWidth=.7;
     // Sparse decorative particles; the slot's climate is still the only weather modifier.
     for(let i=0;i<n;i++){
@@ -39,6 +44,7 @@ const CampaignScenery = (() => {
   };
   const vessels = new Set(['ferry','ryukyu','vietnam','qing']);
   function paint(g, id, path, line) {
+    if(window.FIELD_LANDSCAPES?.[profile(id).key])return;
     if(['soljae','ferry','pyeongyang','hanyang','peninsula','baekdu'].includes(id))return;
     const ink='#333d3a', pale='#a9afa0';
     g.save();g.globalAlpha=.72;
@@ -78,5 +84,5 @@ const CampaignScenery = (() => {
     }
     g.restore();
   }
-  return {paint,profile,background,atmosphere};
+  return {paint,profile,background,atmosphere,cacheSize:()=>pictures.size};
 })();

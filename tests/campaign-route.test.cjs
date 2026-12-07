@@ -5,15 +5,15 @@ const assert=require('node:assert/strict');
 const {openGame}=require('./game-runtime.cjs');
 const {beginHarvest}=require('./support.cjs');
 
-test('입문 캠페인 완주 · 일반 수확과 장시 수입으로 군영을 꾸려 11개 거점을 실제 순서대로 복구',()=>{
+test('입문 캠페인 완주 · 일반 수확과 장시 수입으로 군영을 꾸려 11개 지역의 44개 전장을 실제 순서대로 복구',()=>{
   const game=openGame();
   game.run("setDifficulty('story')");
-  const reached=new Set();
+  const reached=new Set(),fields=new Set();
   let days=0;
 
   // This scenario uses ordinary game actions, including recovery from a lost run.
   // It never assigns to an inventory, a hero, an enemy, or the campaign ledger.
-  while(days++<75&&!game.run('S.meta.campaign.finished')){
+  while(days++<140&&!game.run('S.meta.campaign.finished')){
     if(game.run('S.phase')==='loss')game.run('restart()');
     if(game.run('S.phase')==='relic')game.run('Roster.takeRelic(Roster.chooseAutoRelic())');
     if(game.run('S.phase')==='victory')game.run('enterEndless()');
@@ -51,6 +51,7 @@ test('입문 캠페인 완주 · 일반 수확과 장시 수입으로 군영을 
         if(reserve&&cell!==undefined){Roster.slot(reserve.slot);Roster.slot(cell);}
       }
     }`);
+    fields.add(game.run('Battlefields.current().id'));
     assert.ok(game.run('startWave()'));
     game.run(`for(let t=0;t<2000&&S.phase==='combat';t++){
       if(Battle.riteStatus().ready)Battle.exorcise();
@@ -62,4 +63,6 @@ test('입문 캠페인 완주 · 일반 수확과 장시 수입으로 군영을 
   const expected=game.read('CampaignBook.nodes.map(n=>n.id)');
   assert.deepEqual([...reached],expected);
   assert.deepEqual(game.read('S.meta.campaign.record'),expected);
+  assert.equal(fields.size,44);
+  assert.equal(game.run('Battlefields.total()'),44);
 });

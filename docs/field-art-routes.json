@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "createdAt": "2026-12-07",
+  "generator": "OpenAI image_gen.imagegen",
+  "type": "original_generated_battlefield_art",
+  "notes": [
+    "Each asset generated independently from its own prompt.",
+    "Original generated PNG preserved at originalPath.",
+    "Runtime derivatives resized without crop to 1050x350 and encoded WebP quality82.",
+    "Architecture and environments are original historical-fantasy interpretations, not documentary reconstructions."
+  ],
+  "assets": [
+    {
+      "id": "hanyang-2",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-84ddcc53-0025-4f76-b62f-f2bd404cfbb2.png",
+      "path": "src/assets/fields/hanyang-2.webp",
+      "prompt": "Use case: historical-scene. Production game background, ONE very wide 3:1 panorama. 1821 Joseon Korean medical relief courtyard of Hwalinseo outside the city at pale dawn. Beautiful aged hanji ink-wash dark fantasy, charcoal dry-brush outlines, muted jade and ivory with small amber lights. SIDE-ON slightly elevated tactical defense camera. Lower 42% of image is uninterrupted flat EMPTY beaten-earth ground, no perspective road, no props or people there; this space is for moving game units. Far left 0-15%: modest Korean wooden apothecary relief pavilion, open paper lattice door and medicine shelves, warm lantern. Upper55%: low whitewashed hospital courtyard walls, linen drying on distant lines, spare bedding under a quiet tiled pavilion, layered Korean roofs and pale mountain mist. No characters, no text, no labels or UI, no modern hospital objects. Detailed painterly architecture with empty battlefield foreground.",
+      "bytes": 99960,
+      "sha256": "c327ba7cbf182ab635ee47024971ec85712ef612f7a22c9d57e23dfa712fbe9f",
+      "originalSha256": "56453c2b860477c3ab00332f279284fdc3daf8b477f907b047beb0b3b2719c97",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "hanyang-3",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-9c18cf03-3b16-47eb-b06e-6ad52d7cb751.png",
+      "path": "src/assets/fields/hanyang-3.webp",
+      "prompt": "Production game backdrop, ONE panoramic 3:1 landscape. Deserted Korean HERB MARKET in Hanyang, Joseon 1821, after curfew. Completely original ink-wash illustration on weathered hanji with fine dry brush, desaturated rose-brown wooden stalls, ivory haze, deep indigo eaves, moss jade details. Slightly elevated SIDE-ON tactical defense composition. The bottom42% must be entirely clear flat dusty plaza, uninterrupted lateral terrain for units, no characters/props in that bottom area. Far left0-15% small open Korean apothecary stall with shuttered paper door and amber lantern. Upper55% broad horizontal row of authentic low Korean tiled merchant booths, rolled bamboo herb mats, abandoned wooden scales on high shelves, herb drying bundles under eaves. Distant roof ridge silhouettes and faint city wall. The visual landmark is the repeated herb arcade and one gnarled persimmon tree at upper right. No people, monsters, UI, symbols, readable writing, modern objects, no pagoda, no battle action. Distinct quiet market composition, detailed architecture, restrained sinister atmosphere.",
+      "bytes": 97804,
+      "sha256": "04d1c467df2846ff4ce9e42b94fe0d137a118a918c284896e70f5c7cb5de4759",
+      "originalSha256": "efed6ec8d07dee217eeb7d4ecc131800536d94e32bdc058c7dd3beef68e5e85a",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "hanyang-4",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-9fe41e7a-c64f-481c-b935-8611c1ca4ab4.png",
+      "path": "src/assets/fields/hanyang-4.webp",
+      "prompt": "Original game battlefield background in exquisite weathered hanji ink-wash painting, Joseon Korea 1821. ONE wide 3:1 panorama, slightly elevated SIDE-ON tactical-defense view. Dignified Korean medicine council hall: broad raised Korean wooden hall at upper center, layered low black giwa roof, subtle faded teal-red dancheong brackets, symmetrical stone terraces, flanking low garden walls and venerable pine. Moody jade late evening with ivory drifting mist and warm lantern windows. Far left0-15% modest attached relief apothecary porch. Lower42% of frame is empty level stone-dust courtyard running horizontally all the way across for game units, no props no characters no stairs in this bottom area. Architecture is carefully Korean with low eaves rather than Chinese upturned towers. Upper background slender mountain ridges. Restrained regal atmosphere, fine dry-brush rendering, expressive ink texture, gold only in lights. No people, monsters, UI, text, logos, modern objects. Distinct formal council courtyard.",
+      "bytes": 88846,
+      "sha256": "71e16e8a3ecc72ec6bd9d182d04f7d754a64cde1eed7dd4dfc4d396c5c20ab78",
+      "originalSha256": "85f28ab1da55a902eedc6145b5230c0b683cb2fa4de7a404a38f8ba87b1bb07a",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "peninsula-1",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-fbfad19f-4919-4138-9c20-43bade0505ee.png",
+      "path": "src/assets/fields/peninsula-1.webp",
+      "prompt": "Original panoramic game background, 3:1 aspect ratio, Korean ink-wash painting on antique hanji. A deep Korean MOUNTAIN PASS and roadside horse relay station, Joseon 1821, in cold slate-blue mist. Slightly elevated SIDE-ON tactical defense camera. Giant layered granite ridges dominate upper half, split V-shaped distant pass, dark wind-bent pines clinging to slopes, a narrow OLD road receding only in the distant background. Far left0-15% small thatched Korean relay hut converted to medicine outpost, warm paper windows and hanging bundles under eaves. Lower42% is perfectly uninterrupted level empty gravel clearing across full width for troops, nothing jutting into combat ground. Wet ink atmosphere, charcoal cliffs, ivory fog, restrained jade pine, muted ochre roof. No characters, animals, UI, text, logos, modern objects. Composition must feel mountainous and dramatic with a tiny refuge to left, no big city or temples.",
+      "bytes": 89172,
+      "sha256": "cdcbe8b24c5a306784df71b5022ace3b08ac2de7ad1b2d51c7e70e03cc1a8426",
+      "originalSha256": "ea8dcb9ef2a387be5cd88df73fab9f3c7f0d50674b4f8ce3d4c2592ee0710a1f",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "peninsula-2",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-4548d94e-0213-4c9b-a911-8b0158eaed2d.png",
+      "path": "src/assets/fields/peninsula-2.webp",
+      "prompt": "ONE wide panoramic 3:1 game battlefield background. Joseon Korea1821 golden granary embankment, entirely original antique hanji ink-wash illustration, fine dry brush. The great rice-growing plain stretches horizontally across upper half with muted harvest GOLD rectangular paddy fields and winding irrigation channels, clusters of thatched raised granaries in middle distance, distant low indigo hills, tall ivory autumn clouds. Far left0-15% tiny Korean granary-adjacent medicine shelter with warm paper window. Lower42% completely EMPTY flat wide packed-earth embankment across full width, only fine ground texture, no crops no objects or obstructions in playable foreground. Slightly elevated side-on tactical-defense view, not top down, no receding foreground road. Sober prosperous landscape under faint uncanny evening haze, warm ochre with jade and charcoal. No people, animals, text, UI, logos or modern objects. Strongly different from rocky mountain scenes: wide open agricultural horizon.",
+      "bytes": 79796,
+      "sha256": "829ffad76e23a0675a3f4ad631b747a208ae184e1577e7ba25c84f349064728b",
+      "originalSha256": "38557d468a01677e8cc063a30bbda0a47368aa350070b0e696bdeadab0b25384",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "peninsula-3",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-b054dd08-b51f-4cd7-9ffe-4a846fc8e817.png",
+      "path": "src/assets/fields/peninsula-3.webp",
+      "prompt": "Original premium ink-wash game environment on aged hanji, ONE 3:1 wide panorama. Joseon Korea1821 WEST SEA coastal cliff BEACON STATION. Slightly elevated SIDE-ON tactical defense view. Upper half: iconic squat cylindrical stacked-stone Korean beacon chimney on raised rocky bluff upper-right, thread of black signal smoke streaming sideways, far wide slate-blue ocean and tiny dark islands, wind-bent pines, heavy pearly sea fog. Far left0-15% small coastal stone-and-timber medicine outpost with warm lantern, modest Korean tiled roof. The lower42% is totally clear level weathered stone and dry-earth terrace spanning width for game units, no cliff drop or water in foreground, no obstacles. Restrained cool teal ocean, charcoal brush marks, ivory parchment, subtle amber light. No characters or animals, no readable letters, no UI, logos, modern lighthouse, electrical objects. A dramatic coastal signal-station composition distinct from harbor markets.",
+      "bytes": 93058,
+      "sha256": "4f05b393b6bb7cf6cee176f59baf520663bf97086bfeebeaf16016568cda98f7",
+      "originalSha256": "59e90e6f2c30973f037b0dc1f56772d3a3dde1429823e3a3d4c5259a5d35378b",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "peninsula-4",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-cf08a70e-49c5-4e67-aa03-fb38346ecbe4.png",
+      "path": "src/assets/fields/peninsula-4.webp",
+      "prompt": "ONE 3:1 panoramic original ink-wash GAME BACKGROUND on aged Korean hanji. Joseon1821 PALDO ROYAL ROAD: enormous open upland landscape, an ancient modest stone arch bridge and formal roadside stone markers in UPPER middle distance, a broad historic royal route winding between rolling jade hills toward a small faraway mountain gate. Sparse plain ochre military pennants beside road, NO writing. Far left0-15% a low Korean roadside medicine post with tiled roof and lantern. Slightly elevated SIDE-ON tactical-defense composition. Lower42% entirely empty flat packed-earth apron running horizontally for game units, no receding road in foreground no objects no troops. Upper55% mountain route vista is main landmark, open pale cloud sky and dark ink ridges, one spreading pine to right edge. Muted jade, parchment ivory, charcoal and rust flags, late morning atmosphere. Detailed expressive dry-brush painting, historical Korean architecture. No characters, modern objects, UI, logo or readable text.",
+      "bytes": 114664,
+      "sha256": "48d2d759f2ccad205bf0a05fbdcbd3a1f855131cc63a5c4cd32179acdfdd3cef",
+      "originalSha256": "c2a605c89f01c0efe5b40ddf8f6d6ff5c3486c5cb6808dcd12da07f8beecd88d",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "qing-1",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-58d5ac20-911c-4e21-a140-4d83c5466c09.png",
+      "path": "src/assets/fields/qing-1.webp",
+      "prompt": "ONE wide 3:1 panoramic original game background, antique East Asian ink-wash painting on warm weathered hanji, fine dry-brush detail. Qing China1821, GRAND CANAL MEDICINE WAREHOUSES. Slightly elevated SIDE-ON tactical defense composition. Upper55%: broad quiet green-grey canal with three traditional Qing wooden cargo junks tied along far bank, folded tan battened sails, white plaster and dark timber canal warehouses with curved grey tiled roofs, distant arched stone bridge and willows. Far left0-15% little local Chinese warehouse porch converted to medicine outpost, amber lantern, herbal bundles, no signs. Lower42% completely EMPTY flat dry stone quay terrace across full image for game units; no water, ropes, crates, steps, boats or people in that foreground. Muted jade water, fog ivory, ink charcoal, subtle rusty red warehouse doors. Horizontal composition not perspective alley. Regional Chinese architectural identity, no Korean motifs forced into scene. No characters, UI, text, modern boats, logos.",
+      "bytes": 92930,
+      "sha256": "d6c19e575c63340eb7b0d4055af14e654cd86aa0bbe7a6512d28a45b74f2c308",
+      "originalSha256": "0185d9a75e2b2bf3a82db1fb41845e2f84a32a346c8321a2e3eec24812353ae3",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "qing-2",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-bbb51653-df67-4bd4-a12f-b1c80d042158.png",
+      "path": "src/assets/fields/qing-2.webp",
+      "prompt": "Original ink-wash game battlefield painting on aged hanji, ONE very wide 3:1 panorama. BEIJING MEDICINE MARKET, Qing China1821. Authentic northern Chinese grey-brick merchant courtyard market under dim winter sunset: broad row of red-stained timber pharmacy shopfronts in upper middle, thick grey tiled roofs with gently lifted ridge ends, glazed amber paper lanterns, an impressive Chinese paifang gate in upper-right background, stacked distant courtyard rooftops. Far left0-15% open small local Chinese medicine shop with apothecary drawers and warm amber light. Lower42% is ENTIRELY EMPTY level broad dusty plaza running horizontally for moving game units, no props, stalls, lantern stands or people in foreground. Slightly elevated SIDE-ON defense camera. Dry-brush ink detail, quiet ominous atmosphere, charcoal grey, russet doors and pale wintry ivory sky, restrained plum shadows. No characters, logos, UI, readable writing or modern objects. Distinct northern urban market not a Korean hanok, no canal.",
+      "bytes": 100034,
+      "sha256": "75432cb58c8014f4d0e29d498ce2e0ace8ad0b2e5e201915c99bc9fa88b571a5",
+      "originalSha256": "16562653074e8778f04bd42a16c18cd842019687c3db1190ffbb4d6e8dcb7a94",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "qing-3",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-ae6e3e4c-274a-42b7-bd03-4023f92e04df.png",
+      "path": "src/assets/fields/qing-3.webp",
+      "prompt": "ONE panoramic 3:1 original ink-wash game scene on textured old hanji. SICHUAN CLIFF GALLERY ROAD, Qing China1821. Vast vertical forested limestone cliffs rise across upper55%, with a thin ancient timber plank gallery walkway on diagonal braces clinging horizontally high above a distant misty ravine; walkway is SMALL and FAR behind the foreground. Tall bamboo clusters at right behind boundary, dramatic white waterfalls threading between layered jade cliffs. Far left0-15% tiny local Chinese timber medicine refuge with grey roof, warm lantern. Lower42% totally EMPTY WIDE LEVEL DRY STONE TERRACE runs across image for troops, no abyss, water, stairway or obstruction on playable ground. Slightly elevated SIDE-ON tactical defense camera. Deep jade and pine green cliff washes, indigo shadows and ivory vapor, exquisite dry-brush stone textures, beautiful tense atmosphere. No people, animals, labels, UI, text, modern bridges or objects. Emphasize remote cliff gallery engineering and broad safe empty foreground.",
+      "bytes": 130514,
+      "sha256": "6b7266547c2679532c3ac880cfc0462f4b7ff212ddbf9739836b431345cbce17",
+      "originalSha256": "93ac31da04e6963b5be74be7584373347a842020c8de62b6b50017dfc452851e",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "qing-4",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-9de7b057-12d4-4236-932e-c0c88abc2d16.png",
+      "path": "src/assets/fields/qing-4.webp",
+      "prompt": "ONE 3:1 wide original game environment, sophisticated dark-fantasy ink-wash painting on ancient hanji. Qing China1821, abandoned ILLICIT HERB WAREHOUSE in an inland walled compound. Upper55% ominous huge grey brick warehouse with heavy closed timber doors, Chinese grey tiled roof, black gnarled ROOTS creeping across exterior walls and clutching roof beams, torn blank packing cloth, faint jade phosphorescent haze in shutter cracks, old medicine bales tucked behind distant wall. Far left0-15% tiny surviving timber relief medicine alcove, ONE amber lantern, delicate bundles. Lower42% completely empty level dry brick-and-earth courtyard spanning frame for troops, no roots or objects obstructing foreground. Slightly elevated SIDE-ON tactical defense view. Palette smoky indigo, charcoal, parchment grey, restrained eerie jade with tiny gold light. Fine brushwork with actual hand-painted paper texture, no photographic style. No people, gore, monsters, skulls, logos, letters, UI or modern objects. The landmark is the looming infected warehouse, no generic temple.",
+      "bytes": 94254,
+      "sha256": "7a98d3b33cc861a91cbae433300239eb2de3ebb9cb10edeb7e0bf004bb073ef7",
+      "originalSha256": "4cd896beeadfee8ca2f12068f7dde118f09f58724ec7d3caa419cd9591f5aacf",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "japan-1",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-cd2ae5ed-bdd1-4abf-9915-5c1e81e48818.png",
+      "path": "src/assets/fields/japan-1.webp",
+      "prompt": "ONE wide 3:1 panoramic original game environment. Japan EDO CANAL circa1821, traditional timber merchant houses, painterly East Asian ink-wash on aged washi-hanji paper, exquisite dry-brush details. Slightly elevated SIDE-ON tactical defense view. Upper55%: narrow canal stretching HORIZONTALLY, low old Japanese wooden merchant houses with straight dark tiled eaves, white plaster storehouses, a simple gently arched timber footbridge to upper-right, two low wooden cargo boats moored on distant bank, willow branches and pale dusk sky. Far left0-15% modest Japanese merchant pharmacy porch with close vertical wooden lattice, warm paper lantern and herb drawers, blank hanging curtain. Lower42% entirely empty flat dry stone-and-earth quayside full width for troops, no water or objects in playable foreground. Cool indigo water, cinnamon-brown timber, ivory plaster, jade willow, restrained amber lights. No people, animals, labels, text, UI, logos, red torii or modern objects. Regional Japanese Edo architecture, NOT Chinese roofs, not Korean hanok.",
+      "bytes": 114904,
+      "sha256": "bdb103650ad312e445e8151a8d8edd45e5fda0d57af818d38b983777427179d3",
+      "originalSha256": "ea28736f43b8c537f80316388055081dbb8be125aae02377317898baca60b4c4",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "japan-2",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-e8871005-9813-47c0-aff8-7ec5a705107c.png",
+      "path": "src/assets/fields/japan-2.webp",
+      "prompt": "ONE wide 3:1 panoramic original game background. A JAPANESE CEDAR MOUNTAIN PASS in Edo period1821, fine sumi-e ink-wash illustration on antique textured paper. Upper55% dominated by tall straight reddish cedar trunks with dark emerald canopies, rhythmic forest pillars, rolling pale fog in deep forest, faint old stone path curving through distant trees only, a small weathered thatched roadside inn at far LEFT0-15% serving as medicine refuge, Japanese timber lattice and faint amber lantern. Lower42% totally empty level broad packed-earth clearing spanning the width for game units; no trunks, roots, stones or props protrude into playable bottom. Slightly elevated SIDE-ON tactical defense camera. Distinct deep forest woodland composition, jade shadows and graphite ink with ivory fog, restrained warm cedar bark, expressive dry-brush detail. Quiet haunted atmosphere. No people, animals, text, UI, logo, modern objects, torii or large temple. Japanese forest inn architecture, no Chinese pavilion.",
+      "bytes": 87376,
+      "sha256": "2b42218fcb9c242b7ff040845262de8c8e064fbaa40bf4cd88a5f5400cdd514d",
+      "originalSha256": "2ff2d0d911942d456a9df2812b35d75d580446a9f7c481d69b009f0a72279c0d",
+      "dimensions": "1050x350"
+    },
+    {
+      "id": "japan-3",
+      "originalPath": "/workspace/scratch/ea7476402cd5/generated_images/exec-8bef2e67-77bd-45d0-949b-c2d76a8a5db1.png",
+      "path": "src/assets/fields/japan-3.webp",
+      "prompt": "ONE 3:1 panoramic original game background in rich ink-wash with fine dry brush on aged washi-hanji paper. KYOTO MEDICAL HOUSE STREET, Edo Japan1821. Side-on view across quiet row of Japanese machiya townhouses, narrow timber lattice fronts, low straight grey tiled eaves, white plaster upper stories, subtle blank dark-blue noren curtains, medicine drying trays behind windows, a flowering white plum branch reaching down only from upper-right, distant low hill and tiled roofs. Far left0-15% one open local medicine shop with compact wooden drawers and warm amber paper lantern, recognizable as refuge. Lower42% entirely empty flat broad pale earthen street running HORIZONTALLY across frame for game troops; no perspective alley vanishing through foreground, no props or characters. Slightly elevated tactical defense camera. Muted plum-brown wood, indigo curtains, ivory plaster and petal highlights, jade moss, quiet mysterious twilight. Delicate Kyoto identity not temples or Chinese eaves. No people, animals, readable text, logos, UI or modern objects.",
+      "bytes": 102062,
+      "sha256": "cb90360212e28c0f8336132831c62ba80482ab441339e304780f1b32523556ba",
+      "originalSha256": "f7a93752be1a4185753055ae3f524d70f51cf4be894287ddd4b85dacf071afac",
+      "dimensions": "1050x350"
+    }
+  ]
+}

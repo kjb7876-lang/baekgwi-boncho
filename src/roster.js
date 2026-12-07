@@ -90,7 +90,7 @@ const Roster = (() => {
   function relicHarvest(depth,triggered){
     if(S.phase!=='prep'||S.day?.stage!=='harvest')return;
     const day=S.day,level=familyCount('field'),effects=[];
-    const cost=Rx.data[day.formula?.base]?.cost;
+    const cost=day.formula?.base?Rx.materialCost(day.formula.base):null;
     if(triggered&&level>=2&&!day.relicFieldSupply&&cost){
       const received={};
       for(let i=0;i<2;i++){

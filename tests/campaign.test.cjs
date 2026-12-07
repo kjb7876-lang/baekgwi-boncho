@@ -23,6 +23,8 @@ test('여덟 통솔 단계의 모든 거점은 출발지에서 닿고 백두산�
 });
 test('저녁 장시에서 실제 매매만 기록되고 같은 날 재거래와 저장 재개로 실적을 중복할 수 없다',()=>{
   const game=openGame();beginNight(game);advanceNight(game);
+  // Market-ledger unit fixture; the complete 44-field route is exercised separately.
+  game.run("S.meta.campaign.fields.soljae=4");
   const raw=game.read('S.meta.campaign.raw'), id=JSON.stringify(Object.keys(raw).find(k=>raw[k]>0));
   assert.ok(game.run('Campaign.act("purify",'+id+','+id+')'));
   assert.ok(game.run('Campaign.act("advance")'));assert.equal(game.run('Campaign.nodeId()'),'ferry');
@@ -113,7 +115,7 @@ function armFinal(game){
   game.run(`Object.assign(S.meta.campaign,{
     record:CampaignBook.nodes.filter(n=>n.id!=='baekdu').map(n=>n.id),node:'baekdu',
     progress:{baekdu:{wins:1,purified:2,supply:1}}
-  });Campaign.init(true)`);
+  });Campaign.init(true);S.meta.campaign.fields.baekdu=3`);
   assert.equal(game.run('Campaign.finalReady()'),false);
   assert.ok(game.run("Campaign.act('advance')"));
   assert.ok(game.run('Campaign.finalReady()'));
