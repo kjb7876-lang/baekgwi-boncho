@@ -15,7 +15,7 @@ brew:'<path d="M6 11c-2 3-2 6 2 8h8c4-2 4-5 2-8zM4 12H2l2 4m15-4h3l-2 4M5 21h14M
 research:'<path d="M3 5c4-.8 7 .3 9 2 3-2 5-2.8 9-2v14c-4-.5-7 .3-9 2-3-2-6-2.5-9-2zM12 7v14m-6-12 3 1m6 0 3-1m-12 4 3 1m6 0 3-1"/>',
 market:'<path d="M3 8 5 3h14l2 5M3 8v2c1 2 3 2 4.5 0 1.5 2 3 2 4.5 0 1.5 2 3 2 4.5 0 1.5 2 3.5 2 4.5 0V8zM5 12v8h14v-8m-11 8v-5h5v5M2 21h20"/>',
 auto:'<path d="M3 12a9 9 0 0 1 15-6l2 2m0-5v5h-5M21 12a9 9 0 0 1-15 6l-2-2m0 5v-5h5"/><path d="m10 9 5 3-5 3z"/>',
-close:'<path d="m6 6 12 12m0-12L6 18"/>',relics:'<path d="m12 2 8 8-8 12-8-12zM4 10h16m-8-8-3 8 3 12 3-12z"/>',codex:'<path d="M5 3h14v18H5zM8 3v18m3-13h5m-5 4h5"/>',speaker:'<path d="M3 9h4l5-4v14l-5-4H3zM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/>'
+close:'<path d="m6 6 12 12m0-12L6 18"/>',relics:'<path d="m12 2 8 8-8 12-8-12zM4 10h16m-8-8-3 8 3 12 3-12z"/>',codex:'<path d="M5 3h14v18H5zM8 3v18m3-13h5m-5 4h5"/>',speaker:'<path d="M3 9h4l5-4v14l-5-4H3zM15 8c3 2 3 6 0 8m3-11c5 4 5 10 0 14"/>',mute:'<path d="M3 9h4l5-4v14l-5-4H3zM16 9l5 6m0-6-5 6"/>'
 };
 function icon(name){return '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+(iconPaths[name]||'')+'</svg>'}
 function paintIcons(root=document){root.querySelectorAll('[data-icon]').forEach(el=>{el.innerHTML=icon(el.dataset.icon);el.removeAttribute('data-icon')})}

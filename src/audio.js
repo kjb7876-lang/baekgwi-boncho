@@ -1,0 +1,239 @@
+// Every effect and all background music is synthesised at run time with WebAudio.
+// No recording or sample is shipped: the tunes below are original and written for this game,
+// over traditional rhythm cycles (굿거리, 자진모리) that are common heritage.
+const Sound=(()=>{
+  let ctx=null,master=null,sfxBus=null,musicBus=null,grain=null,timer=null,seen=null;
+  let scene=null,sceneOut=null,barAt=0,barNo=0,lastPlay=0,lastClear=-9;
+  const recent={};
+  const meta=()=>(typeof S!=='undefined'&&S&&S.meta)||{};
+  const sfxOn=()=>!meta().mute&&meta().sound!==false;
+  const musicOn=()=>!meta().mute&&meta().music!==false;
+  const level=()=>meta().mute?0:[.42,.72,1][(meta().volume??2)-1]??.72;
+  const MUSIC=.85,VOLUME_NAMES=['작게','보통','크게'];
+  // 평조(솔 선법)와 계면조(라 선법) 다섯 음을 두 옥타브 남짓 펼친 음계.
+  const ladder=(root,steps)=>Array.from({length:13},(_,i)=>root*2**((steps[i%5]+12*Math.floor(i/5))/12));
+  const BRIGHT=ladder(196,[0,2,5,7,9]),DARK=ladder(164.81,[0,3,5,7,10]);
+
+  function graph(target){
+    ctx=target;master=ctx.createGain();master.gain.value=level();
+    const squash=ctx.createDynamicsCompressor();squash.threshold.value=-12;squash.ratio.value=6;squash.knee.value=8;squash.attack.value=.004;squash.release.value=.2;
+    // The compressor adds make-up gain, so a fixed trim after it keeps the loudest setting clear of clipping.
+    const trim=ctx.createGain();trim.gain.value=.68;master.connect(squash);squash.connect(trim);trim.connect(ctx.destination);
+    sfxBus=ctx.createGain();sfxBus.gain.value=1.5;sfxBus.connect(master);
+    musicBus=ctx.createGain();musicBus.gain.value=MUSIC;musicBus.connect(master);
+    // A single damped echo stands in for a room; it costs far less than a convolution reverb on phones.
+    const echo=ctx.createDelay(.5),damp=ctx.createBiquadFilter(),back=ctx.createGain(),wet=ctx.createGain();
+    echo.delayTime.value=.27;damp.type='lowpass';damp.frequency.value=1700;back.gain.value=.3;wet.gain.value=.2;
+    musicBus.connect(echo);echo.connect(damp);damp.connect(back);back.connect(echo);damp.connect(wet);wet.connect(master);
+    grain=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
+    const d=grain.getChannelData(0);let x=20231207;
+    for(let i=0;i<d.length;i++){x=(x*1664525+1013904223)>>>0;d[i]=x/2147483648-1;}
+    scene=null;sceneOut=null;
+  }
+  function release(node,...rest){node.onended=()=>{try{node.disconnect();rest.forEach(n=>n.disconnect())}catch{}}}
+  // tone: one oscillator with a struck (attack → decay) or held (attack → hold → release) envelope.
+  function tone(out,type,freq,t,o={}){
+    const a=o.attack??.006,peak=o.gain??.1,hold=o.hold||0,d=o.decay??.2,end=t+a+hold+d;
+    const osc=ctx.createOscillator(),amp=ctx.createGain(),extra=[amp];
+    osc.type=type;osc.frequency.setValueAtTime(o.from||freq,t);
+    if(o.from)osc.frequency.exponentialRampToValueAtTime(freq,t+(o.glide||.05));
+    if(o.to)osc.frequency.exponentialRampToValueAtTime(o.to,t+(o.glide||a+hold+d));
+    if(o.vibrato){
+      const lfo=ctx.createOscillator(),depth=ctx.createGain();lfo.frequency.value=o.rate||5.2;
+      depth.gain.setValueAtTime(0,t);depth.gain.linearRampToValueAtTime(freq*o.vibrato,t+a+.25);
+      lfo.connect(depth);depth.connect(osc.frequency);lfo.start(t);lfo.stop(end+.05);extra.push(lfo,depth);
+    }
+    amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(peak,t+a);
+    if(hold)amp.gain.setValueAtTime(peak,t+a+hold);
+    amp.gain.exponentialRampToValueAtTime(.0001,end);
+    let tail=amp;
+    if(o.filter){const f=ctx.createBiquadFilter();f.type=o.filter;f.frequency.value=o.cut;f.Q.value=o.q||.7;amp.connect(f);tail=f;extra.push(f);}
+    osc.connect(amp);tail.connect(out);osc.start(t);osc.stop(end+.05);release(osc,...extra);
+  }
+  function hiss(out,t,o={}){
+    const a=o.attack??.003,d=o.decay??.08,src=ctx.createBufferSource(),f=ctx.createBiquadFilter(),amp=ctx.createGain();
+    src.buffer=grain;src.loop=true;f.type=o.filter||'bandpass';f.frequency.setValueAtTime(o.cut||1800,t);f.Q.value=o.q||1;
+    if(o.sweep)f.frequency.exponentialRampToValueAtTime(o.sweep,t+a+d);
+    amp.gain.setValueAtTime(.0001,t);amp.gain.exponentialRampToValueAtTime(o.gain??.1,t+a);amp.gain.exponentialRampToValueAtTime(.0001,t+a+d);
+    src.connect(f);f.connect(amp);amp.connect(out);src.start(t,(t*7.3)%.9);src.stop(t+a+d+.03);release(src,f,amp);
+  }
+  // Instruments. Names say which sound each one imitates; none uses a recording.
+  const pluck=(out,f,t,v=.14,len=1.1)=>{ // 가야금: a struck string that settles a touch flat
+    tone(out,'triangle',f,t,{gain:v,decay:len,from:f*1.014,glide:.07,vibrato:len>1.4?.006:0});
+    tone(out,'sine',f*2,t,{gain:v*.32,decay:len*.45});hiss(out,t,{gain:v*.3,decay:.018,filter:'highpass',cut:2600});
+  };
+  const flute=(out,f,t,dur,v=.07)=>{ // 대금: breathy held note with slow vibrato
+    tone(out,'sine',f,t,{attack:.11,hold:dur,decay:.34,gain:v,vibrato:.007,from:f*.985,glide:.12});
+    tone(out,'triangle',f*2,t,{attack:.14,hold:dur,decay:.25,gain:v*.16});
+    hiss(out,t,{attack:.08,decay:dur+.2,gain:v*.1,cut:f*2.5,q:1.4});
+  };
+  const reed=(out,f,t,dur,v=.06)=>tone(out,'sawtooth',f,t,{attack:.035,hold:dur,decay:.12,gain:v,vibrato:.011,rate:6,from:f*.97,glide:.05,filter:'bandpass',cut:f*2.6,q:1.6}); // 피리
+  const drone=(out,f,t,dur,v=.07)=>{tone(out,'sawtooth',f,t,{attack:.2,hold:dur,decay:.4,gain:v,filter:'lowpass',cut:330});tone(out,'sine',f/2,t,{attack:.2,hold:dur,decay:.4,gain:v*.8});}; // 아쟁
+  const kung=(out,t,v=.3)=>{tone(out,'sine',52,t,{from:128,glide:.13,gain:v,decay:.3});hiss(out,t,{gain:v*.35,decay:.05,filter:'lowpass',cut:260});}; // 장구 북편
+  const deok=(out,t,v=.12)=>{hiss(out,t,{gain:v,decay:.055,cut:2300,q:1.6});tone(out,'triangle',310,t,{from:440,glide:.04,gain:v*.5,decay:.05});}; // 장구 채편
+  const gong=(out,t,v=.2,f=98)=>[[1,3.4],[2.01,2.5],[2.76,1.7],[3.93,1.1],[5.2,.7]].forEach(([m,d],i)=>tone(out,'sine',f*m,t,{from:f*m*.985,glide:.5,gain:v/(1+i*.7),decay:d,attack:.012})); // 징
+  const clang=(out,t,v=.08)=>{[1180,1765,2540,3410].forEach((f,i)=>tone(out,'square',f,t,{gain:v/(1+i),decay:.11,filter:'highpass',cut:900}));hiss(out,t,{gain:v*.6,decay:.03,filter:'highpass',cut:5000});}; // small hand gong (kkwaenggwari)
+  const bell=(out,f,t,v=.1)=>[[1,1.1],[2.76,.55],[5.4,.28]].forEach(([m,d],i)=>tone(out,'sine',f*m,t,{gain:v/(1+i*1.4),decay:d}));
+  const run=(out,notes,t,gap,v,len)=>notes.forEach((f,i)=>pluck(out,f,t+i*gap,v,len));
+
+  // Sound effects. The second value is the shortest gap, in seconds, before the same effect may repeat.
+  const FX={
+    tap:[.05,(o,t)=>{hiss(o,t,{gain:.12,decay:.025,cut:3200,q:2});tone(o,'sine',880,t,{gain:.05,decay:.035})}],
+    move:[.05,(o,t)=>{tone(o,'sine',620,t,{from:760,glide:.03,gain:.14,decay:.08});hiss(o,t,{gain:.1,decay:.03,cut:1500,q:2})}],
+    match:[.06,(o,t)=>{const step=Math.min(5,(typeof S!=='undefined'&&S.chain)||0);pluck(o,BRIGHT[5+step],t,.17,.5);if(step>1)pluck(o,BRIGHT[7+step],t+.06,.09,.4)}],
+    brew:[.12,(o,t)=>{[0,.07,.15].forEach((d,i)=>tone(o,'sine',[300,380,520][i],t+d,{from:[210,260,330][i],glide:.05,gain:.12,decay:.08}));hiss(o,t,{attack:.05,gain:.05,decay:.3,filter:'highpass',cut:4200})}],
+    coin:[.08,(o,t)=>{bell(o,2093,t,.07);bell(o,2637,t+.07,.06)}],
+    recruit:[.1,(o,t)=>{kung(o,t,.22);run(o,[BRIGHT[5],BRIGHT[8]],t+.03,.1,.14,.6)}],
+    fusion:[.2,(o,t)=>{run(o,[5,6,8,10].map(i=>BRIGHT[i]),t,.075,.14,.7);bell(o,BRIGHT[10]*2,t+.3,.06)}],
+    relic:[.15,(o,t)=>{bell(o,1318.5,t,.1);bell(o,1975.5,t+.12,.07)}],
+    stage:[.5,(o,t)=>run(o,[BRIGHT[5],BRIGHT[7],BRIGHT[8]],t,.11,.11,.8)],
+    wave:[.5,(o,t)=>{kung(o,t,.34);kung(o,t+.22,.26);kung(o,t+.38,.36);deok(o,t+.38,.12);tone(o,'sawtooth',146.8,t+.05,{attack:.08,hold:.5,decay:.25,gain:.06,from:138,glide:.2,filter:'lowpass',cut:700})}],
+    alarm:[.6,(o,t)=>[0,.12,.24].forEach(d=>clang(o,t+d,.07))],
+    cannon:[.14,(o,t)=>{tone(o,'sine',38,t,{from:118,glide:.2,gain:.3,decay:.34});hiss(o,t,{gain:.2,decay:.22,filter:'lowpass',cut:900,sweep:140})}],
+    hit:[.18,(o,t)=>{tone(o,'triangle',62,t,{from:150,glide:.1,gain:.24,decay:.18});hiss(o,t,{gain:.14,decay:.09,filter:'lowpass',cut:1200})}],
+    kill:[.07,(o,t)=>{hiss(o,t,{gain:.14,decay:.13,cut:2600,sweep:500,q:1.2});tone(o,'sine',170,t,{from:520,glide:.12,gain:.11,decay:.13})}],
+    boss:[2,(o,t)=>{gong(o,t,.26,82);drone(o,61.7,t,1.6,.09);[0,.3,.6].forEach((d,i)=>reed(o,DARK[[7,6,5][i]],t+.5+d,.22,.05))}],
+    bossdown:[2,(o,t)=>{gong(o,t,.1,98);run(o,[5,7,8,10].map(i=>BRIGHT[i]),t+.15,.1,.15,.9)}],
+    clear:[1,(o,t)=>{kung(o,t,.3);deok(o,t,.1);run(o,[5,6,8,7,8,10].map(i=>BRIGHT[i]),t+.04,.105,.16,.75);flute(o,BRIGHT[10],t+.62,.5,.06)}],
+    victory:[3,(o,t)=>{gong(o,t,.2,98);[5,7,8,10,8,10,12].forEach((n,i)=>{pluck(o,BRIGHT[n],t+.2+i*.15,.16,1);if(i%2===0)kung(o,t+.2+i*.15,.2)});flute(o,BRIGHT[12],t+1.3,1.1,.07)}],
+    loss:[3,(o,t)=>{gong(o,t,.24,73.4);[8,7,6,5].forEach((n,i)=>flute(o,DARK[n],t+.3+i*.55,.42,.06));drone(o,82.4,t+.2,2.4,.06)}]
+  };
+  const ALIAS={shot:'cannon',fire:'cannon',gun:'cannon'};
+
+  function play(key){
+    key=ALIAS[key]||key;const fx=FX[key];
+    if(!fx||!ctx||ctx.state!=='running'||!sfxOn()||document.hidden)return false;
+    const t=ctx.currentTime;if(t-(recent[key]??-9)<fx[0])return false;
+    recent[key]=t;lastPlay=t;if(key==='clear')lastClear=t;
+    try{fx[1](sfxBus,t+.005)}catch{}
+    return true;
+  }
+
+  // Background music. A bar is twelve pulses; each tune is a short list of bars of [pulse, scale step, length].
+  const TUNES={
+    day:{pulse:.27,scale:BRIGHT,drum:[[0,1,.5],[2,0,.3],[4,1,.3],[5,0,.2],[6,1,.4],[8,0,.3],[10,1,.3],[11,0,.2]],bass:[0,3],
+      lead:[[[0,5,3],[3,6,2],[5,5,1],[6,4,3],[9,3,3]],[[0,4,2],[2,5,1],[3,6,3],[6,7,2],[8,6,1],[9,5,3]],[[0,5,3],[3,6,2],[5,8,1],[6,7,3],[9,6,3]],[[0,6,2],[2,5,1],[3,4,3],[6,3,2],[8,4,1],[9,5,3]]],
+      air:[[[0,8,5],[6,7,5]],[[0,9,5],[6,8,5]],[[0,10,5],[6,9,5]],[[0,8,5],[6,5,5]]]},
+    harvest:{pulse:.17,scale:BRIGHT,drum:[[0,1,.6],[0,0,.3],[3,1,.4],[6,1,.5],[8,0,.4],[9,1,.4],[11,0,.2]],bass:[0,3],
+      lead:[[[0,5,2],[2,6,1],[3,7,2],[5,6,1],[6,5,2],[8,4,1],[9,5,3]],[[0,7,2],[2,8,1],[3,7,2],[5,6,1],[6,7,3],[9,6,2],[11,5,1]],[[0,5,2],[2,6,1],[3,7,2],[5,8,1],[6,10,2],[8,8,1],[9,7,3]],[[0,8,2],[2,7,1],[3,6,2],[5,5,1],[6,4,2],[8,3,1],[9,5,3]]],
+      air:[[[0,10,10]],[[0,8,10]],[[0,10,10]],[[0,7,4],[6,5,5]]]},
+    dusk:{pulse:.3,scale:DARK,drum:[[0,1,.3],[6,0,.15]],bass:[0,3],
+      lead:[[[0,5,4],[4,6,2],[6,7,6]],[[0,8,3],[3,7,3],[6,6,2],[8,5,4]],[[0,7,4],[4,8,2],[6,9,6]],[[0,8,3],[3,7,1],[4,6,2],[6,5,6]]],
+      air:[[[6,10,5]],[[8,7,3]],[[6,12,5]],[[6,8,5]]]},
+    night:{pulse:.14,scale:DARK,battle:1,drum:[[0,1,.7],[2,0,.3],[3,1,.45],[5,0,.3],[6,1,.6],[8,0,.4],[9,1,.45],[10,0,.25],[11,0,.35]],
+      vamp:[[0,0],[3,2],[6,3],[9,2]],
+      lead:[[[0,5,3],[3,7,2],[5,6,1],[6,5,3],[9,4,3]],[[0,7,2],[2,8,1],[3,9,3],[6,8,2],[8,7,1],[9,5,3]],[[0,9,3],[3,10,3],[6,9,2],[8,8,1],[9,7,3]],[[0,8,2],[2,7,1],[3,5,3],[6,4,2],[8,3,1],[9,5,3]]]},
+    boss:{pulse:.118,scale:DARK,battle:2,drum:[[0,1,.8],[1,0,.25],[2,0,.35],[3,1,.5],[5,0,.35],[6,1,.7],[7,0,.25],[8,0,.4],[9,1,.5],[10,0,.3],[11,0,.4]],
+      vamp:[[0,0],[2,0],[3,2],[6,3],[8,3],[9,1]],
+      lead:[[[0,10,3],[3,9,2],[5,8,1],[6,7,3],[9,8,3]],[[0,7,2],[2,8,1],[3,10,3],[6,12,5]],[[0,12,2],[2,10,1],[3,9,3],[6,8,2],[8,7,1],[9,5,3]],[[0,7,3],[3,6,3],[6,5,6]]]}
+  };
+  function bar(tune,n,t,out){
+    const p=tune.pulse,sc=tune.scale,part=n%4,pass=Math.floor(n/4),at=k=>t+k*p;
+    tune.drum.forEach(([k,low,v])=>low?kung(out,at(k),v*(tune.battle?.27:.2)):deok(out,at(k),v*(tune.battle?.2:.12)));
+    if(tune.battle){
+      drone(out,sc[0]/2,t,p*11,.075);
+      if(tune.battle>1&&part%2)drone(out,sc[0]/2*1.0595,at(6),p*5,.05);
+      tune.vamp.forEach(([k,s])=>pluck(out,sc[s],at(k),.11,.35));
+      if(n%8===0)gong(out,t,tune.battle>1?.16:.11,sc[0]/2);
+      if(tune.battle>1&&part===0)clang(out,t,.035);
+      // The lead answers every other bar on skirmish nights and never rests against a boss.
+      if(tune.battle>1||n%2===0)tune.lead[tune.battle>1?part:(n/2)%4].forEach(([k,s,len])=>reed(out,sc[s],at(k),len*p*.8,.05));
+      return;
+    }
+    tune.bass.forEach((s,i)=>pluck(out,sc[s]/2,at(i*6),.1,1.4));
+    tune.lead[part].forEach(([k,s,len],i)=>{
+      // Every other pass, the phrase is answered a step higher on its last note, so the loop does not sound mechanical.
+      const lift=pass%2&&part===1&&i===tune.lead[part].length-1?1:0;
+      pluck(out,sc[s+lift],at(k),.15,Math.max(.6,len*p*1.5));
+    });
+    if(pass%2)tune.air[part].forEach(([k,s,len])=>flute(out,sc[s],at(k),len*p,.05));
+  }
+  function wanted(){
+    if(typeof S==='undefined'||!S||!S.day||!musicOn())return null;
+    if(S.phase==='loss')return null;
+    if(S.phase==='combat')return (S.battle?.enemies||[]).some(e=>e.boss&&e.hp>0&&!e.gone)?'boss':'night';
+    if(S.phase==='prep')return S.day.stage==='harvest'?'harvest':S.day.stage==='camp'?'dusk':'day';
+    return 'day';
+  }
+  function fade(node,to,time){const t=ctx.currentTime;node.gain.cancelScheduledValues(t);node.gain.setTargetAtTime(to,t,time);}
+  function conduct(){
+    const next=wanted();
+    if(next!==scene){
+      if(sceneOut){const old=sceneOut;fade(old,0,.25);setTimeout(()=>{try{old.disconnect()}catch{}},5000);}
+      scene=next;sceneOut=null;
+      if(next){sceneOut=ctx.createGain();sceneOut.gain.value=0;fade(sceneOut,1,.35);sceneOut.connect(musicBus);barAt=ctx.currentTime+.12;barNo=0;}
+    }
+    if(!scene)return;
+    const tune=TUNES[scene];
+    while(barAt<ctx.currentTime+.3){try{bar(tune,barNo,barAt,sceneOut)}catch{}barNo++;barAt+=tune.pulse*12;}
+  }
+  // Events the game does not announce through sfx() are read from the state, so game logic stays untouched.
+  function watch(){
+    if(typeof S==='undefined'||!S||!S.day)return;
+    const boss=S.phase==='combat'&&(S.battle?.enemies||[]).some(e=>e.boss&&e.hp>0&&!e.gone);
+    const now={wave:S.wave,phase:S.phase,stage:S.day.stage,kills:S.kills,wall:S.wall,gold:S.gold,boss},was=seen;seen=now;
+    if(!was||now.kills<was.kills||now.wave<was.wave)return;
+    if(now.phase!==was.phase){if(now.phase==='loss')play('loss');else if(now.phase==='victory')play('victory');}
+    if(boss&&!was.boss)play('boss');
+    if(now.kills>was.kills)play(was.boss&&!boss?'bossdown':'kill');
+    if(was.phase==='combat'&&now.wall<was.wall)play('hit');
+    const quiet=ctx.currentTime-lastClear>1.5;
+    if(now.phase==='prep'&&was.phase==='prep'){
+      if(now.stage!==was.stage&&quiet)play('stage');
+      else if(now.gold-was.gold>=3&&quiet)play('coin');
+    }
+  }
+  function beat(){
+    if(!ctx||ctx.state!=='running')return;
+    try{
+      master.gain.setTargetAtTime(level(),ctx.currentTime,.05);
+      // Music steps back while the game is paused or a sheet covers the field.
+      musicBus.gain.setTargetAtTime(typeof paused==='function'&&paused()?MUSIC*.45:MUSIC,ctx.currentTime,.3);
+      watch();conduct();
+    }catch{}
+  }
+  // Browsers only allow sound after a touch or key press, so the first one starts the engine.
+  function unlock(){
+    const AC=window.AudioContext||window.webkitAudioContext;
+    if(!AC||meta().mute||(!sfxOn()&&!musicOn()))return;
+    try{
+      if(!ctx){graph(new AC());timer=setInterval(beat,110);}
+      if(ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{});
+    }catch{}
+  }
+  function rest(){if(!ctx)return;if(document.hidden)ctx.suspend().catch(()=>{});else if(!meta().mute)ctx.resume().catch(()=>{});}
+  function tapped(e){
+    unlock();
+    if(!ctx||ctx.currentTime-lastPlay<.06||!e.target?.closest?.('button,[role=button],summary'))return;
+    play('tap');
+  }
+  function init(){
+    document.addEventListener('pointerdown',unlock,{passive:true});
+    document.addEventListener('keydown',unlock);
+    document.addEventListener('click',tapped);
+    document.addEventListener('visibilitychange',rest);
+  }
+  function flip(key){
+    const m=meta();
+    if(key==='volume')m.volume=(m.volume??2)%3+1;
+    else if(key==='mute')m.mute=!m.mute;
+    else m[key]=m[key]===false;
+    unlock();if(ctx&&m.mute)beat();
+    if(key!=='music')play('coin');
+  }
+  function settings(){
+    const m=meta(),row=(name,call,text)=>'<div class="settingsRow"><b>'+name+'</b><button onclick="'+call+'">'+text+'</button></div>';
+    return row('모든 소리',"soundSwitch('mute')",m.mute?'소리 꺼짐':'소리 켜짐')+row('효과음',"soundSwitch('sound')",m.sound!==false?'소리 켜짐':'소리 꺼짐')+row('배경음',"soundSwitch('music')",m.music!==false?'음악 켜짐':'음악 꺼짐')+row('음량',"soundSwitch('volume')",VOLUME_NAMES[(m.volume??2)-1]||'보통');
+  }
+  // Renders a tune or an effect without speakers, for automated level checks.
+  async function preview(name,seconds=8){
+    const live=[ctx,master,sfxBus,musicBus,grain,scene,sceneOut];
+    const off=new OfflineAudioContext(1,Math.ceil(seconds*44100),44100);
+    graph(off);master.gain.value=1;
+    if(TUNES[name])for(let n=0,t=.05;t<seconds;n++,t+=TUNES[name].pulse*12)bar(TUNES[name],n,t,musicBus);
+    else FX[name][1](sfxBus,.05);
+    [ctx,master,sfxBus,musicBus,grain,scene,sceneOut]=live;
+    return (await off.startRendering()).getChannelData(0);
+  }
+  return {init,play,unlock,flip,settings,preview,muted:()=>!!meta().mute,effects:Object.keys(FX),tunes:Object.keys(TUNES)};
+})();

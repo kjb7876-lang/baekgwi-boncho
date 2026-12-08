@@ -879,3 +879,5 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
 
 .herb-illustration.ginger-art{background:center / contain no-repeat url("data:image/webp;base64,@@base64(src/assets/herbs/saenggang.webp)@@")}
 .roStatHead .ro-battle-portrait{width:74px;height:74px;object-fit:contain;flex:none}
+/* The masthead has no room for a fourth button on phones; the same switch is the first sound row in settings. */
+@media(max-width:479px){#muteBtn{display:none}}
