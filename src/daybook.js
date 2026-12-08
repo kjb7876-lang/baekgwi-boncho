@@ -71,7 +71,7 @@ const Daybook=(()=>{
       menuButton('market','약재 사고팔기',Economy.tradeSummary())+menuButton('heroes','징집과 용병','상비병 보충 · 용병 계약')+menuButton('formation','야간 진형','영웅을 고른 뒤 배치 칸 선택')+menuButton('fusion','영웅 합성','동일 성급 상비병 셋 합성')+'</div><div class="nightOrders"><span id="campRxBrief"></span><button class="dayPrimary" onclick="startWave()">성문을 닫고 밤 맞기 <b>→</b></button></div></div>';
   }
   function night(){
-    return intro('야간 수비 일지','守','밤')+'<div class="workBody"><div id="journeyBrief" class="rbRouteSpot"></div><div class="nightHero"><span id="nightMark">夜</span><div><small>나루 방어선</small><h3 id="nightEnemy"></h3><p id="nightOrder"></p></div></div><div class="nightStats"><div><small>질병귀 퇴치</small><b id="nightKills"></b></div><div><small>성벽 피해</small><b id="nightDamage"></b></div><div><small>전장 기상</small><b id="nightWeather"></b></div></div><p class="nightWeatherMods" id="nightMods"></p><button class="dayPrimary" id="campaignExorcism" type="button" hidden onclick="Battle.exorcise()">목사의 축귀</button>'+menuButton('brew','남은 약첩 적용','약방에서 약첩 대상 변경')+'</div>';
+    return intro('야간 수비 일지','守','밤')+'<div class="workBody"><div id="journeyBrief" class="rbRouteSpot"></div><div class="nightHero"><span id="nightMark">夜</span><div><small>'+Battlefields.current().name+' 방어선</small><h3 id="nightEnemy"></h3><p id="nightOrder"></p><p class="nightSaid" id="nightSaid"></p></div></div><div class="nightStats"><div><small>질병귀 퇴치</small><b id="nightKills"></b></div><div><small>성벽 피해</small><b id="nightDamage"></b></div><div><small>전장 기상</small><b id="nightWeather"></b></div></div><p class="nightWeatherMods" id="nightMods"></p><button class="dayPrimary" id="campaignExorcism" type="button" hidden onclick="Battle.exorcise()">목사의 축귀</button>'+menuButton('brew','남은 약첩 적용','약방에서 약첩 대상 변경')+'</div>';
   }
   function recent(){
     const l=S.lastNight;if(!l||l.number!==S.wave-1)return '';
@@ -100,6 +100,7 @@ const Daybook=(()=>{
   }
   function hud(){
     board();DayClimate.hud();Weather.live();
+    if(typeof FirstDay!=='undefined')FirstDay.hud();
     const st=stage();
     if((st==='camp'||st==='night')&&$('journeyBrief'))setHTML('journeyBrief',Journey.brief());
     if(activePanel)setText('sheetClimate',DayClimate.current().label+(DayClimate.remaining()?' '+DayClimate.format(DayClimate.remaining()):''));
@@ -120,7 +121,7 @@ const Daybook=(()=>{
       const b=S.battle||{},w=DayClimate.current(),z=Battle.info(),d=Battle.status();
       const riteButton=$('campaignExorcism');
       if(riteButton){const rite=Battle.riteStatus();riteButton.hidden=!rite.visible;riteButton.disabled=!rite.ready;riteButton.textContent=rite.label;}
-      setText('nightEnemy',z.name||'질병귀');setText('nightOrder',d.label+' · '+d.detail);
+      setText('nightEnemy',z.name||'질병귀');setText('nightSaid',BossLines.logLine(b));setText('nightOrder',d.label+' · '+d.detail);
       setText('nightKills',(b.killsThisWave||0)+'마리');setText('nightDamage',Math.ceil(b.wallDamage||0));setText('nightWeather',w.label);
       setText('nightMods','아군 공격속도 '+DayClimate.delta(w.ally)+'  ·  적 이동속도 '+DayClimate.delta(w.enemy));
     }

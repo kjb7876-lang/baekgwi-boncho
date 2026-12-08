@@ -1,0 +1,95 @@
+/* A first-day coach: one card above the day's work that names the next button and why it matters.
+   It reads the day state only; it never advances the game or changes a choice. */
+const FirstDay=(()=>{
+  const order=['intel','weather','harvest','camp','night'];
+  // Returning players who already defended a night keep a quiet screen unless they ask for the coach.
+  function mode(){
+    const m=S?.meta?.guide;
+    if(m==='on'||m==='off')return m;
+    if(S?.meta?.guideDone||S?.meta?.previousExpedition)return 'off';
+    return S?.wave===1&&(S?.meta?.best||0)>0?'off':'on';
+  }
+  function farewell(){return S.wave===2&&S.phase==='prep'&&S.day?.stage==='intel'&&!S.meta.guideDone;}
+  function visible(){
+    if(!S||!S.day||mode()==='off'||!['prep','combat'].includes(S.phase))return false;
+    return S.wave===1||farewell();
+  }
+  function step(){
+    const d=S.day,st=d.stage;
+    if(S.wave===2)return {id:'next',label:'첫 밤을 넘겼습니다',
+      todo:'오늘부터도 <b>정찰 · 천기 · 수확 · 야영 · 방어</b>가 같은 순서로 되풀이됩니다.',
+      why:'솔재현의 네 전장을 지키고 지도에서 격리 표본을 정화하면 나루로 떠날 수 있습니다. 화면 위 <b>지도</b>에서 목표를 확인하세요. 사흘째 밤을 넘기면 유물 하나를 고릅니다.',
+      last:true};
+    if(st==='intel'){
+      if(d.draft?.base)return {id:'intel',label:'정찰',
+        todo:'<b>처방 봉인</b>을 누르면 오늘 쓸 처방이 정해집니다.',
+        why:'낮에는 이 처방의 약재를 밭에서 거두고, 저녁에 달여 영웅에게 먹입니다. 봉인한 뒤에는 바꿀 수 없습니다.'};
+      if(Object.keys(d.scoutNotes||{}).length)return {id:'intel',label:'정찰',
+        todo:'아래에 나온 <b>처방 후보</b> 가운데 하나를 누르세요. 처음이라면 점수 범위의 위쪽 숫자가 큰 처방이 무난합니다.',
+        why:'점수는 그 처방이 오늘 밤 질병귀에게 얼마나 잘 듣는지를 나타냅니다. 다른 곳에 한 번 더 물으면 후보를 더 가릴 수 있지만 돈이 듭니다.'};
+      return {id:'intel',label:'정찰',
+        todo:'두 소문 가운데 한 곳의 <b>묻기</b>를 누르세요. 첫 질문은 무료입니다.',
+        why:'오늘 밤 어떤 질병귀가 오는지 알아내는 단계입니다. 증상을 알아야 맞는 처방을 고를 수 있습니다.'};
+    }
+    if(st==='weather'){
+      if(d.sky?.faces)return {id:'weather',label:'천기',
+        todo:'날씨가 나왔습니다. <b>확정 · 밭으로</b>를 누르면 바로 수확이 시작됩니다.',
+        why:'밭에서는 이웃한 약재 두 칸을 맞바꿔 <b>같은 약재 셋</b>을 한 줄로 맞춥니다. 시간이 정해져 있습니다. 날씨가 마음에 들지 않으면 패 한 장을 눌러 하루에 한 번 다시 뽑을 수 있습니다.'};
+      return {id:'weather',label:'천기',
+        todo:'<b>천기패 돌리기</b>를 누르세요. 패 세 장의 무늬가 오늘 날씨를 정합니다.',
+        why:'날씨는 낮의 수확량과 밤 전투에 함께 영향을 줍니다. 밭 종류는 처음에는 그대로 두어도 됩니다.'};
+    }
+    if(st==='harvest')return {id:'harvest',label:'수확',
+      todo:'이웃한 약재 두 칸을 맞바꿔 <b>같은 약재 셋</b>을 한 줄로 맞추세요.',
+      why:'밭 위에 적힌 모자란 약재부터 모으면 됩니다. 막히면 힌트를 누르세요. 시간이 끝나면 약방으로 돌아갑니다.'};
+    if(st==='camp'){
+      const fed=S.units.some(u=>u.slot<9&&u.rxBuff?.left>0);
+      if(fed)return {id:'camp',label:'야영',
+        todo:'약을 먹였습니다. <b>야간 방어 시작</b>을 누르세요.',
+        why:'엽전이 남으면 징집과 용병에서 영웅을 더 뽑아 둘 수 있습니다.'};
+      if(S.rx.jobs?.length)return {id:'camp',label:'야영',
+        todo:'약을 달이는 중입니다. 다 되면 <b>복용하기</b>를 눌러 영웅에게 먹이세요.',
+        why:'약을 먹은 영웅은 오늘 밤 질병귀에게 더 강합니다.'};
+      return {id:'camp',label:'야영',
+        todo:'<b>전탕하기</b>로 약을 달이고, <b>복용하기</b>로 영웅에게 먹이세요.',
+        why:'약재가 모자라면 약재 사고팔기에서 살 수 있습니다. 약을 달이지 못해도 <b>야간 방어 시작</b>을 눌러 밤을 치를 수 있습니다.'};
+    }
+    return {id:'night',label:'방어',
+      todo:'영웅들은 스스로 싸웁니다. <b>지휘 북</b>에서 길을 고르면 그 길의 적부터 공격합니다.',
+      why:'약방 내구도가 0이 되면 집니다. 군령패가 있으면 패 펼치기로 지원을 부를 수 있습니다.'};
+  }
+  function markup(){
+    if(!visible())return '';
+    const s=step(),n=order.indexOf(s.id)+1;
+    const dots=s.last?'':'<ol class="fdDots" aria-hidden="true">'+order.map((id,i)=>'<li class="'+(i+1<n?'done':i+1===n?'now':'')+'"></li>').join('')+'</ol>';
+    return '<aside class="fdCard" aria-label="첫날 길잡이"><header><span class="fdSeal" aria-hidden="true">導</span><b>'+(s.last?s.label:'첫날 길잡이')+'</b>'+
+      (s.last?'':'<span class="fdCount">'+n+' / 5 · '+s.label+'</span>')+dots+
+      '<button type="button" class="fdOff" onclick="FirstDay.dismiss()">'+(s.last?'길잡이 마치기':'끄기')+'</button></header>'+
+      '<p class="fdTodo">'+s.todo+'</p><p class="fdWhy">'+s.why+'</p></aside>';
+  }
+  // By night the card sits under the battlefield, beside the command drum it points to.
+  function hud(){
+    const html=markup(),night=S?.phase==='combat';
+    for(const [id,mine] of [['firstDayGuide',!night],['firstDayGuideNight',night]]){
+      const host=document.getElementById(id);
+      if(!host)continue;
+      const own=mine?html:'';
+      if(host._markup===own)continue;
+      host._markup=own;host.innerHTML=own;host.hidden=!own;
+    }
+  }
+  function dismiss(){
+    S.meta.guide='off';S.meta.guideDone=true;hud();
+    if(typeof saveGame==='function')saveGame();
+    if(S.wave===1&&typeof toast==='function')toast('길잡이를 껐습니다. 설정에서 다시 켤 수 있습니다.');
+  }
+  function toggle(){
+    S.meta.guide=mode()==='on'?'off':'on';
+    if(S.meta.guide==='on')S.meta.guideDone=false;
+    hud();if(typeof refresh==='function')refresh();if(typeof saveGame==='function')saveGame();
+  }
+  function settingsRow(){
+    return '<div class="settingsRow"><b>첫날 길잡이</b><button onclick="FirstDay.toggle()">'+(mode()==='on'?'켜짐 · 첫째 날에 표시':'꺼짐')+'</button></div>';
+  }
+  return {hud,dismiss,toggle,settingsRow,step,visible,markup,mode};
+})();

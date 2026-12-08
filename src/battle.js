@@ -472,6 +472,7 @@ const Battle = (() => {
     if(!event)return null;
     const e=spawn(wavespec(S.wave,index),event.x,207+event.lane*47+rngn()*7);
     if(e&&event.near)e.tempo=threatWave()===1?0:.65;
+    BossLines.enter(S.battle,e);
     return e;
   }
   function start(){
@@ -504,6 +505,7 @@ const Battle = (() => {
     const name=CampaignEnemies.phase(e,next);
     if(next===2)S.battle.riteAt=Math.min(S.battle.riteAt||0,S.battle.elapsed+.4);
     fx(e.x,e.y-35,'seal',e.color,2.2);
+    BossLines.phase(S.battle,e,next);
     notify(S.battle,name,next===2?'계약 두 겹 · 목사의 축귀를 사용하세요.':'계약이 깨졌습니다. 재에 휩싸인 노파를 저지하세요.');
   }
   function exorcise(automatic=false){
@@ -848,6 +850,7 @@ const Battle = (() => {
       }
       if(e.commanderNode){S.meta.commanderRecord=S.meta.commanderRecord||{};S.meta.commanderRecord[e.commanderNode]=S.wave;}
       if(e.campaignFinal)for(let j=0;j<8;j++)fx(e.x-16+j*4,e.y-10-j*7,'ash','#c3beb0',1.4);
+      BossLines.fall(b,e);
       onKill(e);fx(e.x,e.y-25,'dissolve',e.color,1.1);
       if((has(e,'split')||e.key==='ooze')&&!e.tiny){
         for(const off of [-11,11])spawn({...FOES[6],name:'작은 습체귀'},e.x+8,e.y+off,true);

@@ -73,15 +73,28 @@ const StudyUI=(()=>{
   function efficacyBlock(e){
     if(!e)return '';
     const src=HerbEfficacy.source,none=/개별 주의 미기재/.test(e.caution);
-    return '<section class="stg-block stg-efficacy"><h4>전통 효능·주치 <small>제공 학습자료 '+esc(e.no)+'번</small></h4>'+
-      '<p class="stg-muted">'+esc(src.scope)+'</p>'+
+    return '<section class="stg-block stg-efficacy"><h4>전통 효능과 주치 <small>학습자료 '+esc(e.no)+'번</small></h4>'+
       '<dl class="stg-facts"><div><dt>효능 분류</dt><dd>'+esc(e.group)+'</dd></div>'+
       '<div><dt>전통 효능</dt><dd>'+esc(e.effects)+'</dd></div>'+
-      '<div><dt>대표 전통 주치</dt><dd>'+esc(e.indications)+'</dd></div>'+
-      '<div><dt>안전·감별 메모</dt><dd>'+esc(e.caution)+(none?' <small>('+esc(src.noCaution)+')</small>':'')+'</dd></div>'+
+      '<div><dt>전통 주치</dt><dd>'+esc(e.indications)+'</dd></div>'+
+      '<div><dt>주의·감별</dt><dd>'+esc(e.caution)+(none?' <small>('+esc(src.noCaution)+')</small>':'')+'</dd></div>'+
       (e.terms.length?'<div><dt>용어 풀이</dt><dd>'+e.terms.map(t=>'<b>'+esc(t)+'</b>: '+esc(HerbEfficacy.terms[t])).join('<br>')+'</dd></div>':'')+
-      '<div><dt>자료 표기</dt><dd>'+esc(e.tag)+' · '+esc(src.tags[e.tag]||'')+'</dd></div></dl>'+
+      '<div><dt>자료 구분</dt><dd>'+esc(e.tag)+' · '+esc(src.tags[e.tag]||'')+'</dd></div></dl>'+
+      '<p class="stg-muted">'+esc(src.scope)+'</p>'+
       '<p class="stg-muted">출처: '+esc(src.title)+'. 게임 속 약첩의 전투 효과는 이 내용과 별개인 창작입니다.</p></section>';
+  }
+  // Korean particles follow the last syllable before any bracketed gloss.
+  function particle(word,closed,open){
+    const bare=String(word).replace(/\([^)]*\)/g,'').trim(),code=bare.charCodeAt(bare.length-1);
+    if(!(code>=0xac00&&code<=0xd7a3))return open;
+    const tail=(code-0xac00)%28;
+    return tail&&!(closed==='으로'&&tail===8)?closed:open;
+  }
+  // One plain sentence built only from fields already on the card.
+  function herbLead(key,h,eff){
+    const where=eff?.group?String(eff.group).replace(' > ',' 가운데 '):'';
+    return esc(key+particle(key,'은','는')+' '+h.part+particle(h.part,'을','를')+' 약으로 씁니다.')+
+      (where?' '+esc('학습자료에서는 '+where+particle(where,'으로','로')+' 분류합니다.'):'');
   }
   function herbPage(){
     const key=v.herb,h=StudyHerbs[key],keys=hers(),matches=herbFormulas(key);
@@ -91,8 +104,9 @@ const StudyUI=(()=>{
     const visible=v.herbAll?matches:matches.slice(0,4);
     return '<label class="stg-input">본초 선택<select id="stg-herb" onchange="StudyUI.herbChoice(Number(this.value))">'+keys.map((k,i)=>'<option value="'+i+'" '+(k===key?'selected':'')+'>'+esc(k)+' · '+esc(StudyHerbs[k].hanja)+'</option>').join('')+'</select></label>'+
       '<article class="stg-card"><div class="stg-herb-head"><div class="stg-art" aria-hidden="true">'+(typeof Puzzle!=='undefined'&&Puzzle.keys?.includes(key)?Puzzle.icon(key):'<span>'+esc(h.hanja)+'</span>')+'</div><div><h3 class="stg-heading" tabindex="-1">'+esc(key)+' <small lang="zh">'+esc(h.hanja)+'</small></h3><p class="stg-part">'+esc(h.part)+'</p></div></div>'+
-      '<dl class="stg-facts"><div><dt>기원</dt><dd>'+esc(h.origin)+'</dd></div><div><dt>구별점</dt><dd>'+esc(h.tip)+'</dd></div>'+
-      (h.traditional?'<div><dt>'+(eff&&pending?'공개 문헌 검수':'전통적 효능')+'</dt><dd>'+esc(eff&&pending?'효능 용어는 아직 공개 문헌과 따로 대조하지 않았습니다. 아래는 제공 학습자료의 정리입니다.':h.traditional)+'</dd></div>':'')+(h.checked?'<div><dt>검수 범위</dt><dd>'+esc(h.checked)+'</dd></div>':'')+'</dl>'+
+      '<p class="stg-lead">'+herbLead(key,h,eff)+'</p>'+
+      '<dl class="stg-facts"><div><dt>기원</dt><dd>'+esc(h.origin)+'</dd></div><div><dt>알아보기</dt><dd>'+esc(h.tip)+'</dd></div>'+
+      (h.traditional?'<div><dt>'+(eff&&pending?'공개 문헌 검수':'전통 용어')+'</dt><dd>'+esc(eff&&pending?'효능 용어는 아직 공개 문헌과 따로 대조하지 않았습니다. 아래는 제공 학습자료의 정리입니다.':h.traditional)+'</dd></div>':'')+(h.checked?'<div><dt>검수 범위</dt><dd>'+esc(h.checked)+'</dd></div>':'')+'</dl>'+
       '<div class="stg-sources">'+(h.refs||[]).map(x=>link(x.url,x.title)).join('')+'</div>'+efficacyBlock(eff)+
       conceptButton(key+' 기억 확인','herb',keys.indexOf(key))+'</article>'+
       '<section class="stg-block"><h4>고시 100방에서 '+esc(key)+' 찾기 <small>'+matches.length+'방</small></h4>'+
