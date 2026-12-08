@@ -23,6 +23,8 @@ jobs:
           python-version: '3.12'
       # Publish only what the committed sources build to.
       - run: python scripts/build.py --check
+      # One self-contained file for people who carry the game around without a connection.
+      - run: python scripts/build.py --single dist/offline.html
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:

@@ -2,7 +2,7 @@
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {openGame}=require('./game-runtime.cjs');
-const {beginNight}=require('./support.cjs');
+const {beginNight,artBytes}=require('./support.cjs');
 
 test('지역 배경은 로딩·실패 중 대체 그림을 그리고 해독한 네 장만 보관하며 게임 난수를 소비하지 않는다',()=>{
   const game=openGame(),seed=game.run('S.rngState');
@@ -27,8 +27,7 @@ test('지역 배경은 로딩·실패 중 대체 그림을 그리고 해독한 �
   assert.equal(game.run('loadedArt.length'),game.run('made'));
   assert.equal(game.run('CampaignScenery.cacheSize()'),4);
   assert.equal(game.run('S.rngState'),seed);
-  const encoded=game.run("CampaignScenery.profile('baekdu').source.split(',')[1]");
-  const binary=Buffer.from(encoded,'base64');
+  const binary=artBytes(game.run("CampaignScenery.profile('baekdu').source"));
   assert.equal(binary.toString('ascii',0,4),'RIFF');
   assert.equal(binary.toString('ascii',8,12),'WEBP');
 });
@@ -58,19 +57,18 @@ test('지도에서 미개척 백두산 풍경을 살펴봐도 실제 전장과 �
   game.run("openPanel('atlas');CampaignAtlas.showPlate('sea');CampaignAtlas.inspect('baekdu');CampaignAtlas.field('baekdu-4')");
   const panel=game.run("$('sheetContent').innerHTML");
   assert.match(panel,/백두산 봉인단 전장 풍경/);
-  assert.match(panel,/data:image\/webp;base64,/);
+  assert.match(panel,/<img src="(data:image\/webp;base64,|assets\/baekdu-outpost\.)/);
   assert.deepEqual(game.read('[Campaign.nodeId(),S.day.weather,S.rngState]'),before);
   assert.ok(game.run('paused()'));
 });
 
-test('44개 전장의 독립 원화가 오프라인 HTML에 포함되고 원본 파일과 정확히 일치한다',()=>{
+test('44개 전장의 독립 원화가 배포본에 포함되고 원본 파일과 정확히 일치한다',()=>{
   const fs=require('node:fs'),crypto=require('node:crypto');
   const game=openGame(),hashes=new Set();
   for(const f of game.read('Battlefields.all')){
     const source=game.run(`CampaignScenery.profile(${JSON.stringify(f.node)},${JSON.stringify(f.id)}).source`);
-    assert.ok(source?.startsWith('data:image/'),f.id+' must work offline');
-    const bytes=Buffer.from(source.split(',')[1],'base64');
-    const path=f.art==='rural'?'src/assets/battle-landscape.png':f.art==='coast'?'src/assets/coastal-outpost.webp':f.art==='fortress'?'src/assets/fortress-outpost.webp':f.art==='baekdu'?'src/assets/baekdu-outpost.webp':'src/assets/fields/'+f.id+'.webp';
+    const bytes=artBytes(source);
+    const path=f.art==='rural'?'src/assets/battle-landscape.webp':f.art==='coast'?'src/assets/coastal-outpost.webp':f.art==='fortress'?'src/assets/fortress-outpost.webp':f.art==='baekdu'?'src/assets/baekdu-outpost.webp':'src/assets/fields/'+f.id+'.webp';
     assert.ok(bytes.equals(fs.readFileSync(path)),f.id+' must not silently fall back to another field');
     hashes.add(crypto.createHash('sha256').update(bytes).digest('hex'));
   }
