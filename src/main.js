@@ -116,6 +116,7 @@ function endWave(){
  if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0);const gold=8+Math.min(35,Math.floor(w/2))+(flawless?6:0);S.gold+=gold;addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
  const early=w<=2&&S.difficulty==='standard', heal=early?.16:recovery[S.difficulty].heal, revive=early?.25:recovery[S.difficulty].revive;
  for(const u of S.units){const h=Roster.stats(u).hp;u.hp=Math.min(h,Math.max(h*revive,u.hp+h*heal))}
+ if(Battle.tune.repair>0)S.wall=Math.min(S.maxWall,S.wall+Math.round(S.maxWall*Battle.tune.repair));
  S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall)};
  sfx('clear');haptic('success');nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 6냥 포함':''));if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices();openPanel('relics')}else nextWave();if(campaignEnded){S.meta.campaign.epiloguePending=true;if(S.phase==='prep')showCampaignEnding();}saveGame()
 }
@@ -131,7 +132,10 @@ function restoreSpecial(){if(S.meta.campaign?.epiloguePending&&S.phase==='prep')
 // A new muster in a recovered campaign receives war funds from the regions already restored.
 // The stipend is granted once per restart and never depends on the lost run's purse.
 function restartStipend(meta){const regions=meta?.campaign?.record?.length||0;return S.difficulty==='story'?0:Math.min(180,regions*18);}
-function restart(){Journey.endRun('restart');RunBook.remember();const m=S.meta,seed=seedCode(pendingSeed===''?S.seed:pendingSeed);initState(null,seed,m);const fund=restartStipend(m);S.gold+=fund;closePanel(true);refresh();saveGame();if(!S.meta.readChronicle)openChronicle(false);toast('영구 성장을 이어 첫날 새벽으로 돌아왔습니다.'+(fund?' · 수복 고을 군자금 '+fund+'냥':''))}
+// Townsfolk from the recovered regions rejoin the muster: the owner's level, and with it the
+// number of soldiers that can stand in the formation, does not fall back to a first-day shop.
+function veteranLevel(meta){const regions=meta?.campaign?.record?.length||0,t=Battle.tune;return S.difficulty==='story'?1:1+Math.min(t.veteranCap,Math.floor(regions*t.veteranLevels));}
+function restart(){Journey.endRun('restart');RunBook.remember();const m=S.meta,seed=seedCode(pendingSeed===''?S.seed:pendingSeed);initState(null,seed,m);const fund=restartStipend(m);S.gold+=fund;S.level=veteranLevel(m);closePanel(true);refresh();saveGame();if(!S.meta.readChronicle)openChronicle(false);toast('영구 성장을 이어 첫날 새벽으로 돌아왔습니다.'+(fund?' · 수복 고을 군자금 '+fund+'냥':'')+(S.level>1?' · 약방 주인 '+S.level+'레벨':''))}
 function planRestart(){pendingSeed=$('seedEntry')?.value.trim()||String(S.seed);const el=$('resetConfirm');if(el)el.hidden=false}
 function toggleSpeed(){S.speed=S.speed===2?1:2;refresh();saveGame()}
 function togglePause(){userPaused=!userPaused;S.userPaused=userPaused;lastTick=0;MobilePlay.hideTimers();refresh();saveGame()}
