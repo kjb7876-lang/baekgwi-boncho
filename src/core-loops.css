@@ -1,0 +1,41 @@
+/* Field coins, night dosing and paid night support (src/core-loops.js). */
+.hb-coin{position:absolute;z-index:6;transform:translate(-50%,-50%);pointer-events:none;font:800 15px var(--serif,serif);color:#ffe08a;
+  text-shadow:0 1px 0 #4a3412,0 0 6px rgba(40,26,6,.85);white-space:nowrap;animation:hb-coin-rise calc(900ms*var(--hb-tempo,1)) ease-out both}
+.hb-coin.big{font-size:20px;color:#fff0a8}
+@keyframes hb-coin-rise{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}18%{opacity:1;transform:translate(-50%,-60%) scale(1.12)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.hb-coin{animation-duration:500ms}}
+.cl-field{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 11px;padding:6px 2px 4px;font-size:12px;color:#cfd3bd}
+.cl-field b{font:700 15px var(--serif,serif);color:#f0cf7d}
+.cl-coins{display:inline-flex;align-items:baseline;gap:4px;background:#2e2a1a;border:1px solid #6d5d33;border-radius:12px;padding:1px 9px}
+.cl-doses{display:inline-flex;align-items:baseline;gap:4px}
+.cl-doses.short b{color:#f09a7f}
+.cl-specialNote{flex-basis:100%;font-size:11px;color:#e6b48d}
+.cl-dose{margin:10px 0;padding:10px 12px;border:1px solid #6f8b62;border-radius:7px;background:linear-gradient(130deg,#2c3f30,#1d2c26);color:#dfe2cf}
+.cl-dose.short{border-color:#a1604f;background:linear-gradient(130deg,#3f2e28,#24221e)}
+.cl-dosehead{display:flex;justify-content:space-between;align-items:baseline}
+.cl-dosehead strong{font:800 22px var(--serif,serif);color:#f1d48a}
+.cl-dose.short .cl-dosehead strong{color:#f3a184}
+.cl-dose p{margin:4px 0 6px;font-size:12px;color:#cfd4c0}
+.cl-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.cl-chips span{font-size:11px;padding:2px 7px;border-radius:10px;background:#3a3a2c;color:#e6dfbf}
+.cl-chips .cl-special{background:#5a3a24;color:#ffd2a4;border:1px solid #a96f3e}
+.cl-campBuy{display:flex;flex-wrap:wrap;gap:6px}
+.cl-campBuy button,.cl-buy button{flex:1 1 140px;min-height:44px;border-radius:6px;border:1px solid #c9a865;background:#dbb576;color:#2a2516;font-weight:750;font-size:13px;cursor:pointer;touch-action:manipulation}
+.cl-campBuy button small{display:block;font-weight:500;font-size:10px}
+.cl-campBuy button:disabled,.cl-buy button:disabled{opacity:.45;cursor:default}
+.cl-repair{background:#c7cfb0!important;border-color:#a3ad88!important}
+.cl-ledger{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(224,207,159,.2);font-size:12px}
+.cl-ledger .cl-plus{color:#b9e29d;font-weight:800}.cl-ledger .cl-minus{color:#f0a08a;font-weight:800}.cl-ledger small{color:#aeb6a6;flex-basis:100%}
+.cl-night{margin:8px 0;display:grid;gap:7px}
+.cl-charms{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:#dcdcc6}
+.cl-charms span{display:inline-flex;gap:4px}
+.cl-charms i{width:14px;height:20px;border-radius:2px;border:1px solid #8c7a4c;background:#2a2a20}
+.cl-charms i.on{background:linear-gradient(#f6dc93,#d7ac58);border-color:#f2d58f;box-shadow:0 0 6px rgba(243,210,122,.55)}
+.cl-charms small{flex-basis:100%;color:#aeb6a6;font-size:11px}
+.cl-buy{display:flex;gap:6px}
+.stg-pay{margin:0 0 8px;font-size:12px;color:#e2c17c}
+#clNightDock{padding:8px 12px 10px;border-top:1px solid rgba(224,207,159,.18);background:linear-gradient(180deg,#1d2b26,#17231f)}
+#clNightDock .cl-night{margin:0;grid-template-columns:auto 1fr;align-items:center;gap:8px}
+#clNightDock .cl-charms small{display:none}
+#clNightDock .cl-buy button{min-height:42px;font-size:12px;flex:1 1 0}
+#mobileTeam em.cl-hungry,.squadInfo small.cl-hungry{color:#f09a7f}

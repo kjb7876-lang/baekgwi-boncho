@@ -11,9 +11,11 @@
  * a person: read the numbers as trends.
  *
  *   idle    locks 쌍화탕 every day, four harvest swaps, fills empty places and finishes merges.
+ *           Never buys herbs or repairs: soldiers without a dose fight weakened.
  *   steady  reads the scout report, harvests ten swaps, keeps hiring from the list while 45 coins
- *           remain, brews the sealed formula for two soldiers and uses the drum and the rite.
- *   keen    steady, plus facility upgrades, gun parts, mercenaries, three doses and spending to the last coin.
+ *           remain, buys missing herbs down to 25 coins, repairs the gate below 60% and uses the drum and the rite.
+ *   keen    steady, plus facility upgrades, gun parts, mercenaries, buying herbs to the last coin and repairs below 80%.
+ * Every soldier on the line is dosed automatically at nightfall when the cabinet holds the herbs.
  */
 const path=require('node:path');
 const fs=require('node:fs');
@@ -21,9 +23,9 @@ process.env.GAME_HTML=process.env.GAME_HTML||path.resolve(__dirname,'..','dist',
 const {openGame}=require(path.resolve(__dirname,'..','tests','game-runtime.cjs'));
 
 const POLICIES={
-  idle:{scout:false,swaps:4,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false},
-  steady:{scout:true,swaps:10,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false},
-  keen:{scout:true,swaps:14,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true}
+  idle:{scout:false,swaps:4,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0},
+  steady:{scout:true,swaps:10,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6},
+  keen:{scout:true,swaps:14,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8}
 };
 
 // Runs inside the game realm. Everything it touches is a public game function.
@@ -108,6 +110,8 @@ globalThis.SimPlayer=(()=>{
       if(S.gold>80){Economy.act('partBuy');Economy.act('part');}
     }
     arrange();
+    if(p.buy!=null&&S.gold>p.buy)Dosing.buy(S.gold-p.buy);
+    for(let n=0;n<3&&p.repair&&S.wall<S.maxWall*p.repair&&S.gold>=Purse.repairCost();n++)Purse.repair();
     const name=S.day.formula?.base;
     let fed=0;
     if(name){
@@ -172,11 +176,11 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
     const fed=game.run('SimPlayer.camp(__p)');
     const before=game.read('({day:S.wave,gold:Math.floor(S.gold),wall:S.wall,maxWall:S.maxWall,node:Campaign.nodeId(),field:Battlefields.current().id,fields:Battlefields.total(),level:S.level,score:S.day.formula?.score??null,squad:SimPlayer.squad()})');
     if(!game.run('startWave()'))throw Error('night did not start on day '+days);
-    const threat=game.run('S.battle.threat'),kind=game.run('Battle.status().kind');
+    const threat=game.run('S.battle.threat'),kind=game.run('Battle.status().kind'),doses=game.read('S.battle.doses||null');
     const fight=game.read('SimPlayer.night(__p)');
     if(fight.stuck)throw Error('night did not end on day '+days);
     const after=game.read('({phase:S.phase,wall:S.wall,gold:Math.floor(S.gold),dead:S.units.filter(u=>u.slot<9&&u.hp<=0).length,fields:Battlefields.total()})');
-    nights.push({n:days,run,...before,goldAtCamp:goldBefore,threat,kind,fed,...fight,won:after.phase!=='loss',wallLost:Math.round((before.wall-after.wall)*10)/10,
+    nights.push({n:days,run,...before,goldAtCamp:goldBefore,threat,kind,fed,doses,...fight,won:after.phase!=='loss',wallLost:Math.round((before.wall-after.wall)*10)/10,
       wallAfter:after.wall,dead:after.dead,cleared:after.fields>before.fields});
   }
   return {seed,difficulty,policy,finished:!!game.run('S.meta.campaign.finished'),days,losses,nights};

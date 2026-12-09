@@ -68,11 +68,14 @@ const IngredientStock=(()=>{
     return art.get(id.replace(/\(.*\)/,''))||'pouch';
   }
   function fieldPool(cost,inventory,specialty,previous=[]) {
+    // The field grows for the whole night line and never grows a special herb (see Dosing).
+    let banned=[];
+    if(typeof Dosing!=='undefined'){const shaped=Dosing.fieldCost(cost);cost=shaped.cost;banned=shaped.banned;}
     const short=Object.keys(cost).filter(id=>(inventory[id]||0)<cost[id]);
     const first=short.filter(x=>!previous.includes(x));
     const variety=known(specialty)?[specialty]:[];
-    const pool=[...new Set([...first.slice(0,6),...variety,...first,...short,...Object.keys(cost),...field])];
-    return pool.slice(0,field.length);
+    const pool=[...new Set([...first.slice(0,6),...variety,...first,...short,...Object.keys(cost),...field,...(banned.length?core:[])])];
+    return pool.filter(id=>!banned.includes(id)).slice(0,field.length);
   }
   function shortName(id) {
     const base=id.replace(/\([^)]{4,}\)/g,'').trim();

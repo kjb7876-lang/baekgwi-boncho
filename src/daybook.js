@@ -68,7 +68,7 @@ const Daybook=(()=>{
     return rows.length?rows.map(([id,n])=>'<span>'+id+' <b>'+n+'</b></span>').join(''):'<small>오늘 약초밭에서 거둔 약재가 없습니다.</small>';
   }
   function camp(){
-    return intro('저녁 장시와 군영','營','해질녘')+'<div class="workBody"><div class="yieldLine"><span>오늘 거둔 약재 <b>'+total()+'개</b></span><div>'+yieldList()+'</div></div><div id="journeyBrief" class="rbRouteSpot"></div><div id="campMedicine"></div><div class="campActions">'+
+    return intro('저녁 장시와 군영','營','해질녘')+'<div class="workBody"><div class="yieldLine"><span>오늘 거둔 약재 <b>'+total()+'개</b></span><div>'+yieldList()+'</div></div><div id="journeyBrief" class="rbRouteSpot"></div><div id="clDose"></div><div id="campMedicine"></div><div class="campActions">'+
       menuButton('market','약재 사고팔기',Economy.tradeSummary())+menuButton('heroes','징집과 용병','상비병 보충 · 용병 계약')+menuButton('formation','야간 진형','영웅을 고른 뒤 배치 칸 선택')+menuButton('fusion','영웅 합성','동일 성급 상비병 셋 합성')+'</div><div class="nightOrders"><span id="campRxBrief"></span><button class="dayPrimary" onclick="startWave()">성문을 닫고 밤 맞기 <b>→</b></button></div></div>';
   }
   function night(){

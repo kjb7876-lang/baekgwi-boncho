@@ -84,14 +84,20 @@ test('적의 수와 체력은 초반에 빠르게, 후반에 완만하게 오른
   assert.ok(d12.hp>d2.hp*1.8&&d42.hp<d32.hp*1.25);
 });
 
-test('밤을 지켜 내면 성벽을 조금 보수하고 성문에 닿은 보스는 한 번에 성벽을 무너뜨리지 못한다',()=>{
+test('성벽은 엽전으로 수리하고 성문에 닿은 보스는 한 번에 성벽을 무너뜨리지 못한다',()=>{
   const game=openGame();
   beginNight(game);
   game.run('S.wall=50');
   game.run("for(let i=0;i<4000&&S.phase==='combat';i++)tick(.05)");
   assert.notEqual(game.run('S.phase'),'loss');
   const lost=game.run('Math.ceil(S.lastNight.damage)');
-  assert.equal(game.run('S.wall'),Math.min(100,50-lost+2),'성벽 100 기준 하룻밤 2 보수');
+  assert.equal(game.run('S.wall'),50-lost,'밤이 지나도 성벽은 저절로 고쳐지지 않는다');
+  // Repairs cost coins at the camp: 15% of the wall per repair, the price rising each time that day.
+  game.run("Rx.writeDraft('base','쌍화탕');Rx.lockFormula();Weather.spin();Weather.tick(4);Weather.beginHarvest();tick(1);tick(1);tick(1);Weather.tick(200)");
+  game.run('S.gold=100');const cost=game.run('Purse.repairCost()');
+  assert.ok(game.run('Purse.repair()'));
+  assert.equal(game.run('S.wall'),50-lost+15);assert.equal(game.run('S.gold'),100-cost);
+  assert.ok(game.run('Purse.repairCost()')>cost);
   const t=game.read('Battle.tune');
   const perSecond=day=>(t.siegeBase+Math.min(t.siegeCap,Math.round(day*t.siegeGrow)))/t.siegeBeat;
   assert.ok(perSecond(40)*6<100,'제40일 보스가 성문을 여섯 초 두드려도 온전한 성벽은 남는다');
@@ -181,7 +187,10 @@ test('표준 캠페인은 버튼으로 할 수 있는 행동만으로 완주되�
   const last=run.nights.at(-1),floor=1+Math.floor(43*.55);
   assert.equal(last.kind,'boss');
   assert.ok(last.threat>=Math.round(floor*.75),'결전 위협도 '+last.threat);
-  // Pressure is spread out: no defended night takes more than half the wall.
+  // Pressure is spread out: no defended night takes more than 60% of the wall
+  // (the gate no longer mends itself; coins buy repairs, so a hard night is a cost carried forward).
   const worst=Math.max(...run.nights.filter(n=>n.won).map(n=>n.wallLost));
-  assert.ok(worst<=50,'하룻밤 최대 성벽 손실 '+worst);
+  assert.ok(worst<=60,'하룻밤 최대 성벽 손실 '+worst);
+  // Coins stay scarce: the steady player never sits on a large hoard.
+  assert.ok(Math.max(...run.nights.map(n=>n.gold))<400,'엽전 최고치');
 });

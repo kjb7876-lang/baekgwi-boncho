@@ -481,6 +481,13 @@ const Rx = (() => {
     if(notify){sfx('brew');toast(name+' '+verbs(name).make+' 시작');}
     return true;
   }
+  // Night dosing brews straight from the cabinet: no kettle queue, same recipe and batch record.
+  function instant(name){
+    if(!data[name]||!unlocked(name)||!has(name))return false;
+    for(const [herb,n] of Object.entries(materialCost(name)))S.inventory[herb]-=n;
+    storeDose(name,recipeFor(name));codex(name).brewed++;
+    return true;
+  }
   function strength(){return 1+Roster.bonus('약방');}
   function effectDefaults(){return {damage:1,rate:1,defense:1,pierce:0,pierceTargets:0,splash:0,resist:0,regen:0,color:null,purge:false,kind:'',matched:false};}
   function effects(u,enemy){
@@ -742,5 +749,5 @@ const Rx = (() => {
     }
     refresh();
   }
-  return {data,sources,verbs,materialRef,materialCost,pickMaterials,materialLabel,openCodex,canCommission,commission,bookDefs,bookPanel,ownsBook,acquireBook,buyBook,estimate,rankCandidates,clinicalDebrief,forecastLabel,init,step,start,give,quick,onCombo,hud,panel,updatePanel,act,effects,current,hasDraft,unlocked,has,kettle,autoTarget,scoutReport,intelPanel,campPanel,writeDraft,reconfirm,followClue,lockFormula,scoreFormula,qualityNote,batchLabel,nextDose,refine,canRefine,validCounter,canBrew,canGive};
+  return {data,sources,verbs,materialRef,materialCost,pickMaterials,materialLabel,openCodex,canCommission,commission,bookDefs,bookPanel,ownsBook,acquireBook,buyBook,estimate,rankCandidates,clinicalDebrief,forecastLabel,init,step,start,give,quick,onCombo,hud,panel,updatePanel,act,effects,current,hasDraft,unlocked,has,kettle,autoTarget,scoutReport,intelPanel,campPanel,writeDraft,reconfirm,followClue,lockFormula,scoreFormula,qualityNote,batchLabel,nextDose,refine,canRefine,validCounter,canBrew,canGive,instant,isField};
 })();

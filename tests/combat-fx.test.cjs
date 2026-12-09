@@ -9,6 +9,8 @@ function night(mute,wave=10){
   beginNight(game);
   if(mute)game.run("for(const k of ['reset','shake','spatter','number','kill','wall','allyHit','announce','bossEnter','phaseShift'])CombatFX[k]=()=>{}");
   game.run('S.wave='+wave+';S.wall=S.maxWall=100000;Battle.start()');
+  // Day-one stock brews no dose; a boss night against a weakened line would not end in the test window.
+  game.run("for(const u of S.units)if(u.slot<9)u.rxBuff={name:'쌍화탕',left:900,total:900,batch:null}");
   const result=advanceNight(game);
   return {game,result,rng:game.run('S.rngState'),kills:game.run('S.kills'),gold:game.run('S.gold'),wall:game.run('S.wall')};
 }

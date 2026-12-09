@@ -1191,6 +1191,47 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
   .brandSub,.footLine,.fieldOpts .difficultyBtn{display:none}
   body:not([data-phase=combat]) .fieldOpts #speedBtn{display:none}
 }
+</style><style>/* Field coins, night dosing and paid night support (src/core-loops.js). */
+.hb-coin{position:absolute;z-index:6;transform:translate(-50%,-50%);pointer-events:none;font:800 15px var(--serif,serif);color:#ffe08a;
+  text-shadow:0 1px 0 #4a3412,0 0 6px rgba(40,26,6,.85);white-space:nowrap;animation:hb-coin-rise calc(900ms*var(--hb-tempo,1)) ease-out both}
+.hb-coin.big{font-size:20px;color:#fff0a8}
+@keyframes hb-coin-rise{0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}18%{opacity:1;transform:translate(-50%,-60%) scale(1.12)}100%{opacity:0;transform:translate(-50%,-160%) scale(1)}}
+@media (prefers-reduced-motion:reduce){.hb-coin{animation-duration:500ms}}
+.cl-field{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin:0 11px;padding:6px 2px 4px;font-size:12px;color:#cfd3bd}
+.cl-field b{font:700 15px var(--serif,serif);color:#f0cf7d}
+.cl-coins{display:inline-flex;align-items:baseline;gap:4px;background:#2e2a1a;border:1px solid #6d5d33;border-radius:12px;padding:1px 9px}
+.cl-doses{display:inline-flex;align-items:baseline;gap:4px}
+.cl-doses.short b{color:#f09a7f}
+.cl-specialNote{flex-basis:100%;font-size:11px;color:#e6b48d}
+.cl-dose{margin:10px 0;padding:10px 12px;border:1px solid #6f8b62;border-radius:7px;background:linear-gradient(130deg,#2c3f30,#1d2c26);color:#dfe2cf}
+.cl-dose.short{border-color:#a1604f;background:linear-gradient(130deg,#3f2e28,#24221e)}
+.cl-dosehead{display:flex;justify-content:space-between;align-items:baseline}
+.cl-dosehead strong{font:800 22px var(--serif,serif);color:#f1d48a}
+.cl-dose.short .cl-dosehead strong{color:#f3a184}
+.cl-dose p{margin:4px 0 6px;font-size:12px;color:#cfd4c0}
+.cl-chips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px}
+.cl-chips span{font-size:11px;padding:2px 7px;border-radius:10px;background:#3a3a2c;color:#e6dfbf}
+.cl-chips .cl-special{background:#5a3a24;color:#ffd2a4;border:1px solid #a96f3e}
+.cl-campBuy{display:flex;flex-wrap:wrap;gap:6px}
+.cl-campBuy button,.cl-buy button{flex:1 1 140px;min-height:44px;border-radius:6px;border:1px solid #c9a865;background:#dbb576;color:#2a2516;font-weight:750;font-size:13px;cursor:pointer;touch-action:manipulation}
+.cl-campBuy button small{display:block;font-weight:500;font-size:10px}
+.cl-campBuy button:disabled,.cl-buy button:disabled{opacity:.45;cursor:default}
+.cl-repair{background:#c7cfb0!important;border-color:#a3ad88!important}
+.cl-ledger{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 10px;margin-top:8px;padding-top:7px;border-top:1px solid rgba(224,207,159,.2);font-size:12px}
+.cl-ledger .cl-plus{color:#b9e29d;font-weight:800}.cl-ledger .cl-minus{color:#f0a08a;font-weight:800}.cl-ledger small{color:#aeb6a6;flex-basis:100%}
+.cl-night{margin:8px 0;display:grid;gap:7px}
+.cl-charms{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:#dcdcc6}
+.cl-charms span{display:inline-flex;gap:4px}
+.cl-charms i{width:14px;height:20px;border-radius:2px;border:1px solid #8c7a4c;background:#2a2a20}
+.cl-charms i.on{background:linear-gradient(#f6dc93,#d7ac58);border-color:#f2d58f;box-shadow:0 0 6px rgba(243,210,122,.55)}
+.cl-charms small{flex-basis:100%;color:#aeb6a6;font-size:11px}
+.cl-buy{display:flex;gap:6px}
+.stg-pay{margin:0 0 8px;font-size:12px;color:#e2c17c}
+#clNightDock{padding:8px 12px 10px;border-top:1px solid rgba(224,207,159,.18);background:linear-gradient(180deg,#1d2b26,#17231f)}
+#clNightDock .cl-night{margin:0;grid-template-columns:auto 1fr;align-items:center;gap:8px}
+#clNightDock .cl-charms small{display:none}
+#clNightDock .cl-buy button{min-height:42px;font-size:12px;flex:1 1 0}
+#mobileTeam em.cl-hungry,.squadInfo small.cl-hungry{color:#f09a7f}
 </style></head>
 <body>
 <div class="shell">
@@ -1217,6 +1258,7 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
    <div class="battleSignal" id="battleSignal" aria-label="전황"><span class="signalMark" aria-hidden="true">◆</span><span class="signalTitle" id="signalTitle"></span><span class="signalDetail" id="signalDetail"></span><b class="signalClock" id="signalClock"></b></div>
    <button id="terrainBrief" type="button" onclick="openPanel('atlas');CampaignAtlas.home()"><span>地形</span><b id="terrainBriefLabel">가운뎃길 · 낮은 담장</b><small id="terrainBriefCue">전장 효과 ›</small></button>
    <div class="fieldFoot"><div class="wallBox"><span class="wallIcon" data-icon="gate"></span><div class="wallTrack"><div><b>약방 내구도</b><span id="wallNum">100 / 100</span></div><div class="meter"><i id="wallBar"></i></div></div></div><button id="waveBtn" class="brassBtn" onclick="waveAction()">방어 시작 ▸</button></div>
+  <div id="clNightDock" hidden></div>
   <div id="firstDayGuideNight" hidden></div></section>
   <div id="tacticDock"></div>
   <section class="rxFrame" aria-label="접근 중인 질병귀 및 대응 처방">
@@ -1230,7 +1272,7 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
  <section id="dailyWorkspace" class="frame puzzleFrame" aria-label="하루 일과">
   <div id="firstDayGuide" hidden></div><div id="dayWorkbench"></div><div id="harvestWorkspace" hidden>
   <div class="sectionHead"><div class="sectionTitle"><span class="sectionGlyph" data-icon="sprout"></span><h2>고을 약초밭</h2></div><div class="comboTag" id="comboTag"><span>연쇄</span><b>×0</b></div></div>
-  <div id="harvestOrder" aria-label="봉인한 처방의 약재 재고"></div><div id="harvestStatus"></div><div class="boardWrap"><div id="board" aria-label="7행 7열 약재 퍼즐"></div><div id="harvestFlash" aria-hidden="true"></div>
+  <div id="clField" class="cl-field" aria-live="polite"></div><div id="harvestOrder" aria-label="봉인한 처방의 약재 재고"></div><div id="harvestStatus"></div><div class="boardWrap"><div id="board" aria-label="7행 7열 약재 퍼즐"></div><div id="harvestFlash" aria-hidden="true"></div>
     <div id="harvestCue" data-mode="" hidden aria-hidden="true">
       <div class="harvestCueCard"><span>수확 준비</span><strong id="harvestCueNumber"></strong></div>
     </div>
@@ -1766,11 +1808,14 @@ const IngredientStock=(()=>{
     return art.get(id.replace(/\(.*\)/,''))||'pouch';
   }
   function fieldPool(cost,inventory,specialty,previous=[]) {
+    // The field grows for the whole night line and never grows a special herb (see Dosing).
+    let banned=[];
+    if(typeof Dosing!=='undefined'){const shaped=Dosing.fieldCost(cost);cost=shaped.cost;banned=shaped.banned;}
     const short=Object.keys(cost).filter(id=>(inventory[id]||0)<cost[id]);
     const first=short.filter(x=>!previous.includes(x));
     const variety=known(specialty)?[specialty]:[];
-    const pool=[...new Set([...first.slice(0,6),...variety,...first,...short,...Object.keys(cost),...field])];
-    return pool.slice(0,field.length);
+    const pool=[...new Set([...first.slice(0,6),...variety,...first,...short,...Object.keys(cost),...field,...(banned.length?core:[])])];
+    return pool.filter(id=>!banned.includes(id)).slice(0,field.length);
   }
   function shortName(id) {
     const base=id.replace(/\([^)]{4,}\)/g,'').trim();
@@ -3206,6 +3251,13 @@ const Rx = (() => {
     if(notify){sfx('brew');toast(name+' '+verbs(name).make+' 시작');}
     return true;
   }
+  // Night dosing brews straight from the cabinet: no kettle queue, same recipe and batch record.
+  function instant(name){
+    if(!data[name]||!unlocked(name)||!has(name))return false;
+    for(const [herb,n] of Object.entries(materialCost(name)))S.inventory[herb]-=n;
+    storeDose(name,recipeFor(name));codex(name).brewed++;
+    return true;
+  }
   function strength(){return 1+Roster.bonus('약방');}
   function effectDefaults(){return {damage:1,rate:1,defense:1,pierce:0,pierceTargets:0,splash:0,resist:0,regen:0,color:null,purge:false,kind:'',matched:false};}
   function effects(u,enemy){
@@ -3467,7 +3519,7 @@ const Rx = (() => {
     }
     refresh();
   }
-  return {data,sources,verbs,materialRef,materialCost,pickMaterials,materialLabel,openCodex,canCommission,commission,bookDefs,bookPanel,ownsBook,acquireBook,buyBook,estimate,rankCandidates,clinicalDebrief,forecastLabel,init,step,start,give,quick,onCombo,hud,panel,updatePanel,act,effects,current,hasDraft,unlocked,has,kettle,autoTarget,scoutReport,intelPanel,campPanel,writeDraft,reconfirm,followClue,lockFormula,scoreFormula,qualityNote,batchLabel,nextDose,refine,canRefine,validCounter,canBrew,canGive};
+  return {data,sources,verbs,materialRef,materialCost,pickMaterials,materialLabel,openCodex,canCommission,commission,bookDefs,bookPanel,ownsBook,acquireBook,buyBook,estimate,rankCandidates,clinicalDebrief,forecastLabel,init,step,start,give,quick,onCombo,hud,panel,updatePanel,act,effects,current,hasDraft,unlocked,has,kettle,autoTarget,scoutReport,intelPanel,campPanel,writeDraft,reconfirm,followClue,lockFormula,scoreFormula,qualityNote,batchLabel,nextDose,refine,canRefine,validCounter,canBrew,canGive,instant,isField};
 })();
 </script>
 <script>/* Search and reference reader for the herb shop's offline formula collection. */
@@ -4421,7 +4473,9 @@ const Economy = (() => {
     visitorChances:()=>chances(S),warSupply:()=>ledger(S)?.travel?.equipped?.day===S.wave?ledger(S).travel.equipped.id:null,
     inspectHerb:id=>{if(IngredientStock.known(id)){chosenHerb=id;openPanel('store');}},
     pickHerb:id=>{if(IngredientStock.known(id)){chosenHerb=id;tradeView='spot';openPanel('market');}},
-    add:(id,n)=>add(S,id,n),room:id=>stockRoom(S,id),capacity:()=>cabinet(S),weights:()=>weights(S),
+    add:(id,n)=>add(S,id,n),
+    // A herb bought outside the market sheet (night dosing). The caller has priced it; fees and flow follow the market.
+    purchase:(id,n,total)=>{n=Math.floor(n);if(!(n>0)||!IngredientStock.known(id)||stockRoom(S,id)<n||cash(S)<total)return false;payFee(S,id,'buy',price(S,id)*n);add(S,id,n);moveFlow(S,id,n);changeCash(S,-total);return true;},room:id=>stockRoom(S,id),capacity:()=>cabinet(S),weights:()=>weights(S),
     level:id=>level(S,id),stage:()=>tiers[stage(S)],slots:()=>slots(S),studyBonus,gunBonus,
     quote:(id,n=1)=>quoteQty(S,id,clamp(Math.floor(Number(n)||1),1,10)),
     bookOutlet:()=>{const t=ledger(S).travel,arrived=t.day===S.wave;return {open:marketOpen(S),west:arrived&&!!t.arrivals.west,future:arrived&&!!t.arrivals.future,exchange:level(S,'exchange'),broker:brokerActive(S)};},
@@ -4774,6 +4828,15 @@ globalThis.Puzzle = (() => {
     e.addEventListener('animationend',()=>e.remove(),{once:true});
     setTimeout(()=>e.remove(),1000);
   }
+  // A coin count rises from the middle of the cleared tiles, larger for deeper cascades.
+  function coinPop(ids,n,depth){
+    if(!mount||!ids.length)return;
+    let x=0,y=0;for(const i of ids){x+=i%N;y+=Math.floor(i/N);}
+    x=(x/ids.length+.5)/N*100;y=(y/ids.length+.5)/N*100;
+    const e=document.createElement('span');e.className='hb-coin'+(depth>=3?' big':'');e.setAttribute('aria-hidden','true');
+    e.textContent='+'+n+'냥';e.style.left=x+'%';e.style.top=y+'%';
+    mount.append(e);e.addEventListener('animationend',()=>e.remove(),{once:true});setTimeout(()=>e.remove(),1400);
+  }
   function present(result,a,b) {
     if(!mount)return;
     const active={board:S.puzzle,queue:null,landing:false};busy=active;
@@ -4810,6 +4873,7 @@ globalThis.Puzzle = (() => {
       const cls={};for(const i of frame.removed)cls[i]='hb-harvest';
       paint(prev,cls);
       const first=frame.triggered[0]??frame.removed[0]; if(first!==undefined)flight(first,prev[first].h,frame.depth);
+      if(frame.coins>0)coinPop(frame.removed,frame.coins,frame.depth);
       if(typeof sfx==='function')sfx('match');
       delay(()=>{
         active.landing=n===result.steps.length-1&&!result.reshuffled;
@@ -4839,6 +4903,7 @@ globalThis.Puzzle = (() => {
           const stored=harvest(id,n*(1+Math.max(0,bonus)));
           if(typeof Weather!=='undefined')Weather.record(id,stored);
         }
+        if(typeof Purse!=='undefined')stage.coins=Purse.field(stage,automatic);
         if(typeof onCombo==='function')onCombo(stage.depth,stage.removed.length,automatic);
         Roster.relicHarvest(stage.depth,stage.triggered.length);
       }
@@ -6134,6 +6199,14 @@ const Battle = (() => {
     g.save();g.translate(p.x,p.y);g.scale(scale,scale);
     ellipse(g,0,1,20,5,'rgba(18,31,24,.33)');
     if(stunned){g.globalAlpha=.5;g.rotate(-.79);g.translate(-2,3);}
+    // Night dose: a warm ring under a dosed soldier, a broken red ring under one who went without.
+    const dose=S.phase==='combat'&&typeof Dosing!=='undefined'?Dosing.state(u):'';
+    if(dose==='fed'||dose==='hungry'){
+      g.save();g.strokeStyle=dose==='fed'?'rgba(150,226,140,.85)':'rgba(214,96,84,.9)';g.lineWidth=2.2;
+      if(dose==='hungry')g.setLineDash([3,3]);
+      g.beginPath();g.ellipse(0,1,24,6.4,0,0,TAU);g.stroke();g.restore();
+      if(dose==='hungry'&&!stunned)g.globalAlpha=.78;
+    }
     if(star>=2 || u.rxShield>0 || u.skillShield>0){
       g.strokeStyle=u.skillShield>0?'#9edfd2':u.rxShield>0?'#b9e8bd':'#ccb464';g.lineWidth=1.45;g.beginPath();g.ellipse(0,0,19+star,4.8,0,0,TAU);g.stroke();
     }
@@ -6409,7 +6482,7 @@ const Battle = (() => {
     leak:7,leakElite:17,leakTiny:3,leakSiege:4,
     curseBase:10,curseCap:14,
     veteranLevels:1,veteranCap:7,                   // owner levels kept per recovered region after a restart
-    repair:.02                                      // gate repaired after each defended night, share of the full wall
+    repair:0                                        // gate repaired for free after each night (repairs now cost coins: Purse.repair)
   };
   function campaignThreat(){
     const w=Math.max(1,S.wave||1),factor=threatFloor[S.difficulty]??threatFloor.standard;
@@ -6503,6 +6576,7 @@ const Battle = (() => {
       u.energy=Roster.skills?.[u.type]?.start||0;u.skillCasts=0;u.skillShield=0;u._skillGlow=0;
     }
     b.pastor=CampaignEnemies.active()&&Campaign.stageIndex()>=1;
+    b.charms=CHARM_MAX;b.charmClock=0;
     b.riteAt=1.2;spawnWave(0);b.spawned=1;
   }
   // A live v2 wave keeps its existing enemies, pending count and next spawn on first load.
@@ -6670,9 +6744,10 @@ const Battle = (() => {
     const isGun=['gunner','marksman','hunter','cannon'].includes(u.type);
     const gun=isGun&&typeof Economy!=='undefined'&&typeof Economy.gunBonus==='function'?1+Economy.gunBonus():1;
     const ground=Battlefields.bonus(u);
+    const dose=typeof Dosing!=='undefined'?Dosing.factor(u):null;
     const damageFactor=ground.damage*(ex.damage??1)*gun*(combat&&S.volleyBoost>0?1.3:1)*(focused?1.12:1)*
-      (enemy?.boss||enemy?.elite?(s.eliteDamage||1):1);
-    const incomingFactor=ground.incoming*35/(35+s.def)*(ex.defense??1);
+      (enemy?.boss||enemy?.elite?(s.eliteDamage||1):1)*(dose?dose.damage:1);
+    const incomingFactor=ground.incoming*35/(35+s.def)*(ex.defense??1)*(dose?dose.incoming:1);
     const speed=haste(combat?u:{},ex,climate().ally||1);
     return {attack:s.atk*damageFactor,attackSpeed:speed/Math.max(.12,s.period),damageFactor,
       defense:s.def,reduction:1-incomingFactor,incomingFactor,hp:s.hp,health:Math.min(s.hp,u.hp??s.hp),range:s.range*ground.range,
@@ -6697,7 +6772,8 @@ const Battle = (() => {
   function lowest(units){return units.reduce((a,u)=>u.hp/Roster.stats(u).hp<a.hp/Roster.stats(a).hp?u:a,units[0]);}
   function harmUnit(u,amount,e){
     const stats=Roster.stats(u),ex=outcomes(u,e);
-    let dmg=Math.max(.8,amount*35/(35+stats.def)*(ex.defense??1)*Battlefields.bonus(u).incoming);
+    const dose=typeof Dosing!=='undefined'?Dosing.factor(u):null;
+    let dmg=Math.max(.8,amount*35/(35+stats.def)*(ex.defense??1)*Battlefields.bonus(u).incoming*(dose?dose.incoming:1));
     const guard=Math.min(u.skillShield||0,dmg);u.skillShield=(u.skillShield||0)-guard;dmg-=guard;
     const shield=Math.min(u.rxShield||0,dmg);u.rxShield=(u.rxShield||0)-shield;dmg-=shield;
     const lost=Math.min(u.hp,dmg);u.hp-=lost;
@@ -6891,6 +6967,7 @@ const Battle = (() => {
     while(b.spawned<b.total&&b.plan[b.spawned].at<=b.elapsed)spawnWave(b.spawned++);
     const weather=climate();
     if((S.mode==='auto'||S.mode==='semi')&&b.pastor&&b.elapsed>=(b.riteAt||0))exorcise(true);
+    if((b.charms??CHARM_MAX)<CHARM_MAX){b.charmClock=(b.charmClock||0)+dt;if(b.charmClock>=CHARM_TIME){b.charmClock=0;b.charms=(b.charms??0)+1;}}
     Battlefields.step(dt);supportTurn(b,dt);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
     const next=b.plan[b.spawned];
     const signaled=b.plan.slice(b.spawned).find(ev=>ev.first);
@@ -7148,6 +7225,30 @@ const Battle = (() => {
     }
     if(live)CombatFX.overlay(g,{x:v.x,y:v.y,w:rect.width/v.sx,h:rect.height/v.sy,scale:v.sx});
   }
+  // Hand talisman: tap a foe on the field. Three charges, one back every 1.4 seconds.
+  const CHARM_MAX=3,CHARM_TIME=1.4;
+  function charms(){const b=S.battle;return {n:S.phase==='combat'&&b?(b.charms??CHARM_MAX):CHARM_MAX,max:CHARM_MAX,next:b?.charmClock?b.charmClock/CHARM_TIME:0};}
+  function strike(canvas,ev){
+    const b=S.battle;if(S.phase!=='combat'||!b)return false;
+    const r=canvas.getBoundingClientRect(),v=view(r.width,r.height),x=v.x+(ev.clientX-r.left)/v.sx,y=v.y+(ev.clientY-r.top)/v.sy;
+    let best=null,score=44;
+    for(const e of b.enemies){
+      if(e.hp<=0||e.gone)continue;
+      const d=Math.hypot(e.x-x,(e.y-24-y)*.9);
+      if(d<score){score=d;best=e;}
+    }
+    if(!best)return false;
+    if(!((b.charms??CHARM_MAX)>0)){fx(best.x,best.y-30,'impact','#8d8a7a',.6);return 'empty';}
+    b.charms=(b.charms??CHARM_MAX)-1;
+    const raw=(12+Math.min(threatWave(),150)*1.4)*(1+.08*Math.min(10,S.level-1));
+    const dealt=damage(best,raw,.5);best.stun=Math.max(best.stun||0,.3);
+    if(best.hp>0&&best.channel>0){best.breakHits=(best.breakHits||0)+1;if(best.breakHits>=2)breakRite(best);}
+    fx(160,226,'ray','#f3d27a',1.4,best.x,best.y-26);fx(best.x,best.y-26,'seal','#f3d27a',1.1);
+    CombatFX.number(best.x,best.y-58,dealt,'#f3d27a');CombatFX.shake(.12);
+    if(typeof sfx==='function')sfx('match');if(typeof haptic==='function')haptic('match');
+    b.charmHits=(b.charmHits||0)+1;
+    return true;
+  }
   function pick(canvas,ev){
     const r=canvas.getBoundingClientRect(),v=view(r.width,r.height),x=v.x+(ev.clientX-r.left)/v.sx,y=v.y+(ev.clientY-r.top)/v.sy;
     let best=-1,score=Infinity;
@@ -7160,7 +7261,7 @@ const Battle = (() => {
     }
     return best;
   }
-  return {tune,fresh,start,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+  return {tune,charms,strike,fresh,start,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();
 </script>
 <script>'use strict';
@@ -7877,7 +7978,7 @@ const Chronicle = (() => {
     return rows.length?rows.map(([id,n])=>'<span>'+id+' <b>'+n+'</b></span>').join(''):'<small>오늘 약초밭에서 거둔 약재가 없습니다.</small>';
   }
   function camp(){
-    return intro('저녁 장시와 군영','營','해질녘')+'<div class="workBody"><div class="yieldLine"><span>오늘 거둔 약재 <b>'+total()+'개</b></span><div>'+yieldList()+'</div></div><div id="journeyBrief" class="rbRouteSpot"></div><div id="campMedicine"></div><div class="campActions">'+
+    return intro('저녁 장시와 군영','營','해질녘')+'<div class="workBody"><div class="yieldLine"><span>오늘 거둔 약재 <b>'+total()+'개</b></span><div>'+yieldList()+'</div></div><div id="journeyBrief" class="rbRouteSpot"></div><div id="clDose"></div><div id="campMedicine"></div><div class="campActions">'+
       menuButton('market','약재 사고팔기',Economy.tradeSummary())+menuButton('heroes','징집과 용병','상비병 보충 · 용병 계약')+menuButton('formation','야간 진형','영웅을 고른 뒤 배치 칸 선택')+menuButton('fusion','영웅 합성','동일 성급 상비병 셋 합성')+'</div><div class="nightOrders"><span id="campRxBrief"></span><button class="dayPrimary" onclick="startWave()">성문을 닫고 밤 맞기 <b>→</b></button></div></div>';
   }
   function night(){
@@ -8002,6 +8103,201 @@ const Unlocks=(()=>{
   return {at,open,guard,door,note,upcoming,hud,seen,toggle,settingsRow,enabled};
 })();
 </script>
+<script>/* The two loops the game is built on: the herb field by day and the gate by night.
+   Purse  : coins earned and spent today (field matches, kills, quizzes / herbs, repairs, cannon).
+   Dosing : every soldier on the line takes the sealed formula at nightfall, brewed from the cabinet.
+            A dosed soldier fights harder; one left without a dose is badly weakened.
+            Special herbs (특수약재) never grow in the field and are bought with coins. */
+const Purse=(()=>{
+  const QUIZ_PAY=4,QUIZ_CAP=6;
+  function book(){
+    const d=S.day;if(!d)return {in:{},out:{},carry:0,quiz:0,quizSeen:[],repairs:0};
+    if(!d.purse)d.purse={in:{},out:{},carry:0,quiz:0,quizSeen:[],repairs:0};
+    return d.purse;
+  }
+  function earn(src,n){n=Math.floor(n);if(!(n>0))return 0;S.gold+=n;const p=book();p.in[src]=(p.in[src]||0)+n;return n;}
+  function pay(src,n){n=Math.ceil(n);if(!(n>0))return true;if(S.gold<n)return false;S.gold-=n;const p=book();p.out[src]=(p.out[src]||0)+n;return true;}
+  function note(src,n){if(n>0){const p=book();p.out[src]=(p.out[src]||0)+n;}}
+  const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+  // Each cleared tile pays a fraction of a coin; cascades and harvest specials pay more. Hand play pays double.
+  function field(stage,automatic){
+    if(S.day?.stage!=='harvest')return 0;
+    const p=book();
+    const raw=stage.removed.length*.26*(1+.5*(stage.depth-1))+1.5*stage.triggered.length;
+    const v=raw*(automatic?.5:1)+(p.carry||0),n=Math.floor(v);
+    p.carry=v-n;return earn('field',n);
+  }
+  function quiz(id,right){
+    if(!S?.day||!right)return 0;
+    const p=book();
+    if(p.quiz>=QUIZ_CAP||p.quizSeen.includes(id))return 0;
+    p.quizSeen.push(id);p.quiz++;
+    const n=earn('quiz',QUIZ_PAY);
+    if(typeof toast==='function')toast('정답 · 엽전 +'+n+'냥 (오늘 '+p.quiz+'/'+QUIZ_CAP+'문제)');
+    if(typeof hud==='function')hud();
+    return n;
+  }
+  function quizLeft(){return S?.day?Math.max(0,QUIZ_CAP-book().quiz):0;}
+  const night=()=>S.phase==='combat';
+  function repairCost(){return 8+Math.floor(S.wave/3)+4*(book().repairs||0)+(night()?6:0);}
+  function repairAmount(){return Math.max(1,Math.round(S.maxWall*.15));}
+  function canRepair(){return S.wall<S.maxWall&&(night()||(S.phase==='prep'&&S.day?.stage==='camp'));}
+  function repair(){
+    if(!canRepair()||(typeof paused==='function'&&paused()))return false;
+    const c=repairCost();
+    if(!pay('repair',c)){toast('수리비 '+c+'냥이 모자랍니다.');return false;}
+    book().repairs++;const before=S.wall;S.wall=Math.min(S.maxWall,S.wall+repairAmount());
+    if(typeof sfx==='function')sfx('relic');
+    if(typeof fieldMessage==='function')fieldMessage('성벽 수리 +'+Math.round(S.wall-before)+' · '+c+'냥');
+    refresh();saveGame();return true;
+  }
+  function cannonCost(){return 12+Math.floor(S.wave/2)+5*(S.battle?.paidGuns||0);}
+  function cannon(){
+    if(!night()||(typeof paused==='function'&&paused()))return false;
+    const c=cannonCost();
+    if(!pay('cannon',c)){toast('화포 지원비 '+c+'냥이 모자랍니다.');return false;}
+    S.battle.paidGuns=(S.battle.paidGuns||0)+1;Battle.support('gun',2);
+    if(typeof fieldMessage==='function')fieldMessage('화포 지원 · '+c+'냥');
+    hud();return true;
+  }
+  function ledgerLine(){
+    const p=book(),i=sum(p.in),o=sum(p.out);
+    const parts=[['field','밭'],['kill','퇴치'],['night','방어'],['quiz','배움']].filter(([k])=>p.in[k]).map(([k,l])=>l+' '+p.in[k]);
+    return '<div class="cl-ledger"><b>오늘 엽전</b><span class="cl-plus">+'+i+'</span><span class="cl-minus">−'+o+'</span><small>'+(parts.join(' · ')||'아직 수입 없음')+'</small></div>';
+  }
+  function nightPanel(){
+    return '<div class="cl-night"><div class="cl-charms"><b>퇴마 부적</b><span id="clCharms"></span><small>전장의 질병귀를 눌러 던집니다</small></div>'+
+      '<div class="cl-buy"><button type="button" id="clCannon" onclick="Purse.cannon()"></button><button type="button" id="clRepair" onclick="Purse.repair()"></button></div></div>';
+  }
+  function live(){
+    const dock=document.getElementById('clNightDock');
+    if(dock){
+      const show=night();
+      if(dock.hidden===show)dock.hidden=!show;
+      if(show&&!document.getElementById('clCannon'))dock.innerHTML=nightPanel();
+    }
+    if(night()&&document.getElementById('clCannon')){
+      const charms=Battle.charms();
+      setHTML('clCharms','<i class="on"></i>'.repeat(charms.n)+'<i></i>'.repeat(Math.max(0,charms.max-charms.n)));
+      const c=cannonCost(),r=repairCost();
+      const cb=document.getElementById('clCannon'),rb=document.getElementById('clRepair');
+      cb.textContent='화포 지원 '+c+'냥';cb.disabled=!night()||S.gold<c;
+      rb.textContent=S.wall>=S.maxWall?'성벽 온전':'긴급 수리 +'+repairAmount()+' · '+r+'냥';rb.disabled=!canRepair()||S.gold<r;
+    }
+  }
+  return {earn,pay,note,field,quiz,quizLeft,repair,repairCost,repairAmount,canRepair,cannon,cannonCost,ledgerLine,nightPanel,live,book};
+})();
+
+const Dosing=(()=>{
+  // Night-long effect of the dose on top of the formula's own effect.
+  const FED={damage:1.25,incoming:.85},HUNGRY={damage:.55,incoming:1.3};
+  const NIGHT=900;
+  const squad=()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0);
+  const formula=()=>S.day?.formula?.base||Rx.current();
+  function state(u){
+    if(!u||u.slot<0||u.slot>8)return '';
+    const b=u.rxBuff;
+    if(b?.left>0)return b.batch&&b.batch.score<40?'backlash':'fed';
+    return 'hungry';
+  }
+  function factor(u){
+    if(S.phase!=='combat')return null;
+    const s=state(u);return s==='fed'?FED:s==='hungry'?HUNGRY:null;
+  }
+  // Special herbs: from a set day the sealed formula needs herbs the field cannot grow.
+  const START={story:7,standard:4,hard:3},STEP={story:5,standard:3,hard:2};
+  function specialCount(w=S.wave){
+    const a=START[S.difficulty]??4,b=STEP[S.difficulty]??3;
+    return w<a?0:1+Math.floor((w-a)/b);
+  }
+  function specials(name=formula(),w=S.wave){
+    const ids=Object.keys(Rx.materialCost(name)||{});
+    const k=Math.min(specialCount(w),Math.floor(ids.length*.6));
+    if(!k)return [];
+    return ids.map(id=>[IngredientStock.hash(S.seed+'|special|'+w+'|'+id),id]).sort((a,b)=>a[0]-b[0]).slice(0,k).map(x=>x[1]);
+  }
+  function isSpecial(id){return specials().includes(id);}
+  function need(){return Math.max(1,squad().length);}
+  // The harvest board grows every ordinary herb for the whole line and never a special herb.
+  function fieldCost(cost){
+    const banned=typeof S!=='undefined'&&S?.day?specials():[],n=typeof S!=='undefined'&&S?.units?need():1;
+    const out={};for(const [id,k] of Object.entries(cost))if(!banned.includes(id))out[id]=k*n;
+    return {cost:out,banned};
+  }
+  function ready(name=formula()){
+    const cost=Rx.materialCost(name);if(!cost||!Object.keys(cost).length)return S.rx.stock[name]||0;
+    const brewable=Math.min(...Object.entries(cost).map(([id,k])=>Math.floor((S.inventory[id]||0)/k)));
+    return (S.rx.stock[name]||0)+Math.max(0,brewable);
+  }
+  function shortfall(doses,name=formula()){
+    const cost=Rx.materialCost(name),out=[];
+    for(const [id,k] of Object.entries(cost)){const miss=k*doses-(S.inventory[id]||0);if(miss>0)out.push({id,n:miss,special:isSpecial(id)});}
+    return out;
+  }
+  function priceOf(id,n,special){let t=0,left=n;while(left>0){const k=Math.min(10,left);t+=Economy.quote(id,k).buy;left-=k;}return Math.ceil(t*(special?1.6:1));}
+  function bill(list){return list.reduce((a,r)=>a+priceOf(r.id,r.n,r.special),0);}
+  function plan(){
+    const name=formula(),want=Math.max(0,squad().length-countFed()),stock=S.rx.stock[name]||0;
+    const brew=Math.max(0,want-stock),list=brew?shortfall(brew,name):[];
+    return {name,want,have:Math.min(want,ready(name)),list,cost:bill(list),specials:specials(name)};
+  }
+  const countFed=()=>squad().filter(u=>state(u)==='fed').length;
+  // Buy what the whole line still lacks, one full dose at a time, until the coins run out.
+  function buy(limit=Infinity){
+    if(!(S.phase==='prep'&&S.day?.stage==='camp'))return 0;
+    const name=formula();let bought=0,spent=0;
+    const want=Math.max(0,squad().length-countFed()-(S.rx.stock[name]||0));
+    for(let d=1;d<=want;d++){
+      const list=shortfall(d,name);if(!list.length)continue;
+      const cost=bill(list);
+      if(cost>S.gold||spent+cost>limit)break;
+      let ok=true;for(const r of list){const c=priceOf(r.id,r.n,r.special);if(!Economy.purchase(r.id,r.n,c)){ok=false;break;}Purse.note('herbs',c);spent+=c;}
+      if(!ok)break;bought=d;
+    }
+    if(typeof toast==='function'&&want)toast(bought?'약재상 매입 · '+spent+'냥 · 약첩 '+Math.min(want,ready(name))+'명분':'엽전이 모자라 약재를 사지 못했습니다.');
+    refresh();if(typeof saveGame==='function')saveGame();
+    return bought;
+  }
+  // Nightfall: every soldier on the line gets a dose from stock, brewed from the cabinet when needed.
+  function nightfall(){
+    const name=formula();let fed=0,hungry=0,bad=0;
+    const order=squad().sort((a,b)=>b.star-a.star||Roster.stats(b).atk-Roster.stats(a).atk);
+    for(const u of order){
+      if(state(u)==='hungry'){
+        if(!(S.rx.stock[name]>0))Rx.instant(name);
+        if(S.rx.stock[name]>0)Rx.give(name,u,false);
+      }
+      if(u.rxBuff?.left>0){u.rxBuff.left=u.rxBuff.total=NIGHT;fed++;if(state(u)==='backlash')bad++;}else hungry++;
+    }
+    S.battle.doses={fed,hungry};if(bad)S.battle.doses.backlash=bad;
+    if(typeof fieldMessage==='function')fieldMessage((hungry?'자동 복용 '+fed+'명 · 미복용 '+hungry+'명 약화':'전원 복용 · '+name+' 약기 충만')+(bad?' · 역류 '+bad+'명':''));
+    return {fed,hungry};
+  }
+  // A night dose lasts the night only.
+  function dawn(){for(const u of S.units){if(u.rxBuff?.left>NIGHT/2||u.rxBuff?.total===NIGHT){u.rxBuff=null;u.rxShield=0;}}}
+  function herbChip(r){return '<span class="'+(r.special?'cl-special':'')+'">'+r.id+' '+r.n+(r.special?' · 특수':'')+'</span>';}
+  function campPanel(){
+    const p=plan(),n=squad().length,fed=countFed(),able=Math.min(n,fed+p.have),hungry=n-able;
+    const head='<div class="cl-dose'+(hungry?' short':'')+'"><div class="cl-dosehead"><b>오늘 밤 약첩</b><strong>'+able+' / '+n+'명</strong></div>'+
+      '<p>'+(hungry?'미복용 '+hungry+'명은 공격 −45% · 받는 피해 +30%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
+    const list=p.list.length?'<div class="cl-chips">'+p.list.map(herbChip).join('')+'</div>':'';
+    const buy=p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n,r.special)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
+    const repair=S.wall<S.maxWall?'<button type="button" class="cl-repair" '+(S.gold<Purse.repairCost()?'disabled':'')+' onclick="Purse.repair()">성벽 수리 +'+Purse.repairAmount()+' · '+Purse.repairCost()+'냥 <small>'+Math.ceil(S.wall)+'/'+S.maxWall+'</small></button>':'';
+    return head+list+'<div class="cl-campBuy">'+buy+repair+'</div>'+Purse.ledgerLine()+'</div>';
+  }
+  function fieldLine(){
+    const name=formula(),n=need(),have=Math.min(n,ready(name)),sp=specials(name),coins=Purse.book().in.field||0;
+    return '<span class="cl-coins">밭 엽전 <b>+'+coins+'</b></span><span class="cl-doses'+(have<n?' short':'')+'">약첩 <b>'+have+'/'+n+'</b>명분</span>'+
+      (sp.length?'<span class="cl-specialNote">특수약재 '+sp.join('·')+' · 밭에서 안 남</span>':'');
+  }
+  function hud(){
+    const st=S.day?.stage;
+    if(st==='harvest'&&document.getElementById('clField'))setHTML('clField',fieldLine());
+    if(st==='camp'&&document.getElementById('clDose'))setHTML('clDose',campPanel());
+  }
+  return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,buy,nightfall,dawn,hud,campPanel,FED,HUNGRY};
+})();
+</script>
 <script>/* A first-day coach: one card above the day's work that names the next button and why it matters.
    It reads the day state only; it never advances the game or changes a choice. */
 const FirstDay=(()=>{
@@ -8044,23 +8340,14 @@ const FirstDay=(()=>{
         why:'날씨는 낮의 수확량과 밤 전투에 함께 영향을 줍니다. 밭 종류는 처음에는 그대로 두어도 됩니다.'};
     }
     if(st==='harvest')return {id:'harvest',label:'수확',
-      todo:'이웃한 약재 두 칸을 맞바꿔 <b>같은 약재 셋</b>을 한 줄로 맞추세요.',
-      why:'밭 위에 적힌 모자란 약재부터 모으면 됩니다. 막히면 힌트를 누르세요. 시간이 끝나면 약방으로 돌아갑니다.'};
-    if(st==='camp'){
-      const fed=S.units.some(u=>u.slot<9&&u.rxBuff?.left>0);
-      if(fed)return {id:'camp',label:'야영',
-        todo:'약을 먹였습니다. <b>야간 방어 시작</b>을 누르세요.',
-        why:'둘째 날부터는 엽전으로 영웅을 더 뽑을 수 있습니다.'};
-      if(S.rx.jobs?.length)return {id:'camp',label:'야영',
-        todo:'약을 달이는 중입니다. 다 되면 <b>영웅에게 먹이기</b>를 누르세요.',
-        why:'약을 먹은 영웅은 오늘 밤 질병귀에게 더 강합니다.'};
-      return {id:'camp',label:'야영',
-        todo:'<b>약 달이기</b>를 누르고, 다 되면 <b>영웅에게 먹이기</b>를 누르세요.',
-        why:'약재가 모자라 약을 달이지 못해도 <b>야간 방어 시작</b>을 눌러 밤을 치를 수 있습니다.'};
-    }
+      todo:'이웃한 약재 두 칸을 맞바꿔 <b>같은 약재 셋</b>을 한 줄로 맞추세요. 맞출 때마다 <b>엽전</b>도 들어옵니다.',
+      why:'밭 위의 <b>약첩 ○/○명분</b>이 오늘 밤 약을 먹을 수 있는 병사 수입니다. 손으로 빨리 이어 맞출수록 엽전이 더 붙습니다.'};
+    if(st==='camp')return {id:'camp',label:'야영',
+      todo:'<b>오늘 밤 약첩</b>을 확인하고 <b>야간 방어 시작</b>을 누르세요. 밤이 오면 약을 자동으로 달여 먹입니다.',
+      why:'약을 먹은 병사는 공격이 세지고, 못 먹은 병사는 크게 약해집니다. 약재가 모자라면 엽전으로 사 오세요.'};
     return {id:'night',label:'방어',
-      todo:'영웅들은 스스로 싸웁니다. <b>지휘 북</b>에서 길을 고르면 그 길의 적부터 공격합니다.',
-      why:'약방 내구도가 0이 되면 집니다. 군령패가 있으면 패 펼치기로 지원을 부를 수 있습니다.'};
+      todo:'영웅들은 스스로 싸웁니다. 전장의 <b>질병귀를 눌러</b> 퇴마 부적을 던지세요.',
+      why:'부적은 세 장이고 조금씩 다시 찹니다. 급할 때는 엽전으로 <b>화포 지원</b>이나 <b>긴급 수리</b>를 부를 수 있습니다. 약방 내구도가 0이 되면 집니다.'};
   }
   function markup(){
     if(!visible())return '';
@@ -9464,7 +9751,7 @@ const StudyCore=(()=>{
   function reveal(i){
     const c=StudyCore.get(v.card);
     if(!c||v.answered!==null||!Number.isInteger(i)||i<0||i>=c.options.length)return;
-    v.answered=i;StudyCore.answer(S.meta,c.id,i);
+    v.answered=i;StudyCore.answer(S.meta,c.id,i);if(typeof Purse!=='undefined')Purse.quiz(c.id,i===c.correct);
     if(typeof saveGame==='function')saveGame(false);
     redraw(false,'.stg-feedback');
     document.querySelector('.stg-feedback')?.scrollIntoView?.({block:'nearest'});
@@ -9496,7 +9783,8 @@ const StudyCore=(()=>{
   function panel(){
     if(!v)v=initial();
     const body=v.card?question():v.tab==='herb'?herbPage():v.tab==='formula'?formulaPage():v.tab==='case'?casesPage():reviewPage();
-    return '<div class="stg-study">'+tabNav()+body+'</div>';
+    const pay=typeof Purse!=='undefined'&&typeof S!=='undefined'&&S?.day?'<p class="stg-pay">처음 맞힌 문제마다 엽전 4냥 · 오늘 '+Purse.quizLeft()+'문제 더 받을 수 있습니다</p>':'';
+    return '<div class="stg-study">'+tabNav()+pay+body+'</div>';
   }
   return {open,panel,efficacyBlock,navigate,herbChoice,pickFromHerb,moreHerbs,readOriginal,chooseSlot,quiz,pickCard,nextCard,reveal,back};
 })();
@@ -9915,7 +10203,7 @@ function setText(id,value){const e=$(id),s=String(value);if(e.textContent!==s)e.
 function setHTML(id,value){const e=$(id);if(e._lastHTML!==value){e._lastHTML=value;e.innerHTML=value}}
 function harvest(id,n){if(!Number.isFinite(n)||n<=0)return 0;const bonus=Roster.mod('harvest')||0;S.harvestCarry=S.harvestCarry||{};const total=n*(1+bonus)+(S.harvestCarry[id]||0);S.harvestCarry[id]=total-Math.floor(total);return Economy.add(id,Math.floor(total))}
 function puzzleRules(){return {specialRadius:Roster.mod('specialRadius'),bonusSpecialChance:Math.min(.8,Roster.mod('bonusSpecialChance'))}}
-function fieldMessage(msg){const e=document.createElement('div');e.className='fieldFloat';e.textContent=msg;$('fieldVfx').append(e);setTimeout(()=>e.remove(),1300)}
+function fieldMessage(msg){document.querySelectorAll('#fieldVfx .fieldFloat').forEach(o=>o.remove());const e=document.createElement('div');e.className='fieldFloat';e.textContent=msg;$('fieldVfx').append(e);setTimeout(()=>e.remove(),1300)}
 // A defended night closes with a short seal over the field so the result registers before the next dawn's report.
 let nightSealNode=null;
 function nightSeal(night,flawless){
@@ -9948,14 +10236,14 @@ function addXP(n){S.xp+=n;let threshold=12+S.level*8;while(S.xp>=threshold){S.xp
 function onKill(e){
  Campaign.onKill(e);S.kills++;const b=S.battle;b.killsThisWave=(b.killsThisWave||0)+1;
  const vanguard=!e.tiny&&b.killsThisWave<=5;
- S.gold+=e.boss?18:e.elite?8:vanguard?2:1;addXP(e.boss?10:e.elite?5:vanguard?2:1);
+ Purse.earn('kill',e.boss?18:e.elite?8:vanguard?2:1);addXP(e.boss?10:e.elite?5:vanguard?2:1);
 }
 function hurtWall(n){if(S.phase!=='combat'||n<=0)return;S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall===0){S.phase='loss';Journey.endRun('loss');openPanel('result');saveGame()}}
 function startWave(){
  if(S.phase!=='prep'||S.day.stage!=='camp'||paused())return false;
  if(!S.units.some(u=>u.slot<9&&u.hp>0)){toast('살아 있는 영웅을 한 명 이상 배치하세요.');return false}
  S.launched=true;S.day.stage='night';S.phase='combat';S.rosterSelected=null;
- Battle.start();Tactics.enterWave(S.wave);S.volleyBoost=S.day.nightVolley||0;
+ Battle.start();Dosing.nightfall();Tactics.enterWave(S.wave);S.volleyBoost=S.day.nightVolley||0;
  if(S.day.nightBarrage)Battle.barrage(S.day.nightBarrage);
  sfx('wave');closePanel(true);refresh();saveGame();return true;
 }
@@ -9967,7 +10255,7 @@ function waveAction(){
  }else if(S.phase==='relic')openPanel('relics');else if(['victory','loss'].includes(S.phase))openPanel('result');
 }
 function endWave(){
- if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0);const gold=8+Math.min(35,Math.floor(w/2))+(flawless?6:0);S.gold+=gold;addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
+ if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0);const gold=4+Math.min(24,Math.floor(w/3))+(flawless?6:0);Purse.earn('night',gold);Dosing.dawn();addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
  const early=w<=2&&S.difficulty==='standard', heal=early?.16:recovery[S.difficulty].heal, revive=early?.25:recovery[S.difficulty].revive;
  for(const u of S.units){const h=Roster.stats(u).hp;u.hp=Math.min(h,Math.max(h*revive,u.hp+h*heal))}
  if(Battle.tune.repair>0)S.wall=Math.min(S.maxWall,S.wall+Math.round(S.maxWall*Battle.tune.repair));
@@ -10027,14 +10315,15 @@ function squad(){
  for(const {u,hp,maxHP,energy,cap,percent,name} of squadRows){
    const cast='기력 '+energy+'/'+cap,health='체력 '+hp+'/'+maxHP;
    const action='onclick="Roster.inspect('+u.uid+')"',title='title="'+name+' · '+health+' · '+cast+' · 병사 능력치 보기"';
-   const buff=u.rxBuff?doseText(u):'★'.repeat(u.star);
+   const buff=u.rxBuff?doseText(u):S.phase==='combat'?'미복용 · 약화':'★'.repeat(u.star);
    desktop.push('<button class="squadUnit" '+action+' '+title+'><span class="face">'+Roster.portrait(u.type,u.star)+'</span><span class="squadInfo"><b>'+name+'</b><small class="'+(u.rxBuff?'buff':'')+'">'+buff+'</small><span class="squadVital"><span>'+health+'</span><span>'+cast+'</span></span></span></button>');
-   mobile.push('<button '+action+' '+title+'>'+name+' <b>'+percent+'%</b>'+(u.rxBuff?' <em>'+buff+'</em>':'')+'</button>');
+   const hungry=S.phase==='combat'&&!u.rxBuff;
+   mobile.push('<button '+action+' '+title+'>'+name+' <b>'+percent+'%</b>'+(u.rxBuff?' <em>'+buff+'</em>':hungry?' <em class="cl-hungry">미복용</em>':'')+'</button>');
  }
  setHTML('squadList',desktop.join(''));setHTML('mobileTeam',mobile.join(''));setText('squadCap',list.length+' / '+Roster.cap());
 }
 function hud(){
- if(!ready)return;Daybook.hud();Unlocks.hud();const z=Rx.hud(),a=S.phase,b=S.battle;if($('relicClock'))setText('relicClock',Math.max(0,Math.ceil(S.relicTimer||0)));
+ if(!ready)return;Daybook.hud();Unlocks.hud();Dosing.hud();Purse.live();const z=Rx.hud(),a=S.phase,b=S.battle;if($('relicClock'))setText('relicClock',Math.max(0,Math.ceil(S.relicTimer||0)));
  setText('money',Math.floor(S.gold).toLocaleString('ko-KR'));setText('waveDigit',String(S.wave).padStart(2,'0'));setText('waveGoal',S.endless?'/ ∞':'/ 30');setText('speedBtn',S.speed+'×');$('speedBtn').title='현재 '+S.speed+'배속';
  setText('wallNum',Math.ceil(S.wall)+' / '+S.maxWall);$('wallBar').style.width=Math.max(0,S.wall/S.maxWall*100)+'%';setText('difficultyBtn',difficultyNames[S.difficulty]);
  const p=a==='prep'?Daybook.hours[S.day.stage]+' · '+Daybook.labels[S.day.stage]:a==='combat'?(S.wave%10===0?'보스 출현':'방어 중'):a==='relic'?'유물 선택':a==='loss'?'약방 함락':'방어 성공';
@@ -10092,7 +10381,7 @@ function boot(){
  $('rxPic').style.backgroundImage='url('+window.SPIRIT_ART+')';if(window.CREST_ART){document.querySelector('.brandSeal').innerHTML='<img alt="" src="'+window.CREST_ART+'">';document.querySelector('.brandSeal').classList.add('illustrated')}
  const saved=readSave(AUTO_KEY);initState(saved,saved?.seed??freshSeed());refresh();restoreSpecial();
  $('battle').addEventListener('pointerup',e=>{if(paused())return;
-   if(activePanel&&MobilePlay.compact())return;const ix=Battle.pick($('battle'),e);if(ix<0)return;
+   if(activePanel&&MobilePlay.compact())return;if(S.phase==='combat'&&Battle.strike($('battle'),e))return;const ix=Battle.pick($('battle'),e);if(ix<0)return;
    if(S.day.stage==='camp'&&S.phase==='prep')Roster.slot(ix);
    else if(S.phase==='combat'){const unit=S.units.find(u=>u.slot===ix);if(unit)Roster.inspect(unit.uid);}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('chronicleWrap').hidden)closeChronicle();else if(activePanel)MobilePlay.returnPanel();else togglePause()}});

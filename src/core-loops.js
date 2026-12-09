@@ -1,0 +1,194 @@
+/* The two loops the game is built on: the herb field by day and the gate by night.
+   Purse  : coins earned and spent today (field matches, kills, quizzes / herbs, repairs, cannon).
+   Dosing : every soldier on the line takes the sealed formula at nightfall, brewed from the cabinet.
+            A dosed soldier fights harder; one left without a dose is badly weakened.
+            Special herbs (특수약재) never grow in the field and are bought with coins. */
+const Purse=(()=>{
+  const QUIZ_PAY=4,QUIZ_CAP=6;
+  function book(){
+    const d=S.day;if(!d)return {in:{},out:{},carry:0,quiz:0,quizSeen:[],repairs:0};
+    if(!d.purse)d.purse={in:{},out:{},carry:0,quiz:0,quizSeen:[],repairs:0};
+    return d.purse;
+  }
+  function earn(src,n){n=Math.floor(n);if(!(n>0))return 0;S.gold+=n;const p=book();p.in[src]=(p.in[src]||0)+n;return n;}
+  function pay(src,n){n=Math.ceil(n);if(!(n>0))return true;if(S.gold<n)return false;S.gold-=n;const p=book();p.out[src]=(p.out[src]||0)+n;return true;}
+  function note(src,n){if(n>0){const p=book();p.out[src]=(p.out[src]||0)+n;}}
+  const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
+  // Each cleared tile pays a fraction of a coin; cascades and harvest specials pay more. Hand play pays double.
+  function field(stage,automatic){
+    if(S.day?.stage!=='harvest')return 0;
+    const p=book();
+    const raw=stage.removed.length*.26*(1+.5*(stage.depth-1))+1.5*stage.triggered.length;
+    const v=raw*(automatic?.5:1)+(p.carry||0),n=Math.floor(v);
+    p.carry=v-n;return earn('field',n);
+  }
+  function quiz(id,right){
+    if(!S?.day||!right)return 0;
+    const p=book();
+    if(p.quiz>=QUIZ_CAP||p.quizSeen.includes(id))return 0;
+    p.quizSeen.push(id);p.quiz++;
+    const n=earn('quiz',QUIZ_PAY);
+    if(typeof toast==='function')toast('정답 · 엽전 +'+n+'냥 (오늘 '+p.quiz+'/'+QUIZ_CAP+'문제)');
+    if(typeof hud==='function')hud();
+    return n;
+  }
+  function quizLeft(){return S?.day?Math.max(0,QUIZ_CAP-book().quiz):0;}
+  const night=()=>S.phase==='combat';
+  function repairCost(){return 8+Math.floor(S.wave/3)+4*(book().repairs||0)+(night()?6:0);}
+  function repairAmount(){return Math.max(1,Math.round(S.maxWall*.15));}
+  function canRepair(){return S.wall<S.maxWall&&(night()||(S.phase==='prep'&&S.day?.stage==='camp'));}
+  function repair(){
+    if(!canRepair()||(typeof paused==='function'&&paused()))return false;
+    const c=repairCost();
+    if(!pay('repair',c)){toast('수리비 '+c+'냥이 모자랍니다.');return false;}
+    book().repairs++;const before=S.wall;S.wall=Math.min(S.maxWall,S.wall+repairAmount());
+    if(typeof sfx==='function')sfx('relic');
+    if(typeof fieldMessage==='function')fieldMessage('성벽 수리 +'+Math.round(S.wall-before)+' · '+c+'냥');
+    refresh();saveGame();return true;
+  }
+  function cannonCost(){return 12+Math.floor(S.wave/2)+5*(S.battle?.paidGuns||0);}
+  function cannon(){
+    if(!night()||(typeof paused==='function'&&paused()))return false;
+    const c=cannonCost();
+    if(!pay('cannon',c)){toast('화포 지원비 '+c+'냥이 모자랍니다.');return false;}
+    S.battle.paidGuns=(S.battle.paidGuns||0)+1;Battle.support('gun',2);
+    if(typeof fieldMessage==='function')fieldMessage('화포 지원 · '+c+'냥');
+    hud();return true;
+  }
+  function ledgerLine(){
+    const p=book(),i=sum(p.in),o=sum(p.out);
+    const parts=[['field','밭'],['kill','퇴치'],['night','방어'],['quiz','배움']].filter(([k])=>p.in[k]).map(([k,l])=>l+' '+p.in[k]);
+    return '<div class="cl-ledger"><b>오늘 엽전</b><span class="cl-plus">+'+i+'</span><span class="cl-minus">−'+o+'</span><small>'+(parts.join(' · ')||'아직 수입 없음')+'</small></div>';
+  }
+  function nightPanel(){
+    return '<div class="cl-night"><div class="cl-charms"><b>퇴마 부적</b><span id="clCharms"></span><small>전장의 질병귀를 눌러 던집니다</small></div>'+
+      '<div class="cl-buy"><button type="button" id="clCannon" onclick="Purse.cannon()"></button><button type="button" id="clRepair" onclick="Purse.repair()"></button></div></div>';
+  }
+  function live(){
+    const dock=document.getElementById('clNightDock');
+    if(dock){
+      const show=night();
+      if(dock.hidden===show)dock.hidden=!show;
+      if(show&&!document.getElementById('clCannon'))dock.innerHTML=nightPanel();
+    }
+    if(night()&&document.getElementById('clCannon')){
+      const charms=Battle.charms();
+      setHTML('clCharms','<i class="on"></i>'.repeat(charms.n)+'<i></i>'.repeat(Math.max(0,charms.max-charms.n)));
+      const c=cannonCost(),r=repairCost();
+      const cb=document.getElementById('clCannon'),rb=document.getElementById('clRepair');
+      cb.textContent='화포 지원 '+c+'냥';cb.disabled=!night()||S.gold<c;
+      rb.textContent=S.wall>=S.maxWall?'성벽 온전':'긴급 수리 +'+repairAmount()+' · '+r+'냥';rb.disabled=!canRepair()||S.gold<r;
+    }
+  }
+  return {earn,pay,note,field,quiz,quizLeft,repair,repairCost,repairAmount,canRepair,cannon,cannonCost,ledgerLine,nightPanel,live,book};
+})();
+
+const Dosing=(()=>{
+  // Night-long effect of the dose on top of the formula's own effect.
+  const FED={damage:1.25,incoming:.85},HUNGRY={damage:.55,incoming:1.3};
+  const NIGHT=900;
+  const squad=()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0);
+  const formula=()=>S.day?.formula?.base||Rx.current();
+  function state(u){
+    if(!u||u.slot<0||u.slot>8)return '';
+    const b=u.rxBuff;
+    if(b?.left>0)return b.batch&&b.batch.score<40?'backlash':'fed';
+    return 'hungry';
+  }
+  function factor(u){
+    if(S.phase!=='combat')return null;
+    const s=state(u);return s==='fed'?FED:s==='hungry'?HUNGRY:null;
+  }
+  // Special herbs: from a set day the sealed formula needs herbs the field cannot grow.
+  const START={story:7,standard:4,hard:3},STEP={story:5,standard:3,hard:2};
+  function specialCount(w=S.wave){
+    const a=START[S.difficulty]??4,b=STEP[S.difficulty]??3;
+    return w<a?0:1+Math.floor((w-a)/b);
+  }
+  function specials(name=formula(),w=S.wave){
+    const ids=Object.keys(Rx.materialCost(name)||{});
+    const k=Math.min(specialCount(w),Math.floor(ids.length*.6));
+    if(!k)return [];
+    return ids.map(id=>[IngredientStock.hash(S.seed+'|special|'+w+'|'+id),id]).sort((a,b)=>a[0]-b[0]).slice(0,k).map(x=>x[1]);
+  }
+  function isSpecial(id){return specials().includes(id);}
+  function need(){return Math.max(1,squad().length);}
+  // The harvest board grows every ordinary herb for the whole line and never a special herb.
+  function fieldCost(cost){
+    const banned=typeof S!=='undefined'&&S?.day?specials():[],n=typeof S!=='undefined'&&S?.units?need():1;
+    const out={};for(const [id,k] of Object.entries(cost))if(!banned.includes(id))out[id]=k*n;
+    return {cost:out,banned};
+  }
+  function ready(name=formula()){
+    const cost=Rx.materialCost(name);if(!cost||!Object.keys(cost).length)return S.rx.stock[name]||0;
+    const brewable=Math.min(...Object.entries(cost).map(([id,k])=>Math.floor((S.inventory[id]||0)/k)));
+    return (S.rx.stock[name]||0)+Math.max(0,brewable);
+  }
+  function shortfall(doses,name=formula()){
+    const cost=Rx.materialCost(name),out=[];
+    for(const [id,k] of Object.entries(cost)){const miss=k*doses-(S.inventory[id]||0);if(miss>0)out.push({id,n:miss,special:isSpecial(id)});}
+    return out;
+  }
+  function priceOf(id,n,special){let t=0,left=n;while(left>0){const k=Math.min(10,left);t+=Economy.quote(id,k).buy;left-=k;}return Math.ceil(t*(special?1.6:1));}
+  function bill(list){return list.reduce((a,r)=>a+priceOf(r.id,r.n,r.special),0);}
+  function plan(){
+    const name=formula(),want=Math.max(0,squad().length-countFed()),stock=S.rx.stock[name]||0;
+    const brew=Math.max(0,want-stock),list=brew?shortfall(brew,name):[];
+    return {name,want,have:Math.min(want,ready(name)),list,cost:bill(list),specials:specials(name)};
+  }
+  const countFed=()=>squad().filter(u=>state(u)==='fed').length;
+  // Buy what the whole line still lacks, one full dose at a time, until the coins run out.
+  function buy(limit=Infinity){
+    if(!(S.phase==='prep'&&S.day?.stage==='camp'))return 0;
+    const name=formula();let bought=0,spent=0;
+    const want=Math.max(0,squad().length-countFed()-(S.rx.stock[name]||0));
+    for(let d=1;d<=want;d++){
+      const list=shortfall(d,name);if(!list.length)continue;
+      const cost=bill(list);
+      if(cost>S.gold||spent+cost>limit)break;
+      let ok=true;for(const r of list){const c=priceOf(r.id,r.n,r.special);if(!Economy.purchase(r.id,r.n,c)){ok=false;break;}Purse.note('herbs',c);spent+=c;}
+      if(!ok)break;bought=d;
+    }
+    if(typeof toast==='function'&&want)toast(bought?'약재상 매입 · '+spent+'냥 · 약첩 '+Math.min(want,ready(name))+'명분':'엽전이 모자라 약재를 사지 못했습니다.');
+    refresh();if(typeof saveGame==='function')saveGame();
+    return bought;
+  }
+  // Nightfall: every soldier on the line gets a dose from stock, brewed from the cabinet when needed.
+  function nightfall(){
+    const name=formula();let fed=0,hungry=0,bad=0;
+    const order=squad().sort((a,b)=>b.star-a.star||Roster.stats(b).atk-Roster.stats(a).atk);
+    for(const u of order){
+      if(state(u)==='hungry'){
+        if(!(S.rx.stock[name]>0))Rx.instant(name);
+        if(S.rx.stock[name]>0)Rx.give(name,u,false);
+      }
+      if(u.rxBuff?.left>0){u.rxBuff.left=u.rxBuff.total=NIGHT;fed++;if(state(u)==='backlash')bad++;}else hungry++;
+    }
+    S.battle.doses={fed,hungry};if(bad)S.battle.doses.backlash=bad;
+    if(typeof fieldMessage==='function')fieldMessage((hungry?'자동 복용 '+fed+'명 · 미복용 '+hungry+'명 약화':'전원 복용 · '+name+' 약기 충만')+(bad?' · 역류 '+bad+'명':''));
+    return {fed,hungry};
+  }
+  // A night dose lasts the night only.
+  function dawn(){for(const u of S.units){if(u.rxBuff?.left>NIGHT/2||u.rxBuff?.total===NIGHT){u.rxBuff=null;u.rxShield=0;}}}
+  function herbChip(r){return '<span class="'+(r.special?'cl-special':'')+'">'+r.id+' '+r.n+(r.special?' · 특수':'')+'</span>';}
+  function campPanel(){
+    const p=plan(),n=squad().length,fed=countFed(),able=Math.min(n,fed+p.have),hungry=n-able;
+    const head='<div class="cl-dose'+(hungry?' short':'')+'"><div class="cl-dosehead"><b>오늘 밤 약첩</b><strong>'+able+' / '+n+'명</strong></div>'+
+      '<p>'+(hungry?'미복용 '+hungry+'명은 공격 −45% · 받는 피해 +30%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
+    const list=p.list.length?'<div class="cl-chips">'+p.list.map(herbChip).join('')+'</div>':'';
+    const buy=p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n,r.special)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
+    const repair=S.wall<S.maxWall?'<button type="button" class="cl-repair" '+(S.gold<Purse.repairCost()?'disabled':'')+' onclick="Purse.repair()">성벽 수리 +'+Purse.repairAmount()+' · '+Purse.repairCost()+'냥 <small>'+Math.ceil(S.wall)+'/'+S.maxWall+'</small></button>':'';
+    return head+list+'<div class="cl-campBuy">'+buy+repair+'</div>'+Purse.ledgerLine()+'</div>';
+  }
+  function fieldLine(){
+    const name=formula(),n=need(),have=Math.min(n,ready(name)),sp=specials(name),coins=Purse.book().in.field||0;
+    return '<span class="cl-coins">밭 엽전 <b>+'+coins+'</b></span><span class="cl-doses'+(have<n?' short':'')+'">약첩 <b>'+have+'/'+n+'</b>명분</span>'+
+      (sp.length?'<span class="cl-specialNote">특수약재 '+sp.join('·')+' · 밭에서 안 남</span>':'');
+  }
+  function hud(){
+    const st=S.day?.stage;
+    if(st==='harvest'&&document.getElementById('clField'))setHTML('clField',fieldLine());
+    if(st==='camp'&&document.getElementById('clDose'))setHTML('clDose',campPanel());
+  }
+  return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,buy,nightfall,dawn,hud,campPanel,FED,HUNGRY};
+})();

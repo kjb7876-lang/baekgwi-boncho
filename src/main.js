@@ -61,7 +61,7 @@ function setText(id,value){const e=$(id),s=String(value);if(e.textContent!==s)e.
 function setHTML(id,value){const e=$(id);if(e._lastHTML!==value){e._lastHTML=value;e.innerHTML=value}}
 function harvest(id,n){if(!Number.isFinite(n)||n<=0)return 0;const bonus=Roster.mod('harvest')||0;S.harvestCarry=S.harvestCarry||{};const total=n*(1+bonus)+(S.harvestCarry[id]||0);S.harvestCarry[id]=total-Math.floor(total);return Economy.add(id,Math.floor(total))}
 function puzzleRules(){return {specialRadius:Roster.mod('specialRadius'),bonusSpecialChance:Math.min(.8,Roster.mod('bonusSpecialChance'))}}
-function fieldMessage(msg){const e=document.createElement('div');e.className='fieldFloat';e.textContent=msg;$('fieldVfx').append(e);setTimeout(()=>e.remove(),1300)}
+function fieldMessage(msg){document.querySelectorAll('#fieldVfx .fieldFloat').forEach(o=>o.remove());const e=document.createElement('div');e.className='fieldFloat';e.textContent=msg;$('fieldVfx').append(e);setTimeout(()=>e.remove(),1300)}
 // A defended night closes with a short seal over the field so the result registers before the next dawn's report.
 let nightSealNode=null;
 function nightSeal(night,flawless){
@@ -94,14 +94,14 @@ function addXP(n){S.xp+=n;let threshold=12+S.level*8;while(S.xp>=threshold){S.xp
 function onKill(e){
  Campaign.onKill(e);S.kills++;const b=S.battle;b.killsThisWave=(b.killsThisWave||0)+1;
  const vanguard=!e.tiny&&b.killsThisWave<=5;
- S.gold+=e.boss?18:e.elite?8:vanguard?2:1;addXP(e.boss?10:e.elite?5:vanguard?2:1);
+ Purse.earn('kill',e.boss?18:e.elite?8:vanguard?2:1);addXP(e.boss?10:e.elite?5:vanguard?2:1);
 }
 function hurtWall(n){if(S.phase!=='combat'||n<=0)return;S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall===0){S.phase='loss';Journey.endRun('loss');openPanel('result');saveGame()}}
 function startWave(){
  if(S.phase!=='prep'||S.day.stage!=='camp'||paused())return false;
  if(!S.units.some(u=>u.slot<9&&u.hp>0)){toast('살아 있는 영웅을 한 명 이상 배치하세요.');return false}
  S.launched=true;S.day.stage='night';S.phase='combat';S.rosterSelected=null;
- Battle.start();Tactics.enterWave(S.wave);S.volleyBoost=S.day.nightVolley||0;
+ Battle.start();Dosing.nightfall();Tactics.enterWave(S.wave);S.volleyBoost=S.day.nightVolley||0;
  if(S.day.nightBarrage)Battle.barrage(S.day.nightBarrage);
  sfx('wave');closePanel(true);refresh();saveGame();return true;
 }
@@ -113,7 +113,7 @@ function waveAction(){
  }else if(S.phase==='relic')openPanel('relics');else if(['victory','loss'].includes(S.phase))openPanel('result');
 }
 function endWave(){
- if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0);const gold=8+Math.min(35,Math.floor(w/2))+(flawless?6:0);S.gold+=gold;addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
+ if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0);const gold=4+Math.min(24,Math.floor(w/3))+(flawless?6:0);Purse.earn('night',gold);Dosing.dawn();addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
  const early=w<=2&&S.difficulty==='standard', heal=early?.16:recovery[S.difficulty].heal, revive=early?.25:recovery[S.difficulty].revive;
  for(const u of S.units){const h=Roster.stats(u).hp;u.hp=Math.min(h,Math.max(h*revive,u.hp+h*heal))}
  if(Battle.tune.repair>0)S.wall=Math.min(S.maxWall,S.wall+Math.round(S.maxWall*Battle.tune.repair));
@@ -173,14 +173,15 @@ function squad(){
  for(const {u,hp,maxHP,energy,cap,percent,name} of squadRows){
    const cast='기력 '+energy+'/'+cap,health='체력 '+hp+'/'+maxHP;
    const action='onclick="Roster.inspect('+u.uid+')"',title='title="'+name+' · '+health+' · '+cast+' · 병사 능력치 보기"';
-   const buff=u.rxBuff?doseText(u):'★'.repeat(u.star);
+   const buff=u.rxBuff?doseText(u):S.phase==='combat'?'미복용 · 약화':'★'.repeat(u.star);
    desktop.push('<button class="squadUnit" '+action+' '+title+'><span class="face">'+Roster.portrait(u.type,u.star)+'</span><span class="squadInfo"><b>'+name+'</b><small class="'+(u.rxBuff?'buff':'')+'">'+buff+'</small><span class="squadVital"><span>'+health+'</span><span>'+cast+'</span></span></span></button>');
-   mobile.push('<button '+action+' '+title+'>'+name+' <b>'+percent+'%</b>'+(u.rxBuff?' <em>'+buff+'</em>':'')+'</button>');
+   const hungry=S.phase==='combat'&&!u.rxBuff;
+   mobile.push('<button '+action+' '+title+'>'+name+' <b>'+percent+'%</b>'+(u.rxBuff?' <em>'+buff+'</em>':hungry?' <em class="cl-hungry">미복용</em>':'')+'</button>');
  }
  setHTML('squadList',desktop.join(''));setHTML('mobileTeam',mobile.join(''));setText('squadCap',list.length+' / '+Roster.cap());
 }
 function hud(){
- if(!ready)return;Daybook.hud();Unlocks.hud();const z=Rx.hud(),a=S.phase,b=S.battle;if($('relicClock'))setText('relicClock',Math.max(0,Math.ceil(S.relicTimer||0)));
+ if(!ready)return;Daybook.hud();Unlocks.hud();Dosing.hud();Purse.live();const z=Rx.hud(),a=S.phase,b=S.battle;if($('relicClock'))setText('relicClock',Math.max(0,Math.ceil(S.relicTimer||0)));
  setText('money',Math.floor(S.gold).toLocaleString('ko-KR'));setText('waveDigit',String(S.wave).padStart(2,'0'));setText('waveGoal',S.endless?'/ ∞':'/ 30');setText('speedBtn',S.speed+'×');$('speedBtn').title='현재 '+S.speed+'배속';
  setText('wallNum',Math.ceil(S.wall)+' / '+S.maxWall);$('wallBar').style.width=Math.max(0,S.wall/S.maxWall*100)+'%';setText('difficultyBtn',difficultyNames[S.difficulty]);
  const p=a==='prep'?Daybook.hours[S.day.stage]+' · '+Daybook.labels[S.day.stage]:a==='combat'?(S.wave%10===0?'보스 출현':'방어 중'):a==='relic'?'유물 선택':a==='loss'?'약방 함락':'방어 성공';
@@ -238,7 +239,7 @@ function boot(){
  $('rxPic').style.backgroundImage='url('+window.SPIRIT_ART+')';if(window.CREST_ART){document.querySelector('.brandSeal').innerHTML='<img alt="" src="'+window.CREST_ART+'">';document.querySelector('.brandSeal').classList.add('illustrated')}
  const saved=readSave(AUTO_KEY);initState(saved,saved?.seed??freshSeed());refresh();restoreSpecial();
  $('battle').addEventListener('pointerup',e=>{if(paused())return;
-   if(activePanel&&MobilePlay.compact())return;const ix=Battle.pick($('battle'),e);if(ix<0)return;
+   if(activePanel&&MobilePlay.compact())return;if(S.phase==='combat'&&Battle.strike($('battle'),e))return;const ix=Battle.pick($('battle'),e);if(ix<0)return;
    if(S.day.stage==='camp'&&S.phase==='prep')Roster.slot(ix);
    else if(S.phase==='combat'){const unit=S.units.find(u=>u.slot===ix);if(unit)Roster.inspect(unit.uid);}});
  document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('chronicleWrap').hidden)closeChronicle();else if(activePanel)MobilePlay.returnPanel();else togglePause()}});

@@ -12,7 +12,7 @@ test('첫날 길잡이는 단계마다 다음에 누를 곳을 알려 주고 둘
   assert.match(game.run('FirstDay.step().todo'),/처방 후보/);
   game.run("S.day.draft={base:'당귀수산'}");
   assert.match(game.run('FirstDay.step().todo'),/이 처방으로 결정/);
-  const stages={weather:/오늘 날씨 뽑기/,harvest:/같은 약재 셋/,camp:/약 달이기/,night:/지휘 북/};
+  const stages={weather:/오늘 날씨 뽑기/,harvest:/같은 약재 셋/,camp:/오늘 밤 약첩/,night:/질병귀를 눌러/};
   for(const [stage,want] of Object.entries(stages)){
     game.run("S.day.stage='"+stage+"'");
     assert.match(game.run('FirstDay.step().todo'),want,stage);

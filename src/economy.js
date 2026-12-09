@@ -683,7 +683,9 @@ const Economy = (() => {
     visitorChances:()=>chances(S),warSupply:()=>ledger(S)?.travel?.equipped?.day===S.wave?ledger(S).travel.equipped.id:null,
     inspectHerb:id=>{if(IngredientStock.known(id)){chosenHerb=id;openPanel('store');}},
     pickHerb:id=>{if(IngredientStock.known(id)){chosenHerb=id;tradeView='spot';openPanel('market');}},
-    add:(id,n)=>add(S,id,n),room:id=>stockRoom(S,id),capacity:()=>cabinet(S),weights:()=>weights(S),
+    add:(id,n)=>add(S,id,n),
+    // A herb bought outside the market sheet (night dosing). The caller has priced it; fees and flow follow the market.
+    purchase:(id,n,total)=>{n=Math.floor(n);if(!(n>0)||!IngredientStock.known(id)||stockRoom(S,id)<n||cash(S)<total)return false;payFee(S,id,'buy',price(S,id)*n);add(S,id,n);moveFlow(S,id,n);changeCash(S,-total);return true;},room:id=>stockRoom(S,id),capacity:()=>cabinet(S),weights:()=>weights(S),
     level:id=>level(S,id),stage:()=>tiers[stage(S)],slots:()=>slots(S),studyBonus,gunBonus,
     quote:(id,n=1)=>quoteQty(S,id,clamp(Math.floor(Number(n)||1),1,10)),
     bookOutlet:()=>{const t=ledger(S).travel,arrived=t.day===S.wave;return {open:marketOpen(S),west:arrived&&!!t.arrivals.west,future:arrived&&!!t.arrivals.future,exchange:level(S,'exchange'),broker:brokerActive(S)};},

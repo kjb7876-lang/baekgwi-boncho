@@ -159,6 +159,14 @@ const Battle = (() => {
     g.save();g.translate(p.x,p.y);g.scale(scale,scale);
     ellipse(g,0,1,20,5,'rgba(18,31,24,.33)');
     if(stunned){g.globalAlpha=.5;g.rotate(-.79);g.translate(-2,3);}
+    // Night dose: a warm ring under a dosed soldier, a broken red ring under one who went without.
+    const dose=S.phase==='combat'&&typeof Dosing!=='undefined'?Dosing.state(u):'';
+    if(dose==='fed'||dose==='hungry'){
+      g.save();g.strokeStyle=dose==='fed'?'rgba(150,226,140,.85)':'rgba(214,96,84,.9)';g.lineWidth=2.2;
+      if(dose==='hungry')g.setLineDash([3,3]);
+      g.beginPath();g.ellipse(0,1,24,6.4,0,0,TAU);g.stroke();g.restore();
+      if(dose==='hungry'&&!stunned)g.globalAlpha=.78;
+    }
     if(star>=2 || u.rxShield>0 || u.skillShield>0){
       g.strokeStyle=u.skillShield>0?'#9edfd2':u.rxShield>0?'#b9e8bd':'#ccb464';g.lineWidth=1.45;g.beginPath();g.ellipse(0,0,19+star,4.8,0,0,TAU);g.stroke();
     }
@@ -434,7 +442,7 @@ const Battle = (() => {
     leak:7,leakElite:17,leakTiny:3,leakSiege:4,
     curseBase:10,curseCap:14,
     veteranLevels:1,veteranCap:7,                   // owner levels kept per recovered region after a restart
-    repair:.02                                      // gate repaired after each defended night, share of the full wall
+    repair:0                                        // gate repaired for free after each night (repairs now cost coins: Purse.repair)
   };
   function campaignThreat(){
     const w=Math.max(1,S.wave||1),factor=threatFloor[S.difficulty]??threatFloor.standard;
@@ -528,6 +536,7 @@ const Battle = (() => {
       u.energy=Roster.skills?.[u.type]?.start||0;u.skillCasts=0;u.skillShield=0;u._skillGlow=0;
     }
     b.pastor=CampaignEnemies.active()&&Campaign.stageIndex()>=1;
+    b.charms=CHARM_MAX;b.charmClock=0;
     b.riteAt=1.2;spawnWave(0);b.spawned=1;
   }
   // A live v2 wave keeps its existing enemies, pending count and next spawn on first load.
@@ -695,9 +704,10 @@ const Battle = (() => {
     const isGun=['gunner','marksman','hunter','cannon'].includes(u.type);
     const gun=isGun&&typeof Economy!=='undefined'&&typeof Economy.gunBonus==='function'?1+Economy.gunBonus():1;
     const ground=Battlefields.bonus(u);
+    const dose=typeof Dosing!=='undefined'?Dosing.factor(u):null;
     const damageFactor=ground.damage*(ex.damage??1)*gun*(combat&&S.volleyBoost>0?1.3:1)*(focused?1.12:1)*
-      (enemy?.boss||enemy?.elite?(s.eliteDamage||1):1);
-    const incomingFactor=ground.incoming*35/(35+s.def)*(ex.defense??1);
+      (enemy?.boss||enemy?.elite?(s.eliteDamage||1):1)*(dose?dose.damage:1);
+    const incomingFactor=ground.incoming*35/(35+s.def)*(ex.defense??1)*(dose?dose.incoming:1);
     const speed=haste(combat?u:{},ex,climate().ally||1);
     return {attack:s.atk*damageFactor,attackSpeed:speed/Math.max(.12,s.period),damageFactor,
       defense:s.def,reduction:1-incomingFactor,incomingFactor,hp:s.hp,health:Math.min(s.hp,u.hp??s.hp),range:s.range*ground.range,
@@ -722,7 +732,8 @@ const Battle = (() => {
   function lowest(units){return units.reduce((a,u)=>u.hp/Roster.stats(u).hp<a.hp/Roster.stats(a).hp?u:a,units[0]);}
   function harmUnit(u,amount,e){
     const stats=Roster.stats(u),ex=outcomes(u,e);
-    let dmg=Math.max(.8,amount*35/(35+stats.def)*(ex.defense??1)*Battlefields.bonus(u).incoming);
+    const dose=typeof Dosing!=='undefined'?Dosing.factor(u):null;
+    let dmg=Math.max(.8,amount*35/(35+stats.def)*(ex.defense??1)*Battlefields.bonus(u).incoming*(dose?dose.incoming:1));
     const guard=Math.min(u.skillShield||0,dmg);u.skillShield=(u.skillShield||0)-guard;dmg-=guard;
     const shield=Math.min(u.rxShield||0,dmg);u.rxShield=(u.rxShield||0)-shield;dmg-=shield;
     const lost=Math.min(u.hp,dmg);u.hp-=lost;
@@ -916,6 +927,7 @@ const Battle = (() => {
     while(b.spawned<b.total&&b.plan[b.spawned].at<=b.elapsed)spawnWave(b.spawned++);
     const weather=climate();
     if((S.mode==='auto'||S.mode==='semi')&&b.pastor&&b.elapsed>=(b.riteAt||0))exorcise(true);
+    if((b.charms??CHARM_MAX)<CHARM_MAX){b.charmClock=(b.charmClock||0)+dt;if(b.charmClock>=CHARM_TIME){b.charmClock=0;b.charms=(b.charms??0)+1;}}
     Battlefields.step(dt);supportTurn(b,dt);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
     const next=b.plan[b.spawned];
     const signaled=b.plan.slice(b.spawned).find(ev=>ev.first);
@@ -1173,6 +1185,30 @@ const Battle = (() => {
     }
     if(live)CombatFX.overlay(g,{x:v.x,y:v.y,w:rect.width/v.sx,h:rect.height/v.sy,scale:v.sx});
   }
+  // Hand talisman: tap a foe on the field. Three charges, one back every 1.4 seconds.
+  const CHARM_MAX=3,CHARM_TIME=1.4;
+  function charms(){const b=S.battle;return {n:S.phase==='combat'&&b?(b.charms??CHARM_MAX):CHARM_MAX,max:CHARM_MAX,next:b?.charmClock?b.charmClock/CHARM_TIME:0};}
+  function strike(canvas,ev){
+    const b=S.battle;if(S.phase!=='combat'||!b)return false;
+    const r=canvas.getBoundingClientRect(),v=view(r.width,r.height),x=v.x+(ev.clientX-r.left)/v.sx,y=v.y+(ev.clientY-r.top)/v.sy;
+    let best=null,score=44;
+    for(const e of b.enemies){
+      if(e.hp<=0||e.gone)continue;
+      const d=Math.hypot(e.x-x,(e.y-24-y)*.9);
+      if(d<score){score=d;best=e;}
+    }
+    if(!best)return false;
+    if(!((b.charms??CHARM_MAX)>0)){fx(best.x,best.y-30,'impact','#8d8a7a',.6);return 'empty';}
+    b.charms=(b.charms??CHARM_MAX)-1;
+    const raw=(12+Math.min(threatWave(),150)*1.4)*(1+.08*Math.min(10,S.level-1));
+    const dealt=damage(best,raw,.5);best.stun=Math.max(best.stun||0,.3);
+    if(best.hp>0&&best.channel>0){best.breakHits=(best.breakHits||0)+1;if(best.breakHits>=2)breakRite(best);}
+    fx(160,226,'ray','#f3d27a',1.4,best.x,best.y-26);fx(best.x,best.y-26,'seal','#f3d27a',1.1);
+    CombatFX.number(best.x,best.y-58,dealt,'#f3d27a');CombatFX.shake(.12);
+    if(typeof sfx==='function')sfx('match');if(typeof haptic==='function')haptic('match');
+    b.charmHits=(b.charmHits||0)+1;
+    return true;
+  }
   function pick(canvas,ev){
     const r=canvas.getBoundingClientRect(),v=view(r.width,r.height),x=v.x+(ev.clientX-r.left)/v.sx,y=v.y+(ev.clientY-r.top)/v.sy;
     let best=-1,score=Infinity;
@@ -1185,5 +1221,5 @@ const Battle = (() => {
     }
     return best;
   }
-  return {tune,fresh,start,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+  return {tune,charms,strike,fresh,start,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();

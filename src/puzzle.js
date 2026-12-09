@@ -341,6 +341,15 @@ globalThis.Puzzle = (() => {
     e.addEventListener('animationend',()=>e.remove(),{once:true});
     setTimeout(()=>e.remove(),1000);
   }
+  // A coin count rises from the middle of the cleared tiles, larger for deeper cascades.
+  function coinPop(ids,n,depth){
+    if(!mount||!ids.length)return;
+    let x=0,y=0;for(const i of ids){x+=i%N;y+=Math.floor(i/N);}
+    x=(x/ids.length+.5)/N*100;y=(y/ids.length+.5)/N*100;
+    const e=document.createElement('span');e.className='hb-coin'+(depth>=3?' big':'');e.setAttribute('aria-hidden','true');
+    e.textContent='+'+n+'냥';e.style.left=x+'%';e.style.top=y+'%';
+    mount.append(e);e.addEventListener('animationend',()=>e.remove(),{once:true});setTimeout(()=>e.remove(),1400);
+  }
   function present(result,a,b) {
     if(!mount)return;
     const active={board:S.puzzle,queue:null,landing:false};busy=active;
@@ -377,6 +386,7 @@ globalThis.Puzzle = (() => {
       const cls={};for(const i of frame.removed)cls[i]='hb-harvest';
       paint(prev,cls);
       const first=frame.triggered[0]??frame.removed[0]; if(first!==undefined)flight(first,prev[first].h,frame.depth);
+      if(frame.coins>0)coinPop(frame.removed,frame.coins,frame.depth);
       if(typeof sfx==='function')sfx('match');
       delay(()=>{
         active.landing=n===result.steps.length-1&&!result.reshuffled;
@@ -406,6 +416,7 @@ globalThis.Puzzle = (() => {
           const stored=harvest(id,n*(1+Math.max(0,bonus)));
           if(typeof Weather!=='undefined')Weather.record(id,stored);
         }
+        if(typeof Purse!=='undefined')stage.coins=Purse.field(stage,automatic);
         if(typeof onCombo==='function')onCombo(stage.depth,stage.removed.length,automatic);
         Roster.relicHarvest(stage.depth,stage.triggered.length);
       }
