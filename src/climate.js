@@ -35,7 +35,7 @@ const DayClimate=(()=>{
   function format(t){const s=Math.max(0,Math.ceil(t));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0');}
   function panel(){
     const w=current();
-    return '<div class="climateIntro"><span class="daySeal">'+w.glyph+'</span><div><h3>'+w.label+'</h3><p>'+(remaining()?'제'+S.climate.day+'일 천기패에서 발효 · <b id="climateSheetTime">'+format(remaining())+'</b> 남음':'새 천기패를 확정하면 고을 전체에 기상이 발효됩니다.')+'</p></div></div><div class="climateLedger">'+labels.map(([k,name])=>'<div><span>'+name+'</span><b>'+delta(w[k],k==='scout')+'</b></div>').join('')+'</div><p>같은 시계가 수확과 전탕, 장시와 징집, 밤 전투와 이튿날 정찰까지 흐릅니다. 시간이 끝나면 평온으로 돌아오고, 새 천기패를 확정하면 그때부터 새 기상을 따릅니다. 일시정지와 배경 탭에서는 시계도 멈춥니다.</p>';
+    return '<div class="climateIntro"><span class="daySeal">'+w.glyph+'</span><div><h3>'+w.label+'</h3><p>'+(remaining()?'제'+S.climate.day+'일 날씨 윷에서 발효 · <b id="climateSheetTime">'+format(remaining())+'</b> 남음':'아침에 윷을 던져 날씨를 정하면 고을 전체에 기상이 발효됩니다.')+'</p></div></div><div class="climateLedger">'+labels.map(([k,name])=>'<div><span>'+name+'</span><b>'+delta(w[k],k==='scout')+'</b></div>').join('')+'</div><p>같은 시계가 수확과 전탕, 장시와 징집, 밤 전투와 이튿날 정찰까지 흐릅니다. 시간이 끝나면 평온으로 돌아오고, 새 날씨가 정해지면 그때부터 새 기상을 따릅니다. 일시정지와 배경 탭에서는 시계도 멈춥니다.</p>';
   }
   function hud(){
     const w=current(),left=remaining(),isActive=left>0;

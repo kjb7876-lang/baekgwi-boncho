@@ -23,7 +23,7 @@ const MobilePlay=(()=>{
         const ask=freeAsk();if(ask)return [ask.textContent.replace(/\s*·.*$/,''),'research',false];
         return [document.querySelector('#dayWorkbench .rx-compare')?'후보에서 처방 고르기':'처방 고르기','research',false];
       }
-      case 'weather':return !S.day.sky?.faces?['오늘 날씨 뽑기','sprout',false]:S.day.sky.rolling>0?['패 펼치는 중','sprout',true]:['밭으로 가기','sprout',false];
+      case 'weather':return !S.day.sky?.tier?['윷 던지기','sprout',false]:S.day.sky.rolling>0?['결과 바로 보기','sprout',false]:['밭으로 가기','sprout',false];
       case 'harvest':return Weather.preparing()?['수확 준비','sprout',true]:['수확 힌트','hint',false];
       case 'camp':return ['야간 방어 시작','gate',false];
       default:return ['진행','play',true];
@@ -75,7 +75,7 @@ const MobilePlay=(()=>{
         RxLibrary.open('base');
         break;
       }
-      case 'weather':S.day.sky?.faces?Weather.beginHarvest():Weather.spin();break;
+      case 'weather':!S.day.sky?.tier?Weather.spin():S.day.sky.rolling>0?Weather.skip():Weather.beginHarvest();break;
       case 'harvest':showHint();break;
       case 'camp':startWave();break;
     }
