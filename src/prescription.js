@@ -503,13 +503,13 @@ const Rx = (() => {
       case 'qi': out.regen=(combo?5:2)*power;out.rate=1+(combo ? .38 : .21)*power;break;
       case 'shield': out.regen=2.5*power;out.defense=.90;break;
       case 'clear': out.purge=true;out.resist=.82;break;
-      case 'earth': out.resist=.67;out.splash=(combo?72:28)*power;break;
+      case 'earth': out.resist=.67;out.splash=(combo?72:44)*power;break;
       case 'flame': out.purge=!!combo;out.resist=.77;out.defense=weak ? .62 : .84;out.splash=combo?60*power:0;break;
       case 'dream': out.resist=.85;out.rate=1+.14*power;break;
       case 'warm': out.resist=.78;out.defense=.68;break;
       case 'veil': out.resist=.62;out.splash=26*power;break;
       case 'vigil': out.regen=2.2*power;if(u.hp<Roster.stats(u).hp*.5)out.rate+=.27*power;break;
-      case 'dispel': out.purge=true;out.pierce=.20;break;
+      case 'dispel': out.purge=true;out.pierce=.34;break;
       case 'passage': out.pierceTargets=1;out.pierce=.17*power;break;
       case 'granary': out.regen=3.8*power;out.defense=.86;break;
       case 'bastion': out.resist=.45;out.defense=(u.slot%3===2?.67:.85);break;

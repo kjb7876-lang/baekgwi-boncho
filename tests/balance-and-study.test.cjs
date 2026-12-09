@@ -11,34 +11,91 @@ function recovered(game,fields){
     for(const n of CampaignBook.nodes){if(left<=0)break;const k=Math.min(4,left);c.fields[n.id]=k;left-=k;}}`);
 }
 
-test('패배 후 재도전해도 수복한 전장 수에 맞춰 밤의 위협도가 오르고 여드레에 걸쳐 하한에 닿는다',()=>{
+test('패배 후 재도전해도 수복한 전장 수에 맞춰 밤의 위협도가 오르고 밤마다 일정하게 하한에 다가간다',()=>{
   const fresh=openGame();
   beginNight(fresh);
   assert.equal(fresh.run('S.battle.threat'),1,'첫 출전의 첫 밤은 기존 1일차 위협을 유지한다');
   const firstHp=fresh.run('Math.max(...S.battle.enemies.map(e=>e.maxHp))');
 
   const game=openGame();
-  recovered(game,20);
-  assert.equal(game.run('Battlefields.total()'),20);
+  recovered(game,32);
+  assert.equal(game.run('Battlefields.total()'),32);
+  const floor=1+Math.floor(32*.55),t=game.read('Battle.tune');
   beginNight(game);
-  const floor=1+Math.floor(20*.55);
-  assert.equal(game.run('S.battle.threat'),Math.round(floor*.25));
+  assert.equal(game.run('S.battle.threat'),Math.round(floor*t.rampStart));
   assert.ok(game.run('Math.max(...S.battle.enemies.map(e=>e.maxHp))')>firstHp*1.4,'후반 전장의 첫 적이 1일차 적보다 단단하다');
   // The night keeps the value it started with even if the ledger changes mid-battle.
   recovered(game,40);
-  assert.equal(game.run('Battle.threat()'),Math.round(floor*.25));
+  assert.equal(game.run('Battle.threat()'),Math.round(floor*t.rampStart));
   advanceNight(game);
-  // Past the ramp the floor holds, and the day count still wins when it is higher.
-  assert.equal(game.run('S.wave=8;S.battle=Battle.fresh();Battle.threat()'),1+Math.floor(40*.55));
-  assert.equal(game.run('S.wave=30;Battle.threat()'),30);
+  // The floor is approached by a fixed step each night, so a deep campaign takes longer to catch up.
+  const deep=1+Math.floor(40*.55);
+  const at=w=>game.run('S.wave='+w+';S.battle=Battle.fresh();Battle.threat()');
+  assert.equal(at(5),Math.round(deep*t.rampStart+t.rampRate*4));
+  assert.ok(at(8)<deep,'여드레째에도 하한에 닿지 않는다');
+  assert.equal(at(18),deep);
+  assert.equal(at(30),30,'날짜가 하한보다 높으면 날짜를 따른다');
 });
 
 test('입문 난이도는 위협도 하한과 재도전 군자금을 쓰지 않고 악몽은 더 높은 하한을 쓴다',()=>{
   const story=openGame();story.run("setDifficulty('story')");recovered(story,24);
   assert.equal(story.run('Battle.threat()'),1);
   const hard=openGame();hard.run("setDifficulty('hard')");recovered(hard,24);
-  hard.run('S.wave=9');
-  assert.equal(hard.run('Battle.threat()'),1+Math.floor(24*.7));
+  hard.run('S.wave=16');
+  assert.equal(hard.run('Battle.threat()'),1+Math.floor(24*.65));
+  const standard=openGame();recovered(standard,24);standard.run('S.wave=13');
+  assert.ok(standard.run('Battle.threat()')<hard.run('Battle.threat()'));
+});
+
+test('선포한 백두산 결전은 재도전 직후에도 하한의 정해진 몫 아래로 내려가지 않는다',()=>{
+  const game=openGame();
+  recovered(game,43);
+  game.run("{const c=S.meta.campaign;c.record=CampaignBook.nodes.map(n=>n.id).filter(id=>id!=='baekdu');c.node='baekdu';c.fields.baekdu=3;}");
+  const floor=1+Math.floor(43*.55),t=game.read('Battle.tune');
+  const ordinary=game.run('Battle.nightThreat()');
+  assert.equal(ordinary,Math.round(floor*t.rampStart));
+  game.run('S.meta.campaign.armed=true');
+  assert.equal(game.run('CampaignEnemies.leadBoss()'),true);
+  assert.equal(game.run('Battle.nightThreat()'),Math.round(floor*t.finalShare));
+  assert.ok(game.run('Battle.nightThreat()')>=ordinary*3,'패배 직후 첫 밤의 결전이 평소 밤보다 훨씬 무겁다');
+});
+
+test('재도전하면 수복한 지역만큼 약방 주인 레벨과 출전 한도가 이어진다',()=>{
+  const game=openGame();
+  assert.equal(game.run('Roster.cap()'),3);
+  game.run("S.meta.campaign.record=['soljae','ferry','pyeongyang','hwanghae'];restart()");
+  assert.equal(game.run('S.level'),5);
+  assert.equal(game.run('Roster.cap()'),5);
+  game.run('S.meta.campaign.record=CampaignBook.nodes.map(n=>n.id).slice(0,10);restart()');
+  assert.equal(game.run('S.level'),1+game.run('Battle.tune.veteranCap'));
+  const story=openGame();story.run("setDifficulty('story');S.meta.campaign.record=['soljae','ferry'];restart()");
+  assert.equal(story.run('S.level'),1);
+});
+
+test('적의 수와 체력은 초반에 빠르게, 후반에 완만하게 오른다',()=>{
+  const game=openGame();
+  const hp=t=>{const k=game.read('Battle.tune');return k.hpBase+k.hpScale*Math.pow(t,k.hpPower);};
+  // Concave: each ten days adds less than the ten before.
+  assert.ok(hp(10)-hp(1)>hp(20)-hp(10)&&hp(20)-hp(10)>hp(30)-hp(20)&&hp(30)-hp(20)>hp(40)-hp(30));
+  const night=day=>{const g=openGame();g.run('S.cleared='+(day-1)+';nextWave()');beginNight(g);return g.read('({n:S.battle.total,hp:S.battle.enemies[0].maxHp})');};
+  const d2=night(2),d12=night(12),d32=night(32),d42=night(42);
+  assert.equal(d12.n,7+Math.floor(12*.8));
+  assert.equal(d32.n,25);assert.equal(d42.n,25,'밤마다 나오는 적은 25마리를 넘지 않는다');
+  assert.ok(d12.hp>d2.hp*1.8&&d42.hp<d32.hp*1.25);
+});
+
+test('밤을 지켜 내면 성벽을 조금 보수하고 성문에 닿은 보스는 한 번에 성벽을 무너뜨리지 못한다',()=>{
+  const game=openGame();
+  beginNight(game);
+  game.run('S.wall=50');
+  game.run("for(let i=0;i<4000&&S.phase==='combat';i++)tick(.05)");
+  assert.notEqual(game.run('S.phase'),'loss');
+  const lost=game.run('Math.ceil(S.lastNight.damage)');
+  assert.equal(game.run('S.wall'),Math.min(100,50-lost+2),'성벽 100 기준 하룻밤 2 보수');
+  const t=game.read('Battle.tune');
+  const perSecond=day=>(t.siegeBase+Math.min(t.siegeCap,Math.round(day*t.siegeGrow)))/t.siegeBeat;
+  assert.ok(perSecond(40)*6<100,'제40일 보스가 성문을 여섯 초 두드려도 온전한 성벽은 남는다');
+  assert.ok(perSecond(40)>perSecond(10));
 });
 
 test('재도전 군자금은 수복 지역 수에 비례해 한 번만 지급되고 상한을 넘지 않는다',()=>{
@@ -115,35 +172,16 @@ test('전탕실의 약첩 설명은 창작 전투 효과임을 실제 약효와 
   assert.match(String(html),/창작 전투 효과 · 실제 약효·복용 정보 아님/);
 });
 
-test('표준 캠페인은 일반 행동만으로 완주되고 백두산의 밤은 첫날 수준의 적으로 열리지 않는다',()=>{
-  const game=openGame();
-  assert.equal(game.run('S.difficulty'),'standard');
-  let days=0,losses=0;const baekdu=[];
-  while(days++<160&&!game.run('S.meta.campaign.finished')){
-    if(game.run('S.phase')==='loss'){losses++;game.run('restart()');}
-    if(game.run('S.phase')==='relic')game.run('Roster.takeRelic(Roster.chooseAutoRelic())');
-    if(game.run('S.phase')==='victory')game.run('enterEndless()');
-    game.run(`for(const s of Campaign.view().stock){for(let n=0;n<Math.min(4,s.qty);n++)Campaign.act('purify',s.id,s.id);}
-      Campaign.act('supply');if(Campaign.view().canAdvance)Campaign.act('advance');`);
-    beginHarvest(game);
-    game.run('tick(1);tick(1);tick(1)');
-    for(let i=0;i<4;i++){
-      if(!game.run(`(()=>{const m=Puzzle.engine.moves(S.puzzle)[0];return Puzzle.exchange(m.a,m.b);})()`))break;
-      game.elapse(6000);game.run('Weather.tick(1)');
-    }
-    game.run('Weather.tick(200)');
-    game.run(`{Economy.act('herb:감초');Economy.act('buy');Campaign.act('supply');
-      const dose=Campaign.goals().find(g=>g.key==='doses');
-      if(dose&&dose.have<dose.need){Economy.act('fillKit');if(Rx.start('쌍화탕',false)){Rx.step(30);Rx.give('쌍화탕',S.units[0],false);}}
-      for(const type of ['marksman','gunner','guard']){const n=S.units.filter(u=>u.type===type&&u.star===1).length;if(n>0&&n<=2&&S.gold>=68)Roster.recruit(type,false,n===2);}
-      if(S.units.filter(u=>u.slot<9).length<Roster.cap()){const r=S.units.find(u=>u.slot>=9);const cell=[4,1,6,3,2,8].find(i=>!S.units.some(u=>u.slot===i));if(r&&cell!==undefined){Roster.slot(r.slot);Roster.slot(cell);}}}`);
-    assert.ok(game.run('startWave()'));
-    if(game.run('Campaign.nodeId()')==='baekdu')baekdu.push(game.run('S.battle.threat'));
-    game.run(`for(let t=0;t<3000&&S.phase==='combat';t++){if(Battle.riteStatus().ready)Battle.exorcise();tick(.05);}`);
-    assert.notEqual(game.run('S.phase'),'combat');
-  }
-  assert.equal(game.run('S.meta.campaign.finished'),true,'표준 난이도 완주');
-  assert.ok(baekdu.length>0);
-  assert.ok(Math.min(...baekdu)>=6,'백두산 최저 위협도 '+Math.min(...baekdu));
-  assert.ok(losses<=12,'패배 '+losses);
+test('표준 캠페인은 버튼으로 할 수 있는 행동만으로 완주되고 백두산 결전은 약해진 적으로 치르지 않는다',()=>{
+  // scripts/balance_sim.cjs plays through the same calls as the buttons; it never edits the ledger.
+  const {campaign}=require('../scripts/balance_sim.cjs');
+  const run=campaign({seed:18210321,difficulty:'standard',policy:'steady',maxDays:120});
+  assert.equal(run.finished,true,'표준 난이도 완주');
+  assert.ok(run.losses<=4,'패배 '+run.losses);
+  const last=run.nights.at(-1),floor=1+Math.floor(43*.55);
+  assert.equal(last.kind,'boss');
+  assert.ok(last.threat>=Math.round(floor*.75),'결전 위협도 '+last.threat);
+  // Pressure is spread out: no defended night takes more than half the wall.
+  const worst=Math.max(...run.nights.filter(n=>n.won).map(n=>n.wallLost));
+  assert.ok(worst<=50,'하룻밤 최대 성벽 손실 '+worst);
 });

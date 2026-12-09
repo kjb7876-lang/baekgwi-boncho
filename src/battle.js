@@ -376,7 +376,7 @@ const Battle = (() => {
   const curves={
     story:{vitality:.82,pace:.90,count:-1,impact:.76},
     standard:{vitality:1,pace:1,count:0,impact:1},
-    hard:{vitality:1.15,pace:1.14,count:2,impact:1.25}
+    hard:{vitality:1.12,pace:1.14,count:1,impact:1.25}
   };
   const laneName=['윗길','가운뎃길','아랫길'];
   const fairWeather={id:'clear',label:'맑음',ally:1,enemy:1};
@@ -422,13 +422,29 @@ const Battle = (() => {
   }
   // Campaign threat follows the battlefields already recovered, so a restarted run cannot
   // reach later regions against first-night enemies. The value is fixed when a night starts.
-  const threatFloor={story:0,standard:.55,hard:.7};
+  const threatFloor={story:0,standard:.55,hard:.65};
+  // Every number that shapes the difficulty curve sits here so a sweep can vary one at a time.
+  // scripts/balance_sim.cjs reads the same table through Battle.tune.
+  const tune={
+    hpBase:20,hpScale:23,hpPower:.6,                // ordinary enemy health = hpBase + hpScale*threat^hpPower
+    countBase:7,countGrow:.8,countCap:25,           // enemies in an ordinary night
+    finalShare:.75,                                 // share of the campaign floor the declared final battle is fought at
+    rampStart:.2,rampRate:1.25,                     // after a restart: share of the campaign floor on the first night, then threat gained per night
+    siegeBase:8,siegeGrow:.15,siegeCap:12,siegeBeat:1.6, // a boss at the gate
+    leak:7,leakElite:17,leakTiny:3,leakSiege:4,
+    curseBase:10,curseCap:14,
+    veteranLevels:1,veteranCap:7,                   // owner levels kept per recovered region after a restart
+    repair:.02                                      // gate repaired after each defended night, share of the full wall
+  };
   function campaignThreat(){
     const w=Math.max(1,S.wave||1),factor=threatFloor[S.difficulty]??threatFloor.standard;
     if(!factor||typeof Battlefields==='undefined'||typeof Campaign==='undefined'||!Campaign.isJourneyDay?.())return w;
-    // After a restart the floor is reached over eight nights while the new muster grows.
-    const floor=1+Math.floor(Battlefields.total()*factor),ramp=Math.min(1,.25+.75*(w-1)/7);
-    return Math.max(w,Math.round(floor*ramp));
+    // After a restart the floor is reached over several nights while the new muster grows.
+    // The declared final battle never drops below a set share of the floor: losing must not be the cheap way in.
+    const floor=1+Math.floor(Battlefields.total()*factor);
+    let ramped=Math.min(floor,floor*tune.rampStart+tune.rampRate*(w-1));
+    if(CampaignEnemies.leadBoss())ramped=Math.max(ramped,floor*tune.finalShare);
+    return Math.max(w,Math.round(ramped));
   }
   function threatWave(){const t=Number(S.battle?.threat);return Number.isFinite(t)&&t>=1?t:campaignThreat();}
   function kind(){return CampaignEnemies.leadBoss()||S.wave%10===0?'boss':S.wave%10===5?'judgment':'normal';}
@@ -437,8 +453,8 @@ const Battle = (() => {
   // Three telegraphed beats. Spawn positions and lanes are committed before the player sees the warning.
   function planWave(){
     const w=S.wave,mode=kind(),trials=mode==='judgment',diff=curve(),threat=threatWave();
-    const total=(threat===1?5:7+Math.floor(threat*.47))+(trials?4:0)+diff.count;
-    const count=Math.min(25,Math.max(4,total));
+    const total=(threat===1?5:tune.countBase+Math.floor(threat*tune.countGrow))+(trials?4:0)+diff.count;
+    const count=Math.min(tune.countCap,Math.max(4,total));
     const lanes=[Math.floor(rngn()*3),Math.floor(rngn()*3),Math.floor(rngn()*3)];
     const first=Math.max(2,Math.floor(count*.33)),second=Math.max(2,Math.floor(count*.32));
     const groups=[first,second,count-first-second];
@@ -475,7 +491,7 @@ const Battle = (() => {
   function makeEnemy(spec,x,y,small=false){
     const b=S.battle,w=threatWave(),stage=Math.min(w,100000);
     const hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-    const hp=hardened*(33+stage*3.65+Math.pow(stage,.92)*1.12)*(spec.boss?5.7:spec.elite?3.35:1)*(small?.42:1)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality;
+    const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(small?.42:1)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality;
     const secondary=w>=16&&!small?FOES[(w+Math.floor(y/20)+3)%cohortSize(w)]:null;
     const rxs=[spec.rx];if(secondary&&!rxs.includes(secondary.rx))rxs.push(secondary.rx);
     const e={...spec,id:++b.seq,x,y,hp,maxHp:hp,tiny:small,rxs,secondaryKey:secondary?.key||'',shield:0,age:0,
@@ -638,7 +654,7 @@ const Battle = (() => {
     if(e.channel>0){
       e.channel=Math.max(0,e.channel-dt);
       if(!e.channel){
-        e.castAt=e.age+7.8;const power=10+Math.min(14,Math.ceil(threatWave()/3));
+        e.castAt=e.age+7.8;const power=tune.curseBase+Math.min(tune.curseCap,Math.ceil(threatWave()/3));
         const before=S.wall;strikeWall(power);
         fx(e.x,e.y-38,'ray','#e1987b',4,146,219);
         notify(b,'성문 저주 발동',before===S.wall?'결계가 피해를 흡수했습니다.':'성문 내구 −'+Math.ceil(before-S.wall));
@@ -869,9 +885,9 @@ const Battle = (() => {
     if(e.x<=142){
       if(e.boss){
         e.x=142;e.siegeClock=(e.siegeClock||0)-dt;
-        if(e.siegeClock<=0){e.siegeClock=1.4;strikeWall(15+Math.min(35,Math.round(threatWave()*.2)));fx(142,e.y-26,'explosion','#cc925f',1.3);}
+        if(e.siegeClock<=0){e.siegeClock=tune.siegeBeat;strikeWall(tune.siegeBase+Math.min(tune.siegeCap,Math.round(threatWave()*tune.siegeGrow)));fx(142,e.y-26,'explosion','#cc925f',1.3);}
       }else{
-        e.gone=true;strikeWall((e.elite?17:e.tiny?3:7)+(has(e,'siege')?4:0));
+        e.gone=true;strikeWall((e.elite?tune.leakElite:e.tiny?tune.leakTiny:tune.leak)+(has(e,'siege')?tune.leakSiege:0));
         fx(142,e.y-26,'explosion','#cc925f',1);
       }
     }
@@ -1169,5 +1185,5 @@ const Battle = (() => {
     }
     return best;
   }
-  return {fresh,start,threat:threatWave,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+  return {tune,fresh,start,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();

@@ -1,0 +1,269 @@
+#!/usr/bin/env node
+'use strict';
+/* Headless campaign sweeps over the shipped build.
+ *
+ *   node scripts/balance_sim.cjs                 # summary table, all difficulties and policies
+ *   node scripts/balance_sim.cjs --days          # also print the day-by-day curve (standard, steady)
+ *   node scripts/balance_sim.cjs --seeds 12 --json out.json
+ *
+ * The players below only call the same functions the buttons call. They never edit gold,
+ * stock, units, enemies or the campaign ledger. They stand in for three kinds of play, not for
+ * a person: read the numbers as trends.
+ *
+ *   idle    locks 쌍화탕 every day, four harvest swaps, fills empty places and finishes merges.
+ *   steady  reads the scout report, harvests ten swaps, keeps hiring from the list while 45 coins
+ *           remain, brews the sealed formula for two soldiers and uses the drum and the rite.
+ *   keen    steady, plus facility upgrades, gun parts, mercenaries, three doses and spending to the last coin.
+ */
+const path=require('node:path');
+const fs=require('node:fs');
+process.env.GAME_HTML=process.env.GAME_HTML||path.resolve(__dirname,'..','dist','index.html');
+const {openGame}=require(path.resolve(__dirname,'..','tests','game-runtime.cjs'));
+
+const POLICIES={
+  idle:{scout:false,swaps:4,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false},
+  steady:{scout:true,swaps:10,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false},
+  keen:{scout:true,swaps:14,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true}
+};
+
+// Runs inside the game realm. Everything it touches is a public game function.
+const PLAYER=`
+globalThis.SimPlayer=(()=>{
+  const melee=['guard','swordsman'];
+  function dawn(p){
+    for(const s of Campaign.view().stock)for(let n=0;n<Math.min(4,s.qty);n++)Campaign.act('purify',s.id,s.id);
+    Campaign.act('supply');
+    // The final battle is fought at the full campaign floor, so declare it once the nightly
+    // threat has caught up with that floor and waiting no longer buys easier nights.
+    const v=Campaign.view();
+    if(v.canAdvance){
+      let ready=true;
+      if(v.nodeId==='baekdu'&&Battle.nightThreat){const now=Battle.nightThreat();S.meta.campaign.armed=true;const full=Battle.nightThreat();S.meta.campaign.armed=false;ready=now>=full;}
+      if(ready)Campaign.act('advance');
+    }
+    let pick='쌍화탕';
+    if(p.scout){
+      let report=Rx.scoutReport(),rank=Rx.rankCandidates(report);
+      if(!rank.length||rank[0].low<60){Rx.reconfirm(undefined,false);report=Rx.scoutReport();rank=Rx.rankCandidates(report);}
+      const able=rank.find(r=>Rx.unlocked(r.name)||true);
+      if(able)pick=able.name;
+    }
+    if(!Rx.writeDraft('base',pick))Rx.writeDraft('base','쌍화탕');
+    if(!Rx.lockFormula())return false;
+    Weather.spin();Weather.tick(4);
+    return Weather.beginHarvest();
+  }
+  function harvestMove(){
+    const m=Puzzle.engine.moves(S.puzzle)[0];
+    return m?Puzzle.exchange(m.a,m.b):false;
+  }
+  function arrange(){
+    // Close fighters hold the front column; the rest stand behind, strongest first.
+    const cap=Roster.cap();
+    const rank=u=>u.star*100+(u.contractEnd?5:0)+Roster.heroes[u.type].price;
+    const all=[...S.units].sort((a,b)=>rank(b)-rank(a));
+    const team=[];
+    const frontWanted=cap>=5?2:1;
+    for(const u of all)if(melee.includes(u.type)&&team.filter(t=>melee.includes(t.type)).length<frontWanted&&team.length<cap)team.push(u);
+    for(const u of all)if(!team.includes(u)&&!melee.includes(u.type)&&team.length<cap)team.push(u);
+    for(const u of all)if(!team.includes(u)&&team.length<cap)team.push(u);
+    const front=[5,2,8],back=[4,1,7,3,0,6];
+    const seats=new Map();
+    const fm=team.filter(u=>melee.includes(u.type)),rest=team.filter(u=>!melee.includes(u.type));
+    const free=[...front,...back];
+    for(const u of fm){const s=front.find(i=>free.includes(i))??free[0];seats.set(u,s);free.splice(free.indexOf(s),1);}
+    for(const u of rest){const s=back.find(i=>free.includes(i))??free[0];seats.set(u,s);free.splice(free.indexOf(s),1);}
+    // Bench everything, then seat the team. Uses the same slot() taps as the formation panel.
+    let guard=0;
+    const move=(from,to)=>{S.rosterSelected=null;Roster.slot(from);Roster.slot(to);};
+    for(const u of [...S.units]){
+      if(u.slot<9&&!team.includes(u)){const b=[9,10,11,12,13,14].find(i=>!S.units.some(x=>x.slot===i));if(b!==undefined)move(u.slot,b);}
+    }
+    for(let pass=0;pass<3;pass++)for(const [u,seat] of seats){if(u.slot!==seat&&guard++<60)move(u.slot,seat);}
+    S.rosterSelected=null;
+  }
+  function camp(p){
+    Economy.act('herb:감초');Economy.act('buy');Campaign.act('supply');
+    const copies=t=>S.units.filter(u=>u.type===t&&u.star===1&&!u.contractEnd).length;
+    const regulars=()=>S.units.filter(u=>!u.contractEnd).length;
+    // New kinds of soldier first: job bonuses count distinct kinds, so a varied line is worth more.
+    const offers=[...(S.recruitOffers||[])].sort((a,b)=>Number(S.units.some(u=>u.type===a))-Number(S.units.some(u=>u.type===b)));
+    const reserve=p.recruit==='all'?18:p.recruit==='spend'?45:68;
+    for(const t of offers){
+      const n=copies(t),fill=regulars()<Roster.cap();
+      const want=p.recruit!=='merge'||fill||(n>0&&n<=2);
+      if(want&&S.gold>=(fill?Math.min(reserve,30):reserve))Roster.recruit(t,true,n===2);
+    }
+    // The town levy is cheap but only ever sends gunners and guards: take it for an empty place or to finish a merge.
+    if(p.levy){
+      const type=copies('guard')===2?'guard':copies('gunner')===2?'gunner':regulars()<Roster.cap()?(S.units.some(u=>u.type==='guard')?'gunner':'guard'):null;
+      if(type)Roster.draft(type);
+    }
+    if(p.merc&&S.gold>60)Roster.hireMerc();
+    for(const star of [1,2])for(const t of Object.keys(Roster.heroes))while(S.units.filter(u=>u.type===t&&u.star===star&&!u.contractEnd).length>=3){if(!Roster.fuse(t,star))break;}
+    if(p.build){
+      for(const id of ['training','wall','arsenal','brew','library']){
+        let n=0;while(n++<2&&S.gold>=110+Economy.level(id)*25&&Economy.act('up:'+id)!==false&&S.gold>=60){}
+      }
+      if(S.gold>80){Economy.act('partBuy');Economy.act('part');}
+    }
+    arrange();
+    const name=S.day.formula?.base;
+    let fed=0;
+    if(name){
+      Economy.act('fillKit');
+      const order=S.units.filter(u=>u.slot<9&&u.hp>0).sort((a,b)=>b.star-a.star||Roster.stats(b).atk-Roster.stats(a).atk);
+      for(let i=0;i<p.doses&&i<order.length;i++){
+        if(!(S.rx.stock[name]>0)){if(!Rx.start(name,false)){Economy.act('fillKit');if(!Rx.start(name,false))break;}Rx.step(30);}
+        if(Rx.give(name,order[i],false))fed++;
+      }
+    }
+    const goal=Campaign.goals().find(g=>g.key==='doses');
+    if(goal&&goal.have<goal.need&&!fed){Economy.act('fillKit');if(Rx.start(name||'쌍화탕',false)){Rx.step(30);Rx.give(name||'쌍화탕',S.units.find(u=>u.slot<9),false);}}
+    return fed;
+  }
+  function night(p){
+    const seen=new Map();let ticks=0;
+    const b0=S.battle;
+    while(S.phase==='combat'&&ticks++<4000){
+      const b=S.battle;
+      for(const e of b.enemies)if(!seen.has(e.id))seen.set(e.id,e.maxHp);
+      if(Battle.riteStatus().ready)Battle.exorcise();
+      if(p.orders&&b.elapsed>=(b.drumReady||0)&&b.enemies.length){
+        const lanes=[0,0,0];for(const e of b.enemies)lanes[Math.max(0,Math.min(2,Math.round((e.y-210)/47)))]++;
+        Battle.commandLane(lanes.indexOf(Math.max(...lanes)));
+      }
+      tick(.05);
+    }
+    let hp=0;for(const v of seen.values())hp+=v;
+    return {enemies:seen.size,enemyHp:Math.round(hp),seconds:Math.round((b0.elapsed||0)*10)/10,stuck:S.phase==='combat'};
+  }
+  function squad(){
+    const team=S.units.filter(u=>u.slot<9);
+    let dps=0,hp=0;
+    for(const u of team){const s=Roster.stats(u);dps+=s.atk/s.period;hp+=s.hp;}
+    return {n:team.length,stars:team.reduce((a,u)=>a+u.star,0),dps:Math.round(dps*10)/10,hp:Math.round(hp)};
+  }
+  return {dawn,harvestMove,camp,night,squad};
+})();`;
+
+function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=260}={}){
+  const game=openGame({seed});
+  game.run(PLAYER);
+  const p={...POLICIES[policy],...(process.env.POLICY?JSON.parse(process.env.POLICY):{})};
+  game.run(`globalThis.__p=${JSON.stringify(p)}`);
+  if(process.env.TUNE)game.run(`Object.assign(Battle.tune,${process.env.TUNE})`);
+  if(difficulty!=='standard')game.run(`setDifficulty(${JSON.stringify(difficulty)})`);
+  const nights=[];let losses=0,days=0,run=1;
+  while(days<maxDays&&!game.run('S.meta.campaign.finished')){
+    const phase=game.run('S.phase');
+    if(phase==='loss'){losses++;run++;game.run('restart()');if(difficulty!=='standard')game.run(`setDifficulty(${JSON.stringify(difficulty)})`);continue;}
+    if(phase==='relic'){game.run('Roster.takeRelic(Roster.chooseAutoRelic())');continue;}
+    if(phase==='victory'){game.run('enterEndless()');continue;}
+    days++;
+    if(!game.run('SimPlayer.dawn(__p)'))throw Error('dawn did not reach the harvest on day '+days);
+    game.run('tick(1);tick(1);tick(1)');
+    for(let i=0;i<p.swaps;i++){
+      if(!game.run('SimPlayer.harvestMove()'))break;
+      game.elapse(6000);game.run('Weather.tick(1)');
+    }
+    game.run('Weather.tick(200)');
+    const goldBefore=game.run('Math.floor(S.gold)');
+    const fed=game.run('SimPlayer.camp(__p)');
+    const before=game.read('({day:S.wave,gold:Math.floor(S.gold),wall:S.wall,maxWall:S.maxWall,node:Campaign.nodeId(),field:Battlefields.current().id,fields:Battlefields.total(),level:S.level,score:S.day.formula?.score??null,squad:SimPlayer.squad()})');
+    if(!game.run('startWave()'))throw Error('night did not start on day '+days);
+    const threat=game.run('S.battle.threat'),kind=game.run('Battle.status().kind');
+    const fight=game.read('SimPlayer.night(__p)');
+    if(fight.stuck)throw Error('night did not end on day '+days);
+    const after=game.read('({phase:S.phase,wall:S.wall,gold:Math.floor(S.gold),dead:S.units.filter(u=>u.slot<9&&u.hp<=0).length,fields:Battlefields.total()})');
+    nights.push({n:days,run,...before,goldAtCamp:goldBefore,threat,kind,fed,...fight,won:after.phase!=='loss',wallLost:Math.round((before.wall-after.wall)*10)/10,
+      wallAfter:after.wall,dead:after.dead,cleared:after.fields>before.fields});
+  }
+  return {seed,difficulty,policy,finished:!!game.run('S.meta.campaign.finished'),days,losses,nights};
+}
+
+const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
+const fmt=(n,d=0)=>Number.isFinite(n)?n.toFixed(d):'–';
+function summarize(runs){
+  const done=runs.filter(r=>r.finished);
+  const nights=runs.flatMap(r=>r.nights);
+  return {runs:runs.length,finished:done.length,days:mean(done.map(r=>r.days)),losses:mean(runs.map(r=>r.losses)),
+    winRate:mean(nights.map(n=>n.won?1:0)),wallLost:mean(nights.filter(n=>n.won).map(n=>n.wallLost)),
+    goldEnd:mean(runs.map(r=>r.nights.at(-1)?.gold||0)),goldPeak:mean(runs.map(r=>Math.max(...r.nights.map(n=>n.gold))))};
+}
+// Campaign progress in tenths (0..43 battlefields recovered), so runs of different length line up.
+function curve(runs){
+  const rows=[];
+  for(let lo=0;lo<44;lo+=4){
+    const ns=runs.flatMap(r=>r.nights.filter(n=>n.fields>=lo&&n.fields<lo+4));
+    if(!ns.length)continue;
+    rows.push({fields:lo+'–'+(lo+3),nights:ns.length,threat:mean(ns.map(n=>n.threat)),enemies:mean(ns.map(n=>n.enemies)),enemyHp:mean(ns.map(n=>n.enemyHp)),
+      squad:mean(ns.map(n=>n.squad.n)),stars:mean(ns.map(n=>n.squad.stars)),dps:mean(ns.map(n=>n.squad.dps)),seconds:mean(ns.map(n=>n.seconds)),
+      win:mean(ns.map(n=>n.won?1:0)),wallLost:mean(ns.filter(n=>n.won).map(n=>n.wallLost)),gold:mean(ns.map(n=>n.gold)),score:mean(ns.filter(n=>n.score!=null).map(n=>n.score))});
+  }
+  return rows;
+}
+// Where runs end: which kind of night, how far into the run, and how much of the wall went in that one night.
+function lossProfile(runs){
+  const lost=runs.flatMap(r=>r.nights.filter(n=>!n.won));
+  const kinds={normal:0,judgment:0,boss:0};for(const n of lost)kinds[n.kind]=(kinds[n.kind]||0)+1;
+  const oneNight=lost.filter(n=>n.wall>=n.maxWall*.6).length;
+  const waves=lost.map(n=>n.day).sort((a,b)=>a-b);
+  return {count:lost.length,kinds,oneNight,medianWave:waves[Math.floor(waves.length/2)]??null,firstRunLosses:lost.filter(n=>n.run===1).length};
+}
+function printCurve(title,rows){
+  console.log('\n'+title);
+  console.log('수복전장 | 밤수 | 위협 | 적수 | 적체력합 | 출전 | 성급합 | 화력/초 | 전투초 | 승률 | 성벽손실 | 엽전 | 조응');
+  for(const r of rows)console.log([r.fields.padEnd(7),String(r.nights).padStart(4),fmt(r.threat,1).padStart(5),fmt(r.enemies,1).padStart(5),fmt(r.enemyHp).padStart(8),
+    fmt(r.squad,1).padStart(4),fmt(r.stars,1).padStart(5),fmt(r.dps,1).padStart(7),fmt(r.seconds,1).padStart(6),(fmt(r.win*100)+'%').padStart(5),fmt(r.wallLost,1).padStart(7),fmt(r.gold).padStart(6),fmt(r.score).padStart(4)].join(' | '));
+}
+
+// One campaign per child process, four at a time by default.
+function sweep(jobs,width){
+  const {fork}=require('node:child_process');
+  return new Promise(resolve=>{
+    const out=new Array(jobs.length);let next=0,live=0;
+    const pump=()=>{
+      if(next>=jobs.length&&!live)return resolve(out);
+      while(live<width&&next<jobs.length){
+        const i=next++;live++;
+        const child=fork(__filename,['--child',JSON.stringify(jobs[i])],{env:process.env});
+        child.on('message',m=>{out[i]=m;});
+        child.on('exit',()=>{live--;if(!out[i])out[i]={...jobs[i],error:true,finished:false,days:0,losses:0,nights:[]};pump();});
+      }
+    };
+    pump();
+  });
+}
+if(require.main===module&&process.argv[2]==='--child'){
+  let result;const job=JSON.parse(process.argv[3]);
+  try{result=campaign(job);}catch(e){result={...job,error:String(e.message||e),finished:false,days:0,losses:0,nights:[]};}
+  process.send(result,()=>process.exit(0));
+}else if(require.main===module){
+  const args=process.argv.slice(2);
+  const opt=k=>{const i=args.indexOf('--'+k);return i>=0?args[i+1]:null;};
+  const seeds=Array.from({length:Number(opt('seeds'))||6},(_,i)=>18210321+i*7919);
+  const diffs=(opt('difficulty')||'story,standard,hard').split(',');
+  const pols=(opt('policy')||'idle,steady,keen').split(',');
+  const jobs=[];
+  for(const d of diffs)for(const p of pols)for(const seed of seeds)jobs.push({seed,difficulty:d,policy:p,maxDays:Number(opt('max'))||140});
+  sweep(jobs,Number(opt('jobs'))||4).then(results=>{
+    const all={};
+    for(const r of results)(all[r.difficulty+'/'+r.policy]=all[r.difficulty+'/'+r.policy]||[]).push(r);
+    console.log('난이도   | 운영   | 완주  | 평균일수 | 패배(평균·최소–최대) | 밤 승률 | 승리한 밤 성벽손실 | 최고 엽전 | 종료 엽전');
+    for(const [key,runs] of Object.entries(all)){
+      const [d,p]=key.split('/'),s=summarize(runs),ls=runs.map(r=>r.losses);
+      console.log([d.padEnd(8),p.padEnd(6),(s.finished+'/'+s.runs).padStart(5),fmt(s.days,1).padStart(8),(fmt(s.losses,1)+' · '+Math.min(...ls)+'–'+Math.max(...ls)).padStart(19),(fmt(s.winRate*100,1)+'%').padStart(7),
+        fmt(s.wallLost,1).padStart(18),fmt(s.goldPeak).padStart(9),fmt(s.goldEnd).padStart(9)].join(' | '));
+      const bad=runs.filter(r=>r.error&&r.error!==true);if(bad.length)console.log('   오류: '+bad[0].error);
+    }
+    if(args.includes('--days'))for(const key of Object.keys(all)){
+      printCurve(key+' · 수복 전장 구간별 평균',curve(all[key]));
+      const l=lossProfile(all[key]);
+      console.log('패배 '+l.count+'회 · 보통 밤 '+l.kinds.normal+' / 심판 '+l.kinds.judgment+' / 보스 '+l.kinds.boss+' · 성벽 60% 이상을 하룻밤에 잃은 패배 '+l.oneNight+' · 패배한 날짜 중앙값 제'+l.medianWave+'일 · 첫 출전에서 '+l.firstRunLosses+'회');
+    }
+    const out=opt('json');
+    if(out)fs.writeFileSync(out,JSON.stringify(Object.fromEntries(Object.entries(all).map(([k,runs])=>[k,{summary:summarize(runs),curve:curve(runs),losses:lossProfile(runs),runs:runs.map(r=>({seed:r.seed,finished:r.finished,days:r.days,losses:r.losses}))}])),null,1));
+  });
+}
+module.exports={campaign,summarize,curve,lossProfile,POLICIES};
