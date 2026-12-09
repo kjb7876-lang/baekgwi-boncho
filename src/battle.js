@@ -162,11 +162,14 @@ const Battle = (() => {
     if(star>=2 || u.rxShield>0 || u.skillShield>0){
       g.strokeStyle=u.skillShield>0?'#9edfd2':u.rxShield>0?'#b9e8bd':'#ccb464';g.lineWidth=1.45;g.beginPath();g.ellipse(0,0,19+star,4.8,0,0,TAU);g.stroke();
     }
-    g.translate(fired?-1:0,step);
+    // Blades step into the cut, guns kick back, and a struck soldier is knocked toward the wall.
+    const pain=stunned?0:CombatFX.hurtOf(u),lunge=closeTypes.includes(u.type)?5*clamp(((u._fire||0)-.2)/.12,0,1):fired?-1.5:0;
+    g.translate(lunge-3.5*pain*pain,step);
     const reload=clamp((u._cd||0)/(u._reload||1),0,1);
     const handling=fired?-.045:Math.sin(Math.PI*reload)*.034;
     const painted=CombatSprites.draw(g,u.type,76,handling);
     if(!painted)heroInk(g,u,star,fired);
+    if(painted&&pain>0&&!CombatFX.thrifty())glare(g,u.type,pain*.6,handling);
     const crown=painted?-CombatSprites.top-3:-64;
     if(star===3){g.fillStyle='#f0ce71';for(let i=0;i<3;i++)ellipse(g,-7+i*7,crown,1.7,1.7,'#f0ce71');}
     if(!stunned){
@@ -278,25 +281,47 @@ const Battle = (() => {
     {name:'신사괴질대귀',base:7,key:'plague',trait:'다단계 변이 · 열화와 한기',color:'#c88573',horn:24}
   ];
   function bossOf(w){if(w%10)return null;return BOSSES[[0,1,4,2,3][(Math.floor(w/10)-1)%5]];}
-  function foeArt(g,e,t,preview=false){
+  // A second additive pass of the same sprite whitens only its painted pixels.
+  function glare(g,key,strength,tilt=0){
+    const alpha=g.globalAlpha;
+    g.globalCompositeOperation='lighter';g.globalAlpha=alpha*strength;
+    CombatSprites.draw(g,key,76,tilt);
+    g.globalCompositeOperation='source-over';g.globalAlpha=alpha;
+  }
+  function foeArt(g,e,t,preview=false,ghost=null){
     const h=e.horn||1,boss=!!e.boss,col=e.color||'#af6b57';
+    const fall=ghost?clamp(1-ghost.life/ghost.max,0,1):0;
+    const born=preview||ghost?1:clamp((e.age||0)/(boss?.5:.26),0,1);
     const scale=(boss?1.47:e.elite?1.2:e.tiny?.65:1)*(0.91+((e.y||230)-180)/420);
     const drift=Math.sin(t*2+(e.id||0)*1.8),flutter=Math.sin(t*4.2+(e.id||0));
     g.save();g.translate(e.x,e.y);g.scale(scale,scale);
+    if(ghost)g.globalAlpha=boss?clamp(2.8*(1-fall),0,1):1-fall*fall;
+    else if(born<1)g.globalAlpha=born;
     ellipse(g,0,1,23+(boss?8:0),5.5,'rgba(20,32,27,.31)');
-    g.translate(0,drift*2);g.lineJoin='round';g.lineCap='round';
+    g.lineJoin='round';g.lineCap='round';
+    if(ghost){
+      // Common foes are thrown onto their backs. A boss shudders in place and sinks into the ground.
+      if(boss){g.translate(Math.sin(t*64)*3.2*(1-fall),7*fall);g.scale(1+.1*fall,1-.34*fall*fall);}
+      else{g.translate(17*fall,3*fall);g.rotate(.62*fall);}
+    }else{
+      g.translate(0,drift*2);
+      if(born<1){const rest=(1-born)*(1-born);if(boss)g.translate(0,-48*rest);else g.translate(15*rest,0);}
+      else if(e.hit>0&&!preview){const jolt=e.hit/.17;g.translate(jolt*jolt*(boss?2:5),0);}
+    }
     // Ink trails are tapered brush marks, offset from the mask to preserve its silhouette.
     path(g,'M-10 -13Q1 -25 16 -19q19 4 28 -7q-4 12 -22 14q14 2 24 -3q-11 12 -33 10q11 5 20 2q-10 11 -31 2Z','rgba(37,42,39,.48)');
     path(g,'M-2 -37Q7 -50 23 -48q19 -2 22 -14q4 14 -13 21q5 0 15 -4q-7 11 -23 12Z','rgba(42,45,42,.45)');
     if(e.shield>0){g.strokeStyle='rgba(164,208,189,.66)';g.lineWidth=1.8;g.beginPath();g.ellipse(0,-27,23,30,-.12,0,TAU);g.stroke();}
     g.save();g.rotate(flutter*.025);
-    const painted=CombatSprites.draw(g,CombatSprites.enemyKey(e),76);
+    const spriteKey=CombatSprites.enemyKey(e),painted=CombatSprites.draw(g,spriteKey,76);
     if(!painted)foeInk(g,e,t,h,col);
+    const white=ghost?.8*clamp(1-fall*4.5,0,1):preview?0:Math.min(.7,(e.hit||0)*4.2);
+    if(painted&&white>0&&!CombatFX.thrifty())glare(g,spriteKey,white);
     const lift=painted?Math.max(0,CombatSprites.top-71.25):0;
     if(e.campaignFinal&&e.phase===2)CampaignEnemies.contractArt(g,e,path,line);
     g.restore();
-    if(e.hit>0){g.globalAlpha=Math.min(.8,e.hit*5);path(g,'M-18 -37l10 2 -2 -7 5 6 7 -9 -3 10 14 -2 -11 6 4 5 -10 -4 -5 8 1 -8 -10 1Z','#fff1be');g.globalAlpha=1;}
-    if(e.elite){
+    if(e.hit>0&&!ghost){const alpha=g.globalAlpha;g.globalAlpha=alpha*Math.min(.8,e.hit*5);path(g,'M-18 -37l10 2 -2 -7 5 6 7 -9 -3 10 14 -2 -11 6 4 5 -10 -4 -5 8 1 -8 -10 1Z','#fff1be');g.globalAlpha=alpha;}
+    if(e.elite&&!ghost){
       const green=S.battle?.verdict==='broken';
       g.save();g.translate(0,-lift);
       path(g,'M-7 -73l7 -8 7 8-7 8Z',green?'#a1c0a1':'#d3a654','#3a3527',1.3);
@@ -465,7 +490,9 @@ const Battle = (() => {
   function has(e,key){return e.key===key||e.secondaryKey===key;}
   function spawn(spec,x,y,small=false){
     const b=S.battle;if(!b||b.enemies.length>=MAX_ENEMIES)return null;
-    const e=makeEnemy(spec,x,y,small);b.enemies.push(e);return e;
+    const e=makeEnemy(spec,x,y,small);b.enemies.push(e);
+    if(e.boss)CombatFX.bossEnter(e,e.campaignFinal?'백두산 결전':'보스 출현');
+    return e;
   }
   function spawnWave(index){
     const event=S.battle.plan[index];
@@ -476,7 +503,7 @@ const Battle = (() => {
     return e;
   }
   function start(){
-    S.battle=fresh();const b=S.battle;b.fieldId=Battlefields.current().id;b.threat=campaignThreat();
+    CombatFX.reset();S.battle=fresh();const b=S.battle;b.fieldId=Battlefields.current().id;b.threat=campaignThreat();
     b.plan=planWave();b.total=b.plan.length;b.verdict=kind()==='judgment'?'pending':'none';
     const lane=shadowLane();
     if(lane>=0)b.shadowRaid={lane,rx:wavespec(S.wave,0).rx,open:4.8,end:8.8,power:8+Math.min(9,Math.floor(S.wave/4)),done:''};
@@ -504,7 +531,7 @@ const Battle = (() => {
     const next=CampaignEnemies.nextPhase(e);if(!next)return;
     const name=CampaignEnemies.phase(e,next);
     if(next===2)S.battle.riteAt=Math.min(S.battle.riteAt||0,S.battle.elapsed+.4);
-    fx(e.x,e.y-35,'seal',e.color,2.2);
+    fx(e.x,e.y-35,'seal',e.color,2.2);CombatFX.phaseShift(e);CombatFX.announce(name,e.name+' '+next+'단계',e.color,1.9);
     BossLines.phase(S.battle,e,next);
     notify(S.battle,name,next===2?'계약 두 겹 · 목사의 축귀를 사용하세요.':'계약이 깨졌습니다. 재에 휩싸인 노파를 저지하세요.');
   }
@@ -518,7 +545,7 @@ const Battle = (() => {
     b.riteAt=b.elapsed+(altar?3.2:6.5);b.riteGlow=b.elapsed+.9;b.prayers=(b.prayers||0)+1;
     if(altar){e.seals=Math.max(0,(e.seals??2)-(supported?2:1));e.stun=Math.max(e.stun||0,.65);}
     if(e.boss&&e.channel>0)breakRite(e);
-    damage(e,(11+Math.min(threatWave(),200)*.8)*(supported?1.6:1),.85);
+    CombatFX.number(e.x,e.y-62,damage(e,(11+Math.min(threatWave(),200)*.8)*(supported?1.6:1),.85),'#f1e2b0');
     if(e.campaignFinal)advanceMudang(e);
     fx(155,202,'ray','#e6d5aa',2.5,e.x,e.y-36);fx(e.x,e.y-34,'seal','#dce2ba',1.45);
     if(altar&&e.phase===2)notify(b,'계약에 금이 가다','남은 계약 '+e.seals+'겹 · '+(supported?'대응 약첩으로 기도 지속':'약방 수비대가 남은 저주를 버팁니다.'));
@@ -549,6 +576,7 @@ const Battle = (() => {
     const nearest=enemies.reduce((a,e)=>!a||e.x<a.x?e:a,null);
     if(nearest&&nearest.x<337)return make('방어선 접근',nearest.name+' · '+laneName[clamp(Math.round((nearest.y-210)/47),0,2)],null,true);
     if(boss&&boss.castAt>boss.age)return make('보스 주술 예고',boss.rx+' 준비',boss.castAt-boss.age);
+    if(!enemies.length&&!incoming)return make('방어 성공','');
     if(incoming)return make(incoming.near?'다음 매복':'다음 공세',laneName[incoming.lane]+' · '+(incoming.near?'진형 앞에서 출현':'후속 병력 도착'),Math.max(0,incoming.at-b.elapsed));
     return make(k==='judgment'?'심판 잔당':'잔여 병력',enemies.length+'마리를 저지하세요.');
   }
@@ -561,7 +589,7 @@ const Battle = (() => {
     const absorbed=(b.wardTime||0)>0?Math.min(b.wardHP||0,damage):0;
     b.wardHP=Math.max(0,(b.wardHP||0)-absorbed);
     if(absorbed){b.blocked=(b.blocked||0)+absorbed;fx(150,227,'seal','#a9deb0',1.5);}
-    if(damage>absorbed)hurtWall(damage-absorbed);
+    if(damage>absorbed){hurtWall(damage-absorbed);CombatFX.wall(damage-absorbed);}
   }
   function support(type,lines=1){
     const b=S.battle;
@@ -597,11 +625,11 @@ const Battle = (() => {
     b.gunStock--;b.gunClock=1.1;
     const raw=(17+Math.min(threatWave(),150)*1.25)*(1+.20*(b.gunPower-1));
     damage(target,raw,.35);area(target.x,target.y,69,raw*.6,target,.2);
-    fx(182,237,'ray','#edc48a',2.6,target.x,target.y-21);fx(target.x,target.y-19,'explosion','#d5ac6c',1);
+    fx(182,237,'ray','#edc48a',2.6,target.x,target.y-21);fx(target.x,target.y-19,'explosion','#d5ac6c',1);CombatFX.shake(.22);
   }
   function breakRite(e){
     e.channel=0;e.castAt=e.age+8;e.breakHits=0;e.stun=Math.max(e.stun,.9);
-    fx(e.x,e.y-32,'explosion','#9ec89a',1.3);
+    fx(e.x,e.y-32,'explosion','#9ec89a',1.3);CombatFX.shake(.45);CombatFX.spatter(e.x,e.y-40,'#9ec89a',7,1.2);
     const b=S.battle;b.interrupts=(b.interrupts||0)+1;
     notify(b,'주술 차단',e.castRx+' 명중 · 성문 피해 방지');
   }
@@ -684,26 +712,32 @@ const Battle = (() => {
     const lost=Math.min(u.hp,dmg);u.hp-=lost;
     const tech=Roster.skills?.[u.type];if(tech&&lost>0)charge(u,tech,Math.min(tech.taken,lost*.45));
     const c=cell(u.slot);fx(c.x,c.y-31,'impact',(guard||shield)?'#c0e4af':'#cb8b72',.7);
+    CombatFX.allyHit(u,lost,lost>0&&u.hp<=0);
+    if(lost>0&&u.hp<=0)CombatFX.spatter(c.x,c.y-24,'#cb8b72',7);
     return dmg;
   }
   function damage(e,raw,armorPierce=0){
-    if(e.hp<=0)return;
+    if(e.hp<=0)return 0;
     let dmg=Math.max(.5,raw*20/(20+Math.max(0,e.armor)*(1-clamp(armorPierce,0,1))));
+    const dealt=dmg;
     if(e.shield>0){const used=Math.min(e.shield,dmg);e.shield-=used;dmg-=used;}
     e.hp=Math.max(e.campaignFinal?CampaignEnemies.floor(e):0,e.hp-dmg);e.hit=.17;
     if(e.campaignFinal)advanceMudang(e);
+    return dealt;
   }
   function area(x,y,r,raw,e0,pierce){
     S.battle.enemies.forEach(e=>{if(e!==e0&&dist(e,{x,y})<=r&&e.hp>0)damage(e,raw,pierce);});
   }
   function hitShot(p,e){
-    damage(e,p.raw,p.pierce);
+    const dealt=damage(e,p.raw,p.pierce);
+    if(p.heavy)CombatFX.number(e.x,e.y-58,dealt,p.color);
     if(e.hp>0&&e.channel>0&&p.counterName===e.castRx){
       e.breakHits=(e.breakHits||0)+1;if(e.breakHits>=2)breakRite(e);
     }
     if(p.aoe>0) {
       area(e.x,e.y,p.aoe,p.raw*(p.areaFactor||1)*.73,e,p.pierce);
-      fx(e.x,e.y-24,'explosion',p.color,p.aoe/73); 
+      fx(e.x,e.y-24,'explosion',p.color,p.aoe/73);
+      if(p.aoe>=60)CombatFX.shake(p.heavy?.3:.16);
     }else fx(e.x,e.y-28,'impact',p.color,Math.min(1.55,.85+p.star*.15));
     if(p.pierceCount>0){
       const others=S.battle.enemies.filter(o=>o!==e&&o.hp>0&&o.x>=e.x-5&&o.x<=e.x+190&&Math.abs(o.y-e.y)<24).sort((a,b)=>a.x-b.x).slice(0,p.pierceCount);
@@ -726,7 +760,7 @@ const Battle = (() => {
     const color=ex.color||(empowered?'#a6eed3':boosted?'#ffd679':u.type==='exorcist'?'#d9c689':u.type==='healer'?'#b6d59c':u.type==='cannon'?'#edb371':'#f5d39b');
     const speed=u.type==='cannon'?420:780;
     const innateAOE=u.type==='cannon'?66+(skill-1)*18+(empowered?28:0):u.type==='swordsman'?48+(skill-1)*13+(empowered?24:0):0;
-    const shot={raw,counterName:u.rxBuff?.name&&holdsCounter(u,u.rxBuff.name)?u.rxBuff.name:null,pierce:Math.max(ex.pierce||0,u.type==='marksman'?.12*skill:u.type==='gunner'?.12*(skill-1):0),aoe:innateAOE+(ex.splash||0),areaFactor:stats.areaDamage||1,color,star:skill,pierceCount:(ex.pierceTargets||0)+(u.type==='marksman'?(skill-1)+(empowered?1:0):0)};
+    const shot={raw,counterName:u.rxBuff?.name&&holdsCounter(u,u.rxBuff.name)?u.rxBuff.name:null,pierce:Math.max(ex.pierce||0,u.type==='marksman'?.12*skill:u.type==='gunner'?.12*(skill-1):0),aoe:innateAOE+(ex.splash||0),areaFactor:stats.areaDamage||1,color,star:skill,heavy:empowered,pierceCount:(ex.pierceTargets||0)+(u.type==='marksman'?(skill-1)+(empowered?1:0):0)};
     u._fire=.32;
     if(closeTypes.includes(u.type)){
       hitShot(shot,e);fx(p.x+5,p.y-24,'slash',color,skill,e.x,e.y-28);
@@ -788,7 +822,7 @@ const Battle = (() => {
       e.rx=next.rx;e.rxs=[next.rx,...e.rxs.filter(s=>s!==next.rx)];e.trait=next.trait+' · 2단계';e.secondaryKey=next.key;e.cool=.2;
       if(next.key==='ward')e.shield+=e.maxHp*.15;
       if(next.key==='armor')e.armor+=3;
-      fx(e.x,e.y-30,'seal',e.color,2);
+      fx(e.x,e.y-30,'seal',e.color,2);CombatFX.phaseShift(e);CombatFX.announce(e.name,e.trait,e.color,1.8);
       if(typeof toast==='function')toast(e.name+' 2단계 · '+e.rx);
     }
     if(has(e,'regen'))e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.012*dt);
@@ -851,7 +885,8 @@ const Battle = (() => {
       if(e.commanderNode){S.meta.commanderRecord=S.meta.commanderRecord||{};S.meta.commanderRecord[e.commanderNode]=S.wave;}
       if(e.campaignFinal)for(let j=0;j<8;j++)fx(e.x-16+j*4,e.y-10-j*7,'ash','#c3beb0',1.4);
       BossLines.fall(b,e);
-      onKill(e);fx(e.x,e.y-25,'dissolve',e.color,1.1);
+      onKill(e);fx(e.x,e.y-25,'dissolve',e.color,1.1);CombatFX.kill(e);
+      if(e.boss)b.bossFell=true;
       if((has(e,'split')||e.key==='ooze')&&!e.tiny){
         for(const off of [-11,11])spawn({...FOES[6],name:'작은 습체귀'},e.x+8,e.y+off,true);
       }
@@ -888,13 +923,18 @@ const Battle = (() => {
     for(const f of b.fields){f.life-=dt;for(const u of alive)if(dist(cell(u.slot),f)<f.r)u._slow=Math.max(u._slow,.45*(1-(outcomes(u,{rx:'평위산'}).resist||0)));}
     b.fields=b.fields.filter(f=>f.life>0);
     for(const f of b.fx)f.life-=dt;b.fx=b.fx.filter(f=>f.life>0);
-    if(b.spawned>=b.total && !b.enemies.length && S.phase==='combat'){b.finished=true;return true;}
+    if(b.spawned>=b.total && !b.enemies.length && S.phase==='combat'){
+      // The last foe is allowed to fall before the night closes and dawn replaces the field.
+      if(!Number.isFinite(b.clearAt))b.clearAt=b.elapsed+(b.bossFell?1.1:.5);
+      if(b.elapsed>=b.clearAt){b.finished=true;return true;}
+    }
     return false;
   }
   function barrage(strength=1){
     const b=S.battle;if(!b||S.phase!=='combat')return;
     const raw=(22+threatWave()*2)*Math.max(1,Number(strength)||1);
     for(const e of b.enemies){damage(e,raw,.6);fx(e.x,e.y-20,'explosion','#f7cf7c',1.1);}
+    if(b.enemies.length)CombatFX.shake(.55);
     reap(b);
   }
   function drawGrid(g,t){
@@ -1082,6 +1122,7 @@ const Battle = (() => {
     const cw=Math.round(rect.width*dpr),ch=Math.round(rect.height*dpr);
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
     const g=canvas.getContext('2d'),v=view(rect.width,rect.height);g.setTransform(v.sx*dpr,0,0,v.sy*dpr,-v.x*v.sx*dpr,-v.y*v.sy*dpr);CombatSprites.frame(rect.width);
+    CombatFX.step(t);if(S.phase==='combat'||S.phase==='loss')CombatFX.camera(g,v.sx);
     g.lineCap='round';g.lineJoin='round';back(g);CampaignScenery.paint(g,Campaign.nodeId(),path,line);
     const weather=climate();skyWash(g,weather,S.phase==='prep'?S.day?.stage:null);drawGrid(g,t);
     Battlefields.paint(g,path,line);
@@ -1092,9 +1133,10 @@ const Battle = (() => {
     if(live && b?.fields)for(const f of b.fields){ellipse(g,f.x,f.y,f.r,12,'rgba(127,162,103,.32)');}
     const actors=S.units.filter(u=>u.slot>=0&&u.slot<9).map(u=>({p:cell(u.slot),u}));
     if(live)for(const e of b?.enemies||[])actors.push({p:e,e});
+    if(live)for(const ghost of CombatFX.ghosts())actors.push({p:ghost.e,e:ghost.e,ghost});
     actors.sort((a,c)=>a.p.y-c.p.y);
     for(const item of actors){
-      if(item.u)heroArt(g,item.u,item.p,t);else foeArt(g,item.e,t,!live);
+      if(item.u)heroArt(g,item.u,item.p,t);else foeArt(g,item.e,t,!live||!!item.ghost,item.ghost);
     }
     if(live&&b){
       for(const p of b.shots||[]){
@@ -1113,6 +1155,7 @@ const Battle = (() => {
         alpha=.25+.2*Math.sin(t*1.6+i);
       ellipse(g,x,y,1.1,.9,'rgba(241,216,151,'+alpha+')');
     }
+    if(live)CombatFX.overlay(g,{x:v.x,y:v.y,w:rect.width/v.sx,h:rect.height/v.sy,scale:v.sx});
   }
   function pick(canvas,ev){
     const r=canvas.getBoundingClientRect(),v=view(r.width,r.height),x=v.x+(ev.clientX-r.left)/v.sx,y=v.y+(ev.clientY-r.top)/v.sy;

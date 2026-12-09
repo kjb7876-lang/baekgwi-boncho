@@ -31,6 +31,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 첫날 길잡이 문구와 표시 조건 | `src/first-day.js` |
 | 보스·지역 우두머리의 등장 대사와 퇴장 기록 | `src/campaign/boss-lines.js` |
 | 플레이 안내(처음이라면·낱말 풀이) | `src/main.js`의 `guide()` |
+| 피격·사망·보스 등장 연출, 화면 흔들림 | `src/combat-fx.js` (저장·난수와 무관한 표시 전용) |
 | 출처별 처방 및 제제 목록 | `src/data/` |
 | 실제 구성과 게임용 재료 연결 | `src/ingredients.js`, `src/prescription.js` |
 | 약재 퍼즐, 군영, 장터 | `src/puzzle.js`, `src/roster.js`, `src/economy.js` |

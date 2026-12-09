@@ -225,7 +225,7 @@ function tick(dt){
 
 }
 function frame(ms){if(!lastTick)lastTick=ms;const dt=Math.max(0,Math.min(.10,(ms-lastTick)/1000));lastTick=ms;if(!document.hidden){
- tick(dt);if(!paused())scenicClock+=dt;MobilePlay.draw(ms);uiClock+=dt;saveClock+=dt;
+ tick(dt*CombatFX.pace(dt));if(!paused())scenicClock+=dt;MobilePlay.draw(ms);uiClock+=dt;saveClock+=dt;
  if(uiClock>=.24){uiClock=0;hud();if(activePanel==='brew')Rx.updatePanel();if(activePanel==='soldier'||activePanel==='formation')Roster.live();if(activePanel)Economy.live()}
  if(saveClock>5){saveClock=0;if(!paused())saveGame()}}
  requestAnimationFrame(frame)}
