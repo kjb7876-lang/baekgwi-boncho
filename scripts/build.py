@@ -1,58 +1,114 @@
-"""Bundle the game, its reference data and artwork into one offline HTML file."""
+"""Bundle the game for the web (small HTML plus lazily loaded artwork) or as one offline HTML file.
+
+    python3 scripts/build.py                       write dist/index.html, dist/sw.js and dist/assets/
+    python3 scripts/build.py --check               verify the committed web release
+    python3 scripts/build.py --single FILE.html    write everything into one file that runs from disk
+
+Source directives:
+    @@text(src/x.js)@@       include another source file
+    @@json(src/x.json)@@     compact JSON
+    @@base64(src/x.bin)@@    raw base64, always inline
+    @@asset(src/x.webp)@@    a URL: assets/x.<hash>.webp on the web, a data: URI in the single file
+    @@actors(src/x.json)@@   sprite catalogue as {id: URL}
+"""
 import argparse
 import base64
+import hashlib
 import json
 import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "src"
-OUTPUT = ROOT / "dist" / "index.html"
-DIRECTIVE = re.compile(r"@@(text|base64|json|actors)\((src/[a-z0-9./-]+)\)@@")
+ASSETS = SOURCE / "assets"
+DIST = ROOT / "dist"
+OUTPUT = DIST / "index.html"
+WORKER = SOURCE / "sw.js"
+DIRECTIVE = re.compile(r"@@(text|base64|json|actors|asset)\((src/[a-z0-9./-]+)\)@@")
+MIME = {".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
+        ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav"}
 
 
-def render(path, parents=()):
-    if path in parents:
-        raise ValueError(f"Circular source include at {path}")
+class Bundle:
+    def __init__(self, single):
+        self.single = single
+        self.files = {}  # path below dist/ -> bytes
 
-    def include(match):
-        kind, name = match.groups()
-        child = (ROOT / name).resolve()
-        if SOURCE not in child.parents:
-            raise ValueError(f"Include must stay in src: {name}")
-        if kind == "text":
-            return render(child, (*parents, path))
-        if kind == "base64":
-            return base64.b64encode(child.read_bytes()).decode("ascii")
-        data = json.loads(child.read_text(encoding="utf-8"))
-        if kind == "actors":
-            actors = {}
-            for entry in data:
-                if entry["group"] == "herb":
-                    continue
-                sprite = (ROOT / entry["path"]).resolve()
-                if SOURCE not in sprite.parents or sprite.suffix != ".webp":
-                    raise ValueError(f"Invalid actor asset {sprite}")
-                actors[entry["id"]] = "data:image/webp;base64," + base64.b64encode(sprite.read_bytes()).decode("ascii")
-            data = actors
-        # JSON is embedded inside a script element; a record may contain HTML text.
-        return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+    def asset(self, path):
+        if SOURCE not in path.parents or path.suffix not in MIME:
+            raise ValueError(f"Invalid asset {path}")
+        data = path.read_bytes()
+        if self.single:
+            return f"data:{MIME[path.suffix]};base64," + base64.b64encode(data).decode("ascii")
+        # The content hash lets the service worker keep a picture forever and still pick up a repaint.
+        inside = path.relative_to(ASSETS) if ASSETS in path.parents else Path(path.name)
+        name = (Path("assets") / inside).with_suffix(f".{hashlib.sha256(data).hexdigest()[:10]}{path.suffix}").as_posix()
+        self.files[name] = data
+        return name
 
-    return DIRECTIVE.sub(include, path.read_text(encoding="utf-8"))
+    def render(self, path, parents=()):
+        if path in parents:
+            raise ValueError(f"Circular source include at {path}")
+
+        def include(match):
+            kind, name = match.groups()
+            child = (ROOT / name).resolve()
+            if SOURCE not in child.parents:
+                raise ValueError(f"Include must stay in src: {name}")
+            if kind == "text":
+                return self.render(child, (*parents, path))
+            if kind == "base64":
+                return base64.b64encode(child.read_bytes()).decode("ascii")
+            if kind == "asset":
+                return self.asset(child)
+            data = json.loads(child.read_text(encoding="utf-8"))
+            if kind == "actors":
+                data = {entry["id"]: self.asset((ROOT / entry["path"]).resolve()) for entry in data if entry["group"] != "herb"}
+            # JSON is embedded inside a script element; a record may contain HTML text.
+            return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
+
+        return DIRECTIVE.sub(include, path.read_text(encoding="utf-8"))
+
+    def build(self):
+        page = self.render(SOURCE / "shell.html").encode("utf-8")
+        if self.single:
+            return {"index.html": page}
+        art = sorted(self.files)
+        stamp = hashlib.sha256(page + "\n".join(art).encode()).hexdigest()[:12]
+        manifest = json.dumps({"version": stamp, "assets": art}, separators=(",", ":"))
+        worker = WORKER.read_text(encoding="utf-8").replace("@@release@@", manifest).encode("utf-8")
+        return {"index.html": page, "sw.js": worker, **self.files}
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--check", action="store_true", help="verify the committed offline release")
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument("--check", action="store_true", help="verify the committed web release")
+    parser.add_argument("--single", metavar="FILE", type=Path, help="write one self-contained offline HTML file")
     args = parser.parse_args()
-    result = render(SOURCE / "shell.html").encode("utf-8")
+    release = Bundle(bool(args.single)).build()
+    page = release["index.html"]
+    if args.single:
+        args.single.parent.mkdir(parents=True, exist_ok=True)
+        args.single.write_bytes(page)
+        print(f"{args.single}   {len(page):,} bytes")
+        return
+    kept = {p.relative_to(DIST).as_posix() for p in (DIST / "assets").rglob("*") if p.is_file()} if (DIST / "assets").exists() else set()
+    stale = sorted(kept - set(release))
     if args.check:
-        if not OUTPUT.exists() or OUTPUT.read_bytes() != result:
-            parser.exit(1, "dist/index.html differs from source. Run python3 scripts/build.py.\n")
+        wrong = [name for name, data in release.items() if not (DIST / name).is_file() or (DIST / name).read_bytes() != data]
+        if wrong or stale:
+            listing = ", ".join((wrong + stale)[:6])
+            parser.exit(1, f"dist/ differs from source ({listing}). Run python3 scripts/build.py.\n")
     else:
-        OUTPUT.parent.mkdir(exist_ok=True)
-        OUTPUT.write_bytes(result)
-    print(f"{OUTPUT.relative_to(ROOT)}   {len(result):,} bytes")
+        for name, data in release.items():
+            target = DIST / name
+            target.parent.mkdir(parents=True, exist_ok=True)
+            if not target.is_file() or target.read_bytes() != data:
+                target.write_bytes(data)
+        for name in stale:
+            (DIST / name).unlink()
+    total = sum(len(data) for data in release.values())
+    print(f"{OUTPUT.relative_to(ROOT)}   {len(page):,} bytes   + {len(release) - 2} assets   {total:,} bytes in all")
 
 
 if __name__ == "__main__":

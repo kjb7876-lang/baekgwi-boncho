@@ -4,6 +4,7 @@ const fs = require('node:fs');
 const path = require('node:path');
 const test = require('node:test');
 const {openGame} = require('./game-runtime.cjs');
+const {artBytes} = require('./support.cjs');
 const catalog = require('../src/data/sprite-art.json');
 
 test('PR 4 지정 경로의 원화와 게임 이미지 47개가 규격에 맞는다', () => {
@@ -26,17 +27,17 @@ test('PR 4 지정 경로의 원화와 게임 이미지 47개가 규격에 맞는
   }
 });
 
-test('전투 원화와 생강이 오프라인 파일에 들어가며 건강은 별도 아이콘을 쓴다', () => {
+test('전투 원화와 생강이 배포본에 들어가며 건강은 별도 아이콘을 쓴다', () => {
   const game=openGame();
-  const docs=fs.readFileSync('dist/index.html','utf8');
+  const docs=fs.readFileSync(process.env.GAME_HTML||'dist/index.html','utf8');
   for(const entry of catalog){
-    const uri='data:image/webp;base64,'+fs.readFileSync(entry.path).toString('base64');
+    const master=fs.readFileSync(entry.path);
     if (entry.group==='herb'){
-      assert.ok(docs.includes(uri));
+      assert.ok(docs.includes('data:image/webp;base64,'+master.toString('base64')));
       assert.match(game.run("IngredientView.icon('생강')"),/ginger-art/);
       assert.doesNotMatch(game.run("IngredientView.icon('건강')"),/ginger-art/);
     } else {
-      assert.equal(game.run('window.ACTOR_SPRITES['+JSON.stringify(entry.id)+']')===uri,true,entry.id);
+      assert.ok(artBytes(game.run('window.ACTOR_SPRITES['+JSON.stringify(entry.id)+']')).equals(master),entry.id);
       assert.ok(game.run('window.ACTOR_FOOT_X['+JSON.stringify(entry.id)+'] > 0 && window.ACTOR_FOOT_X['+JSON.stringify(entry.id)+'] < 1'),entry.id);
     }
   }

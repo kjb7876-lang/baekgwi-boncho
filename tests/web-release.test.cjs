@@ -1,0 +1,62 @@
+'use strict';
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const vm=require('node:vm');
+const zlib=require('node:zlib');
+const {execFileSync}=require('node:child_process');
+const {openGame}=require('./game-runtime.cjs');
+const {artBytes}=require('./support.cjs');
+
+const page=process.env.GAME_HTML||path.resolve('dist/index.html');
+const single=!!process.env.GAME_HTML&&!fs.existsSync(path.join(path.dirname(page),'sw.js'));
+
+test('웹 배포본은 원화를 따로 두어 첫 전송량이 700KB를 넘지 않는다',{skip:single},()=>{
+  const html=fs.readFileSync(page);
+  const sent=zlib.gzipSync(html,{level:6}).length;
+  assert.ok(sent<700*1024,'gzip '+sent+' bytes');
+  // Small icons stay inline; a battlefield or sprite must not slip back into the page.
+  const inline=[...html.toString('utf8').matchAll(/data:(?:image|font|audio)\/[a-z0-9+.-]+;base64,([A-Za-z0-9+/=]+)/g)].map(m=>m[1].length);
+  assert.ok(Math.max(...inline)<16*1024,'largest inline file '+Math.max(...inline)+' base64 bytes');
+});
+
+test('서비스 워커 목록과 게임이 가리키는 원화 파일이 배포 폴더와 일치한다',{skip:single},()=>{
+  const root=path.dirname(page),worker=fs.readFileSync(path.join(root,'sw.js'),'utf8');
+  const release=JSON.parse(/const RELEASE=(\{.*?\});/.exec(worker)[1]);
+  const onDisk=[];
+  (function walk(dir){for(const n of fs.readdirSync(dir)){const f=path.join(dir,n);fs.statSync(f).isDirectory()?walk(f):onDisk.push(path.relative(root,f).split(path.sep).join('/'));}})(path.join(root,'assets'));
+  assert.deepEqual(release.assets,onDisk.sort());
+  const game=openGame(),wanted=game.read('OfflineArt.wanted()');
+  // 46 actors, 40 authored fields, the shared first field and three regional fallbacks.
+  assert.equal(wanted.length,90);
+  for(const source of wanted){assert.ok(release.assets.includes(source),source);assert.ok(artBytes(source).length>0);}
+  assert.equal(release.assets.filter(name=>!wanted.includes(name)).join(),release.assets.find(name=>name.endsWith('.woff2')));
+  // The worker must at least parse and register its three handlers.
+  const heard=[];
+  vm.runInNewContext(worker,{self:{registration:{scope:'https://example.test/game/'},location:{origin:'https://example.test'},addEventListener:type=>heard.push(type)},URL,caches:{},fetch(){},setTimeout});
+  assert.deepEqual(heard,['install','activate','fetch']);
+});
+
+test('파일로 열거나 서비스 워커가 없는 환경에서는 내려받기를 시작하지 않는다',()=>{
+  const game=openGame();
+  assert.equal(game.run('OfflineArt.start()'),false);
+  game.run("window.location={protocol:'file:'};window.fetched=0;window.fetch=()=>{fetched++;return Promise.resolve({arrayBuffer(){}})}");
+  assert.equal(game.run('OfflineArt.start()'),false);
+  assert.equal(game.run('fetched'),0);
+  // Pages without worker support still warm the battlefield in view, and nothing else.
+  game.run("window.location={protocol:'https:'}");
+  assert.equal(game.run('OfflineArt.start()'),false);
+  assert.equal(game.run('fetched'),single?0:1);
+});
+
+test('한 파일 오프라인판은 원화를 모두 품고 같은 게임으로 실행된다',{skip:single},()=>{
+  const out=path.join(fs.mkdtempSync(path.join(require('node:os').tmpdir(),'boncho-')),'offline.html');
+  execFileSync('python3',['scripts/build.py','--single',out]);
+  const html=fs.readFileSync(out,'utf8');
+  assert.doesNotMatch(html,/["(]assets\/[a-z0-9/-]+\.[0-9a-f]{10}\./);
+  const field=fs.readFileSync('src/assets/fields/baekdu-3.webp').toString('base64');
+  assert.ok(html.includes('data:image/webp;base64,'+field));
+  assert.ok(html.includes('data:font/woff2;base64,'));
+  fs.rmSync(path.dirname(out),{recursive:true});
+});

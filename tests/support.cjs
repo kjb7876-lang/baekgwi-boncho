@@ -1,5 +1,15 @@
 'use strict';
 const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+
+// Artwork is a hashed file beside the web page, or a data: URI in the single-file offline build.
+function artBytes(source){
+  assert.equal(typeof source,'string');
+  if(source.startsWith('data:'))return Buffer.from(source.split(',')[1],'base64');
+  assert.match(source,/^assets\/[a-z0-9/-]+\.[0-9a-f]{10}\.(webp|woff2)$/,'artwork must be a same-site hashed file');
+  return fs.readFileSync(path.join(path.dirname(process.env.GAME_HTML||path.resolve('dist/index.html')),source));
+}
 
 function beginHarvest(game, recipe='쌍화탕'){
   const name=JSON.stringify(recipe);
@@ -24,4 +34,4 @@ function advanceNight(game){
   assert.notEqual(result[0],'combat','night simulation must reach a terminal state');
   return result;
 }
-module.exports={beginHarvest,enterCamp,beginNight,advanceNight};
+module.exports={artBytes,beginHarvest,enterCamp,beginNight,advanceNight};
