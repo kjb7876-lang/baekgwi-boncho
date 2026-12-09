@@ -1,6 +1,6 @@
 const Daybook=(()=>{
   const stages=['intel','weather','harvest','camp','night'];
-  const labels={intel:'정찰',weather:'천기',harvest:'수확',camp:'야영',night:'방어'};
+  const labels={intel:'정찰',weather:'날씨',harvest:'수확',camp:'야영',night:'방어'};
   const hours={intel:'새벽',weather:'아침',harvest:'한낮',camp:'해질녘',night:'밤'};
   const names=['첫째 날','둘째 날','셋째 날','넷째 날','다섯째 날','여섯째 날','일곱째 날','여덟째 날','아홉째 날','열째 날'];
   const dayName=n=>names[n-1]||'제'+n+'일';
@@ -92,7 +92,7 @@ const Daybook=(()=>{
       const raid=alert.label==='잠행 첩보'?'<div class="raidDispatch"><b>잠행 첩보</b> '+alert.detail+'</div>':'';
       setHTML('dayWorkbench','<div class="dispatchTitle">'+intro('정보원의 새벽 첩보','探','새벽')+'<button class="bookShortcut" onclick="openPanel(&quot;books&quot;)">'+icon('research')+'의서 '+Object.keys(Rx.bookDefs).filter(Rx.ownsBook).length+'권</button><button class="bookShortcut studyDoor" type="button" onclick="StudyUI.open()">배움첩</button></div>'+recent()+raid+Journey.panel()+Rx.intelPanel());
     }
-    else if(st==='weather')setHTML('dayWorkbench',intro('천기패를 펼치다','天','아침')+(S.day.formula?'<div class="sealedNote">봉인한 원방 <b>'+S.day.formula.base+'</b> · '+S.day.formula.stance+' · '+Rx.forecastLabel(S.day.formula)+'</div>':'')+Weather.panel());
+    else if(st==='weather')setHTML('dayWorkbench',intro('날씨 윷을 던지다','天','아침')+(S.day.formula?'<div class="sealedNote">봉인한 원방 <b>'+S.day.formula.base+'</b> · '+S.day.formula.stance+' · '+Rx.forecastLabel(S.day.formula)+'</div>':'')+Weather.panel());
     else if(st==='harvest')setHTML('harvestStatus',Weather.harvestPanel());
     else if(st==='camp')setHTML('dayWorkbench',camp());
     else if(st==='night')setHTML('dayWorkbench',night());

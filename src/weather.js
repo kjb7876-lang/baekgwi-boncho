@@ -1,15 +1,18 @@
-/* 풍후패: 미리 심어 둔 밭에서 쓰는 날씨 패. 동작·결과 모두 저장된다. */
+/* 날씨 윷: 아침마다 윷가락 네 개를 던져 그날 날씨를 정한다. 던진 결과는 저장된다. */
 const Weather = (() => {
   'use strict';
-  const fields = {
-    plain:{name:'들녘',hint:'고른 무늬',weights:[34,33,33]}, bank:{name:'강변',hint:'물 48%',weights:[26,48,26]}, slope:{name:'양지',hint:'해 48%',weights:[48,26,26]}
-  };
-  const signs = ['해','물','바람'];
-  const art = [
-    '<circle cx="23" cy="17" r="7" fill="#b66b43"/><path d="M23 4v3m0 20v3m13-13h-3M13 17h-3m4-9 2 2m14 14 2 2m1-17-2 2M14 26l2-2" fill="none" stroke="#b68452" stroke-width="1.6" stroke-linecap="round"/><path d="M3 34q14-9 22-6-13 1-15 6m8 0q11-5 23-5-8 2-10 5" fill="#8d8563"/>',
-    '<path d="M23 3c-2 8-9 13-9 19a9 9 0 0 0 18 0c0-5-6-13-9-19z" fill="#698f91"/><path d="M18 21q0 6 4 7" fill="none" stroke="#d3dddd" stroke-width="1.7" stroke-linecap="round"/><path d="M3 33q6-4 12-2t11 0q7-2 16 0M8 37q6-3 12-1t15-1" fill="none" stroke="#748b7a" stroke-width="1.4" stroke-linecap="round"/>',
-    '<path d="M3 22q11-1 16-7t13-6q8 1 4 6-2 3-6 2m-23 9q12 0 17-4t14-3m-21 13q6-1 10-5t11-3" fill="none" stroke="#6c8278" stroke-width="2.3" stroke-linecap="round"/><path d="M12 13q2-8 13-10-3 8-13 10" fill="#819274"/>'
+  /* 가락 하나가 평평한 배를 위로 보일 확률. 둥근 등보다 평평한 배가 잘 나온다는 놀이판 감각을 따른다. */
+  const FLAT = .6;
+  /* 0번 가락이 뒷도 표시 가락. 그 가락 하나만 배가 나오면 백도. */
+  const tiers = [
+    {id:'backdo',name:'백도',rank:0,weathers:['drought'],mood:'최악'},
+    {id:'do',name:'도',rank:1,weathers:['snow','flood'],mood:'나쁨'},
+    {id:'gae',name:'개',rank:2,weathers:['frost'],mood:'조금 나쁨'},
+    {id:'geol',name:'걸',rank:3,weathers:['clear'],mood:'조금 좋음'},
+    {id:'yut',name:'윷',rank:4,weathers:['rain'],mood:'좋음'},
+    {id:'mo',name:'모',rank:5,weathers:['bumper'],mood:'최상'}
   ];
+  const tierOf = Object.fromEntries(tiers.map(t=>[t.id,t]));
   const specs={
     clear:{name:'맑음',rate:1,mark:'',count:0,note:'밭 전체에 햇살이 듭니다.'},
     rain:{name:'단비',rate:.94,mark:'dew',count:6,note:'이슬 맺힌 칸을 거두면 그 칸 수확량이 두 배입니다.'},
@@ -20,20 +23,15 @@ const Weather = (() => {
     bumper:{name:'풍년',rate:.91,mark:'',count:0,note:'일반 매치에도 15% 확률로 줄 수확 약재가 자랍니다.'}
   };
   const fallbackYield={clear:1.08,rain:1.2,frost:.95,snow:.88,drought:.8,flood:.9,bumper:1.4};
-  const prepSeconds = 3, startCueSeconds = .65;
+  const prepSeconds = 3, startCueSeconds = .65, rollSeconds = .9;
   const terrainNames={dew:'이슬',ice:'서리',dry:'마른 흙',mud:'침수'};
   const day=()=>S.day;
+  function fresh(){return {v:2,sticks:null,tier:null,weather:null,throws:0,rolling:0,idle:.95};}
   function initDay(){
     const d=day();if(!d)return null;
-    if(!d.sky)d.sky={field:'plain',faces:null,spent:false,rolling:0,rollCol:-1,idle:.95};
+    if(!d.sky||d.sky.v!==2)d.sky=fresh();
     const s=d.sky;
-    if(!Object.prototype.hasOwnProperty.call(fields,s.field))s.field='plain';
-    if(s.stamp===undefined){
-      const last=S.skyImprint;
-      s.stamp=last?.day===S.wave-1&&validSign(last.sign)?last.sign:null;
-    }
-    if(!validSign(s.stamp))s.hold=false;
-    if(!Number.isInteger(s.review))s.review=-1;
+    if(s.tier&&!tierOf[s.tier])Object.assign(s,fresh());
     return s;
   }
   function usable(stage){return S.phase==='prep' && day()?.stage===stage && !(typeof paused==='function'&&paused());}
@@ -43,78 +41,50 @@ const Weather = (() => {
     const id=day()?.weather||'clear';return {id,harvest:fallbackYield[id]||1};
   }
   function dayspec(id){return specs[id||moment().id]||specs.clear;}
-  function glyph(sign){
-    return '<svg viewBox="0 0 45 40" aria-hidden="true" focusable="false">'+art[sign]+'</svg>';
+  /* 배(평평한 면)가 나온 가락 수로 끗을 읽는다. 배 하나가 표시 가락이면 백도. */
+  function outcome(sticks){
+    const flats=sticks.filter(Boolean).length;
+    if(flats===0)return 'mo';
+    if(flats===1)return sticks[0]?'backdo':'do';
+    return ['','','gae','geol','yut'][flats];
   }
-  function pickSign(weights){
-    const x=rng()*100;return x<weights[0]?0:x<weights[0]+weights[1]?1:2;
+  function odds(p=FLAT){
+    const q=1-p,c=[1,4,6,4,1],out={};
+    out.mo=q**4;
+    out.backdo=p*q**3;
+    out.do=3*p*q**3;
+    out.gae=c[2]*p**2*q**2;
+    out.geol=c[3]*p**3*q;
+    out.yut=p**4;
+    return Object.fromEntries(tiers.map(t=>[t.id,out[t.id]*100]));
   }
-  function outcome(faces){
-    const freq=[0,0,0];faces.forEach(id=>freq[id]++);
-    if(freq.includes(3))return ['drought','flood','snow'][freq.indexOf(3)];
-    if(freq.includes(2))return ['clear','rain','frost'][freq.indexOf(2)];
-    return 'bumper';
+  function rethrowOdds(tier){
+    const o=odds(),rank=tierOf[tier].rank;let up=0,same=0,down=0;
+    for(const t of tiers){const n=o[t.id];if(t.rank>rank)up+=n;else if(t.rank<rank)down+=n;else same+=n;}
+    return {up,same,down};
   }
-  function validSign(value){return Number.isInteger(value)&&value>=0&&value<3;}
-  function fixed(s){return s.hold&&validSign(s.stamp);}
-  function odds(field,known=[]){
-    const weights=fields[field].weights;
-    const result=Object.fromEntries(Object.keys(specs).map(id=>[id,0]));
-    const faces=[0,0,0];
-    function distribute(column,chance){
-      if(column===3){result[outcome(faces)]+=chance;return;}
-      if(validSign(known[column])){
-        faces[column]=known[column];distribute(column+1,chance);return;
-      }
-      for(let i=0;i<3;i++){
-        faces[column]=i;distribute(column+1,chance*weights[i]/100);
-      }
-    }
-    distribute(0,100);
-    return result;
-  }
-  function canReroll(s,i){
-    return Number.isInteger(i)&&i>=0&&i<3&&s.faces&&!s.spent&&s.rolling<=0&&!(fixed(s)&&i===0);
-  }
-  function reviewOdds(s,i){
-    const kept=s.faces.slice();
-    kept[i]=null;
-    return odds(s.field,kept);
-  }
-  function keep(s){return s.faces.includes(s.keep)?s.keep:s.faces[0];}
-  function toggleStamp(){
-    const s=initDay();
-    if(!usable('weather')||!s||s.faces||!validSign(s.stamp))return false;
-    s.hold=!s.hold;notify();return true;
-  }
-  function chooseKeep(sign){
-    const s=initDay();
-    if(!usable('weather')||!s?.faces||s.rolling>0||!s.faces.includes(sign))return false;
-    s.keep=sign;notify();return true;
-  }
-  function inspect(i){
-    const s=initDay();
-    if(!usable('weather')||!s||!canReroll(s,i))return false;
-    s.review=s.review===i?-1:i;notify();return true;
-  }
-  function selectField(id){
-    if(!usable('weather')||!Object.prototype.hasOwnProperty.call(fields,id))return false;
-    const s=initDay();if(s.faces)return false;
-    s.field=id;notify();return true;
+  function canRethrow(s){return !!s?.tier&&s.throws<2&&s.rolling<=0;}
+  function roll(s){
+    s.sticks=Array.from({length:4},()=>rng()<FLAT);
+    s.tier=outcome(s.sticks);
+    const pool=tierOf[s.tier].weathers;
+    s.weather=pool[pool.length>1?Math.floor(rng()*pool.length):0];
+    s.throws++;s.rolling=rollSeconds;s.idle=.9;
+    if(typeof sfx==='function')sfx('move');
   }
   function spin(){
     if(!usable('weather'))return false;
-    const s=initDay();if(s.faces)return false;
-    s.faces=Array.from({length:3},(_,i)=>i===0&&fixed(s)?s.stamp:pickSign(fields[s.field].weights));
-    s.review=-1;s.rolling=.58;s.rollCol=-1;s.idle=.9;
-    if(typeof sfx==='function')sfx('move');notify();return true;
+    const s=initDay();if(s.tier)return false;
+    roll(s);notify();return true;
   }
-  function reroll(i){
+  function rethrow(){
     if(!usable('weather'))return false;
-    const s=initDay();
-    if(!canReroll(s,i))return false;
-    s.faces[i]=pickSign(fields[s.field].weights);s.spent=true;s.review=-1;s.rolling=.42;s.rollCol=i;s.idle=.8;
-    if(typeof sfx==='function')sfx('move');notify();return true;
+    const s=initDay();if(!canRethrow(s))return false;
+    roll(s);notify();return true;
+  }
+  function skip(){
+    const s=initDay();if(!s||!(s.rolling>0))return false;
+    s.rolling=0;notify();return true;
   }
   function farmSkill(){
     const farm=Number(S.meta?.facilities?.farm)||0, hunting=typeof Roster!=='undefined'&&Roster.synergies?Roster.synergies()['수렵']||0:0;
@@ -129,12 +99,11 @@ const Weather = (() => {
   }
   function beginHarvest(){
     if(!usable('weather'))return false;
-    const s=initDay();if(!s.faces||s.rolling>0)return false;
-    const d=day(),id=outcome(s.faces);
+    const s=initDay();if(!s.tier||s.rolling>0)return false;
+    const d=day(),id=s.weather;
     d.weather=id;
-    S.skyImprint={day:S.wave,sign:keep(s)};
     const skill=farmSkill(),base=({story:32,standard:24,hard:18}[S.difficulty]||24)+(S.wave===1?4:0)+skill;
-    d.stage='harvest';d.harvest={base,work:base,readyLeft:prepSeconds,moves:0,stored:0,byHerb:{},marks:marks(id),skillUsed:false,skillBonus:skill,weather:id};
+    d.stage='harvest';d.harvest={base,work:base,readyLeft:prepSeconds,moves:0,stored:0,byHerb:{},marks:marks(id),skillUsed:false,skillBonus:skill,weather:id,tier:s.tier};
     d.harvest.pool=IngredientStock.fieldPool(Rx.materialCost(d.formula.base),S.inventory,S.meta.garden.crop);
     d.harvest.turned=false;
     if(typeof Puzzle!=='undefined')Puzzle.newBoard();
@@ -235,67 +204,45 @@ const Weather = (() => {
     const h=day()?.harvest;if(!h)return '아직 거둔 약재가 없습니다.';
     return '교환 '+h.moves+'회 · 약장 입고 '+h.stored+'개';
   }
-  const disasterIds=['drought','flood','snow'];
   const pct=n=>Number(n.toFixed(1))+'%';
-  const namesKR=['첫째','둘째','셋째'];
-  function routePanel(s){
-    const buttons=Object.entries(fields).map(([id,f])=>'<button type="button" aria-pressed="'+(s.field===id)+'" onclick="Weather.selectField(&quot;'+id+'&quot;)"><b>'+f.name+'</b><small>'+f.hint+'</small></button>').join('');
-    let stamp='';
-    if(validSign(s.stamp)){
-      stamp='<button type="button" class="wxHold" aria-pressed="'+!!s.hold+'" onclick="Weather.toggleStamp()"><b>어제 뜬 '+signs[s.stamp]+' 탁본</b><span>'+(fixed(s)?'첫 패 고정 중 ✓':'첫 패에 고정하기')+'</span></button>';
-    }
-    return '<div class="wxRoutes" role="group" aria-label="약밭 터">'+buttons+'</div>'+stamp;
-  }
-  function reelCells(s){
-    const shown=s.faces||[fixed(s)?s.stamp:null,null,null];
-    return shown.map((val,i)=>{
-      const chosen=s.review===i,locked=i===0&&fixed(s),can=canReroll(s,i);
-      const turning=s.rolling>0&&(s.rollCol===-1||s.rollCol===i)&&!locked;
-      const drawing=turning?'<i class="wxReelWindow"><i class="wxReelTape">'+[val,(val+1)%3,(val+2)%3,val].map(glyph).join('')+'</i></i>':validSign(val)?glyph(val):'<i class="wxBack" aria-hidden="true">天</i>';
-      const caption=locked?'고정 · '+signs[val]:turning?'···':validSign(val)?signs[val]:namesKR[i]+' 패';
-      return '<button type="button" class="wxReel'+(turning?' wxTurning':'')+'" '+(can?'onclick="Weather.inspect('+i+')" aria-pressed="'+chosen+'"':'disabled')+' aria-label="'+namesKR[i]+' 패 · '+caption+(can?' · 다시 뽑을 경우의 수':'')+'">'+drawing+'<span>'+caption+'</span></button>';
+  function stickCells(s){
+    const shown=s.sticks||[null,null,null,null],busy=s.rolling>0;
+    return shown.map((flat,i)=>{
+      const face=busy||flat===null?'idle':flat?'flat':'round';
+      const label=(i===0?'뒷도 표시 가락 · ':'')+(face==='flat'?'배':face==='round'?'등':'아직');
+      return '<i class="yutStick'+(i===0?' yutMarked':'')+'" data-face="'+face+'" style="--i:'+i+'" role="img" aria-label="'+label+'"><i></i></i>';
     }).join('');
   }
   function drawForecast(id){
     const w=DayClimate.preview(id);
     return '<div class="wxImpacts"><span>수확량 <b>'+DayClimate.delta(w.harvest)+'</b></span><span>적 이동 <b>'+DayClimate.delta(w.enemy)+'</b></span><span>시세 <b>'+DayClimate.delta(w.trade)+'</b></span></div><details class="wxForecast"><summary>고을 전체 효과 · '+DayClimate.format(w.duration)+'</summary><p>재배 '+DayClimate.delta(w.farm)+' · 전탕 '+DayClimate.delta(w.brew)+' · 아군 공속 '+DayClimate.delta(w.ally)+'</p><p>고용비 '+DayClimate.delta(w.hire)+' · 희귀 상단 '+DayClimate.delta(w.rare)+' · 정찰 '+DayClimate.delta(w.scout,true)+'</p></details>';
   }
-  function reviewPanel(s){
-    if(s.spent)return '<p class="wxNudge">오늘의 다시 뽑기를 사용했습니다.</p>';
-    const i=s.review;
-    if(!canReroll(s,i))return '<p class="wxNudge">바꿀 패를 눌러 결과별 확률을 살펴보세요. 한 번 무료입니다.</p>';
-    const o=reviewOdds(s,i),current=outcome(s.faces);
-    const possible=Object.entries(o).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]).map(([id,n])=>{
-      const w=DayClimate.preview(id);
-      return '<li><span>'+specs[id].name+(id===current?' · 유지':'')+'</span><b>'+pct(n)+'</b><small>수확 '+DayClimate.delta(w.harvest)+' · 적 이동 '+DayClimate.delta(w.enemy)+' · 시세 '+DayClimate.delta(w.trade)+'</small></li>';
-    }).join('');
-    return '<section class="wxReview"><div><b>'+namesKR[i]+' 패를 바꾸면</b><small>나머지 두 패 유지</small></div><ul>'+possible+'</ul><button type="button" onclick="Weather.reroll('+i+')">이 패 다시 뽑기 · 무료 1회</button></section>';
+  function weatherNames(t){return t.weathers.map(id=>specs[id].name).join('·');}
+  function oddsTable(current){
+    const o=odds();
+    return '<ol class="yutOdds" aria-label="끗별 확률">'+tiers.map(t=>'<li'+(t.id===current?' aria-current="true"':'')+' data-rank="'+t.rank+'"><b>'+t.name+'</b><span>'+weatherNames(t)+'</span><small>'+pct(o[t.id])+'</small></li>').join('')+'</ol>';
   }
-  function archiveChoice(s){
-    const options=[...new Set(s.faces)],chosen=keep(s);
-    const buttons=options.map(sign=>'<button type="button" aria-pressed="'+(sign===chosen)+'" onclick="Weather.chooseKeep('+sign+')">'+signs[sign]+(sign===chosen?' ✓':'')+'</button>').join('');
-    return '<div class="wxKeep"><div><b>내일의 탁본</b><small>다음 첫 패에 쓸 무늬</small></div>'+(options.length===1?'<strong>'+signs[chosen]+'</strong>':'<div role="group" aria-label="내일 남길 무늬">'+buttons+'</div>')+'</div>';
+  function rethrowPanel(s){
+    if(s.throws>=2)return '<p class="wxNudge">오늘 다시 던지기를 썼습니다. 이 날씨로 갑니다.</p>';
+    const r=rethrowOdds(s.tier);
+    return '<section class="wxReview"><div><b>한 번 더 던지면</b><small>하루 한 번 · 새 결과를 따라야 함</small></div><p class="yutSplit"><span class="up">더 좋아짐 <b>'+pct(r.up)+'</b></span><span>같은 끗 <b>'+pct(r.same)+'</b></span><span class="down">더 나빠짐 <b>'+pct(r.down)+'</b></span></p><button type="button" onclick="Weather.rethrow()">윷 다시 던지기 · 무료 1회</button></section>';
   }
-  function rulesPanel(s,initial){
-    const w=fields[s.field].weights;
-    return '<details class="wxRulebook"><summary>무늬 조합과 첫 추첨 확률</summary><p>추첨하는 패마다 해 '+w[0]+'% · 물 '+w[1]+'% · 바람 '+w[2]+'%입니다. '+(fixed(s)?'첫 패는 탁본으로 고정합니다.':'세 패를 독립적으로 뽑습니다.')+'</p><p>해·물·바람이 모두 다르면 풍년입니다. 해·물·바람이 둘씩 같으면 차례로 맑음·단비·서리, 셋이 같으면 가뭄·홍수·폭설입니다.</p><p>'+Object.entries(initial).map(([id,n])=>specs[id].name+' '+pct(n)).join(' · ')+'</p><p>밭에 들어갈 때 확정한 무늬 하나를 탁본으로 남깁니다. 내일 첫 패에 고정하면 나머지 두 패를 뽑습니다. 고정한 패는 그날 다시 뽑을 수 없습니다.</p></details>';
+  function rulesPanel(){
+    return '<details class="wxRulebook"><summary>윷 끗과 확률 계산</summary><p>가락 넷을 던집니다. 가락마다 평평한 배가 위로 올 확률을 '+Math.round(FLAT*100)+'%로 잡았습니다. 배가 하나면 도, 둘이면 개, 셋이면 걸, 넷이면 윷, 하나도 없으면 모입니다. 표시가 있는 가락 하나만 배가 나오면 백도입니다.</p><p>그래서 개와 걸이 가장 흔하고, 백도와 모는 드뭅니다. 도가 나오면 폭설과 홍수 가운데 하나가 반반으로 옵니다. 결과를 본 뒤 하루 한 번 다시 던질 수 있지만, 다시 던진 결과는 되돌릴 수 없습니다.</p></details>';
   }
   function panel(){
     const s=initDay();if(!s)return '';
-    const rolled=!!s.faces,busy=s.rolling>0;
-    const id=rolled&&!busy?outcome(s.faces):null;
-    const initial=odds(s.field,fixed(s)?[s.stamp]:[]);
-    const benefit=id?'<p class="wxNote">'+specs[id].note+'</p>'+drawForecast(id):'';
-    const head='<div class="wxDial"><div class="wxReels">'+reelCells(s)+'</div><div class="wxResult" aria-live="polite"><small>'+fields[s.field].name+' 약밭</small><b>'+(busy?'패를 펼치는 중':id?specs[id].name:'천기패 세 장')+'</b><small>'+(busy?'잠시 후 공개':id?'확정 전 기상':'무늬로 정하는 날씨')+'</small></div></div>';
-    const initialOdds='<div class="wxImpacts"><span>풍년 <b>'+pct(initial.bumper)+'</b></span><span>재해 <b>'+pct(disasterIds.reduce((sum,k)=>sum+initial[k],0))+'</b></span><span>그 밖의 날씨 <b>'+pct(initial.clear+initial.rain+initial.frost)+'</b></span></div>';
-    const go=rolled?'<button type="button" class="wxGo" onclick="Weather.beginHarvest()" '+(busy?'disabled':'')+'>'+(id?specs[id].name+' · 밭으로 가기':'추첨 중')+' ▸</button>':'<button type="button" class="wxGo" onclick="Weather.spin()">오늘 날씨 뽑기 ▸</button>';
-    return '<div class="wxPanel wxScry">'+head+(rolled?benefit:routePanel(s)+initialOdds)+(id?reviewPanel(s):'')+go+(id?archiveChoice(s):'')+rulesPanel(s,initial)+'</div>';
+    const busy=s.rolling>0,done=s.tier&&!busy,t=done?tierOf[s.tier]:null,id=done?s.weather:null;
+    const head='<div class="wxDial yutDial" '+(busy?'onclick="Weather.skip()" ':'')+'data-rolling="'+busy+'"><div class="yutSticks" aria-hidden="'+busy+'">'+stickCells(s)+'</div><div class="wxResult" aria-live="polite">'+(busy?'<small>윷가락이 구르는 중</small><b>···</b><small>눌러서 바로 보기</small>':t?'<small>'+t.name+' · '+t.mood+'</small><b>'+specs[id].name+'</b><small>오늘의 날씨</small>':'<small>아침 날씨 윷</small><b>오늘 날씨는?</b><small>백도 최악 · 모 최상</small>')+'</div></div>';
+    const go=!s.tier?'<button type="button" class="wxGo" onclick="Weather.spin()">윷 던지기 ▸</button>':busy?'<button type="button" class="wxGo" onclick="Weather.skip()">결과 바로 보기 ▸</button>':'<button type="button" class="wxGo" onclick="Weather.beginHarvest()">'+specs[id].name+' · 밭으로 가기 ▸</button>';
+    const body=done?'<p class="wxNote">'+specs[id].note+'</p>'+drawForecast(id)+rethrowPanel(s):'';
+    return '<div class="wxPanel wxScry">'+head+body+go+oddsTable(done?s.tier:null)+rulesPanel()+'</div>';
   }
   function harvestPanel(){
     const h=day()?.harvest;if(!h)return '';
     const climate=moment(),id=climate.id,w=dayspec(id);
     const advice=id==='clear'?'이웃 약재를 밀어 같은 약재 셋을 맞추세요.':w.note;
-    return '<div class="wxHarvest"><div class="wxFieldTop"><span><b>'+(climate.label||w.name)+'</b> · '+fields[initDay().field].name+' 약밭'+(h.skillBonus?' · 농사 숙련 +'+h.skillBonus+'초':'')+'</span><span class="wxClock">남은 <strong data-wx-time>'+Math.ceil(remaining())+'</strong>초</span></div><div class="wxTimeTrack"><i data-wx-bar></i></div><div class="wxFieldTools"><span>'+advice+' <b data-wx-crop>입고 '+h.stored+'개</b></span><button type="button" title="하루 한 번, 남은 시간 4초 연장과 피해 칸 복구" '+(h.skillUsed || preparing()?'disabled':'onclick="Weather.skill()"')+'>'+ (h.skillUsed?'두레 사용':'두레 +4초')+'</button></div>'+IngredientView.fieldControls(h)+'</div>';
+    return '<div class="wxHarvest"><div class="wxFieldTop"><span><b>'+(climate.label||w.name)+'</b>'+(tierOf[h.tier]?' · 윷 '+tierOf[h.tier].name:'')+(h.skillBonus?' · 농사 숙련 +'+h.skillBonus+'초':'')+'</span><span class="wxClock">남은 <strong data-wx-time>'+Math.ceil(remaining())+'</strong>초</span></div><div class="wxTimeTrack"><i data-wx-bar></i></div><div class="wxFieldTools"><span>'+advice+' <b data-wx-crop>입고 '+h.stored+'개</b></span><button type="button" title="하루 한 번, 남은 시간 4초 연장과 피해 칸 복구" '+(h.skillUsed || preparing()?'disabled':'onclick="Weather.skill()"')+'>'+ (h.skillUsed?'두레 사용':'두레 +4초')+'</button></div>'+IngredientView.fieldControls(h)+'</div>';
   }
   function live(){
     if(typeof document==='undefined'||!day())return;
@@ -321,7 +268,7 @@ const Weather = (() => {
       const s=initDay();
       if(s.rolling>0){s.rolling=Math.max(0,s.rolling-dt);if(s.rolling===0)notify();return;}
       if(S.mode==='auto'){
-        s.idle-=dt;if(s.idle<=0){if(!s.faces)spin();else beginHarvest();}
+        s.idle-=dt;if(s.idle<=0){if(!s.tier)spin();else if(tierOf[s.tier].rank<=1&&canRethrow(s))rethrow();else beginHarvest();}
       }
     }else if(d.stage==='harvest'&&d.harvest&&!preparing()){
       const h=d.harvest;h.work=Math.max(0,h.work-dt*dayspec().rate);
@@ -329,6 +276,6 @@ const Weather = (() => {
       if(S.mode==='auto'&&!h.skillUsed&&remaining()<5)skill();
     }
   }
-  return {initDay,selectField,spin,reroll,toggleStamp,chooseKeep,inspect,reviewOdds,beginHarvest,rotateField,skill,tick,panel,harvestPanel,live,summary,remaining,preparing,stepCountdown,
+  return {initDay,spin,rethrow,skip,canRethrow,rethrowOdds,tiers,beginHarvest,rotateField,skill,tick,panel,harvestPanel,live,summary,remaining,preparing,stepCountdown,
     terrain,terrainNames,resolveStage,onMove,record,rules,speed,dayspec,specs,odds,outcome};
 })();

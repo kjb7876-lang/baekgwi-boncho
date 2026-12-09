@@ -65,3 +65,39 @@
   .brandSub,.footLine,.fieldOpts .difficultyBtn{display:none}
   body:not([data-phase=combat]) .fieldOpts #speedBtn{display:none}
 }
+
+/* 날씨 윷: 가락 넷. 배(평평한 면)는 밝은 나무에 X 표, 등(둥근 면)은 짙은 나무. */
+.yutDial{cursor:default}
+.yutDial[data-rolling=true]{cursor:pointer}
+.yutSticks{display:flex;gap:7px;align-items:center;padding:2px 4px;flex:none}
+.yutStick{display:block;width:15px;height:58px;border-radius:8px;position:relative;
+  background:linear-gradient(90deg,#6d4524,#a8743f 45%,#7a4d27);box-shadow:0 2px 0 #1d2a22,inset 0 0 0 1px #4b2e16}
+.yutStick>i{position:absolute;inset:0;border-radius:inherit}
+.yutStick[data-face=flat]{background:#ecd9a7;box-shadow:0 2px 0 #1d2a22,inset 0 0 0 1px #9c7f4a}
+.yutStick[data-face=flat]>i{background:
+  linear-gradient(45deg,transparent 44%,#6b4a25 44% 56%,transparent 56%) 50% 18%/9px 9px no-repeat,
+  linear-gradient(-45deg,transparent 44%,#6b4a25 44% 56%,transparent 56%) 50% 18%/9px 9px no-repeat,
+  linear-gradient(45deg,transparent 44%,#6b4a25 44% 56%,transparent 56%) 50% 50%/9px 9px no-repeat,
+  linear-gradient(-45deg,transparent 44%,#6b4a25 44% 56%,transparent 56%) 50% 50%/9px 9px no-repeat,
+  linear-gradient(45deg,transparent 44%,#6b4a25 44% 56%,transparent 56%) 50% 82%/9px 9px no-repeat,
+  linear-gradient(-45deg,transparent 44%,#6b4a25 44% 56%,transparent 56%) 50% 82%/9px 9px no-repeat}
+.yutStick.yutMarked[data-face=flat]>i::after{content:"";position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px;border-radius:50%;background:#b8432f}
+.yutStick.yutMarked::before{content:"";position:absolute;left:50%;bottom:-7px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:#c9563f}
+.yutStick[data-face=idle]{opacity:.82}
+.yutDial[data-rolling=true] .yutStick{animation:yutToss .3s ease-in-out infinite alternate;animation-delay:calc(var(--i) * -.08s)}
+@keyframes yutToss{
+  0%{transform:translateY(0) rotate(-8deg);background:#ecd9a7}
+  50%{transform:translateY(-10px) rotate(14deg) scaleX(.35)}
+  100%{transform:translateY(-3px) rotate(-18deg);background:#8b5a2e}
+}
+.yutOdds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;font-variant-numeric:tabular-nums}
+.yutOdds li{display:grid;justify-items:center;gap:1px;padding:4px 1px;border:1px solid #55654f;border-radius:4px;background:#2a3d32;line-height:1.15;text-align:center}
+.yutOdds li b{font:700 14px/1.1 var(--serif,serif);color:#eed29b}
+.yutOdds li span{font-size:10.5px;color:#c9d0bc;word-break:keep-all}
+.yutOdds li small{font-size:11px;color:#f0d9aa}
+.yutOdds li[data-rank="0"]{border-color:#8b4c3c}.yutOdds li[data-rank="5"]{border-color:#b39a5d}
+.yutOdds li[aria-current=true]{background:#4b5c3f;border-color:#f3d08b;box-shadow:inset 0 0 0 1px #f3d08b}
+.yutSplit{display:flex;justify-content:space-between;gap:6px;margin:5px 0;font-size:12px;color:#cfd5c1;font-variant-numeric:tabular-nums}
+.yutSplit b{color:#edcc94}.yutSplit .up b{color:#b9dc9a}.yutSplit .down b{color:#eaa48c}
+@media(max-width:380px){.yutSticks{gap:5px}.yutStick{width:12px;height:48px}.yutOdds li span{font-size:9.5px}}
+@media(prefers-reduced-motion:reduce){.yutDial[data-rolling=true] .yutStick{animation:none}}
