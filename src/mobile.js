@@ -6,15 +6,24 @@ const MobilePlay=(()=>{
   let lastStage='',lastPress=-Infinity,origin=null,fieldVisible=true,lastPaint=-Infinity,paintInvalid=true;
   let panelPath=[],pendingBack=false,motion=null,phone=null,observer=null;
   function compact(){return phone?.matches??false;}
-  function panelMarkup(){return '<div class="mobileOpsGrid">'+catalog.map(([k,n])=>'<button type="button" onclick="openPanel(&quot;'+k+'&quot;)">'+icon(iconFor(k))+'<span>'+n+'</span></button>').join('')+'</div>';}
+  function panelMarkup(){const soon=Unlocks.upcoming();return '<div class="mobileOpsGrid">'+catalog.filter(([k])=>Unlocks.open(k)).map(([k,n])=>'<button type="button" onclick="openPanel(&quot;'+k+'&quot;)">'+icon(iconFor(k))+'<span>'+n+'</span></button>').join('')+'</div>'+(soon?'<p class="opsSoon">'+soon+'</p>':'');}
+  // Before the first answer the thumb asks the free question, so the coach and the big button agree.
+  function freeAsk(){
+    if(Object.keys(S.day.scoutNotes||{}).length)return null;
+    return [...document.querySelectorAll('#dayWorkbench .rx-scoutbutton')].find(b=>!b.disabled&&/묻기|확인/.test(b.textContent)&&/무료/.test(b.textContent))||null;
+  }
   function primary(){
     if(userPaused)return ['게임 재개','play',false];
     if(S.phase==='loss'||S.phase==='victory')return ['방어 기록','gate',false];
     if(S.phase==='relic')return ['유물 선택','relics',false];
     if(S.phase==='combat')return ['군령 지휘','formation',false];
     switch(S.day.stage){
-      case 'intel':return [Rx.hasDraft()?'처방 봉인':'원방 선택','research',false];
-      case 'weather':return !S.day.sky?.faces?['천기패 돌리기','sprout',false]:S.day.sky.rolling>0?['패 펼치는 중','sprout',true]:['수확 시작','sprout',false];
+      case 'intel':{
+        if(Rx.hasDraft())return ['이 처방으로 결정','research',false];
+        const ask=freeAsk();if(ask)return [ask.textContent.replace(/\s*·.*$/,''),'research',false];
+        return [document.querySelector('#dayWorkbench .rx-compare')?'후보에서 처방 고르기':'처방 고르기','research',false];
+      }
+      case 'weather':return !S.day.sky?.faces?['오늘 날씨 뽑기','sprout',false]:S.day.sky.rolling>0?['패 펼치는 중','sprout',true]:['밭으로 가기','sprout',false];
       case 'harvest':return Weather.preparing()?['수확 준비','sprout',true]:['수확 힌트','hint',false];
       case 'camp':return ['야간 방어 시작','gate',false];
       default:return ['진행','play',true];
@@ -60,6 +69,9 @@ const MobilePlay=(()=>{
     switch(S.day.stage){
       case 'intel':{
         if(Rx.hasDraft()){Rx.lockFormula();break;}
+        const ask=freeAsk();if(ask){ask.click();break;}
+        const pick=document.querySelector('#dayWorkbench .rx-comparisons');
+        if(pick){pick.scrollIntoView({block:'center',behavior:'smooth'});pick.classList.remove('pulse');void pick.offsetWidth;pick.classList.add('pulse');break;}
         RxLibrary.open('base');
         break;
       }

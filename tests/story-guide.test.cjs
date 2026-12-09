@@ -11,8 +11,8 @@ test('첫날 길잡이는 단계마다 다음에 누를 곳을 알려 주고 둘
   game.run("S.day.scoutNotes={neighbor:'복통'}");
   assert.match(game.run('FirstDay.step().todo'),/처방 후보/);
   game.run("S.day.draft={base:'당귀수산'}");
-  assert.match(game.run('FirstDay.step().todo'),/처방 봉인/);
-  const stages={weather:/천기패 돌리기/,harvest:/같은 약재 셋/,camp:/전탕하기/,night:/지휘 북/};
+  assert.match(game.run('FirstDay.step().todo'),/이 처방으로 결정/);
+  const stages={weather:/오늘 날씨 뽑기/,harvest:/같은 약재 셋/,camp:/약 달이기/,night:/지휘 북/};
   for(const [stage,want] of Object.entries(stages)){
     game.run("S.day.stage='"+stage+"'");
     assert.match(game.run('FirstDay.step().todo'),want,stage);
@@ -66,4 +66,22 @@ test('본초 카드는 첫 줄에 쓰는 부위와 분류를 조사에 맞춰 �
   assert.match(page('당귀'),/당귀는 뿌리를 약으로 씁니다\. 학습자료에서는 보익약 가운데 보혈로 분류합니다\./);
   assert.match(page('홍화'),/홍화는 관상화\(통 모양의 낱꽃\)를 약으로 씁니다\./);
   assert.match(page('진피'),/진피는 잘 익은 열매의 껍질을 약으로 씁니다\. 학습자료에서는 이기약으로 분류합니다\./);
+});
+
+test('운영 메뉴는 날마다 차례로 열리고 설정에서 한 번에 열 수 있다',()=>{
+  const game=openGame();
+  const doors=()=>game.read("MobilePlay.panelMarkup().match(/openPanel\\(&quot;(\\w+)/g).map(s=>s.split(';')[1])");
+  const day1=doors();
+  for(const k of ['heroes','market','fusion','research','auto','store','farm'])assert.ok(!day1.includes(k),k+' 첫날에는 닫힘');
+  for(const k of ['atlas','brew','learning','settings'])assert.ok(day1.includes(k),k+' 첫날부터 열림');
+  assert.match(game.run('MobilePlay.panelMarkup()'),/둘째 날에 열림/);
+  game.run('S.wave=2');
+  assert.ok(doors().includes('heroes')&&doors().includes('market'));
+  assert.equal(game.run('Unlocks.open("auto")'),false);
+  game.run('Unlocks.toggle()');
+  assert.equal(game.run('Unlocks.open("auto")'),true);
+  assert.equal(doors().length,15);
+  // The day's own flow still reaches the formula shelf on the first day.
+  game.run('S.wave=1;Unlocks.toggle();RxLibrary.open("base")');
+  assert.equal(game.run('activePanel'),'catalogue');
 });

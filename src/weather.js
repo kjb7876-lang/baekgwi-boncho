@@ -288,7 +288,7 @@ const Weather = (() => {
     const benefit=id?'<p class="wxNote">'+specs[id].note+'</p>'+drawForecast(id):'';
     const head='<div class="wxDial"><div class="wxReels">'+reelCells(s)+'</div><div class="wxResult" aria-live="polite"><small>'+fields[s.field].name+' 약밭</small><b>'+(busy?'패를 펼치는 중':id?specs[id].name:'천기패 세 장')+'</b><small>'+(busy?'잠시 후 공개':id?'확정 전 기상':'무늬로 정하는 날씨')+'</small></div></div>';
     const initialOdds='<div class="wxImpacts"><span>풍년 <b>'+pct(initial.bumper)+'</b></span><span>재해 <b>'+pct(disasterIds.reduce((sum,k)=>sum+initial[k],0))+'</b></span><span>그 밖의 날씨 <b>'+pct(initial.clear+initial.rain+initial.frost)+'</b></span></div>';
-    const go=rolled?'<button type="button" class="wxGo" onclick="Weather.beginHarvest()" '+(busy?'disabled':'')+'>'+(id?specs[id].name+' 확정 · 밭으로':'추첨 중')+' ▸</button>':'<button type="button" class="wxGo" onclick="Weather.spin()">천기패 돌리기 ▸</button>';
+    const go=rolled?'<button type="button" class="wxGo" onclick="Weather.beginHarvest()" '+(busy?'disabled':'')+'>'+(id?specs[id].name+' · 밭으로 가기':'추첨 중')+' ▸</button>':'<button type="button" class="wxGo" onclick="Weather.spin()">오늘 날씨 뽑기 ▸</button>';
     return '<div class="wxPanel wxScry">'+head+(rolled?benefit:routePanel(s)+initialOdds)+(id?reviewPanel(s):'')+go+(id?archiveChoice(s):'')+rulesPanel(s,initial)+'</div>';
   }
   function harvestPanel(){

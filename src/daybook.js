@@ -60,6 +60,7 @@ const Daybook=(()=>{
     return {name:f.base,archive:record.archive,pattern:record.pattern,summary:record.summary,reference:record.name,studyClues:f.studyClues,studyCommission:f.studyCommission,score:f.score,low:f.low,high:f.high};
   }
   function menuButton(menu,name,tip){
+    if(typeof Unlocks!=='undefined'&&!Unlocks.open(menu))return '';
     return '<button class="campAction" onclick="openPanel(\''+menu+'\')">'+icon(menu)+'<span><b>'+name+'</b><small>'+tip+'</small></span><i>›</i></button>';
   }
   function yieldList(){

@@ -95,7 +95,7 @@
 <div class="shell">
 <header class="masthead">
  <div class="brand"><div class="brandSeal" aria-hidden="true">本<br>草</div><div><div class="brandName">한약<span>BANG!</span> 2</div><div class="brandSub">백귀본초 외전 <i></i> 신사괴질</div></div></div>
- <div class="headerRight"><button type="button" class="wallet" onclick="openPanel('market')" title="보유 금화와 장터 보기" aria-label="고을 금고와 약재 장터 보기"><span data-icon="coin"></span><b id="money">90</b><small>냥</small></button><button class="iconBtn" id="muteBtn" onclick="soundSwitch('mute')" title="소리 끄기" aria-label="소리 끄기"></button><button class="iconBtn" id="pauseBtn" onclick="togglePause()" title="일시정지" aria-label="일시정지"></button><button class="iconBtn" onclick="openPanel('settings')" title="설정 및 저장" aria-label="설정 및 저장"><span data-icon="settings"></span></button></div>
+ <div class="headerRight"><button type="button" class="wallet" onclick="Unlocks.door('market')" title="보유 금화와 장터 보기" aria-label="고을 금고와 약재 장터 보기"><span data-icon="coin"></span><b id="money">90</b><small>냥</small></button><button class="iconBtn" id="muteBtn" onclick="soundSwitch('mute')" title="소리 끄기" aria-label="소리 끄기"></button><button class="iconBtn" id="pauseBtn" onclick="togglePause()" title="일시정지" aria-label="일시정지"></button><button class="iconBtn" onclick="openPanel('settings')" title="설정 및 저장" aria-label="설정 및 저장"><span data-icon="settings"></span></button></div>
 </header>
 <section class="dayBanner" aria-label="현재 거점의 날짜와 기상">
  <div class="calendarTitle"><button type="button" id="atlasDoor" onclick="openPanel(&quot;atlas&quot;)" aria-label="백귀본초 순행 지도 열기" title="순행 지도 열기"><span data-icon="atlas"></span><span>지도</span></button><div><button type="button" class="rbCalendar" title="사흘 일정과 장정 기록" aria-label="사흘 일정과 장정록 열기" onclick="openPanel(&quot;journey&quot;)"><span class="rbCaption"><span id="atCurrentPlace">솔재현</span> <i>· 장정록 ›</i></span><h2 id="dayCounter">첫째 날</h2></button></div></div>
@@ -124,7 +124,7 @@
    <div class="rxControl"><button id="rxAct" onclick="quickBrew()">전탕 시작</button><div class="rxLinks"><button id="rxAssign" class="rxDetails" onclick="assignBrew()">자동 배정</button><button class="rxDetails" onclick="openPanel('brew')">관리 ›</button></div></div>
    <div id="mobileTeam" class="mobileTeam" aria-label="출전 영웅 상태"></div><div class="rxMeter"><i id="rxProgress"></i></div>
   </section>
-  <section class="frame squadFrame"><div class="sectionHead"><div class="sectionTitle"><span class="sectionGlyph" data-icon="formation"></span><h2>출전 영웅</h2><span class="countTag" id="squadCap"></span></div><button class="textBtn" onclick="openPanel('formation')">편성 <b>›</b></button></div><div id="squadList" class="squadList"></div></section>
+  <section class="frame squadFrame"><div class="sectionHead"><div class="sectionTitle"><span class="sectionGlyph" data-icon="formation"></span><h2>출전 영웅</h2><span class="countTag" id="squadCap"></span></div><button class="textBtn" onclick="Unlocks.door('formation')">편성 <b>›</b></button></div><div id="squadList" class="squadList"></div></section>
  </div>
  <section id="dailyWorkspace" class="frame puzzleFrame" aria-label="하루 일과">
   <div id="firstDayGuide" hidden></div><div id="dayWorkbench"></div><div id="harvestWorkspace" hidden>
@@ -135,7 +135,7 @@
     </div>
     <span id="harvestAnnouncement" class="harvestAnnouncement" role="status" aria-atomic="true"></span></div>
   <div class="puzzleFoot"><span><span class="smallDiamond">◆</span> 이웃 약재를 바꿔 3개를 맞추세요</span><button class="textBtn hintBtn" id="harvestHintBtn" onclick="showHint()"><span data-icon="hint"></span> 힌트</button></div>
-  </div><button class="marketTicker" onclick="openPanel('market')" aria-label="약초 장시 시세와 경매 열기"><span class="marketSeal" aria-hidden="true">市</span><span class="marketTickerData"><strong>약초 장시 <small id="marketWeather"></small></strong><span id="marketQuote"></span></span><span class="marketArrow" aria-hidden="true">›</span></button><div id="puzzleNotice" aria-live="polite" class="puzzleNotice"></div>
+  </div><button class="marketTicker" onclick="Unlocks.door('market')" aria-label="약초 장시 시세와 경매 열기"><span class="marketSeal" aria-hidden="true">市</span><span class="marketTickerData"><strong>약초 장시 <small id="marketWeather"></small></strong><span id="marketQuote"></span></span><span class="marketArrow" aria-hidden="true">›</span></button><div id="puzzleNotice" aria-live="polite" class="puzzleNotice"></div>
  </section>
 </main>
 <nav class="opsNav" aria-label="약방 운영"><div class="navTitle"><span>藥</span> 약방 운영</div><div id="navButtons"></div><button class="mobileMenuBtn" type="button" onclick="openPanel('operations')"><span data-icon="formation"></span><span>운영</span></button><button id="thumbAction" type="button" onclick="MobilePlay.press()"><span id="thumbIcon" data-thumb-icon></span><span id="thumbLabel" data-thumb-main>처방 봉인</span></button></nav>
@@ -170,6 +170,7 @@
 <script>@@text(src/weather.js)@@</script>
 <script>@@text(src/chronicle.js)@@</script>
 <script>@@text(src/daybook.js)@@</script>
+<script>@@text(src/unlock.js)@@</script>
 <script>@@text(src/first-day.js)@@</script>
 <script>@@text(src/mobile.js)@@</script>
 <script>@@text(src/journey.js)@@</script>

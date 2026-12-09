@@ -49,3 +49,19 @@
 /* Herb card lead and the codex's pointer to the herb cards. */
 #sheetContent .stg-lead{margin:8px 0 10px;padding:7px 10px;border-left:3px solid #d9b25a;background:#ffffff0f;border-radius:0 5px 5px 0;font-size:15px;line-height:1.55}
 #sheetContent .rx-linkish{display:inline;min-height:0;padding:0;border:0;background:none;color:#e7c98a;text-decoration:underline;font:inherit;cursor:pointer}
+
+/* One action per screen on phones: the bottom thumb button carries the day's next step,
+   so the in-page copies of that step are hidden. Menus not yet opened are hidden too. */
+.opsNav .navItem[hidden]{display:none!important}
+#sheetContent .opsSoon{margin:10px 2px 2px;padding:8px 10px;border:1px dashed #6b7056;border-radius:6px;color:#bfcaaf;font-size:13px;text-align:center}
+.mobileMenuBtn{position:relative}
+.mobileMenuBtn.fresh:after{content:'';position:absolute;top:5px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:#e0644e;box-shadow:0 0 0 2px #1d2f27}
+@keyframes rxPulse{0%{box-shadow:0 0 0 0 #e6c98ccc}100%{box-shadow:0 0 0 12px #e6c98c00}}
+.rx-comparisons.pulse{animation:rxPulse .9s ease-out 2;border-radius:6px}
+@media(max-width:820px), (orientation:landscape) and (max-width:960px) and (max-height:500px){
+  .rx-commit,.wxControls .wxGo,.wxGo,body[data-stage=camp] .nightOrders .dayPrimary{display:none}
+  body[data-phase=prep] .fieldFoot #waveBtn{display:none}
+  .opsNav #navButtons{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .brandSub,.footLine,.fieldOpts .difficultyBtn{display:none}
+  body:not([data-phase=combat]) .fieldOpts #speedBtn{display:none}
+}

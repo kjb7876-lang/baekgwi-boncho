@@ -380,7 +380,7 @@ const Rx = (() => {
     return '<div class="rx-intel"><div class="rx-rankhead"><b>'+headline+'</b></div><p class="rx-unresolved">'+explanation+'</p><div class="rx-reports">'+reports+'</div>'+follow+
       (options?'<div class="rx-rankhead"><b>확인한 기록과 겹치는 원방</b></div><div class="rx-comparisons">'+options+'</div>':'')+
       '<div class="rx-pickrow"><div><b>봉인할 원방</b><button id="rxBaseChoice" class="rx-scoutbutton" onclick="RxLibrary.open(&quot;base&quot;)">'+esc(selected||'원방 검색')+'</button></div><div>'+esc(selected?forecastLabel(estimate(selected,draft.guide,report)):'미선택')+'</div></div>'+cmp+
-      '<button class="rx-commit" '+(selected?'':'disabled')+' onclick="Rx.lockFormula()">처방 봉인 · 천기패로 ▸</button></div>';
+      '<button class="rx-commit" '+(selected?'':'disabled')+' onclick="Rx.lockFormula()">이 처방으로 결정 ▸</button></div>';
   }
   function intelPanel(){
     const report=scoutReport(),draft=draftFields(),rank=rankCandidates(report);
@@ -415,8 +415,8 @@ const Rx = (() => {
     const detail=reserve?'<details class="rx-readkey"><summary>예비 군수 약첩 · 서고 기록</summary><p>이 원방은 오늘 증후의 감별 점수와 별도로 예비 약첩을 꾸립니다. 군영 부적의 기본 조응은 65점입니다.</p><button class="rx-scoutbutton" onclick="Rx.openCodex(&quot;'+chosen+'&quot;)">본초도감 보기</button>'+compareControl+'</details>':entry?'<details class="rx-readkey"><summary>선택한 처방의 근거 · 대조방</summary><p><b>'+chosen+' · '+entry.pattern+'</b><br>'+entry.key+'<br>'+label(chosen)+'</p><p>'+sourceInfo+'</p><p>직접 일치 '+(pred.matched.join(' · ')||'없음')+' / 계통만 겹침 '+(pred.partial.join(' · ')||'없음')+' / 다른 관찰 '+(missed.join(' · ')||'없음')+'</p><button class="rx-scoutbutton" onclick="Rx.openCodex(&quot;'+chosen+'&quot;)">본초도감에서 원문 보기 ›</button>'+compareControl+'<p>예상 조응은 아직 읽지 못한 관찰까지 고려한 전투 점수 구간입니다. 40점 미만은 전투에서 역류합니다.</p></details>':'';
     return '<div class="rx-intel"><div class="rx-reports">'+placeCards+'</div><div class="rx-reads"><span>직접 확인 '+exact+'건 · 파발 신뢰 '+report.clarity+'%'+(report.modifier?' · '+report.weather+' '+(report.modifier>0?'+':'')+report.modifier+'%p':'')+'</span></div>'+
       '<div class="rx-rankhead"><b>'+head+'</b>'+(rank.length?'<small>전투 조응 범위</small>':'')+'</div>'+body+extra+
-      '<div class="rx-pickrow"><div class="rxc-pick"><b>봉인할 원방</b><button type="button" id="rxBaseChoice" aria-label="원방 검색하여 선택" onclick="RxLibrary.open(&quot;base&quot;)">'+(chosen||'원방 찾기')+'</button></div><div><b>'+(pred?forecastLabel(pred):'미선택')+'</b><small>'+(chosen?stances[draft.guide||chosen]+' 진형':'첩보를 보고 직접 결정')+'</small></div></div>'+detail+
-      '<button class="rx-commit" '+(chosen?'':'disabled')+' onclick="Rx.lockFormula()">처방 봉인 · 천기패로 ▸</button><small class="rx-fiction">보고는 문헌의 증후를 각색한 가상 사례입니다. 조응은 질병귀 전투 점수입니다.</small></div>';
+      '<div class="rx-pickrow"><div class="rxc-pick"><b>고른 처방</b><button type="button" id="rxBaseChoice" aria-label="원방 검색하여 선택" onclick="RxLibrary.open(&quot;base&quot;)">'+(chosen||'처방 직접 찾기')+'</button></div><div><b>'+(pred?forecastLabel(pred):'미선택')+'</b><small>'+(chosen?stances[draft.guide||chosen]+' 진형':'첩보를 보고 직접 결정')+'</small></div></div>'+detail+
+      '<button class="rx-commit" '+(chosen?'':'disabled')+' onclick="Rx.lockFormula()">이 처방으로 결정 ▸</button><small class="rx-fiction">보고는 문헌의 증후를 각색한 가상 사례입니다. 조응은 질병귀 전투 점수입니다.</small></div>';
   }
   function codex(name){
     const all=S.meta.rxCodex;
@@ -684,7 +684,7 @@ const Rx = (() => {
     const use=amount>0&&canGive()&&target(n), make=canBrew()&&unlocked(n)&&has(n)&&r.jobs.length<slots();
     const ingredients=Object.entries(materialCost(n)), missing=ingredients.filter(([h,k])=>(S.inventory[h]||0)<k);
     const portions=missing.length?'부족 '+missing.length+'/'+ingredients.length+'종 · '+missing.slice(0,4).map(([h,k])=>h+' '+(S.inventory[h]||0)+'/'+k).join(' · ')+(missing.length>4?' 외 '+(missing.length-4)+'종':''):'재료 '+ingredients.length+'종 확보';
-    return '<div class="rx-camp"><div class="rx-camphead"><b>'+n+'</b><small>'+(amount?batchLabel(nextDose(n))+' · '+qualityNote(nextDose(n)):forecastLabel(f))+'</small></div><p>'+portions+' · 완성 '+amount+'첩'+(j?' · '+v.make+' 중':'')+'</p><div class="rx-campactions"><button '+(make?'':'disabled')+' onclick="Rx.act(&quot;startPlanned&quot;)">'+v.make+'하기</button><button '+(use?'':'disabled')+' onclick="Rx.act(&quot;givePlanned&quot;)">'+v.use+'하기</button><button onclick="openPanel(&quot;brew&quot;)">대상 선택·강화</button></div></div>';
+    return '<div class="rx-camp"><div class="rx-camphead"><b>'+n+'</b><small>'+(amount?batchLabel(nextDose(n))+' · '+qualityNote(nextDose(n)):forecastLabel(f))+'</small></div><p>'+portions+' · 완성 '+amount+'첩'+(j?' · '+v.make+' 중':'')+'</p><div class="rx-campactions"><button '+(make?'':'disabled')+' onclick="Rx.act(&quot;startPlanned&quot;)">'+(v.route==='oral'?'약 달이기':v.make+'하기')+'</button><button '+(use?'':'disabled')+' onclick="Rx.act(&quot;givePlanned&quot;)">'+(v.route==='oral'?'영웅에게 먹이기':v.use+'하기')+'</button><button onclick="openPanel(&quot;brew&quot;)">자세히 ›</button></div></div>';
   }
   function foeTrait(name){return typeof Battle!=='undefined'?Battle.foes.find(f=>f.rx===name)?.trait||'':'';}
   function codexContent(){

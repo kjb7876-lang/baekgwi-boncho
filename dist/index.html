@@ -1175,12 +1175,28 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
 /* Herb card lead and the codex's pointer to the herb cards. */
 #sheetContent .stg-lead{margin:8px 0 10px;padding:7px 10px;border-left:3px solid #d9b25a;background:#ffffff0f;border-radius:0 5px 5px 0;font-size:15px;line-height:1.55}
 #sheetContent .rx-linkish{display:inline;min-height:0;padding:0;border:0;background:none;color:#e7c98a;text-decoration:underline;font:inherit;cursor:pointer}
+
+/* One action per screen on phones: the bottom thumb button carries the day's next step,
+   so the in-page copies of that step are hidden. Menus not yet opened are hidden too. */
+.opsNav .navItem[hidden]{display:none!important}
+#sheetContent .opsSoon{margin:10px 2px 2px;padding:8px 10px;border:1px dashed #6b7056;border-radius:6px;color:#bfcaaf;font-size:13px;text-align:center}
+.mobileMenuBtn{position:relative}
+.mobileMenuBtn.fresh:after{content:'';position:absolute;top:5px;right:calc(50% - 16px);width:8px;height:8px;border-radius:50%;background:#e0644e;box-shadow:0 0 0 2px #1d2f27}
+@keyframes rxPulse{0%{box-shadow:0 0 0 0 #e6c98ccc}100%{box-shadow:0 0 0 12px #e6c98c00}}
+.rx-comparisons.pulse{animation:rxPulse .9s ease-out 2;border-radius:6px}
+@media(max-width:820px), (orientation:landscape) and (max-width:960px) and (max-height:500px){
+  .rx-commit,.wxControls .wxGo,.wxGo,body[data-stage=camp] .nightOrders .dayPrimary{display:none}
+  body[data-phase=prep] .fieldFoot #waveBtn{display:none}
+  .opsNav #navButtons{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+  .brandSub,.footLine,.fieldOpts .difficultyBtn{display:none}
+  body:not([data-phase=combat]) .fieldOpts #speedBtn{display:none}
+}
 </style></head>
 <body>
 <div class="shell">
 <header class="masthead">
  <div class="brand"><div class="brandSeal" aria-hidden="true">本<br>草</div><div><div class="brandName">한약<span>BANG!</span> 2</div><div class="brandSub">백귀본초 외전 <i></i> 신사괴질</div></div></div>
- <div class="headerRight"><button type="button" class="wallet" onclick="openPanel('market')" title="보유 금화와 장터 보기" aria-label="고을 금고와 약재 장터 보기"><span data-icon="coin"></span><b id="money">90</b><small>냥</small></button><button class="iconBtn" id="muteBtn" onclick="soundSwitch('mute')" title="소리 끄기" aria-label="소리 끄기"></button><button class="iconBtn" id="pauseBtn" onclick="togglePause()" title="일시정지" aria-label="일시정지"></button><button class="iconBtn" onclick="openPanel('settings')" title="설정 및 저장" aria-label="설정 및 저장"><span data-icon="settings"></span></button></div>
+ <div class="headerRight"><button type="button" class="wallet" onclick="Unlocks.door('market')" title="보유 금화와 장터 보기" aria-label="고을 금고와 약재 장터 보기"><span data-icon="coin"></span><b id="money">90</b><small>냥</small></button><button class="iconBtn" id="muteBtn" onclick="soundSwitch('mute')" title="소리 끄기" aria-label="소리 끄기"></button><button class="iconBtn" id="pauseBtn" onclick="togglePause()" title="일시정지" aria-label="일시정지"></button><button class="iconBtn" onclick="openPanel('settings')" title="설정 및 저장" aria-label="설정 및 저장"><span data-icon="settings"></span></button></div>
 </header>
 <section class="dayBanner" aria-label="현재 거점의 날짜와 기상">
  <div class="calendarTitle"><button type="button" id="atlasDoor" onclick="openPanel(&quot;atlas&quot;)" aria-label="백귀본초 순행 지도 열기" title="순행 지도 열기"><span data-icon="atlas"></span><span>지도</span></button><div><button type="button" class="rbCalendar" title="사흘 일정과 장정 기록" aria-label="사흘 일정과 장정록 열기" onclick="openPanel(&quot;journey&quot;)"><span class="rbCaption"><span id="atCurrentPlace">솔재현</span> <i>· 장정록 ›</i></span><h2 id="dayCounter">첫째 날</h2></button></div></div>
@@ -1209,7 +1225,7 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
    <div class="rxControl"><button id="rxAct" onclick="quickBrew()">전탕 시작</button><div class="rxLinks"><button id="rxAssign" class="rxDetails" onclick="assignBrew()">자동 배정</button><button class="rxDetails" onclick="openPanel('brew')">관리 ›</button></div></div>
    <div id="mobileTeam" class="mobileTeam" aria-label="출전 영웅 상태"></div><div class="rxMeter"><i id="rxProgress"></i></div>
   </section>
-  <section class="frame squadFrame"><div class="sectionHead"><div class="sectionTitle"><span class="sectionGlyph" data-icon="formation"></span><h2>출전 영웅</h2><span class="countTag" id="squadCap"></span></div><button class="textBtn" onclick="openPanel('formation')">편성 <b>›</b></button></div><div id="squadList" class="squadList"></div></section>
+  <section class="frame squadFrame"><div class="sectionHead"><div class="sectionTitle"><span class="sectionGlyph" data-icon="formation"></span><h2>출전 영웅</h2><span class="countTag" id="squadCap"></span></div><button class="textBtn" onclick="Unlocks.door('formation')">편성 <b>›</b></button></div><div id="squadList" class="squadList"></div></section>
  </div>
  <section id="dailyWorkspace" class="frame puzzleFrame" aria-label="하루 일과">
   <div id="firstDayGuide" hidden></div><div id="dayWorkbench"></div><div id="harvestWorkspace" hidden>
@@ -1220,7 +1236,7 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
     </div>
     <span id="harvestAnnouncement" class="harvestAnnouncement" role="status" aria-atomic="true"></span></div>
   <div class="puzzleFoot"><span><span class="smallDiamond">◆</span> 이웃 약재를 바꿔 3개를 맞추세요</span><button class="textBtn hintBtn" id="harvestHintBtn" onclick="showHint()"><span data-icon="hint"></span> 힌트</button></div>
-  </div><button class="marketTicker" onclick="openPanel('market')" aria-label="약초 장시 시세와 경매 열기"><span class="marketSeal" aria-hidden="true">市</span><span class="marketTickerData"><strong>약초 장시 <small id="marketWeather"></small></strong><span id="marketQuote"></span></span><span class="marketArrow" aria-hidden="true">›</span></button><div id="puzzleNotice" aria-live="polite" class="puzzleNotice"></div>
+  </div><button class="marketTicker" onclick="Unlocks.door('market')" aria-label="약초 장시 시세와 경매 열기"><span class="marketSeal" aria-hidden="true">市</span><span class="marketTickerData"><strong>약초 장시 <small id="marketWeather"></small></strong><span id="marketQuote"></span></span><span class="marketArrow" aria-hidden="true">›</span></button><div id="puzzleNotice" aria-live="polite" class="puzzleNotice"></div>
  </section>
 </main>
 <nav class="opsNav" aria-label="약방 운영"><div class="navTitle"><span>藥</span> 약방 운영</div><div id="navButtons"></div><button class="mobileMenuBtn" type="button" onclick="openPanel('operations')"><span data-icon="formation"></span><span>운영</span></button><button id="thumbAction" type="button" onclick="MobilePlay.press()"><span id="thumbIcon" data-thumb-icon></span><span id="thumbLabel" data-thumb-main>처방 봉인</span></button></nav>
@@ -3089,7 +3105,7 @@ const Rx = (() => {
     return '<div class="rx-intel"><div class="rx-rankhead"><b>'+headline+'</b></div><p class="rx-unresolved">'+explanation+'</p><div class="rx-reports">'+reports+'</div>'+follow+
       (options?'<div class="rx-rankhead"><b>확인한 기록과 겹치는 원방</b></div><div class="rx-comparisons">'+options+'</div>':'')+
       '<div class="rx-pickrow"><div><b>봉인할 원방</b><button id="rxBaseChoice" class="rx-scoutbutton" onclick="RxLibrary.open(&quot;base&quot;)">'+esc(selected||'원방 검색')+'</button></div><div>'+esc(selected?forecastLabel(estimate(selected,draft.guide,report)):'미선택')+'</div></div>'+cmp+
-      '<button class="rx-commit" '+(selected?'':'disabled')+' onclick="Rx.lockFormula()">처방 봉인 · 천기패로 ▸</button></div>';
+      '<button class="rx-commit" '+(selected?'':'disabled')+' onclick="Rx.lockFormula()">이 처방으로 결정 ▸</button></div>';
   }
   function intelPanel(){
     const report=scoutReport(),draft=draftFields(),rank=rankCandidates(report);
@@ -3124,8 +3140,8 @@ const Rx = (() => {
     const detail=reserve?'<details class="rx-readkey"><summary>예비 군수 약첩 · 서고 기록</summary><p>이 원방은 오늘 증후의 감별 점수와 별도로 예비 약첩을 꾸립니다. 군영 부적의 기본 조응은 65점입니다.</p><button class="rx-scoutbutton" onclick="Rx.openCodex(&quot;'+chosen+'&quot;)">본초도감 보기</button>'+compareControl+'</details>':entry?'<details class="rx-readkey"><summary>선택한 처방의 근거 · 대조방</summary><p><b>'+chosen+' · '+entry.pattern+'</b><br>'+entry.key+'<br>'+label(chosen)+'</p><p>'+sourceInfo+'</p><p>직접 일치 '+(pred.matched.join(' · ')||'없음')+' / 계통만 겹침 '+(pred.partial.join(' · ')||'없음')+' / 다른 관찰 '+(missed.join(' · ')||'없음')+'</p><button class="rx-scoutbutton" onclick="Rx.openCodex(&quot;'+chosen+'&quot;)">본초도감에서 원문 보기 ›</button>'+compareControl+'<p>예상 조응은 아직 읽지 못한 관찰까지 고려한 전투 점수 구간입니다. 40점 미만은 전투에서 역류합니다.</p></details>':'';
     return '<div class="rx-intel"><div class="rx-reports">'+placeCards+'</div><div class="rx-reads"><span>직접 확인 '+exact+'건 · 파발 신뢰 '+report.clarity+'%'+(report.modifier?' · '+report.weather+' '+(report.modifier>0?'+':'')+report.modifier+'%p':'')+'</span></div>'+
       '<div class="rx-rankhead"><b>'+head+'</b>'+(rank.length?'<small>전투 조응 범위</small>':'')+'</div>'+body+extra+
-      '<div class="rx-pickrow"><div class="rxc-pick"><b>봉인할 원방</b><button type="button" id="rxBaseChoice" aria-label="원방 검색하여 선택" onclick="RxLibrary.open(&quot;base&quot;)">'+(chosen||'원방 찾기')+'</button></div><div><b>'+(pred?forecastLabel(pred):'미선택')+'</b><small>'+(chosen?stances[draft.guide||chosen]+' 진형':'첩보를 보고 직접 결정')+'</small></div></div>'+detail+
-      '<button class="rx-commit" '+(chosen?'':'disabled')+' onclick="Rx.lockFormula()">처방 봉인 · 천기패로 ▸</button><small class="rx-fiction">보고는 문헌의 증후를 각색한 가상 사례입니다. 조응은 질병귀 전투 점수입니다.</small></div>';
+      '<div class="rx-pickrow"><div class="rxc-pick"><b>고른 처방</b><button type="button" id="rxBaseChoice" aria-label="원방 검색하여 선택" onclick="RxLibrary.open(&quot;base&quot;)">'+(chosen||'처방 직접 찾기')+'</button></div><div><b>'+(pred?forecastLabel(pred):'미선택')+'</b><small>'+(chosen?stances[draft.guide||chosen]+' 진형':'첩보를 보고 직접 결정')+'</small></div></div>'+detail+
+      '<button class="rx-commit" '+(chosen?'':'disabled')+' onclick="Rx.lockFormula()">이 처방으로 결정 ▸</button><small class="rx-fiction">보고는 문헌의 증후를 각색한 가상 사례입니다. 조응은 질병귀 전투 점수입니다.</small></div>';
   }
   function codex(name){
     const all=S.meta.rxCodex;
@@ -3393,7 +3409,7 @@ const Rx = (() => {
     const use=amount>0&&canGive()&&target(n), make=canBrew()&&unlocked(n)&&has(n)&&r.jobs.length<slots();
     const ingredients=Object.entries(materialCost(n)), missing=ingredients.filter(([h,k])=>(S.inventory[h]||0)<k);
     const portions=missing.length?'부족 '+missing.length+'/'+ingredients.length+'종 · '+missing.slice(0,4).map(([h,k])=>h+' '+(S.inventory[h]||0)+'/'+k).join(' · ')+(missing.length>4?' 외 '+(missing.length-4)+'종':''):'재료 '+ingredients.length+'종 확보';
-    return '<div class="rx-camp"><div class="rx-camphead"><b>'+n+'</b><small>'+(amount?batchLabel(nextDose(n))+' · '+qualityNote(nextDose(n)):forecastLabel(f))+'</small></div><p>'+portions+' · 완성 '+amount+'첩'+(j?' · '+v.make+' 중':'')+'</p><div class="rx-campactions"><button '+(make?'':'disabled')+' onclick="Rx.act(&quot;startPlanned&quot;)">'+v.make+'하기</button><button '+(use?'':'disabled')+' onclick="Rx.act(&quot;givePlanned&quot;)">'+v.use+'하기</button><button onclick="openPanel(&quot;brew&quot;)">대상 선택·강화</button></div></div>';
+    return '<div class="rx-camp"><div class="rx-camphead"><b>'+n+'</b><small>'+(amount?batchLabel(nextDose(n))+' · '+qualityNote(nextDose(n)):forecastLabel(f))+'</small></div><p>'+portions+' · 완성 '+amount+'첩'+(j?' · '+v.make+' 중':'')+'</p><div class="rx-campactions"><button '+(make?'':'disabled')+' onclick="Rx.act(&quot;startPlanned&quot;)">'+(v.route==='oral'?'약 달이기':v.make+'하기')+'</button><button '+(use?'':'disabled')+' onclick="Rx.act(&quot;givePlanned&quot;)">'+(v.route==='oral'?'영웅에게 먹이기':v.use+'하기')+'</button><button onclick="openPanel(&quot;brew&quot;)">자세히 ›</button></div></div>';
   }
   function foeTrait(name){return typeof Battle!=='undefined'?Battle.foes.find(f=>f.rx===name)?.trait||'':'';}
   function codexContent(){
@@ -7692,7 +7708,7 @@ const Weather = (() => {
     const benefit=id?'<p class="wxNote">'+specs[id].note+'</p>'+drawForecast(id):'';
     const head='<div class="wxDial"><div class="wxReels">'+reelCells(s)+'</div><div class="wxResult" aria-live="polite"><small>'+fields[s.field].name+' 약밭</small><b>'+(busy?'패를 펼치는 중':id?specs[id].name:'천기패 세 장')+'</b><small>'+(busy?'잠시 후 공개':id?'확정 전 기상':'무늬로 정하는 날씨')+'</small></div></div>';
     const initialOdds='<div class="wxImpacts"><span>풍년 <b>'+pct(initial.bumper)+'</b></span><span>재해 <b>'+pct(disasterIds.reduce((sum,k)=>sum+initial[k],0))+'</b></span><span>그 밖의 날씨 <b>'+pct(initial.clear+initial.rain+initial.frost)+'</b></span></div>';
-    const go=rolled?'<button type="button" class="wxGo" onclick="Weather.beginHarvest()" '+(busy?'disabled':'')+'>'+(id?specs[id].name+' 확정 · 밭으로':'추첨 중')+' ▸</button>':'<button type="button" class="wxGo" onclick="Weather.spin()">천기패 돌리기 ▸</button>';
+    const go=rolled?'<button type="button" class="wxGo" onclick="Weather.beginHarvest()" '+(busy?'disabled':'')+'>'+(id?specs[id].name+' · 밭으로 가기':'추첨 중')+' ▸</button>':'<button type="button" class="wxGo" onclick="Weather.spin()">오늘 날씨 뽑기 ▸</button>';
     return '<div class="wxPanel wxScry">'+head+(rolled?benefit:routePanel(s)+initialOdds)+(id?reviewPanel(s):'')+go+(id?archiveChoice(s):'')+rulesPanel(s,initial)+'</div>';
   }
   function harvestPanel(){
@@ -7853,6 +7869,7 @@ const Chronicle = (() => {
     return {name:f.base,archive:record.archive,pattern:record.pattern,summary:record.summary,reference:record.name,studyClues:f.studyClues,studyCommission:f.studyCommission,score:f.score,low:f.low,high:f.high};
   }
   function menuButton(menu,name,tip){
+    if(typeof Unlocks!=='undefined'&&!Unlocks.open(menu))return '';
     return '<button class="campAction" onclick="openPanel(\''+menu+'\')">'+icon(menu)+'<span><b>'+name+'</b><small>'+tip+'</small></span><i>›</i></button>';
   }
   function yieldList(){
@@ -7941,6 +7958,50 @@ function closeChronicle(){
   $('chronicleWrap').hidden=true;S.meta.readChronicle=true;lastTick=0;refresh();saveGame();
 }
 </script>
+<script>/* Menus open one by one as the days pass, so the first day shows only the daily loop.
+   It only hides doors; it never changes prices, odds or battle numbers. */
+const Unlocks=(()=>{
+  const at={heroes:2,formation:2,market:2,fusion:3,journey:3,store:4,farm:4,books:4,catalogue:4,research:6,auto:6};
+  const names={heroes:'모집',formation:'편성',market:'약재 장터',fusion:'합성',journey:'장정·유물',store:'약장',farm:'약밭',books:'의서 서고',catalogue:'처방 총람',research:'시설·연구',auto:'자동화'};
+  const days=['','첫째','둘째','셋째','넷째','다섯째','여섯째'];
+  let announced=0;
+  function enabled(){return S?.meta?.stepUnlock!==false;}
+  function open(k){return !enabled()||!(k in at)||(S?.wave||1)>=at[k];}
+  function dayName(n){return (days[n]||n+'일째')+' 날';}
+  function topic(w){const c=w.charCodeAt(w.length-1)-0xAC00;return w+(c>=0&&c<11172&&c%28?'은':'는');}
+  function note(k){return topic(names[k])+' '+dayName(at[k])+'부터 열립니다.';}
+  // Only the menu doors are closed; panels that the day's own flow opens stay reachable.
+  function guard(k){
+    if(open(k))return true;
+    if(typeof toast==='function')toast(note(k)+' 설정에서 모든 메뉴를 바로 열 수 있습니다.');
+    return false;
+  }
+  function door(k){if(guard(k)&&typeof openPanel==='function')openPanel(k);}
+  function fresh(){return Object.keys(at).filter(k=>at[k]===(S?.wave||1)&&enabled()&&(S?.wave||1)>1);}
+  function upcoming(){
+    if(!enabled())return '';
+    const w=S?.wave||1,next=Object.values(at).filter(d=>d>w).sort((a,b)=>a-b)[0];
+    if(!next)return '';
+    return dayName(next)+'에 열림 · '+Object.keys(at).filter(k=>at[k]===next).map(k=>names[k]).join(' · ');
+  }
+  function hud(){
+    const w=S?.wave||1;
+    document.querySelectorAll('#navButtons .navItem').forEach(b=>{b.hidden=!open(b.dataset.menu);});
+    const list=fresh(),seen=S.meta.unlockSeen||0;
+    const btn=document.querySelector('.mobileMenuBtn');
+    if(btn)btn.classList.toggle('fresh',list.length>0&&seen<w);
+    if(list.length&&announced!==w&&seen<w&&S.phase==='prep'&&typeof toast==='function'){
+      announced=w;toast('새로 열림 · '+list.map(k=>names[k]).join(' · '));
+    }
+  }
+  function seen(){if(S?.meta&&(S.meta.unlockSeen||0)<(S.wave||1)){S.meta.unlockSeen=S.wave||1;hud();}}
+  function toggle(){S.meta.stepUnlock=!enabled();if(typeof refresh==='function')refresh();if(typeof saveGame==='function')saveGame();}
+  function settingsRow(){
+    return '<div class="settingsRow"><b>메뉴 차례로 열기</b><button onclick="Unlocks.toggle()">'+(enabled()?'켜짐 · 날마다 하나씩':'꺼짐 · 모두 열림')+'</button></div>';
+  }
+  return {at,open,guard,door,note,upcoming,hud,seen,toggle,settingsRow,enabled};
+})();
+</script>
 <script>/* A first-day coach: one card above the day's work that names the next button and why it matters.
    It reads the day state only; it never advances the game or changes a choice. */
 const FirstDay=(()=>{
@@ -7960,26 +8021,26 @@ const FirstDay=(()=>{
   function step(){
     const d=S.day,st=d.stage;
     if(S.wave===2)return {id:'next',label:'첫 밤을 넘겼습니다',
-      todo:'오늘부터도 <b>정찰 · 천기 · 수확 · 야영 · 방어</b>가 같은 순서로 되풀이됩니다.',
-      why:'솔재현의 네 전장을 지키고 지도에서 격리 표본을 정화하면 나루로 떠날 수 있습니다. 화면 위 <b>지도</b>에서 목표를 확인하세요. 사흘째 밤을 넘기면 유물 하나를 고릅니다.',
+      todo:'오늘부터도 <b>정찰 · 천기 · 수확 · 야영 · 방어</b>가 같은 순서로 되풀이됩니다. 할 일은 언제나 아래 큰 버튼에 있습니다.',
+      why:'오늘부터 <b>모집 · 편성 · 약재 장터</b>가 운영 메뉴에 열립니다. 솔재현의 네 전장을 지키고 지도에서 격리 표본을 정화하면 나루로 떠날 수 있습니다. 화면 위 <b>지도</b>에서 목표를 확인하세요. 사흘째 밤을 넘기면 유물 하나를 고릅니다.',
       last:true};
     if(st==='intel'){
       if(d.draft?.base)return {id:'intel',label:'정찰',
-        todo:'<b>처방 봉인</b>을 누르면 오늘 쓸 처방이 정해집니다.',
+        todo:'아래 큰 버튼 <b>이 처방으로 결정</b>을 누르면 오늘 쓸 처방이 정해집니다.',
         why:'낮에는 이 처방의 약재를 밭에서 거두고, 저녁에 달여 영웅에게 먹입니다. 봉인한 뒤에는 바꿀 수 없습니다.'};
       if(Object.keys(d.scoutNotes||{}).length)return {id:'intel',label:'정찰',
         todo:'아래에 나온 <b>처방 후보</b> 가운데 하나를 누르세요. 처음이라면 점수 범위의 위쪽 숫자가 큰 처방이 무난합니다.',
         why:'점수는 그 처방이 오늘 밤 질병귀에게 얼마나 잘 듣는지를 나타냅니다. 다른 곳에 한 번 더 물으면 후보를 더 가릴 수 있지만 돈이 듭니다.'};
       return {id:'intel',label:'정찰',
-        todo:'두 소문 가운데 한 곳의 <b>묻기</b>를 누르세요. 첫 질문은 무료입니다.',
+        todo:'아래 큰 버튼 <b>고을에 묻기</b>를 누르세요. 첫 질문은 무료입니다.',
         why:'오늘 밤 어떤 질병귀가 오는지 알아내는 단계입니다. 증상을 알아야 맞는 처방을 고를 수 있습니다.'};
     }
     if(st==='weather'){
       if(d.sky?.faces)return {id:'weather',label:'천기',
-        todo:'날씨가 나왔습니다. <b>확정 · 밭으로</b>를 누르면 바로 수확이 시작됩니다.',
+        todo:'날씨가 나왔습니다. <b>밭으로 가기</b>를 누르면 바로 수확이 시작됩니다.',
         why:'밭에서는 이웃한 약재 두 칸을 맞바꿔 <b>같은 약재 셋</b>을 한 줄로 맞춥니다. 시간이 정해져 있습니다. 날씨가 마음에 들지 않으면 패 한 장을 눌러 하루에 한 번 다시 뽑을 수 있습니다.'};
       return {id:'weather',label:'천기',
-        todo:'<b>천기패 돌리기</b>를 누르세요. 패 세 장의 무늬가 오늘 날씨를 정합니다.',
+        todo:'<b>오늘 날씨 뽑기</b>를 누르세요. 패 세 장의 무늬가 오늘 날씨를 정합니다.',
         why:'날씨는 낮의 수확량과 밤 전투에 함께 영향을 줍니다. 밭 종류는 처음에는 그대로 두어도 됩니다.'};
     }
     if(st==='harvest')return {id:'harvest',label:'수확',
@@ -7989,13 +8050,13 @@ const FirstDay=(()=>{
       const fed=S.units.some(u=>u.slot<9&&u.rxBuff?.left>0);
       if(fed)return {id:'camp',label:'야영',
         todo:'약을 먹였습니다. <b>야간 방어 시작</b>을 누르세요.',
-        why:'엽전이 남으면 징집과 용병에서 영웅을 더 뽑아 둘 수 있습니다.'};
+        why:'둘째 날부터는 엽전으로 영웅을 더 뽑을 수 있습니다.'};
       if(S.rx.jobs?.length)return {id:'camp',label:'야영',
-        todo:'약을 달이는 중입니다. 다 되면 <b>복용하기</b>를 눌러 영웅에게 먹이세요.',
+        todo:'약을 달이는 중입니다. 다 되면 <b>영웅에게 먹이기</b>를 누르세요.',
         why:'약을 먹은 영웅은 오늘 밤 질병귀에게 더 강합니다.'};
       return {id:'camp',label:'야영',
-        todo:'<b>전탕하기</b>로 약을 달이고, <b>복용하기</b>로 영웅에게 먹이세요.',
-        why:'약재가 모자라면 약재 사고팔기에서 살 수 있습니다. 약을 달이지 못해도 <b>야간 방어 시작</b>을 눌러 밤을 치를 수 있습니다.'};
+        todo:'<b>약 달이기</b>를 누르고, 다 되면 <b>영웅에게 먹이기</b>를 누르세요.',
+        why:'약재가 모자라 약을 달이지 못해도 <b>야간 방어 시작</b>을 눌러 밤을 치를 수 있습니다.'};
     }
     return {id:'night',label:'방어',
       todo:'영웅들은 스스로 싸웁니다. <b>지휘 북</b>에서 길을 고르면 그 길의 적부터 공격합니다.',
@@ -8045,15 +8106,24 @@ const MobilePlay=(()=>{
   let lastStage='',lastPress=-Infinity,origin=null,fieldVisible=true,lastPaint=-Infinity,paintInvalid=true;
   let panelPath=[],pendingBack=false,motion=null,phone=null,observer=null;
   function compact(){return phone?.matches??false;}
-  function panelMarkup(){return '<div class="mobileOpsGrid">'+catalog.map(([k,n])=>'<button type="button" onclick="openPanel(&quot;'+k+'&quot;)">'+icon(iconFor(k))+'<span>'+n+'</span></button>').join('')+'</div>';}
+  function panelMarkup(){const soon=Unlocks.upcoming();return '<div class="mobileOpsGrid">'+catalog.filter(([k])=>Unlocks.open(k)).map(([k,n])=>'<button type="button" onclick="openPanel(&quot;'+k+'&quot;)">'+icon(iconFor(k))+'<span>'+n+'</span></button>').join('')+'</div>'+(soon?'<p class="opsSoon">'+soon+'</p>':'');}
+  // Before the first answer the thumb asks the free question, so the coach and the big button agree.
+  function freeAsk(){
+    if(Object.keys(S.day.scoutNotes||{}).length)return null;
+    return [...document.querySelectorAll('#dayWorkbench .rx-scoutbutton')].find(b=>!b.disabled&&/묻기|확인/.test(b.textContent)&&/무료/.test(b.textContent))||null;
+  }
   function primary(){
     if(userPaused)return ['게임 재개','play',false];
     if(S.phase==='loss'||S.phase==='victory')return ['방어 기록','gate',false];
     if(S.phase==='relic')return ['유물 선택','relics',false];
     if(S.phase==='combat')return ['군령 지휘','formation',false];
     switch(S.day.stage){
-      case 'intel':return [Rx.hasDraft()?'처방 봉인':'원방 선택','research',false];
-      case 'weather':return !S.day.sky?.faces?['천기패 돌리기','sprout',false]:S.day.sky.rolling>0?['패 펼치는 중','sprout',true]:['수확 시작','sprout',false];
+      case 'intel':{
+        if(Rx.hasDraft())return ['이 처방으로 결정','research',false];
+        const ask=freeAsk();if(ask)return [ask.textContent.replace(/\s*·.*$/,''),'research',false];
+        return [document.querySelector('#dayWorkbench .rx-compare')?'후보에서 처방 고르기':'처방 고르기','research',false];
+      }
+      case 'weather':return !S.day.sky?.faces?['오늘 날씨 뽑기','sprout',false]:S.day.sky.rolling>0?['패 펼치는 중','sprout',true]:['밭으로 가기','sprout',false];
       case 'harvest':return Weather.preparing()?['수확 준비','sprout',true]:['수확 힌트','hint',false];
       case 'camp':return ['야간 방어 시작','gate',false];
       default:return ['진행','play',true];
@@ -8099,6 +8169,9 @@ const MobilePlay=(()=>{
     switch(S.day.stage){
       case 'intel':{
         if(Rx.hasDraft()){Rx.lockFormula();break;}
+        const ask=freeAsk();if(ask){ask.click();break;}
+        const pick=document.querySelector('#dayWorkbench .rx-comparisons');
+        if(pick){pick.scrollIntoView({block:'center',behavior:'smooth'});pick.classList.remove('pulse');void pick.offsetWidth;pick.classList.add('pulse');break;}
         RxLibrary.open('base');
         break;
       }
@@ -9931,12 +10004,12 @@ function deliverAssigned(){const n=S.rx.assigned;if(!Rx.canGive()||!n||!(S.rx.st
 function showHint(){if(Puzzle.hint())toast('점선 테두리로 표시한 두 약재를 교환하세요.')}
 function soundSwitch(key='sound'){Sound.flip(key);refresh();saveGame()}
 function debugAuto(){Economy.act('autoDebug')}
-function describeSettings(){return '<div class="settingsRow"><b>전투 난이도</b><button onclick="openPanel(\'difficulty\')">'+difficultyNames[S.difficulty]+' · 변경</button></div><div class="settingsRow"><b>진행 상태</b><span>제'+S.wave+'일 · 질병귀 '+S.kills+'마리 퇴치 · 주인 Lv.'+S.level+' ('+S.xp+'/'+(12+S.level*8)+' 경험치)</span></div>'+Sound.settings()+'<div class="settingsRow"><b>전장 표시</b><button onclick="MobilePlay.setGraphics()">'+(S.meta.graphics==='economy'?'절전 · 30프레임':'자동 · 최대 60프레임')+'</button></div>'+FirstDay.settingsRow()+((typeof navigator.vibrate==='function')?'<div class="settingsRow"><b>터치 진동</b><button onclick="hapticSwitch()">'+(S.meta.haptics?'진동 켜짐':'진동 꺼짐')+'</button></div>':'')+'<div class="settingsRow"><b>진행 저장</b><div class="actions"><button onclick="saveGame(true)">수동 저장</button><button onclick="loadManual()">불러오기</button></div></div><p>같은 브라우저에서 자동으로 이어집니다. 탭을 벗어나면 전투는 멈춥니다.</p><div class="actions"><button onclick="openChronicle()">솔재현 읍지</button><button onclick="openPanel(\'help\')">플레이 안내</button><button onclick="openPanel(\'relics\')">보유 유물</button><button onclick="openPanel(\'codex\')">본초도감</button></div><details><summary>새 도전 · 시험 설정</summary><p>새 도전은 영웅 수련·시설·품종·연구·도감·최고 기록을 이어갑니다. 현재 편성, 약재, 엽전 및 유물은 첫째 날 상태로 돌아갑니다.</p><label>난수 시드 <input id="seedEntry" maxlength="32" value="'+S.seed+'"></label> <button onclick="randomizeSeed()">새 시드 뽑기</button><div class="actions"><button onclick="planRestart()">새 도전 준비</button><button onclick="debugAuto()">시험용 자동화 해금</button></div><div id="resetConfirm" hidden><button onclick="restart()">현재 판을 마치고 새 도전</button></div></details>'}
+function describeSettings(){return '<div class="settingsRow"><b>전투 난이도</b><button onclick="openPanel(\'difficulty\')">'+difficultyNames[S.difficulty]+' · 변경</button></div><div class="settingsRow"><b>진행 상태</b><span>제'+S.wave+'일 · 질병귀 '+S.kills+'마리 퇴치 · 주인 Lv.'+S.level+' ('+S.xp+'/'+(12+S.level*8)+' 경험치)</span></div>'+Sound.settings()+'<div class="settingsRow"><b>전장 표시</b><button onclick="MobilePlay.setGraphics()">'+(S.meta.graphics==='economy'?'절전 · 30프레임':'자동 · 최대 60프레임')+'</button></div>'+FirstDay.settingsRow()+Unlocks.settingsRow()+((typeof navigator.vibrate==='function')?'<div class="settingsRow"><b>터치 진동</b><button onclick="hapticSwitch()">'+(S.meta.haptics?'진동 켜짐':'진동 꺼짐')+'</button></div>':'')+'<div class="settingsRow"><b>진행 저장</b><div class="actions"><button onclick="saveGame(true)">수동 저장</button><button onclick="loadManual()">불러오기</button></div></div><p>같은 브라우저에서 자동으로 이어집니다. 탭을 벗어나면 전투는 멈춥니다.</p><div class="actions"><button onclick="openChronicle()">솔재현 읍지</button><button onclick="openPanel(\'help\')">플레이 안내</button><button onclick="openPanel(\'relics\')">보유 유물</button><button onclick="openPanel(\'codex\')">본초도감</button></div><details><summary>새 도전 · 시험 설정</summary><p>새 도전은 영웅 수련·시설·품종·연구·도감·최고 기록을 이어갑니다. 현재 편성, 약재, 엽전 및 유물은 첫째 날 상태로 돌아갑니다.</p><label>난수 시드 <input id="seedEntry" maxlength="32" value="'+S.seed+'"></label> <button onclick="randomizeSeed()">새 시드 뽑기</button><div class="actions"><button onclick="planRestart()">새 도전 준비</button><button onclick="debugAuto()">시험용 자동화 해금</button></div><div id="resetConfirm" hidden><button onclick="restart()">현재 판을 마치고 새 도전</button></div></details>'}
 function guide(){return '<button class="study-inline" type="button" onclick="StudyUI.open()">약방 배움첩 열기</button><h3>처음이라면 이것만</h3><p>하루는 다섯 단계로 흘러갑니다. 화면 위의 정찰 · 천기 · 수확 · 야영 · 방어 표시가 지금 단계를 알려 줍니다.</p><ol class="guideStart"><li><b>새벽 정찰.</b> 소문 한 곳에 묻고, 증상에 맞는 처방 하나를 골라 봉인합니다.</li><li><b>아침 천기.</b> 천기패를 돌려 오늘 날씨를 정합니다.</li><li><b>낮 수확.</b> 이웃한 약재 두 칸을 맞바꿔 셋 이상 맞추고, 봉인한 처방에 드는 약재를 모읍니다.</li><li><b>해질녘 야영.</b> 약을 달여 영웅에게 먹이고, 영웅을 뽑아 진형을 잡습니다.</li><li><b>밤 방어.</b> 영웅은 스스로 싸웁니다. 약방 내구도가 0이 되기 전에 질병귀를 모두 막으면 하루가 끝납니다.</li></ol><p><b>목표.</b> 밤마다 약방을 지키며 솔재현의 네 전장을 차례로 돌파합니다. 그 뒤에는 화면 위 지도에서 다음 거점으로 떠나, 귀약 유통망을 거슬러 백두산의 백귀무당에게 닿습니다.</p><p>첫째 날에는 화면에 <b>첫날 길잡이</b>가 다음에 누를 곳을 알려 줍니다. 길잡이는 게임 설정에서 다시 켤 수 있습니다.</p><h3>낱말 풀이</h3><dl class="guideWords"><dt>원방</dt><dd>오늘 밤 질병귀에 맞서려고 고르는 기본 처방입니다.</dd><dt>봉인</dt><dd>고른 처방을 그날의 처방으로 확정하는 일입니다. 봉인한 뒤에는 바꿀 수 없습니다.</dd><dt>조응</dt><dd>봉인한 처방이 그날의 질병귀에게 얼마나 잘 듣는지를 나타내는 게임 점수입니다. 실제 약효와는 무관합니다.</dd><dt>전탕</dt><dd>약재를 달여 약첩을 만드는 일입니다.</dd><dt>약첩</dt><dd>달여 낸 약 한 첩입니다. 영웅에게 먹이면 그날 밤 전투에서 효과를 냅니다.</dd><dt>천기패</dt><dd>아침에 돌리는 패 세 장입니다. 나온 무늬가 그날의 날씨를 정합니다.</dd><dt>군령패</dt><dd>밤에 포격, 수호, 약탕 지원을 부르는 패입니다. 낮에 수확을 잘하면 더 받습니다.</dd><dt>장정</dt><dd>사흘 동안 맡는 의뢰입니다. 마치면 같은 계통의 유물이 후보에 오릅니다.</dd><dt>유물</dt><dd>사흘마다 셋 가운데 하나를 고르는 강화입니다. 새 도전을 시작하면 처음부터 다시 모읍니다.</dd></dl><h3>단계별 자세한 규칙</h3><details class="guideMore"><summary>새벽 정찰</summary><p>옆 고을과 성 밖에서 온 소문이 두루뭉술하면 먼저 한 곳에 다시 물으세요. 첫 문답은 무료입니다. 확인한 증상과 의서의 기록을 대조한 뒤 원방을 직접 골라 봉인하세요. 가진 의서에 따라 읽을 수 있는 단서와 예측 범위가 달라집니다. 서고와 보부상에서 의서를 얻을 수 있습니다. 전날 기상이 남아 있으면 보고의 신뢰도와 추가 정찰비가 달라집니다.</p></details><details class="guideMore"><summary>아침 천기</summary><p>밭에 따른 풍년·재해 확률을 비교하세요. 전날 탁본을 쓰면 첫 패가 고정됩니다. 세 패가 멈추면 하나를 눌러 새 기상의 확률을 확인하고 하루 한 번 다시 뽑을 수 있습니다.</p></details><details class="guideMore"><summary>낮 수확</summary><p>제한시간 안에 두 이웃 약재를 교환해 셋 이상 맞춥니다. 날씨마다 다른 지형과 두레를 이용하세요. 넷은 줄 수확, 다섯은 같은 종류 수확, T·십자는 주변 수확을 만듭니다. 수동 교환에 성공하고 다음 수를 4초 안에 이어 세 번 맞추면 마지막 교환 방향의 줄 수확 약재가 자랍니다. 약재가 떨어지는 동안에는 속수확 시계가 멈춥니다. 성공 교환 세 번마다 밤 군령패도 한 장씩, 하루 두 장까지 추가됩니다.</p></details><details class="guideMore"><summary>해질녘 야영</summary><p>수확한 약재로 전탕·재탕하고 복용 영웅을 고르세요. 장터에서 부족한 약재를 사거나 처방 몫을 남겨 팔 수 있습니다. 수량과 체결 견적을 확인하세요. 값이 맞지 않으면 경매에 위탁할 수 있습니다. 모집 후보에서 승급까지 남은 수와 출전 시너지를 확인하세요. 명단을 잠그면 다음 날에도 남은 자리를 보존합니다. 진형은 병사를 끌거나 출발 칸과 도착 칸을 눌러 바꿉니다.</p></details><details class="guideMore"><summary>밤 방어</summary><p>전장의 병사나 출전 명단을 누르면 일곱 능력치와 기력을 볼 수 있습니다. 기력을 모은 병사는 고유 기술을 발동합니다. 진군로를 보고 집중 사격을 지휘하거나 비축한 군령을 발령하세요. 심판 선봉은 5일째부터, 보스는 열흘마다 출현합니다. 사흘마다 유물 셋 중 하나를 고르고 30일을 방어하면 무한 모드가 열립니다.</p></details><details class="guideMore"><summary>사흘 장정과 유물</summary><p>첫날 새벽에 날짜 옆 장정록을 열어 의뢰의 경비와 보상을 비교합니다. 원방을 봉인하면 선택이 확정됩니다. 사흘 동안 의뢰를 마치면 해당 계통 유물이 한 장 이상 후보에 오릅니다. 같은 계통의 서로 다른 유물을 두 종, 네 종 모으면 전투와 약방에서 추가 효과가 생깁니다. 새 도전에서 유물과 의뢰는 처음부터 시작합니다.</p></details><p>기상 장부를 열면 수확·재배·전탕·교역·징집·정찰·전투에 함께 적용되는 시간과 보정값을 볼 수 있습니다. 자리를 비울 때는 일시정지를 사용하세요.</p><p>조총·천보총·화포는 역사적 시각 모티브입니다. 퇴마 탄환, 미래 행상, 배합의 전투 효과는 백귀본초의 창작 설정입니다.</p>'}
 function resultPanel(){return '<div class="major"><h3>'+(S.phase==='victory'?'제30일 밤 약방 방어 성공':'약방 방어선 붕괴')+'</h3><p>밤 '+S.cleared+'번 방어 · 질병귀 '+S.kills+'마리 퇴치 · 최고 '+S.chainBest+'연쇄</p>'+RunBook.result()+StudyBridge.recap(S.phase==='victory'?S.lastNight?.comparison:Daybook.comparison())+(S.phase==='victory'?'<button onclick="enterEndless()">무한 방어 시작 ▸</button>':'<p>시설·연구·수련과 도감 기록은 다음 도전으로 이어집니다.</p><button onclick="RunBook.retry(false)">새 시드로 출발</button> <button onclick="RunBook.retry(true)">같은 시드로 재도전</button>')+'</div>'}
 function panelContent(k){if(k==='atlas')return CampaignAtlas.panel();if(k==='learning')return StudyUI.panel();if(k==='catalogue')return RxLibrary.panel();if(k==='journey')return RunBook.panel();if(k==='operations')return MobilePlay.panelMarkup();if(k==='orders')return '<div id="ordersDock"></div>';if(k==='books')return Rx.bookPanel('research');if(['heroes','fusion','formation','relics','soldier'].includes(k))return (k==='relics'&&S.phase==='relic'?Journey.brief():'')+Roster.panel(k)+(k==='relics'&&S.phase==='relic'&&S.mode==='auto'?'<p>완전 자동 운용 중 · <strong id="relicClock">'+Math.ceil(S.relicTimer??5)+'</strong>초 뒤 유물을 선택합니다.</p>':'');if(['brew','codex'].includes(k))return Rx.panel(k);if(['farm','store','research','market','auto'].includes(k))return Economy.panel(k);if(k==='climate')return DayClimate.panel();if(k==='difficulty')return difficultyPanel();if(k==='settings')return describeSettings();if(k==='help')return guide();if(k==='result')return resultPanel();return ''}
 function renderPanel(reset=false){if(!activePanel)return;if(!reset&&activePanel==='atlas'&&document.querySelector('.at-atlas'))return;if(!reset&&activePanel==='learning'&&document.querySelector('.stg-study'))return;if(!reset&&activePanel==='catalogue'&&document.querySelector('.rxc-library'))return;if(!reset&&document.activeElement?.dataset?.ingredientSearch!==undefined)return;if(!reset&&activePanel==='settings'&&document.activeElement?.id==='seedEntry')return;const el=$('sheetContent'),y=reset?0:el.scrollTop;const details=reset?[]:[...el.querySelectorAll('details')].map(d=>d.open);el.innerHTML=panelContent(activePanel);el.querySelectorAll('details').forEach((d,i)=>{if(details[i]!==undefined)d.open=details[i]});el.scrollTop=y;if(activePanel==='orders')Tactics.hud()}
-function openPanel(k){if(k==='chronicle'){openChronicle();return}if(!menus[k]||!$('chronicleWrap').hidden)return;const changed=k!==activePanel;MobilePlay.opening(k);if(changed&&k==='atlas')CampaignAtlas.reset();activePanel=k;$('sheetWrap').dataset.panel=k;$('sheetWrap').hidden=false;let label=menus[k];if(k==='relics'&&S.phase!=='relic')label='보유 유물';setText('sheetTitle',label);$('sheetIcon').innerHTML=icon(k==='journey'||k==='learning'?'research':k==='operations'||k==='orders'?'formation':k==='books'?'research':k==='soldier'?'heroes':k==='climate'?'sprout':k==='result'?'gate':k==='settings'||k==='help'?'settings':k==='formation'?'formation':k);renderPanel(changed);if(changed)MobilePlay.focusPanel();document.querySelectorAll('.navItem').forEach(b=>b.classList.toggle('chosen',b.dataset.menu===k));hud()}
+function openPanel(k){if(k==='chronicle'){openChronicle();return}if(!menus[k]||!$('chronicleWrap').hidden)return;if(k==='operations')Unlocks.seen();const changed=k!==activePanel;MobilePlay.opening(k);if(changed&&k==='atlas')CampaignAtlas.reset();activePanel=k;$('sheetWrap').dataset.panel=k;$('sheetWrap').hidden=false;let label=menus[k];if(k==='relics'&&S.phase!=='relic')label='보유 유물';setText('sheetTitle',label);$('sheetIcon').innerHTML=icon(k==='journey'||k==='learning'?'research':k==='operations'||k==='orders'?'formation':k==='books'?'research':k==='soldier'?'heroes':k==='climate'?'sprout':k==='result'?'gate':k==='settings'||k==='help'?'settings':k==='formation'?'formation':k);renderPanel(changed);if(changed)MobilePlay.focusPanel();document.querySelectorAll('.navItem').forEach(b=>b.classList.toggle('chosen',b.dataset.menu===k));hud()}
 function closePanel(force=false,skipHistory=false){activePanel='';$('sheetWrap').hidden=true;MobilePlay.closed(skipHistory);document.querySelectorAll('.navItem.chosen').forEach(b=>b.classList.remove('chosen'));if(ready)hud()}
 function doseText(u){const d=u.rxBuff;return (d.batch?.score<40?'역류 · ':'')+d.name;}
 function squad(){
@@ -9961,7 +10034,7 @@ function squad(){
  setHTML('squadList',desktop.join(''));setHTML('mobileTeam',mobile.join(''));setText('squadCap',list.length+' / '+Roster.cap());
 }
 function hud(){
- if(!ready)return;Daybook.hud();const z=Rx.hud(),a=S.phase,b=S.battle;if($('relicClock'))setText('relicClock',Math.max(0,Math.ceil(S.relicTimer||0)));
+ if(!ready)return;Daybook.hud();Unlocks.hud();const z=Rx.hud(),a=S.phase,b=S.battle;if($('relicClock'))setText('relicClock',Math.max(0,Math.ceil(S.relicTimer||0)));
  setText('money',Math.floor(S.gold).toLocaleString('ko-KR'));setText('waveDigit',String(S.wave).padStart(2,'0'));setText('waveGoal',S.endless?'/ ∞':'/ 30');setText('speedBtn',S.speed+'×');$('speedBtn').title='현재 '+S.speed+'배속';
  setText('wallNum',Math.ceil(S.wall)+' / '+S.maxWall);$('wallBar').style.width=Math.max(0,S.wall/S.maxWall*100)+'%';setText('difficultyBtn',difficultyNames[S.difficulty]);
  const p=a==='prep'?Daybook.hours[S.day.stage]+' · '+Daybook.labels[S.day.stage]:a==='combat'?(S.wave%10===0?'보스 출현':'방어 중'):a==='relic'?'유물 선택':a==='loss'?'약방 함락':'방어 성공';
