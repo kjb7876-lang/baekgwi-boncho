@@ -686,6 +686,7 @@ const Rx = (() => {
     const portions=missing.length?'부족 '+missing.length+'/'+ingredients.length+'종 · '+missing.slice(0,4).map(([h,k])=>h+' '+(S.inventory[h]||0)+'/'+k).join(' · ')+(missing.length>4?' 외 '+(missing.length-4)+'종':''):'재료 '+ingredients.length+'종 확보';
     return '<div class="rx-camp"><div class="rx-camphead"><b>'+n+'</b><small>'+(amount?batchLabel(nextDose(n))+' · '+qualityNote(nextDose(n)):forecastLabel(f))+'</small></div><p>'+portions+' · 완성 '+amount+'첩'+(j?' · '+v.make+' 중':'')+'</p><div class="rx-campactions"><button '+(make?'':'disabled')+' onclick="Rx.act(&quot;startPlanned&quot;)">'+v.make+'하기</button><button '+(use?'':'disabled')+' onclick="Rx.act(&quot;givePlanned&quot;)">'+v.use+'하기</button><button onclick="openPanel(&quot;brew&quot;)">대상 선택·강화</button></div></div>';
   }
+  function foeTrait(name){return typeof Battle!=='undefined'?Battle.foes.find(f=>f.rx===name)?.trait||'':'';}
   function codexContent(){
     if(!MateriaCatalogue.base18.includes(bookName)){
       const key=bookName, e=MateriaCatalogue.get(key);
@@ -702,9 +703,9 @@ const Rx = (() => {
       rows.push('<tr>'+cells+(i+1===x.ingredients.length?'<td></td><td></td>':'')+'</tr>');
     }
     const seen=Object.values(S.meta.rxCodex).filter(e=>e.seen).length, brewed=Object.values(S.meta.rxCodex).filter(e=>e.brewed>0).length;
-    return '<div class="rx-headrow"><strong>본초도감</strong><span class="rx-caption">질병귀 조우 '+seen+' / '+names.length+' · 전탕 '+brewed+' / '+names.length+'</span></div>'+buttons('codex',n)+'<section class="rx-entry"><span class="rx-caption">'+x.status+(x.number?' · 제'+x.number+'번':'')+'</span><h3>'+n+'</h3><p class="rx-muted">'+x.classic+(x.heading?' · 고시 표제 '+x.heading:'')+'</p><strong>문헌 구성</strong><table aria-label="문헌 구성 약재와 원문 용량"><tbody>'+rows.join('')+'</tbody></table>'+
+    return '<div class="rx-headrow"><strong>본초도감</strong><span class="rx-caption">질병귀 조우 '+seen+' / '+names.length+' · 전탕 '+brewed+' / '+names.length+'</span></div><p class="rx-caption">밤에 만난 질병귀와 달여 본 처방이 쌓이는 기록입니다. 약재 한 가지씩의 설명은 <button type="button" class="rx-linkish" onclick="StudyUI.open()">배움첩의 본초 칸</button>에서 봅니다.</p>'+buttons('codex',n)+'<section class="rx-entry"><span class="rx-caption">'+x.status+(x.number?' · 제'+x.number+'번':'')+'</span><h3>'+n+'</h3><p class="rx-muted">'+x.classic+(x.heading?' · 고시 표제 '+x.heading:'')+'</p><strong>문헌 구성</strong><table aria-label="문헌 구성 약재와 원문 용량"><tbody>'+rows.join('')+'</tbody></table>'+
       (x.added?'<p class="rx-caption">'+x.added+'</p>':'')+'<strong>문헌 적응증 요약</strong><p>'+x.indication+'</p><p class="rx-source">'+src.title+' <a target="_blank" rel="noopener noreferrer" href="'+src.url+'">원문 열기 ↗</a></p></section>'+
-      historical+modern+'<div class="rx-entry"><span class="rx-caption">게임 속 약첩 · 창작 전투 효과</span><p>'+d.ghost+' · '+d.effect+'</p><p>'+d.lore+'</p><p class="rx-caption">전탕 '+(c.brewed||0)+'회 · 영웅 복용 '+(c.fed||0)+'회</p></div><p class="rx-caption">도감은 문헌 기록을 제공합니다. 전투 효과와 퍼즐 수량은 창작 게임 규칙이며 실제 진료·조제와 무관합니다.</p>';
+      historical+modern+'<div class="rx-entry"><span class="rx-caption">게임 속 약첩 · 창작 전투 효과</span><p><b>맞서는 질병귀</b> '+d.ghost+(foeTrait(n)?' ('+foeTrait(n)+')':'')+'</p><p><b>약첩의 전투 효과</b> '+d.effect+'</p><p>'+d.lore+'</p><p class="rx-caption">전탕 '+(c.brewed||0)+'회 · 영웅 복용 '+(c.fed||0)+'회</p></div><p class="rx-caption">도감은 문헌 기록을 제공합니다. 전투 효과와 퍼즐 수량은 창작 게임 규칙이며 실제 진료·조제와 무관합니다.</p>';
   }
   function panel(which='brew'){
     const section=which==='codex'?'codex':'brew';

@@ -28,6 +28,9 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 44개 전장의 지형·진입·돌파 기록 | `src/campaign/battlefields.js` |
 | 순행 지도, 지역 풍경 | `src/campaign/atlas.js`, `atlas.css`, `scenery.js` |
 | 날짜, 전투 종료, 저장 수명 주기 | `src/daybook.js`와 `src/main.js` |
+| 첫날 길잡이 문구와 표시 조건 | `src/first-day.js` |
+| 보스·지역 우두머리의 등장 대사와 퇴장 기록 | `src/campaign/boss-lines.js` |
+| 플레이 안내(처음이라면·낱말 풀이) | `src/main.js`의 `guide()` |
 | 출처별 처방 및 제제 목록 | `src/data/` |
 | 실제 구성과 게임용 재료 연결 | `src/ingredients.js`, `src/prescription.js` |
 | 약재 퍼즐, 군영, 장터 | `src/puzzle.js`, `src/roster.js`, `src/economy.js` |

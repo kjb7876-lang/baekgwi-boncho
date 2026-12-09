@@ -90,7 +90,7 @@
  DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
  OTHER DEALINGS IN THE FONT SOFTWARE.
-</template><style>@@text(src/campaign/atlas.css)@@</style></head>
+</template><style>@@text(src/campaign/atlas.css)@@</style><style>@@text(src/story.css)@@</style></head>
 <body>
 <div class="shell">
 <header class="masthead">
@@ -116,7 +116,7 @@
    <div class="battleSignal" id="battleSignal" aria-label="전황"><span class="signalMark" aria-hidden="true">◆</span><span class="signalTitle" id="signalTitle"></span><span class="signalDetail" id="signalDetail"></span><b class="signalClock" id="signalClock"></b></div>
    <button id="terrainBrief" type="button" onclick="openPanel('atlas');CampaignAtlas.home()"><span>地形</span><b id="terrainBriefLabel">가운뎃길 · 낮은 담장</b><small id="terrainBriefCue">전장 효과 ›</small></button>
    <div class="fieldFoot"><div class="wallBox"><span class="wallIcon" data-icon="gate"></span><div class="wallTrack"><div><b>약방 내구도</b><span id="wallNum">100 / 100</span></div><div class="meter"><i id="wallBar"></i></div></div></div><button id="waveBtn" class="brassBtn" onclick="waveAction()">방어 시작 ▸</button></div>
-  </section>
+  <div id="firstDayGuideNight" hidden></div></section>
   <div id="tacticDock"></div>
   <section class="rxFrame" aria-label="접근 중인 질병귀 및 대응 처방">
    <div class="rxPic" id="rxPic"></div>
@@ -127,7 +127,7 @@
   <section class="frame squadFrame"><div class="sectionHead"><div class="sectionTitle"><span class="sectionGlyph" data-icon="formation"></span><h2>출전 영웅</h2><span class="countTag" id="squadCap"></span></div><button class="textBtn" onclick="openPanel('formation')">편성 <b>›</b></button></div><div id="squadList" class="squadList"></div></section>
  </div>
  <section id="dailyWorkspace" class="frame puzzleFrame" aria-label="하루 일과">
-  <div id="dayWorkbench"></div><div id="harvestWorkspace" hidden>
+  <div id="firstDayGuide" hidden></div><div id="dayWorkbench"></div><div id="harvestWorkspace" hidden>
   <div class="sectionHead"><div class="sectionTitle"><span class="sectionGlyph" data-icon="sprout"></span><h2>고을 약초밭</h2></div><div class="comboTag" id="comboTag"><span>연쇄</span><b>×0</b></div></div>
   <div id="harvestOrder" aria-label="봉인한 처방의 약재 재고"></div><div id="harvestStatus"></div><div class="boardWrap"><div id="board" aria-label="7행 7열 약재 퍼즐"></div><div id="harvestFlash" aria-hidden="true"></div>
     <div id="harvestCue" data-mode="" hidden aria-hidden="true">
@@ -160,6 +160,7 @@
 <script>@@text(src/campaign/battlefields.js)@@</script>
 <script>@@text(src/campaign/campaign.js)@@</script>
 <script>@@text(src/campaign/enemies.js)@@</script>
+<script>@@text(src/campaign/boss-lines.js)@@</script>
 <script>@@text(src/campaign/scenery.js)@@</script>
 <script>@@text(src/combat-sprites.js)@@</script>
 <script>@@text(src/battle.js)@@</script>
@@ -168,6 +169,7 @@
 <script>@@text(src/weather.js)@@</script>
 <script>@@text(src/chronicle.js)@@</script>
 <script>@@text(src/daybook.js)@@</script>
+<script>@@text(src/first-day.js)@@</script>
 <script>@@text(src/mobile.js)@@</script>
 <script>@@text(src/journey.js)@@</script>
 <script>@@text(src/run-book.js)@@</script>
