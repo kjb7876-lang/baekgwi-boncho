@@ -31,8 +31,9 @@ test('밤이 오면 약재가 있는 만큼 자동으로 달여 먹이고, 못 �
 test('특수약재는 날이 갈수록 늘고 밭에는 나지 않으며 엽전으로 산다',()=>{
   const game=openGame();
   assert.equal(game.run('Dosing.specialCount(1)'),0);
-  assert.ok(game.run('Dosing.specialCount(4)')>=1&&game.run('Dosing.specialCount(13)')>game.run('Dosing.specialCount(4)'));
-  game.run('S.wave=7;Daybook.reset()');
+  assert.equal(game.run('Dosing.specialCount(4)'),0);
+  assert.ok(game.run('Dosing.specialCount(5)')>=1&&game.run('Dosing.specialCount(14)')>game.run('Dosing.specialCount(5)'));
+  game.run('S.wave=8;Daybook.reset()');
   beginHarvest(game);
   const sp=game.read('Dosing.specials()');
   assert.ok(sp.length>=2);
@@ -50,14 +51,14 @@ test('특수약재는 날이 갈수록 늘고 밭에는 나지 않으며 엽전�
   assert.equal(game.run('Purse.repair()'),false,'엽전이 없으면 수리도 없다');
 });
 
-test('배움첩 문제는 처음 맞힐 때만 하루 여섯 문제까지 엽전을 준다',()=>{
+test('배움첩 문제는 처음 맞힐 때만 하루 일곱 문제까지 엽전을 준다',()=>{
   const game=openGame();
   const g0=game.run('S.gold');
-  assert.equal(game.run("Purse.quiz('a',true)"),4);
+  assert.equal(game.run("Purse.quiz('a',true)"),3);
   assert.equal(game.run("Purse.quiz('a',true)"),0);
   assert.equal(game.run("Purse.quiz('b',false)"),0);
-  for(const id of 'cdefgh')game.run("Purse.quiz('"+id+"',true)");
-  assert.equal(game.run('S.gold')-g0,24);
+  for(const id of 'cdefghi')game.run("Purse.quiz('"+id+"',true)");
+  assert.equal(game.run('S.gold')-g0,21);
 });
 
 test('질병귀를 누르면 부적이 날아가고 세 장을 쓰면 잠시 기다려야 한다',()=>{

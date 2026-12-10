@@ -215,7 +215,7 @@ globalThis.Puzzle = (() => {
     return {...r,bonusSpecialChance:(r.bonusSpecialChance||0)+(typeof Weather!=='undefined'?Weather.rules():0)};
   }
   const validBoard=board=>Array.isArray(board)&&board.length===SIZE&&board.every(p=>p&&IngredientStock.known(p.h)&&(S.day?.stage!=='harvest'||liveKeys().includes(p.h))&&(!p.s||specialNames[p.s]));
-  const LINK_WINDOW=4;
+  const LINK_WINDOW=5;
   let mount=null,boundState=null,slots=[],selected=-1,hinted=[],hintToken=0,busy=null,timers=new Set(),shown=null,gesture=null;
   let meter=null,meterKey='',idle=0;
   function later(fn,ms) {const id=setTimeout(()=>{timers.delete(id);fn();},ms);timers.add(id);}
@@ -251,7 +251,7 @@ globalThis.Puzzle = (() => {
     const count=h.linkCount||0,time=Math.ceil(h.linkLeft||0);
     const key=[count,time,h.linkNote||''].join('|');if(meterKey===key)return;meterKey=key;
     meter.dataset.count=String(count);
-    const msg=count?'다음 성공까지 '+time+'초':h.linkNote||'4초 내 3수 → 줄 수확';
+    const msg=count?'다음 성공까지 '+time+'초':h.linkNote||'5초 내 3수 → 줄 수확';
     meter.lastElementChild.textContent=msg;
     meter.setAttribute('aria-label','속수확 '+count+'회. '+msg+'. 세 번 이으면 교환 방향으로 줄 수확 약재가 생깁니다.');
   }

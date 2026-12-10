@@ -79,8 +79,8 @@ test('적의 수와 체력은 초반에 빠르게, 후반에 완만하게 오른
   assert.ok(hp(10)-hp(1)>hp(20)-hp(10)&&hp(20)-hp(10)>hp(30)-hp(20)&&hp(30)-hp(20)>hp(40)-hp(30));
   const night=day=>{const g=openGame();g.run('S.cleared='+(day-1)+';nextWave()');beginNight(g);return g.read('({n:S.battle.total,hp:S.battle.enemies[0].maxHp})');};
   const d2=night(2),d12=night(12),d32=night(32),d42=night(42);
-  assert.equal(d12.n,7+Math.floor(12*.8));
-  assert.equal(d32.n,25);assert.equal(d42.n,25,'밤마다 나오는 적은 25마리를 넘지 않는다');
+  assert.equal(d12.n,6+Math.floor(12*.8));
+  assert.equal(d32.n,24);assert.equal(d42.n,24,'밤마다 나오는 적은 24마리를 넘지 않는다');
   assert.ok(d12.hp>d2.hp*1.8&&d42.hp<d32.hp*1.25);
 });
 

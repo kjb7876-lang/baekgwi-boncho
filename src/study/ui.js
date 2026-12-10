@@ -240,7 +240,7 @@ const StudyUI=(()=>{
   function panel(){
     if(!v)v=initial();
     const body=v.card?question():v.tab==='herb'?herbPage():v.tab==='formula'?formulaPage():v.tab==='case'?casesPage():reviewPage();
-    const pay=typeof Purse!=='undefined'&&typeof S!=='undefined'&&S?.day?'<p class="stg-pay">처음 맞힌 문제마다 엽전 4냥 · 오늘 '+Purse.quizLeft()+'문제 더 받을 수 있습니다</p>':'';
+    const pay=typeof Purse!=='undefined'&&typeof S!=='undefined'&&S?.day?'<p class="stg-pay">처음 맞힌 문제마다 엽전 3냥 · 오늘 '+Purse.quizLeft()+'문제 더 받을 수 있습니다</p>':'';
     return '<div class="stg-study">'+tabNav()+pay+body+'</div>';
   }
   return {open,panel,efficacyBlock,navigate,herbChoice,pickFromHerb,moreHerbs,readOriginal,chooseSlot,quiz,pickCard,nextCard,reveal,back};

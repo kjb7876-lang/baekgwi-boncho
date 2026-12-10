@@ -434,12 +434,13 @@ const Battle = (() => {
   // Every number that shapes the difficulty curve sits here so a sweep can vary one at a time.
   // scripts/balance_sim.cjs reads the same table through Battle.tune.
   const tune={
-    hpBase:20,hpScale:23,hpPower:.6,                // ordinary enemy health = hpBase + hpScale*threat^hpPower
-    countBase:7,countGrow:.8,countCap:25,           // enemies in an ordinary night
+    // Enemy-side numbers lean on 4 and 6; the player's side uses 3 and 7.
+    hpBase:20,hpScale:24,hpPower:.6,                // ordinary enemy health = hpBase + hpScale*threat^hpPower
+    countBase:6,countGrow:.8,countCap:24,           // enemies in an ordinary night
     finalShare:.75,                                 // share of the campaign floor the declared final battle is fought at
     rampStart:.2,rampRate:1.25,                     // after a restart: share of the campaign floor on the first night, then threat gained per night
     siegeBase:8,siegeGrow:.15,siegeCap:12,siegeBeat:1.6, // a boss at the gate
-    leak:7,leakElite:17,leakTiny:3,leakSiege:4,
+    leak:6,leakElite:16,leakTiny:4,leakSiege:4,
     curseBase:10,curseCap:14,
     veteranLevels:1,veteranCap:7,                   // owner levels kept per recovered region after a restart
     repair:0                                        // gate repaired for free after each night (repairs now cost coins: Purse.repair)
@@ -461,7 +462,7 @@ const Battle = (() => {
   // Three telegraphed beats. Spawn positions and lanes are committed before the player sees the warning.
   function planWave(){
     const w=S.wave,mode=kind(),trials=mode==='judgment',diff=curve(),threat=threatWave();
-    const total=(threat===1?5:tune.countBase+Math.floor(threat*tune.countGrow))+(trials?4:0)+diff.count;
+    const total=(threat===1?6:tune.countBase+Math.floor(threat*tune.countGrow))+(trials?4:0)+diff.count;
     const count=Math.min(tune.countCap,Math.max(4,total));
     const lanes=[Math.floor(rngn()*3),Math.floor(rngn()*3),Math.floor(rngn()*3)];
     const first=Math.max(2,Math.floor(count*.33)),second=Math.max(2,Math.floor(count*.32));

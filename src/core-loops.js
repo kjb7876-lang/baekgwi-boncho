@@ -4,7 +4,7 @@
             A dosed soldier fights harder; one left without a dose is badly weakened.
             Special herbs (특수약재) never grow in the field and are bought with coins. */
 const Purse=(()=>{
-  const QUIZ_PAY=4,QUIZ_CAP=6;
+  const QUIZ_PAY=3,QUIZ_CAP=7;
   function book(){
     const d=S.day;if(!d)return {in:{},out:{},carry:0,quiz:0,quizSeen:[],repairs:0};
     if(!d.purse)d.purse={in:{},out:{},carry:0,quiz:0,quizSeen:[],repairs:0};
@@ -34,7 +34,7 @@ const Purse=(()=>{
   }
   function quizLeft(){return S?.day?Math.max(0,QUIZ_CAP-book().quiz):0;}
   const night=()=>S.phase==='combat';
-  function repairCost(){return 8+Math.floor(S.wave/3)+4*(book().repairs||0)+(night()?6:0);}
+  function repairCost(){return 7+Math.floor(S.wave/3)+3*(book().repairs||0)+(night()?7:0);}
   function repairAmount(){return Math.max(1,Math.round(S.maxWall*.15));}
   function canRepair(){return S.wall<S.maxWall&&(night()||(S.phase==='prep'&&S.day?.stage==='camp'));}
   function repair(){
@@ -46,7 +46,7 @@ const Purse=(()=>{
     if(typeof fieldMessage==='function')fieldMessage('성벽 수리 +'+Math.round(S.wall-before)+' · '+c+'냥');
     refresh();saveGame();return true;
   }
-  function cannonCost(){return 12+Math.floor(S.wave/2)+5*(S.battle?.paidGuns||0);}
+  function cannonCost(){return 13+Math.floor(S.wave/3)+7*(S.battle?.paidGuns||0);}
   function cannon(){
     if(!night()||(typeof paused==='function'&&paused()))return false;
     const c=cannonCost();
@@ -85,7 +85,7 @@ const Purse=(()=>{
 
 const Dosing=(()=>{
   // Night-long effect of the dose on top of the formula's own effect.
-  const FED={damage:1.25,incoming:.85},HUNGRY={damage:.55,incoming:1.3};
+  const FED={damage:1.25,incoming:.85},HUNGRY={damage:.5,incoming:1.3};
   const NIGHT=900;
   const squad=()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0);
   const formula=()=>S.day?.formula?.base||Rx.current();
@@ -100,9 +100,9 @@ const Dosing=(()=>{
     const s=state(u);return s==='fed'?FED:s==='hungry'?HUNGRY:null;
   }
   // Special herbs: from a set day the sealed formula needs herbs the field cannot grow.
-  const START={story:7,standard:4,hard:3},STEP={story:5,standard:3,hard:2};
+  const START={story:7,standard:5,hard:3},STEP={story:5,standard:3,hard:2};
   function specialCount(w=S.wave){
-    const a=START[S.difficulty]??4,b=STEP[S.difficulty]??3;
+    const a=START[S.difficulty]??5,b=STEP[S.difficulty]??3;
     return w<a?0:1+Math.floor((w-a)/b);
   }
   function specials(name=formula(),w=S.wave){
@@ -174,7 +174,7 @@ const Dosing=(()=>{
   function campPanel(){
     const p=plan(),n=squad().length,fed=countFed(),able=Math.min(n,fed+p.have),hungry=n-able;
     const head='<div class="cl-dose'+(hungry?' short':'')+'"><div class="cl-dosehead"><b>오늘 밤 약첩</b><strong>'+able+' / '+n+'명</strong></div>'+
-      '<p>'+(hungry?'미복용 '+hungry+'명은 공격 −45% · 받는 피해 +30%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
+      '<p>'+(hungry?'미복용 '+hungry+'명은 공격 −50% · 받는 피해 +30%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
     const list=p.list.length?'<div class="cl-chips">'+p.list.map(herbChip).join('')+'</div>':'';
     const buy=p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n,r.special)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
     const repair=S.wall<S.maxWall?'<button type="button" class="cl-repair" '+(S.gold<Purse.repairCost()?'disabled':'')+' onclick="Purse.repair()">성벽 수리 +'+Purse.repairAmount()+' · '+Purse.repairCost()+'냥 <small>'+Math.ceil(S.wall)+'/'+S.maxWall+'</small></button>':'';
