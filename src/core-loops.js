@@ -100,9 +100,12 @@ const Dosing=(()=>{
     const s=state(u);return s==='fed'?FED:s==='hungry'?HUNGRY:null;
   }
   // Special herbs: from a set day the sealed formula needs herbs the field cannot grow.
-  const START={story:7,standard:5,hard:3},STEP={story:5,standard:3,hard:2};
+  // The first seven days never need a purchase: no special herbs, and the town covers any shortfall.
+  const EARLY=7;
+  const START={story:13,standard:8,hard:8},STEP={story:5,standard:3,hard:2};
+  const early=(w=S.wave)=>w<=EARLY;
   function specialCount(w=S.wave){
-    const a=START[S.difficulty]??5,b=STEP[S.difficulty]??3;
+    const a=START[S.difficulty]??8,b=STEP[S.difficulty]??3;
     return w<a?0:1+Math.floor((w-a)/b);
   }
   function specials(name=formula(),w=S.wave){
@@ -134,12 +137,12 @@ const Dosing=(()=>{
   function plan(){
     const name=formula(),want=Math.max(0,squad().length-countFed()),stock=S.rx.stock[name]||0;
     const brew=Math.max(0,want-stock),list=brew?shortfall(brew,name):[];
-    return {name,want,have:Math.min(want,ready(name)),list,cost:bill(list),specials:specials(name)};
+    return {name,want,have:early()?want:Math.min(want,ready(name)),list,cost:early()?0:bill(list),specials:specials(name),aid:early()&&list.length>0};
   }
   const countFed=()=>squad().filter(u=>state(u)==='fed').length;
   // Buy what the whole line still lacks, one full dose at a time, until the coins run out.
   function buy(limit=Infinity){
-    if(!(S.phase==='prep'&&S.day?.stage==='camp'))return 0;
+    if(!(S.phase==='prep'&&S.day?.stage==='camp')||early())return 0;
     const name=formula();let bought=0,spent=0;
     const want=Math.max(0,squad().length-countFed()-(S.rx.stock[name]||0));
     for(let d=1;d<=want;d++){
@@ -155,7 +158,11 @@ const Dosing=(()=>{
   }
   // Nightfall: every soldier on the line gets a dose from stock, brewed from the cabinet when needed.
   function nightfall(){
-    const name=formula();let fed=0,hungry=0,bad=0;
+    const name=formula();let fed=0,hungry=0,bad=0,aid=0;
+    if(early()){
+      const want=Math.max(0,squad().filter(u=>state(u)==='hungry').length-(S.rx.stock[name]||0));
+      for(const r of shortfall(want,name))aid+=Economy.add(r.id,r.n);
+    }
     const order=squad().sort((a,b)=>b.star-a.star||Roster.stats(b).atk-Roster.stats(a).atk);
     for(const u of order){
       if(state(u)==='hungry'){
@@ -165,7 +172,7 @@ const Dosing=(()=>{
       if(u.rxBuff?.left>0){u.rxBuff.left=u.rxBuff.total=NIGHT;fed++;if(state(u)==='backlash')bad++;}else hungry++;
     }
     S.battle.doses={fed,hungry};if(bad)S.battle.doses.backlash=bad;
-    if(typeof fieldMessage==='function')fieldMessage((hungry?'자동 복용 '+fed+'명 · 미복용 '+hungry+'명 약화':'전원 복용 · '+name+' 약기 충만')+(bad?' · 역류 '+bad+'명':''));
+    if(typeof fieldMessage==='function')fieldMessage((hungry?'자동 복용 '+fed+'명 · 미복용 '+hungry+'명 약화':'전원 복용 · '+name+' 약기 충만')+(bad?' · 역류 '+bad+'명':'')+(aid?' · 고을 약재 지원 '+aid+'개':''));
     return {fed,hungry};
   }
   // A night dose lasts the night only.
@@ -176,7 +183,8 @@ const Dosing=(()=>{
     const head='<div class="cl-dose'+(hungry?' short':'')+'"><div class="cl-dosehead"><b>오늘 밤 약첩</b><strong>'+able+' / '+n+'명</strong></div>'+
       '<p>'+(hungry?'미복용 '+hungry+'명은 공격 −50% · 받는 피해 +30%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
     const list=p.list.length?'<div class="cl-chips">'+p.list.map(herbChip).join('')+'</div>':'';
-    const buy=p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n,r.special)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
+    const market=typeof Unlocks==='undefined'||Unlocks.open('market');
+    const buy=p.aid?'<p class="cl-aid">첫 이레 동안은 모자란 약재를 고을에서 무상으로 보태 줍니다. 여덟째 날부터는 엽전으로 사야 합니다.</p>':p.list.length&&!market?'<p class="cl-aid">약재 거래는 일곱째 날에 열립니다.</p>':p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n,r.special)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
     const repair=S.wall<S.maxWall?'<button type="button" class="cl-repair" '+(S.gold<Purse.repairCost()?'disabled':'')+' onclick="Purse.repair()">성벽 수리 +'+Purse.repairAmount()+' · '+Purse.repairCost()+'냥 <small>'+Math.ceil(S.wall)+'/'+S.maxWall+'</small></button>':'';
     return head+list+'<div class="cl-campBuy">'+buy+repair+'</div>'+Purse.ledgerLine()+'</div>';
   }

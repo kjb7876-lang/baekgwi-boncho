@@ -16,11 +16,13 @@ test('밭에서 손으로 맞추면 엽전이 들어오고 자동 교환은 절�
   assert.ok(auto.run('S.gold')-b2<hand,'자동 교환은 덜 번다');
 });
 
-test('밤이 오면 약재가 있는 만큼 자동으로 달여 먹이고, 못 먹은 병사는 크게 약해진다',()=>{
+test('밤이 오면 자동으로 달여 먹이고, 못 먹은 병사는 크게 약해진다',()=>{
   const game=openGame();enterCamp(game);
   game.run("for(const k of Object.keys(Rx.materialCost('쌍화탕')))S.inventory[k]=1");
   assert.ok(game.run('startWave()'));
-  const doses=game.read('S.battle.doses');assert.deepEqual([doses.fed,doses.hungry],[1,2]);
+  // Day one: the town tops up the missing herbs, so the whole line is dosed.
+  const doses=game.read('S.battle.doses');assert.deepEqual([doses.fed,doses.hungry],[3,0]);
+  game.run('S.units.find(u=>u.slot<9).rxBuff=null');
   const [hungry,fed]=game.read("(()=>{const h=S.units.find(u=>u.slot<9&&Dosing.state(u)==='hungry');const a=Battle.profile(h).damageFactor;h.rxBuff={name:'쌍화탕',left:900,total:900,batch:null};return [a,Battle.profile(h).damageFactor/Battle.profile(h).ex.damage]})()");
   assert.ok(fed/hungry>2,'복용 '+fed+' / 미복용 '+hungry);
   // The night dose ends with the night.
@@ -31,9 +33,9 @@ test('밤이 오면 약재가 있는 만큼 자동으로 달여 먹이고, 못 �
 test('특수약재는 날이 갈수록 늘고 밭에는 나지 않으며 엽전으로 산다',()=>{
   const game=openGame();
   assert.equal(game.run('Dosing.specialCount(1)'),0);
-  assert.equal(game.run('Dosing.specialCount(4)'),0);
-  assert.ok(game.run('Dosing.specialCount(5)')>=1&&game.run('Dosing.specialCount(14)')>game.run('Dosing.specialCount(5)'));
-  game.run('S.wave=8;Daybook.reset()');
+  assert.equal(game.run('Dosing.specialCount(7)'),0,'첫 이레는 특수약재 없음');
+  assert.ok(game.run('Dosing.specialCount(8)')>=1&&game.run('Dosing.specialCount(14)')>game.run('Dosing.specialCount(8)'));
+  game.run('S.wave=11;Daybook.reset()');
   beginHarvest(game);
   const sp=game.read('Dosing.specials()');
   assert.ok(sp.length>=2);
@@ -72,4 +74,14 @@ test('질병귀를 누르면 부적이 날아가고 세 장을 쓰면 잠시 기
   if(game.run('S.battle.enemies.some(e=>e.id==='+target.id+')'))assert.equal(game.run('Battle.strike('+canvas+','+ev+')'),'empty');
   game.run('tick(1.5)');
   assert.ok(game.run('Battle.charms().n')>=1);
+});
+
+test('첫 이레는 약재를 사지 않아도 모자란 약재를 고을이 채워 전원 복용하고, 약재 거래는 일곱째 날 열린다',()=>{
+  const game=openGame();enterCamp(game);
+  assert.equal(game.run("Unlocks.open('market')"),false);
+  game.run("for(const k of Object.keys(Rx.materialCost('쌍화탕')))S.inventory[k]=0;S.gold=0");
+  assert.equal(game.run('Dosing.buy()'),0);
+  assert.ok(game.run('startWave()'));
+  const d=game.read('S.battle.doses');assert.equal(d.hungry,0);
+  game.run('S.wave=7');assert.equal(game.run("Unlocks.open('market')"),true);
 });
