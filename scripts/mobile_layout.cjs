@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 'use strict';
 /* Mobile layout report: opens dist/index.html in Chromium at narrow phone widths and lists
- * (1) visible text smaller than MIN_PX, (2) pages wider than the screen, (3) text boxes that overlap.
+ * (1) visible text smaller than MIN_PX, (2) pages wider than the screen, (3) lines of text that overlap,
+ * (4) text cut off by its box (listed for review, not counted as a problem).
  * Runs in CI (needs playwright + chromium). STRICT=1 makes problems fail the job. */
 const path=require('path');
 const {chromium}=require('playwright');
@@ -9,24 +10,35 @@ const MIN_PX=Number(process.env.MIN_PX||11),WIDTHS=[320,360,390],STAGES=['intel'
 const url='file://'+path.resolve(process.env.GAME_HTML||'dist/index.html');
 
 function probe(minPx){
-  const vw=innerWidth,out={tiny:{},overflow:[],overlaps:[],scrollWidth:document.documentElement.scrollWidth};
+  const vw=innerWidth,out={tiny:{},overflow:[],overlaps:[],cut:{},scrollWidth:document.documentElement.scrollWidth};
   const name=el=>el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(el.classList.length?'.'+[...el.classList].slice(0,2).join('.'):'');
   const path=el=>{const p=[];for(let e=el;e&&e!==document.body&&p.length<3;e=e.parentElement)p.unshift(name(e));return p.join(' > ');};
   const shown=el=>{const r=el.getBoundingClientRect();if(r.width<1||r.height<1)return null;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||+cs.opacity===0)return null;
     for(let e=el;e;e=e.parentElement){const s=getComputedStyle(e);if(s.display==='none'||+s.opacity===0)return null;}return r;};
+  // Text in a fixed bar, a sticky header or an absolutely placed popup sits on its own layer:
+  // it is meant to cover the page under it, so only text on the same layer is compared.
+  const layer=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const p=getComputedStyle(e).position;if(p==='fixed'||p==='sticky'||p==='absolute')return e;}return null;};
+  // Text inside a sideways scroller or a clipping box may run past the screen on purpose.
+  const clipped=el=>{for(let e=el.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowX;if(o!=='visible'&&e.getBoundingClientRect().right<=vw+1)return true;}return false;};
+  const lines=el=>{const rs=[];for(const n of el.childNodes){if(n.nodeType!==3||!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>1&&r.height>1)rs.push(r);}return rs;};
   const texts=[];
   for(const el of document.body.querySelectorAll('*')){
     if(['SCRIPT','STYLE','TEMPLATE','svg','path'].includes(el.tagName))continue;
-    const own=[...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim());if(!own)continue;
+    if(![...el.childNodes].some(n=>n.nodeType===3&&n.textContent.trim()))continue;
     const r=shown(el);if(!r||r.bottom<0||r.top>innerHeight*3)continue;
-    const fs=parseFloat(getComputedStyle(el).fontSize);texts.push({el,r});
+    const cs=getComputedStyle(el),fs=parseFloat(cs.fontSize);texts.push({el,layer:layer(el),rects:lines(el)});
     if(fs<minPx){const k=path(el)+' @'+fs+'px';out.tiny[k]=(out.tiny[k]||0)+1;}
-    if(r.right>vw+1)out.overflow.push(path(el)+' right='+Math.round(r.right));
+    if(r.right>vw+1&&!clipped(el))out.overflow.push(path(el)+' right='+Math.round(r.right));
+    if(cs.overflowX!=='visible'&&el.scrollWidth>el.clientWidth+1){const k=path(el);out.cut[k]=(out.cut[k]||0)+1;}
   }
   for(let i=0;i<texts.length;i++)for(let j=i+1;j<texts.length;j++){
-    const a=texts[i],b=texts[j];if(a.el.contains(b.el)||b.el.contains(a.el))continue;
-    const w=Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left),h=Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top);
-    if(w>3&&h>3&&w*h>0.25*Math.min(a.r.width*a.r.height,b.r.width*b.r.height))out.overlaps.push(path(a.el)+'  ×  '+path(b.el)+' ('+Math.round(w)+'×'+Math.round(h)+')');
+    const a=texts[i],b=texts[j];if(a.layer!==b.layer||a.el.contains(b.el)||b.el.contains(a.el))continue;
+    let hit=null;
+    for(const ra of a.rects)for(const rb of b.rects){
+      const w=Math.min(ra.right,rb.right)-Math.max(ra.left,rb.left),h=Math.min(ra.bottom,rb.bottom)-Math.max(ra.top,rb.top);
+      if(w>3&&h>3&&w*h>0.25*Math.min(ra.width*ra.height,rb.width*rb.height)){hit=[w,h];break;}
+    }
+    if(hit)out.overlaps.push(path(a.el)+'  ×  '+path(b.el)+' ('+Math.round(hit[0])+'×'+Math.round(hit[1])+')');
   }
   out.overflow=[...new Set(out.overflow)].slice(0,15);out.overlaps=[...new Set(out.overlaps)].slice(0,25);return out;
 }
@@ -46,6 +58,7 @@ function probe(minPx){
       if(tiny.length){console.log(`  text under ${MIN_PX}px: ${tiny.length} kinds`);for(const [k,n] of tiny.sort())console.log('   - '+k+(n>1?' ×'+n:''));}
       for(const o of r.overflow)console.log('  past right edge: '+o);
       for(const o of r.overlaps)console.log('  overlap: '+o);
+      for(const [k,n] of Object.entries(r.cut))console.log('  cut off (ellipsis or hidden): '+k+(n>1?' ×'+n:''));
       problems+=tiny.length+r.overflow.length+r.overlaps.length+(r.scrollWidth>width+1?1:0);
     }
     if(errors.length)console.log('  page errors: '+errors.slice(0,5).join(' | '));
