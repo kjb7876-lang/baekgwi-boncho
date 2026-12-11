@@ -881,3 +881,4 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
 .roStatHead .ro-battle-portrait{width:74px;height:74px;object-fit:contain;flex:none}
 /* The masthead has no room for a fourth button on phones; the same switch is the first sound row in settings. */
 @media(max-width:479px){#muteBtn{display:none}}
+#saveCodeOut,#saveCodeIn{display:block;width:100%;box-sizing:border-box;margin:5px 0;padding:5px 6px;font:11px/1.35 ui-monospace,monospace;word-break:break-all;resize:vertical;background:#fffaf0;color:#2d2a22;border:1px solid #ab9c7c;border-radius:4px}#saveCodeOut[hidden]{display:none}
