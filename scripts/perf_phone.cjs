@@ -6,9 +6,11 @@
  *
  *   node scripts/perf_phone.cjs [dist-dir] [--out report.json]
  *
- * Needs Playwright (not a project dependency; CI does not run this).
+ * Needs Playwright (not a project dependency). CI runs it as a report-only job.
  * Numbers come from an emulated mid-range phone (CPU 4x slower, throttled
  * network). They rank builds against each other; they are not a real device.
+ *   PERF_CPU=6      slow the CPU 6x instead of 4x (a low-end phone)
+ *   PERF_MEMORY=2   report 2GB of memory to the page, so the game picks its low-end graphics itself
  */
 const fs = require('node:fs');
 const http = require('node:http');
@@ -63,6 +65,8 @@ const probe = () => {
   window.Image.prototype = Native.prototype;
 };
 const round = n => Math.round(n * 10) / 10;
+const CPU = Number(process.env.PERF_CPU) || 4, MEMORY = Number(process.env.PERF_MEMORY) || 0;
+const memoryProbe = gb => { Object.defineProperty(Navigator.prototype, 'deviceMemory', {configurable: true, get: () => gb}); };
 
 function rendererMemory(browserPid) {
   // Largest renderer below the browser process is the game tab.
@@ -81,6 +85,7 @@ function rendererMemory(browserPid) {
 async function load(browser, base, net, repeat) {
   const context = await browser.newContext(phone);
   await context.addInitScript(probe);
+  if (MEMORY) await context.addInitScript(memoryProbe, MEMORY);
   const page = await context.newPage(), cdp = await context.newCDPSession(page);
   await cdp.send('Network.enable'); await cdp.send('Performance.enable');
   let bytes = 0, requests = 0;
@@ -104,7 +109,7 @@ async function load(browser, base, net, repeat) {
   }
   if (repeat === 'offline') await context.setOffline(true);
   else await cdp.send('Network.emulateNetworkConditions', {offline: false, downloadThroughput: net.download, uploadThroughput: net.upload, latency: net.latency});
-  await cdp.send('Emulation.setCPUThrottlingRate', {rate: 4});
+  await cdp.send('Emulation.setCPUThrottlingRate', {rate: CPU});
   let timing;
   try { timing = await visit(); } catch (error) { await context.close(); return {failed: String(error.message).split('\n')[0]}; }
   const result = {...timing, kilobytes: Math.round(bytes / 1024), requests};
@@ -115,6 +120,7 @@ async function load(browser, base, net, repeat) {
 async function play(browser, base) {
   const context = await browser.newContext(phone);
   await context.addInitScript(probe);
+  if (MEMORY) await context.addInitScript(memoryProbe, MEMORY);
   const page = await context.newPage(), cdp = await context.newCDPSession(page);
   await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable');
   await page.goto(base, {waitUntil: 'load'});
@@ -124,7 +130,7 @@ async function play(browser, base) {
   const metric = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
   const idle = await metric();
   const memory = {heapMb: round(idle.JSHeapUsedSize / 1048576), tabMb: rendererMemory(), nodes: idle.Nodes};
-  await cdp.send('Emulation.setCPUThrottlingRate', {rate: 4});
+  await cdp.send('Emulation.setCPUThrottlingRate', {rate: CPU});
   const busy = async seconds => {
     await page.evaluate(() => {
       const run = window.__run = (window.__run || 0) + 1; let last = 0;
@@ -152,8 +158,9 @@ async function play(browser, base) {
   await cdp.send('HeapProfiler.collectGarbage');
   const after = await metric();
   memory.combatHeapMb = round(after.JSHeapUsedSize / 1048576); memory.combatTabMb = rendererMemory();
+  const graphics = await page.evaluate(() => (S.meta.graphics || 'auto') + (S.meta.graphicsAuto ? ' (auto)' : ''));
   await context.close();
-  return {memory, shop, combat};
+  return {memory, shop, combat, graphics};
 }
 
 (async () => {
@@ -163,7 +170,7 @@ async function play(browser, base) {
   const files = [];
   (function walk(dir) { for (const n of fs.readdirSync(dir)) { const f = path.join(dir, n); fs.statSync(f).isDirectory() ? walk(f) : files.push(f); } })(root);
   const html = fs.readFileSync(path.join(root, 'index.html'));
-  const report = {build: {files: files.length, totalKb: Math.round(files.reduce((s, f) => s + fs.statSync(f).size, 0) / 1024),
+  const report = {phone: {cpuSlowdown: CPU, deviceMemoryGb: MEMORY || 'browser default'}, build: {files: files.length, totalKb: Math.round(files.reduce((s, f) => s + fs.statSync(f).size, 0) / 1024),
     htmlKb: Math.round(html.length / 1024), htmlGzipKb: Math.round(zlib.gzipSync(html, {level: 6}).length / 1024)}, firstVisit: {}, returnVisit: {}};
   for (const [key, net] of Object.entries(networks)) {
     console.error('measuring', key);
