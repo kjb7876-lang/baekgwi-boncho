@@ -157,6 +157,7 @@ const Roster = (() => {
   function levyPrice(type){return costWithWeather(type==='guard'?9:8)}
   function mercPrice(){return costWithWeather(9+Math.ceil(H[mercType()].price*.22))}
   function draft(type){
+    if(!merchant())return fail(Unlocks.note('heroes'));
     if(!levyWindow())return fail('약밭을 거두고 저녁 채비 때 고을 원병을 부릅니다.');
     if(!['guard','gunner'].includes(type)||S.levyDay===S.wave)return fail('오늘 원병 징집은 마쳤습니다.');
     const cost=levyPrice(type);
@@ -166,6 +167,7 @@ const Roster = (() => {
     toast(H[type].name+' 상비병 징집 · 진형에서 배치하세요.');sound('recruit');commit();return u;
   }
   function hireMerc(){
+    if(!merchant())return fail(Unlocks.note('heroes'));
     if(!levyWindow()||S.mercDay===S.wave)return false;
     const type=mercType(),cost=mercPrice();if(S.gold<cost)return fail('용병 계약금이 부족합니다.');
     const u=give(type);if(!u)return fail('대기석이 가득 찼습니다.');
@@ -228,7 +230,9 @@ const Roster = (() => {
     return S.units.filter(u=>!u.contractEnd&&u.type===type&&u.star===star).sort((a,b)=>a.slot-b.slot);
   }
   function roomForHire(){return S.units.filter(u=>u.slot>=9).length<6||(S.phase==='prep'&&deployed().length<cap());}
+  function merchant(){return typeof Unlocks==='undefined'||Unlocks.open('heroes');}
   function recruit(t,fromList=true,combine=false){
+    if(!merchant())return fail(Unlocks.note('heroes'));
     if(!preparing())return fail('다음 준비 시간에 영웅을 모집할 수 있습니다.');
     if(!H[t]||!canHire(t))return fail('훈련소 2단계 또는 4파 공략부터 고용할 수 있습니다.');
     if(fromList&&!S.recruitOffers?.includes(t))return fail('이미 고용한 영웅입니다.');
@@ -566,6 +570,6 @@ const Roster = (() => {
     return style+'<div class="ro-ui">'+contents+'</div>';
   }
   const relics=Object.fromEntries(Object.entries(R).map(([id,[name,group,desc,key,value]])=>[id,{id,name,group,desc,key,value}]));
-  return {heroes:H,skills,relics,jobs:JOBS,journeyFamily,journeyCounts,journeyNext,chooseAutoRelic,relicHarvest,relicDose,init,cap,stats,combatStats,inspect,inspectType,compareType,live,mod,synergies,bonus,portrait,panel,slot,slotClick,grab,drag,touchDrag,drop,cancelDrag,tab,setPreview,toggleLock,projection,give,randomHire,recruit,draft,hireMerc,reroll,fusible,fuse,dismiss,drill,trainingXP,trainingLv,onWave,relicChoices,takeRelic,freeRelic};
+  return {heroes:H,skills,relics,jobs:JOBS,journeyFamily,journeyCounts,journeyNext,chooseAutoRelic,relicHarvest,relicDose,init,cap,stats,combatStats,inspect,inspectType,compareType,live,mod,synergies,bonus,portrait,panel,slot,slotClick,grab,drag,touchDrag,drop,cancelDrag,tab,setPreview,toggleLock,projection,give,randomHire,canHire,recruit,draft,hireMerc,reroll,fusible,fuse,dismiss,drill,trainingXP,trainingLv,onWave,relicChoices,takeRelic,freeRelic};
 })();
 if(typeof window!=='undefined')window.Roster=Roster;

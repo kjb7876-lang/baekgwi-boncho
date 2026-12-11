@@ -70,11 +70,13 @@ test('아홉 약재 원방의 부족분은 전탕을 막고 장터 조달 후 �
   game.run('Rx.step(120)');
   const stock=game.run('S.rx.stock["쌍화탕"]');
   assert.ok(stock>0);
-  assert.ok(game.run('Rx.give("쌍화탕",S.units[0],false)'));
-  assert.equal(game.run('S.units[0].rxBuff.name'),recipe);
+  // 저녁 자동 징집이 진형을 다시 세우므로 출전 중인 첫 병사에게 먹인다.
+  game.run('globalThis.__fed=S.units.find(u=>u.slot<9)');
+  assert.ok(game.run('Rx.give("쌍화탕",__fed,false)'));
+  assert.equal(game.run('__fed.rxBuff.name'),recipe);
   assert.equal(game.run('S.rx.stock["쌍화탕"]'),stock-1);
-  assert.ok(game.run('S.units[0].rxBuff.left>0'));
-  assert.notEqual(game.run('Rx.effects(S.units[0],{rx:"쌍화탕"}).damage'),1);
+  assert.ok(game.run('__fed.rxBuff.left>0'));
+  assert.notEqual(game.run('Rx.effects(__fed,{rx:"쌍화탕"}).damage'),1);
 });
 test('첫 밤 실시간 전투에서 실제 적이 처치되고 다음 새벽이 열린다',()=>{
   const game=openGame();beginNight(game);

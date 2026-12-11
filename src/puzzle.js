@@ -311,7 +311,7 @@ globalThis.Puzzle = (() => {
         tile.title=terrain?(Weather.terrainNames[terrain]+' · '+p.h):p.h;
         tile.setAttribute('aria-label',(Math.floor(i/N)+1)+'행 '+(i%N+1)+'열 '+p.h+(p.s?' · '+specialNames[p.s]:'')+(terrain?' · '+Weather.terrainNames[terrain]:''));
       }
-      const cls='hb-tile hb-k'+k+(p.s?' hb-powered':'')+(i===selected?' hb-chosen':'')+(hinted.includes(i)?' hb-hinted':'')+(classes[i]?' '+classes[i]:'')+(falls&&falls[i]?' hb-falling':'');
+      const cls='hb-tile hb-k'+k+(p.s?' hb-powered':'')+(i===selected?' hb-chosen':'')+(hinted.includes(i)?' hb-hinted':'')+(classes[i]?' '+classes[i]:'')+(falls&&falls[i]?' hb-falling':'')+(typeof Muster!=='undefined'&&Muster.stamped(i)?' hb-stamp':'');
       if(tile.className!==cls)tile.className=cls;
       if(falls)tile.style.setProperty('--hb-distance',String(-Math.min(3,falls[i])*72)+'%');
       const isSelected=String(i===selected);
@@ -419,6 +419,7 @@ globalThis.Puzzle = (() => {
         if(typeof Purse!=='undefined')stage.coins=Purse.field(stage,automatic);
         if(typeof onCombo==='function')onCombo(stage.depth,stage.removed.length,automatic);
         Roster.relicHarvest(stage.depth,stage.triggered.length);
+        if(typeof Muster!=='undefined')Muster.stamp(stage.removed);
       }
     }
     present(result,a,b);

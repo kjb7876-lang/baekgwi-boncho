@@ -76,8 +76,10 @@ test('운영 메뉴는 날마다 차례로 열리고 설정에서 한 번에 열
   for(const k of ['atlas','brew','learning','settings'])assert.ok(day1.includes(k),k+' 첫날부터 열림');
   assert.match(game.run('MobilePlay.panelMarkup()'),/둘째 날에 열림/);
   game.run('S.wave=2');
-  assert.ok(doors().includes('heroes')&&!doors().includes('market'),'약재 거래는 일곱째 날');
-  game.run('S.wave=7');assert.ok(doors().includes('market'));game.run('S.wave=2');
+  assert.ok(doors().includes('formation')&&!doors().includes('market'),'약재 거래는 일곱째 날');
+  // 엽전으로 고르는 고용은 상인(장터)과 같은 날 열린다. 그 전에는 저녁 자동 징집만 있다.
+  assert.ok(!doors().includes('heroes'),'상인 고용은 일곱째 날');
+  game.run('S.wave=7');assert.ok(doors().includes('market')&&doors().includes('heroes'));game.run('S.wave=2');
   assert.equal(game.run('Unlocks.open("auto")'),false);
   game.run('Unlocks.toggle()');
   assert.equal(game.run('Unlocks.open("auto")'),true);
