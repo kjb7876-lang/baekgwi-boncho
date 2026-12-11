@@ -13,14 +13,21 @@ function probe(minPx){
   const vw=innerWidth,out={tiny:{},overflow:[],overlaps:[],cut:{},scrollWidth:document.documentElement.scrollWidth};
   const name=el=>el.tagName.toLowerCase()+(el.id?'#'+el.id:'')+(el.classList.length?'.'+[...el.classList].slice(0,2).join('.'):'');
   const path=el=>{const p=[];for(let e=el;e&&e!==document.body&&p.length<3;e=e.parentElement)p.unshift(name(e));return p.join(' > ');};
+  // checkVisibility also hides the contents of a closed <details>, which still report boxes.
   const shown=el=>{const r=el.getBoundingClientRect();if(r.width<1||r.height<1)return null;const cs=getComputedStyle(el);if(cs.visibility==='hidden'||+cs.opacity===0)return null;
+    if(el.checkVisibility&&!el.checkVisibility({contentVisibilityAuto:true,opacityProperty:true,visibilityProperty:true}))return null;
+    const d=el.closest('details:not([open])');if(d&&!el.closest('summary'))return null;
     for(let e=el;e;e=e.parentElement){const s=getComputedStyle(e);if(s.display==='none'||+s.opacity===0)return null;}return r;};
   // Text in a fixed bar, a sticky header or an absolutely placed popup sits on its own layer:
   // it is meant to cover the page under it, so only text on the same layer is compared.
   const layer=el=>{for(let e=el;e&&e!==document.body;e=e.parentElement){const p=getComputedStyle(e).position;if(p==='fixed'||p==='sticky'||p==='absolute')return e;}return null;};
   // Text inside a sideways scroller or a clipping box may run past the screen on purpose.
   const clipped=el=>{for(let e=el.parentElement;e&&e!==document.body;e=e.parentElement){const o=getComputedStyle(e).overflowX;if(o!=='visible'&&e.getBoundingClientRect().right<=vw+1)return true;}return false;};
-  const lines=el=>{const rs=[];for(const n of el.childNodes){if(n.nodeType!==3||!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);for(const r of rg.getClientRects())if(r.width>1&&r.height>1)rs.push(r);}return rs;};
+  // Line boxes of the element's own text, trimmed to the element when it clips (ellipsis).
+  const lines=el=>{const rs=[],cs=getComputedStyle(el),box=cs.overflowX!=='visible'?el.getBoundingClientRect():null;
+    for(const n of el.childNodes){if(n.nodeType!==3||!n.textContent.trim())continue;const rg=document.createRange();rg.selectNodeContents(n);
+      for(let r of rg.getClientRects()){if(box){const l=Math.max(r.left,box.left),t=Math.max(r.top,box.top),R=Math.min(r.right,box.right),B=Math.min(r.bottom,box.bottom);r=new DOMRect(l,t,R-l,B-t);}
+        if(r.width>1&&r.height>1)rs.push(r);}}return rs;};
   const texts=[];
   for(const el of document.body.querySelectorAll('*')){
     if(['SCRIPT','STYLE','TEMPLATE','svg','path'].includes(el.tagName))continue;
