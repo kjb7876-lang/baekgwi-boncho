@@ -1,0 +1,49 @@
+# 한약BANG! 2 를 안드로이드 시험용 APK로 만든다(Capacitor). 디버그 키 서명이라 스토어 제출용이 아니다.
+# 실행: Actions 탭에서 'Android APK' → Run workflow, 또는 앱·게임 빌드가 바뀐 푸시.
+name: Android APK
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'app/**'
+      - 'scripts/app_www.cjs'
+      - '.github/workflows/android-apk.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'app/**'
+      - 'dist/**'
+      - 'scripts/app_www.cjs'
+      - '.github/workflows/android-apk.yml'
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Build web files and sync
+        working-directory: app
+        run: |
+          npm install --no-audit --no-fund
+          npm run sync
+      - name: Build debug APK
+        working-directory: app/android
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Name the APK
+        run: |
+          cp app/android/app/build/outputs/apk/debug/app-debug.apk "hanyakbang2-${GITHUB_SHA::7}-debug.apk"
+          ls -la hanyakbang2-*-debug.apk
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hanyakbang2-debug-apk
+          path: hanyakbang2-*-debug.apk
+          retention-days: 14

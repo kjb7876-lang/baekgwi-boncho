@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- 시작 화면: 단색 바탕 + 가운데 낙관. 큰 PNG 대신이라 APK 가 작다. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/ic_launcher_background" />
+    <item android:gravity="center" android:width="128dp" android:height="128dp" android:drawable="@mipmap/ic_launcher" />
+</layer-list>
