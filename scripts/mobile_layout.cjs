@@ -38,7 +38,11 @@ function probe(minPx){
       const w=Math.min(ra.right,rb.right)-Math.max(ra.left,rb.left),h=Math.min(ra.bottom,rb.bottom)-Math.max(ra.top,rb.top);
       if(w>3&&h>3&&w*h>0.25*Math.min(ra.width*ra.height,rb.width*rb.height)){hit=[w,h];break;}
     }
-    if(hit)out.overlaps.push(path(a.el)+'  ×  '+path(b.el)+' ('+Math.round(hit[0])+'×'+Math.round(hit[1])+')');
+    if(!hit)continue;
+    out.overlaps.push(path(a.el)+'  ×  '+path(b.el)+' ('+Math.round(hit[0])+'×'+Math.round(hit[1])+')');
+    if(!out.why){let c=a.el.parentElement;while(c&&!c.contains(b.el))c=c.parentElement;
+      // How the boxes under the shared parent stack, to show why the two lines meet.
+      if(c)out.why=name(c)+' '+getComputedStyle(c).display+': '+[...c.children].map(k=>{const q=k.getBoundingClientRect(),z=getComputedStyle(k);return name(k)+'['+Math.round(q.top)+'-'+Math.round(q.bottom)+' '+z.position+(z.transform!=='none'?' t':'')+(z.marginTop[0]==='-'?' mt'+z.marginTop:'')+']';}).join(' ');}
   }
   out.overflow=[...new Set(out.overflow)].slice(0,15);out.overlaps=[...new Set(out.overlaps)].slice(0,25);return out;
 }
@@ -58,6 +62,7 @@ function probe(minPx){
       if(tiny.length){console.log(`  text under ${MIN_PX}px: ${tiny.length} kinds`);for(const [k,n] of tiny.sort())console.log('   - '+k+(n>1?' ×'+n:''));}
       for(const o of r.overflow)console.log('  past right edge: '+o);
       for(const o of r.overlaps)console.log('  overlap: '+o);
+      if(r.why)console.log('  first overlap, boxes under the shared parent: '+r.why);
       for(const [k,n] of Object.entries(r.cut))console.log('  cut off (ellipsis or hidden): '+k+(n>1?' ×'+n:''));
       problems+=tiny.length+r.overflow.length+r.overlaps.length+(r.scrollWidth>width+1?1:0);
     }
