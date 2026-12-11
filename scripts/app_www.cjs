@@ -13,7 +13,7 @@ const root=path.join(__dirname,'..'),dist=path.join(root,'dist');
 const outArg=process.argv.slice(2).find(a=>!a.startsWith('--'));
 const out=outArg?path.resolve(process.cwd(),outArg):path.join(root,'app/www');
 const SKIP=new Set(['sw.js']);
-const DATA_START='<script>const HanyakReferenceData=',DATA_END=';</script>';
+const DATA_START='<script type="application/json" id="hanyak-reference-data">',DATA_END='</script>'; // 처방·품목 자료는 JS가 아닌 JSON 블록(느린 폰에서 JS로 컴파일하지 않고 JSON.parse 한 번)
 function dropProductList(html){
   const at=html.indexOf(DATA_START);
   if(at<0||html.indexOf(DATA_START,at+1)>=0)throw new Error('reference data block must appear exactly once in index.html');

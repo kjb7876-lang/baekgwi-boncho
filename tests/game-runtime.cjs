@@ -7,8 +7,11 @@ const path = require('node:path');
 // Simulation proceeds only when a test advances time. DOM paint and real-time
 // audio/animation are outside these logic tests and are covered by browser QA.
 const html = fs.readFileSync(process.env.GAME_HTML || path.resolve('dist/index.html'), 'utf8');
-const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
-  .map((match, i) => new vm.Script(match[1], {filename: 'dist/index.html#script-' + i}));
+const blocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
+// Data blocks (<script type="application/json" id=...>) are read by the page with getElementById, not run.
+const jsonBlocks = new Map(blocks.filter(m=>/type="application\/json"/.test(m[1])).map(m=>[/id="([^"]+)"/.exec(m[1])[1],m[2]]));
+const scripts = blocks.filter(m=>!/type="application\/json"/.test(m[1]))
+  .map((match, i) => new vm.Script(match[2], {filename: 'dist/index.html#script-' + i}));
 const ids = [...html.slice(0,html.indexOf('<script',html.indexOf('<body'))).matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 function element() {
   const attributes = new Map(), classes = new Set();
@@ -26,6 +29,7 @@ function element() {
 }
 function openGame(options={}) {
   const els = new Map(ids.map(id=>[id,Object.assign(element(),{id})]));
+  for(const [id,text] of jsonBlocks)els.set(id,Object.assign(element(),{id,textContent:text}));
   // The HUD also addresses elements inside markup rendered by the game.
   const byId=id=>{if(!els.has(id))els.set(id,Object.assign(element(),{id}));return els.get(id);};
   const storage = options.storage || new Map();

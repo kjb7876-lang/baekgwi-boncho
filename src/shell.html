@@ -160,7 +160,8 @@ d.addEventListener('DOMContentLoaded',show);w.addEventListener('load',show);
 <script>@@text(src/art.js)@@</script>
 <script>@@text(src/audio.js)@@</script>
 <script>@@text(src/icons.js)@@</script>
-<script>const HanyakReferenceData={"entries":@@json(src/data/formulas.json)@@,"base18":@@json(src/data/base-formulas.json)@@,"productIndex":@@json(src/data/product-index.json)@@};</script>
+<script type="application/json" id="hanyak-reference-data">{"entries":@@json(src/data/formulas.json)@@,"base18":@@json(src/data/base-formulas.json)@@,"productIndex":@@json(src/data/product-index.json)@@}</script>
+<script>const HanyakReferenceData=JSON.parse(document.getElementById('hanyak-reference-data').textContent);</script>
 <script>@@text(src/materia-catalogue.js)@@</script>
 <script>@@text(src/ingredients.js)@@</script>
 <script>@@text(src/rx-evidence.js)@@</script>
