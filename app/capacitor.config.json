@@ -1,0 +1,6 @@
+{
+  "appId": "kr.mongse.hanyakbang",
+  "appName": "한약BANG! 2",
+  "webDir": "www",
+  "android": { "backgroundColor": "#172a24" }
+}

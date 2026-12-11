@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Hanyak BANG! 2</string>
+    <string name="title_activity_main">@string/app_name</string>
+    <string name="package_name">kr.mongse.hanyakbang</string>
+    <string name="custom_url_scheme">kr.mongse.hanyakbang</string>
+</resources>
