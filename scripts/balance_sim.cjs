@@ -17,7 +17,7 @@
  *   keen    steady, plus facility upgrades, gun parts, mercenaries, buying herbs to the last coin and repairs below 80%.
  * Every policy gets the free evening muster (two soldiers, odds from the yut throw and the field bingo) and its
  * automatic merges and formation, and buys extra draws while it keeps its hiring reserve. Hiring from the merchant only works from day 7. steady and keen also spend
- * coins at night (cannon, ward, emergency levy) while they keep 30 / 10 coins in reserve.
+ * coins at night (cannon, ward, emergency levy) while they keep 30 / 10 coins in reserve, and build the wall from day 5.
  * Every soldier on the line is dosed automatically at nightfall when the cabinet holds the herbs.
  */
 const path=require('node:path');
@@ -26,9 +26,9 @@ process.env.GAME_HTML=process.env.GAME_HTML||path.resolve(__dirname,'..','dist',
 const {openGame}=require(path.resolve(__dirname,'..','tests','game-runtime.cjs'));
 
 const POLICIES={
-  idle:{scout:false,swaps:4,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null},
-  steady:{scout:true,swaps:10,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30},
-  keen:{scout:true,swaps:14,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10}
+  idle:{scout:false,swaps:4,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  steady:{scout:true,swaps:10,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
+  keen:{scout:true,swaps:14,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10,masonry:true}
 };
 
 // Runs inside the game realm. Everything it touches is a public game function.
@@ -87,6 +87,24 @@ globalThis.SimPlayer=(()=>{
     for(let pass=0;pass<3;pass++)for(const [u,seat] of seats){if(u.slot!==seat&&guard++<60)move(u.slot,seat);}
     S.rosterSelected=null;
   }
+  // Wall building: try every turn and column, keep the placement with the most full courses,
+  // the fewest covered gaps and the lowest top. A careful player, not a perfect one.
+  function wall(){
+    for(let n=0;n<Masonry.STONES&&S.day.masonry&&!S.day.masonry.done;n++){
+      const m=S.day.masonry;let best=null;
+      for(let rot=0;rot<4;rot++){
+        const cells=Masonry.shape(m.kind,rot),w=Math.max(...cells.map(c=>c[0]))+1;
+        for(let x=0;x+w<=Masonry.W;x++){
+          const y=Masonry.landing(m.grid,cells,x);if(y==null)continue;
+          const g=m.grid.split('');for(const [dx,dy] of cells)g[(y+dy)*Masonry.W+x+dx]='1';const grid=g.join('');
+          const score=Masonry.courses(grid)*10-Masonry.holes(grid)*4-Math.max(...cells.map(c=>y+c[1]));
+          if(!best||score>best.score)best={score,x,rot};
+        }
+      }
+      if(!best){Masonry.stop();break;}
+      Masonry.moveTo(best.x,best.rot);Masonry.drop();
+    }
+  }
   function camp(p){
     Economy.act('herb:감초');Economy.act('buy');Campaign.act('supply');
     const copies=t=>S.units.filter(u=>u.type===t&&u.star===1&&!u.contractEnd).length;
@@ -115,6 +133,7 @@ globalThis.SimPlayer=(()=>{
       if(S.gold>80){Economy.act('partBuy');Economy.act('part');}
     }
     arrange();
+    if(p.masonry&&Masonry.start())wall();
     if(p.buy!=null&&S.gold>p.buy)Dosing.buy(S.gold-p.buy);
     for(let n=0;n<3&&p.repair&&S.wall<S.maxWall*p.repair&&S.gold>=Purse.repairCost();n++)Purse.repair();
     const name=S.day.formula?.base;

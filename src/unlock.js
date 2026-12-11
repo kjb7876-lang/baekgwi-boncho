@@ -1,8 +1,8 @@
 /* Menus open one by one as the days pass, so the first day shows only the daily loop.
    It only hides doors; it never changes prices, odds or battle numbers. */
 const Unlocks=(()=>{
-  const at={heroes:7,formation:2,market:7,fusion:3,journey:3,store:5,farm:5,books:5,catalogue:5,research:7,auto:7};
-  const names={heroes:'상인 고용',formation:'편성',market:'약재 장터',fusion:'합성',journey:'장정·유물',store:'약장',farm:'약밭',books:'의서 서고',catalogue:'처방 총람',research:'시설·연구',auto:'자동화'};
+  const at={heroes:7,formation:2,market:7,fusion:3,journey:3,store:5,farm:5,books:5,catalogue:5,masonry:5,research:7,auto:7};
+  const names={heroes:'상인 고용',formation:'편성',market:'약재 장터',fusion:'합성',journey:'장정·유물',store:'약장',farm:'약밭',books:'의서 서고',catalogue:'처방 총람',masonry:'성벽 쌓기',research:'시설·연구',auto:'자동화'};
   const days=['','첫째','둘째','셋째','넷째','다섯째','여섯째','일곱째'];
   let announced=0;
   function enabled(){return S?.meta?.stepUnlock!==false;}
