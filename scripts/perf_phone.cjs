@@ -158,7 +158,7 @@ async function play(browser, base) {
   await cdp.send('HeapProfiler.collectGarbage');
   const after = await metric();
   memory.combatHeapMb = round(after.JSHeapUsedSize / 1048576); memory.combatTabMb = rendererMemory();
-  const graphics = await page.evaluate(() => S.meta.graphics + (S.meta.graphicsAuto ? ' (auto)' : ''));
+  const graphics = await page.evaluate(() => (S.meta.graphics || 'auto') + (S.meta.graphicsAuto ? ' (auto)' : ''));
   await context.close();
   return {memory, shop, combat, graphics};
 }
