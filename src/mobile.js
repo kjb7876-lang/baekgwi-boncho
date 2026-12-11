@@ -5,6 +5,22 @@ const MobilePlay=(()=>{
   const iconFor=k=>({learning:'research',catalogue:'research',journey:'research',books:'research',operations:'formation',help:'research'}[k]||k);
   let lastStage='',lastPress=-Infinity,origin=null,fieldVisible=true,lastPaint=-Infinity,paintInvalid=true;
   let panelPath=[],pendingBack=false,motion=null,phone=null,observer=null;
+  /* 저사양 휴대폰(개도국 무료 광고판 목표, 12-11): 메모리 2GB 이하 기기는 처음부터, 전투가 3초 넘게 25프레임 밑으로 떨어지면 그때 절전 화면으로 바꾼다.
+     절전을 직접 켜고 끈 사람(meta.graphicsChosen)은 건드리지 않는다. 바꾼 값은 meta에 남아 다음 실행·새 판에도 이어진다. */
+  let slowMs=16,slowSeen=0,lastDraw=0;
+  function weakDevice(){const mem=Number(typeof navigator!=='undefined'&&navigator?.deviceMemory);return mem>0&&mem<=2;}
+  function autoThrift(note){
+    if(!S?.meta||S.meta.graphicsChosen||S.meta.graphics==='economy')return false;
+    S.meta.graphics='economy';S.meta.graphicsAuto=true;paintInvalid=true;
+    if(note&&typeof toast==='function')toast('화면이 느려 절전 화면(30프레임)으로 바꿨습니다. 설정에서 되돌릴 수 있습니다.');
+    return true;
+  }
+  function watchSpeed(ms){
+    const gap=lastDraw?ms-lastDraw:0;lastDraw=ms;
+    if(!gap||gap>250||S.phase!=='combat'||paused()||S.meta.graphicsChosen||S.meta.graphics==='economy')return;
+    slowMs+=(Math.min(80,gap)-slowMs)*.05;slowSeen+=gap;
+    if(slowSeen>=3000&&slowMs>40&&autoThrift(true)){slowMs=16;slowSeen=0;if(typeof saveGame==='function')saveGame();}
+  }
   function compact(){return phone?.matches??false;}
   function panelMarkup(){const soon=Unlocks.upcoming();return '<div class="mobileOpsGrid">'+catalog.filter(([k])=>Unlocks.open(k)).map(([k,n])=>'<button type="button" onclick="openPanel(&quot;'+k+'&quot;)">'+icon(iconFor(k))+'<span>'+n+'</span></button>').join('')+'</div>'+(soon?'<p class="opsSoon">'+soon+'</p>':'');}
   // Before the first answer the thumb asks the free question, so the coach and the big button agree.
@@ -116,7 +132,9 @@ const MobilePlay=(()=>{
     }
   }
   function draw(ms){
-    if(!fieldVisible||document.hidden||!$('chronicleWrap').hidden)return;
+    if(document.hidden){lastDraw=0;return;}
+    watchSpeed(ms);
+    if(!fieldVisible||!$('chronicleWrap').hidden)return;
     const halted=paused(),mode=S.meta.graphics||'auto';
     const fps=halted?0:S.phase==='combat'?(mode==='economy'||motion?.matches?30:60):(mode==='economy'||motion?.matches?6:15);
     if(!paintInvalid&&Number.isFinite(lastPaint)&&(!fps||ms-lastPaint+1<1000/fps))return;
@@ -167,9 +185,9 @@ const MobilePlay=(()=>{
     window.addEventListener('resize',relayout);
   }
   function focusPanel(){if(compact())$('sheetTitle').focus?.({preventScroll:true});}
-  function hideTimers(){lastPress=-Infinity;lastPaint=-Infinity;}
-  function setGraphics(){S.meta.graphics=S.meta.graphics==='economy'?'auto':'economy';paintInvalid=true;refresh();saveGame();}
-  function reset(){lastStage='';paintInvalid=true;lastPress=-Infinity;}
+  function hideTimers(){lastPress=-Infinity;lastPaint=-Infinity;lastDraw=0;}
+  function setGraphics(){S.meta.graphics=S.meta.graphics==='economy'?'auto':'economy';S.meta.graphicsChosen=true;delete S.meta.graphicsAuto;paintInvalid=true;refresh();saveGame();}
+  function reset(){lastStage='';paintInvalid=true;lastPress=-Infinity;slowMs=16;slowSeen=0;lastDraw=0;if(weakDevice())autoThrift(false);}
   return {init,draw,compact,hud,press,opening,closed,returnPanel,focusPanel,reset,hideTimers,relayout,setGraphics,panelMarkup,utilityPaused:()=>utility.has(activePanel)};
 })();
 function haptic(kind='tap'){

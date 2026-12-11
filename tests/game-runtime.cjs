@@ -9,7 +9,7 @@ const path = require('node:path');
 const html = fs.readFileSync(process.env.GAME_HTML || path.resolve('dist/index.html'), 'utf8');
 const scripts = [...html.matchAll(/<script\b[^>]*>([\s\S]*?)<\/script>/gi)]
   .map((match, i) => new vm.Script(match[1], {filename: 'dist/index.html#script-' + i}));
-const ids = [...html.slice(0,html.indexOf('<script')).matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
+const ids = [...html.slice(0,html.indexOf('<script',html.indexOf('<body'))).matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 function element() {
   const attributes = new Map(), classes = new Set();
   return {
@@ -47,7 +47,7 @@ function openGame(options={}) {
     querySelectorAll:()=>[], addEventListener(){}, removeEventListener(){}
   };
   const context = vm.createContext({
-    console, document, navigator:{}, performance:{now:()=>now}, structuredClone,
+    console, document, navigator:options.navigator||{}, performance:{now:()=>now}, structuredClone,
     matchMedia:()=>({matches:false,addEventListener(){},addListener(){}}),
     addEventListener(){}, removeEventListener(){}, requestAnimationFrame:()=>1, cancelAnimationFrame(){},
     setTimeout(fn,ms=0){const id=++nextTimer;timers.set(id,{fn,at:now+ms});return id;},clearTimeout:id=>timers.delete(id), innerWidth:390,innerHeight:844,
