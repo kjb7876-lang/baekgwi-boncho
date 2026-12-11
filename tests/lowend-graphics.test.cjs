@@ -46,3 +46,13 @@ test('배포본은 게임 코드보다 먼저 오래된 WebView를 검사해 빈
   const old=run(function(){throw new SyntaxError('Unexpected token ?');});assert.equal(old.w.HANYAK_OLD_WEBVIEW,true);
   assert.match(old.kids[0].kids[0].textContent,/WebView/);assert.equal(old.kids[0].kids[1].href,'https://play.google.com/store/apps/details?id=com.google.android.webview');
 });
+
+test('처방·품목 자료(약 1.7MB)는 JS로 컴파일하지 않고 JSON 블록에서 한 번 읽는다',()=>{
+  const html=fs.readFileSync(page,'utf8'),open='<script type="application/json" id="hanyak-reference-data">';
+  const at=html.indexOf(open);assert.ok(at>0,'data block present');assert.equal(html.indexOf(open,at+1),-1,'only once');
+  const data=JSON.parse(html.slice(at+open.length,html.indexOf('</script>',at)));
+  assert.ok(data.entries.length>100&&data.productIndex.length>100&&data.base18.length>0);
+  assert.doesNotMatch(html,/<script>const HanyakReferenceData=\{/,'no JavaScript object literal copy');
+  const reader=html.indexOf("const HanyakReferenceData=JSON.parse(document.getElementById('hanyak-reference-data').textContent);");
+  assert.ok(reader>at&&reader<html.indexOf('const MateriaCatalogue='),'parsed after the block and before the catalogue');
+});
