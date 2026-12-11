@@ -26,3 +26,30 @@ jobs:
       - run: npm install --no-save --no-package-lock playwright@1.62.1
       - run: npx playwright install --with-deps chromium
       - run: node scripts/mobile_layout.cjs
+  phone-perf:
+    # Report only: load time, memory and frame cost on an emulated phone (scripts/perf_phone.cjs).
+    # Runs for pull requests and for main, once as a mid-range phone and once as a low-end one.
+    if: github.event_name == 'pull_request' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - name: mid-range (CPU 4x)
+            cpu: 4
+            memory: 0
+          - name: low-end (CPU 6x, 2GB)
+            cpu: 6
+            memory: 2
+    name: phone-perf ${{ matrix.name }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.62.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/perf_phone.cjs dist
+        env:
+          PERF_CPU: ${{ matrix.cpu }}
+          PERF_MEMORY: ${{ matrix.memory }}
