@@ -1,6 +1,6 @@
 const MateriaCatalogue=(()=>{
   'use strict';
-  const {entries,base18,productIndex}=HanyakReferenceData;
+  const {entries,base18,productIndex}=HanyakReferenceData,productListHidden=!!HanyakReferenceData.productListHidden;
   const normalized=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
   const words=query=>String(query??'').normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
   const join=items=>normalized(items.filter(Boolean).join('|'));
@@ -126,5 +126,5 @@ const MateriaCatalogue=(()=>{
     }
     return [...matches.values()].sort((a,b)=>a.entry.name.localeCompare(b.entry.name,'ko'));
   }
-  return {entries,base18,productIndex,search,get,lookupProducts,searchIndications,indicationCount};
+  return {entries,base18,productIndex,productListHidden,search,get,lookupProducts,searchIndications,indicationCount};
 })();

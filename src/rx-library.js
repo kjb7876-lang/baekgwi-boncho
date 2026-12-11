@@ -55,7 +55,7 @@ const RxLibrary=(()=>{
       link(p.url,'식약처 품목 정보')+itemComposition(p)+'</li>';
   }
   function subTabs(){
-    if(view.field==='indication'||view.scope!=='product'||!C.productIndex?.length)return '';
+    if(view.field==='indication'||view.scope!=='product'||C.productListHidden||!C.productIndex?.length)return '';
     return '<div class="rxc-subtabs" aria-label="제제 검색 범위"><button type="button" aria-pressed="'+(!view.items)+'" onclick="RxLibrary.items(false)">연결된 처방</button>'+
       '<button type="button" aria-pressed="'+view.items+'" onclick="RxLibrary.items(true)">허가·신고 품목 '+C.productIndex.length+'개</button></div>'+
       (view.items?'<p class="rxc-note">2026년 11월 29일 조회한 식약처의 정상·완제 ‘한약(생약)제제등’ 품목입니다. 생약제제와 단미제도 포함하며 현재 판매 여부는 별도입니다.</p>':'');
@@ -161,9 +161,9 @@ const RxLibrary=(()=>{
     }).join('')+'<p class="rxc-note">품목별 급여 여부는 해당 품목의 급여목록에서 확인할 수 있습니다.</p></section>';
   }
   function productRecords(e){
-    const products=e.products||[],refs=e.productSources||[];
+    const products=C.productListHidden?[]:e.products||[],refs=e.productSources||[];
     if(!products.length&&!refs.length)return '';
-    const ordered=matchingProducts(e),pages=Math.ceil(ordered.length/productLimit),p=Math.min(view.productPage,Math.max(0,pages-1));
+    const ordered=products.length?matchingProducts(e):[],pages=Math.ceil(ordered.length/productLimit),p=Math.min(view.productPage,Math.max(0,pages-1));
     const visible=ordered.slice(p*productLimit,(p+1)*productLimit);
     const rows=visible.map(x=>'<li><b>'+esc(x.name)+'</b><small>'+esc([x.company,x.form,x.permit,x.status,x.id].filter(Boolean).join(' · '))+'</small>'+link(x.url,'품목 상세')+itemComposition(x)+'</li>').join('');
     const refsHtml=refs.map(r=>{

@@ -10,7 +10,9 @@ const {openGame}=require('./game-runtime.cjs');
 const {artBytes}=require('./support.cjs');
 
 const page=process.env.GAME_HTML||path.resolve('dist/index.html');
-const single=!!process.env.GAME_HTML&&!fs.existsSync(path.join(path.dirname(page),'sw.js'));
+// 한 파일 오프라인판에는 assets 폴더가 없다. 앱판(app/www)은 원화 폴더가 있고 sw.js 만 뺀다.
+const single=!!process.env.GAME_HTML&&!fs.existsSync(path.join(path.dirname(page),'assets'));
+const noWorker=!!process.env.GAME_HTML&&!fs.existsSync(path.join(path.dirname(page),'sw.js'));
 
 test('웹 배포본은 원화를 따로 두어 첫 전송량이 700KB를 넘지 않는다',{skip:single},()=>{
   const html=fs.readFileSync(page);
@@ -21,7 +23,7 @@ test('웹 배포본은 원화를 따로 두어 첫 전송량이 700KB를 넘지 
   assert.ok(Math.max(...inline)<16*1024,'largest inline file '+Math.max(...inline)+' base64 bytes');
 });
 
-test('서비스 워커 목록과 게임이 가리키는 원화 파일이 배포 폴더와 일치한다',{skip:single},()=>{
+test('서비스 워커 목록과 게임이 가리키는 원화 파일이 배포 폴더와 일치한다',{skip:noWorker},()=>{
   const root=path.dirname(page),worker=fs.readFileSync(path.join(root,'sw.js'),'utf8');
   const release=JSON.parse(/const RELEASE=(\{.*?\});/.exec(worker)[1]);
   const onDisk=[];
@@ -50,7 +52,7 @@ test('파일로 열거나 서비스 워커가 없는 환경에서는 내려받�
   assert.equal(game.run('fetched'),single?0:1);
 });
 
-test('한 파일 오프라인판은 원화를 모두 품고 같은 게임으로 실행된다',{skip:single},()=>{
+test('한 파일 오프라인판은 원화를 모두 품고 같은 게임으로 실행된다',{skip:noWorker},()=>{
   const out=path.join(fs.mkdtempSync(path.join(require('node:os').tmpdir(),'boncho-')),'offline.html');
   execFileSync('python3',['scripts/build.py','--single',out]);
   const html=fs.readFileSync(out,'utf8');
