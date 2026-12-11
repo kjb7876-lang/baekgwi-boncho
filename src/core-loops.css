@@ -40,3 +40,22 @@
 #clNightDock .cl-buy button{min-height:42px;font-size:12px;flex:1 1 0}
 #mobileTeam em.cl-hungry,.squadInfo small.cl-hungry{color:#f09a7f}
 .cl-aid{margin:2px 0 4px;font-size:12px;color:#bfe3a8}
+
+/* Phone readability floor (checked by scripts/mobile_layout.cjs at 320/360/390px).
+   Earlier phone rules shrank labels to 8-10px; on low-end phones that is hard to read.
+   Font sizes only, so the layout keeps its shape; !important because the small sizes
+   come from many stage- and width-specific rules. Board tile names stay at 10px:
+   the tiles are about 40px wide and the icon already tells the herbs apart. */
+@media(max-width:820px){
+  #dayTrail li,#climateTime,.headerRight .wallet small,#atlasDoor span,
+  #terrainBrief>span,#terrainBrief>small,.waveStamp span,.waveStamp small,.phaseTag,
+  .battleSignal .signalMark,.wallTrack b,.wallTrack span,
+  .tacCopy i,.tacCopy small,.tacOpen,.tacDrumText small,
+  .rbCalendar .rbCaption,.rbCalendar .rbCaption i,.rbCaption #atCurrentPlace,.sectionTitle .chapter,
+  .comboTag span,.rxKicker span,.rxKicker>small,.rxKicker>b,.rxTitleRow small,.rxDetails,.rxIngredients .need,
+  .rx-fiction,.rx-reads,.rx-reads span,.rx-pickrow>div small,
+  .puzzleFoot>span,.puzzleFoot .smallDiamond,.puzzleFoot .hintBtn,
+  .cl-ledger small,.mobileTeam em,.workHead small,.yutOdds li span{font-size:11px!important}
+  #atlasDoor{grid-template-rows:auto auto}
+  #board.hb-board .hb-tile .hb-name{font-size:10px!important;letter-spacing:-.03em;white-space:nowrap;text-overflow:ellipsis}
+}
