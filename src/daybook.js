@@ -68,8 +68,8 @@ const Daybook=(()=>{
     return rows.length?rows.map(([id,n])=>'<span>'+id+' <b>'+n+'</b></span>').join(''):'<small>오늘 약초밭에서 거둔 약재가 없습니다.</small>';
   }
   function camp(){
-    return intro('저녁 장시와 군영','營','해질녘')+'<div class="workBody"><div class="yieldLine"><span>오늘 거둔 약재 <b>'+total()+'개</b></span><div>'+yieldList()+'</div></div><div id="journeyBrief" class="rbRouteSpot"></div><div id="clDose"></div><div id="campMedicine"></div><div class="campActions">'+
-      menuButton('market','약재 사고팔기',Economy.tradeSummary())+menuButton('heroes','징집과 용병','상비병 보충 · 용병 계약')+menuButton('formation','야간 진형','영웅을 고른 뒤 배치 칸 선택')+menuButton('fusion','영웅 합성','동일 성급 상비병 셋 합성')+'</div><div class="nightOrders"><span id="campRxBrief"></span><button class="dayPrimary" onclick="startWave()">성문을 닫고 밤 맞기 <b>→</b></button></div></div>';
+    return intro('저녁 장시와 군영','營','해질녘')+'<div class="workBody"><div class="yieldLine"><span>오늘 거둔 약재 <b>'+total()+'개</b></span><div>'+yieldList()+'</div></div><div id="journeyBrief" class="rbRouteSpot"></div><div id="clDose"></div><div id="campMedicine"></div>'+(typeof Muster!=='undefined'?Muster.campCard():'')+'<div class="campActions">'+
+      menuButton('market','약재 사고팔기',Economy.tradeSummary())+menuButton('heroes','상인에게 고용','엽전으로 병종을 골라 고용 · 용병 계약')+menuButton('formation','진형 손보기','자동 진형을 직접 바꾸고 싶을 때')+'</div><div class="nightOrders"><span id="campRxBrief"></span><button class="dayPrimary" onclick="startWave()">성문을 닫고 밤 맞기 <b>→</b></button></div></div>';
   }
   function night(){
     return intro('야간 수비 일지','守','밤')+'<div class="workBody"><div id="journeyBrief" class="rbRouteSpot"></div><div class="nightHero"><span id="nightMark">夜</span><div><small>'+Battlefields.current().name+' 방어선</small><h3 id="nightEnemy"></h3><p id="nightOrder"></p><p class="nightSaid" id="nightSaid"></p></div></div><div class="nightStats"><div><small>질병귀 퇴치</small><b id="nightKills"></b></div><div><small>성벽 피해</small><b id="nightDamage"></b></div><div><small>전장 기상</small><b id="nightWeather"></b></div></div><p class="nightWeatherMods" id="nightMods"></p><button class="dayPrimary" id="campaignExorcism" type="button" hidden onclick="Battle.exorcise()">목사의 축귀</button>'+menuButton('brew','남은 약첩 적용','약방에서 약첩 대상 변경')+'</div>';
@@ -111,7 +111,7 @@ const Daybook=(()=>{
       $('harvestHintBtn').disabled=Weather.preparing();
       const herb=S.day.harvest?.lastHerb;
       const studyLink='<button type="button" class="harvest-study" onclick="StudyBridge.harvest()">'+(Object.hasOwn(StudyHerbs,herb)?herb+' 본초 보기':IngredientStock.known(herb)?IngredientStock.shortName(herb)+' 보기':'본초 보기')+'</button>';
-      setHTML('harvestOrder',studyLink+'<b>'+n+'</b>'+items);
+      setHTML('harvestOrder',studyLink+'<b>'+n+'</b>'+items+(typeof Muster!=='undefined'?Muster.fieldLine():''));
     }
     if(st==='camp'){
       setHTML('campMedicine',Rx.campPanel());
@@ -138,7 +138,7 @@ const Daybook=(()=>{
 function enterWeather(){if(S.phase==='prep'&&S.day.stage==='intel'&&S.day.formula){dismissToast();Daybook.begin('weather');}}
 function enterCamp(){
   if(S.phase!=='prep'||S.day.stage!=='harvest')return false;
-  S.day.stage='camp';Economy.enterCamp();Economy.autoSupplies();Daybook.begin('camp');fieldMessage('수확 종료 · 약방으로 귀환');return true;
+  S.day.stage='camp';Economy.enterCamp();Economy.autoSupplies();if(typeof Muster!=='undefined')Muster.muster();Daybook.begin('camp');fieldMessage('수확 종료 · 약방으로 귀환');return true;
 }
 function openChronicle(replay=true){
   if(!ready)return;

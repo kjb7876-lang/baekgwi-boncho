@@ -62,7 +62,7 @@ const Purse=(()=>{
   }
   function nightPanel(){
     return '<div class="cl-night"><div class="cl-charms"><b>퇴마 부적</b><span id="clCharms"></span><small>전장의 질병귀를 눌러 던집니다</small></div>'+
-      '<div class="cl-buy"><button type="button" id="clCannon" onclick="Purse.cannon()"></button><button type="button" id="clRepair" onclick="Purse.repair()"></button></div></div>';
+      '<div class="cl-buy cl-buy4"><button type="button" id="clCannon" onclick="Purse.cannon()"></button>'+(typeof Muster!=='undefined'?Muster.nightButtons():'')+'<button type="button" id="clRepair" onclick="Purse.repair()"></button></div></div>';
   }
   function live(){
     const dock=document.getElementById('clNightDock');
@@ -78,6 +78,7 @@ const Purse=(()=>{
       const cb=document.getElementById('clCannon'),rb=document.getElementById('clRepair');
       cb.textContent='화포 지원 '+c+'냥';cb.disabled=!night()||S.gold<c;
       rb.textContent=S.wall>=S.maxWall?'성벽 온전':'긴급 수리 +'+repairAmount()+' · '+r+'냥';rb.disabled=!canRepair()||S.gold<r;
+      if(typeof Muster!=='undefined')Muster.live();
     }
   }
   return {earn,pay,note,field,quiz,quizLeft,repair,repairCost,repairAmount,canRepair,cannon,cannonCost,ledgerLine,nightPanel,live,book};

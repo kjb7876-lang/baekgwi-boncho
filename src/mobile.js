@@ -1,6 +1,6 @@
 /* Mobile controls share the same actions and simulation clock as the play field. */
 const MobilePlay=(()=>{
-  const catalog=[['atlas','순행 지도'],['heroes','모집'],['formation','편성'],['fusion','합성'],['farm','약밭'],['store','약장'],['brew','전탕실'],['market','약재 장터'],['research','시설·연구'],['books','의서 서고'],['catalogue','처방 총람'],['learning','약방 배움첩'],['auto','자동화'],['journey','장정·유물'],['settings','게임 설정']];
+  const catalog=[['atlas','순행 지도'],['heroes','상인 고용'],['formation','편성'],['fusion','합성'],['farm','약밭'],['store','약장'],['brew','전탕실'],['market','약재 장터'],['research','시설·연구'],['books','의서 서고'],['catalogue','처방 총람'],['learning','약방 배움첩'],['auto','자동화'],['journey','장정·유물'],['settings','게임 설정']];
   const utility=new Set(['atlas','operations','settings','help','journey','catalogue','learning']);
   const iconFor=k=>({learning:'research',catalogue:'research',journey:'research',books:'research',operations:'formation',help:'research'}[k]||k);
   let lastStage='',lastPress=-Infinity,origin=null,fieldVisible=true,lastPaint=-Infinity,paintInvalid=true;

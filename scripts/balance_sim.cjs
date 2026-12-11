@@ -15,6 +15,9 @@
  *   steady  reads the scout report, harvests ten swaps, keeps hiring from the list while 45 coins
  *           remain, buys missing herbs down to 25 coins, repairs the gate below 60% and uses the drum and the rite.
  *   keen    steady, plus facility upgrades, gun parts, mercenaries, buying herbs to the last coin and repairs below 80%.
+ * Every policy gets the free evening muster (two soldiers, odds from the yut throw and the field bingo) and its
+ * automatic merges and formation, and buys extra draws while it keeps its hiring reserve. Hiring from the merchant only works from day 7. steady and keen also spend
+ * coins at night (cannon, ward, emergency levy) while they keep 30 / 10 coins in reserve.
  * Every soldier on the line is dosed automatically at nightfall when the cabinet holds the herbs.
  */
 const path=require('node:path');
@@ -23,9 +26,9 @@ process.env.GAME_HTML=process.env.GAME_HTML||path.resolve(__dirname,'..','dist',
 const {openGame}=require(path.resolve(__dirname,'..','tests','game-runtime.cjs'));
 
 const POLICIES={
-  idle:{scout:false,swaps:4,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0},
-  steady:{scout:true,swaps:10,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6},
-  keen:{scout:true,swaps:14,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8}
+  idle:{scout:false,swaps:4,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null},
+  steady:{scout:true,swaps:10,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30},
+  keen:{scout:true,swaps:14,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10}
 };
 
 // Runs inside the game realm. Everything it touches is a public game function.
@@ -102,6 +105,8 @@ globalThis.SimPlayer=(()=>{
       if(type)Roster.draft(type);
     }
     if(p.merc&&S.gold>60)Roster.hireMerc();
+    // Before the merchant opens, the evening muster's paid extra draw is the only way to add soldiers.
+    for(let n=0;n<Muster.EXTRA_MAX&&Muster.canExtra()&&S.gold>=Muster.extraCost()+reserve;n++)Muster.extra();
     for(const star of [1,2])for(const t of Object.keys(Roster.heroes))while(S.units.filter(u=>u.type===t&&u.star===star&&!u.contractEnd).length>=3){if(!Roster.fuse(t,star))break;}
     if(p.build){
       for(const id of ['training','wall','arsenal','brew','library']){
@@ -136,6 +141,12 @@ globalThis.SimPlayer=(()=>{
       if(p.orders&&b.elapsed>=(b.drumReady||0)&&b.enemies.length){
         const lanes=[0,0,0];for(const e of b.enemies)lanes[Math.max(0,Math.min(2,Math.round((e.y-210)/47)))]++;
         Battle.commandLane(lanes.indexOf(Math.max(...lanes)));
+      }
+      if(p.support!=null&&b.enemies.length&&b.elapsed>=(b._simSpend||0)){
+        const keep=p.support,field=S.units.filter(u=>u.slot<9).length,hurt=S.wall<S.maxWall*.7,crowd=b.enemies.filter(e=>!e.gone&&e.hp>0).length;
+        if(field<Roster.cap()&&S.gold>=Muster.rushCost()+keep&&Muster.rush())b._simSpend=b.elapsed+2;
+        else if(hurt&&crowd>=4&&S.gold>=Purse.cannonCost()+keep&&Purse.cannon())b._simSpend=b.elapsed+3;
+        else if(S.wall<S.maxWall*.45&&S.gold>=Muster.wardCost()+keep&&Muster.ward())b._simSpend=b.elapsed+4;
       }
       tick(.05);
     }

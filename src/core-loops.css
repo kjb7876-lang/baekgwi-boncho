@@ -59,3 +59,18 @@
   #atlasDoor{grid-template-rows:auto auto}
   #board.hb-board .hb-tile .hb-name{font-size:10px!important;letter-spacing:-.03em;white-space:nowrap;text-overflow:ellipsis}
 }
+
+.cl-buy4{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#clNightDock .cl-buy4 button{min-height:40px;padding:4px 6px;line-height:1.15}
+.mu-card{margin:10px 0;padding:10px 12px;border:1px solid rgba(224,207,159,.28);border-radius:8px;background:linear-gradient(140deg,#2f4236,#1c2b27);color:#ece6d2}
+.mu-card header b{display:block;font-size:15px}.mu-card header small{display:block;color:#c9c5a8;font-size:12px;margin-top:2px}
+.mu-card ul{list-style:none;margin:8px 0;padding:0;display:grid;gap:6px}
+.mu-card li{display:flex;align-items:center;gap:8px;padding:5px 7px;border-radius:6px;background:rgba(0,0,0,.18);border:1px solid rgba(224,207,159,.15)}
+.mu-card li b,.mu-card li small{display:block}.mu-card li small{font-size:11px;color:#b9c3b2}
+.mu-card .mu-portrait svg{width:38px;height:38px;display:block}
+.mu-card li.mu-elite{border-color:#a9b7c9;background:rgba(120,150,190,.16)}
+.mu-card li.mu-legend{border-color:#e0bb6c;background:rgba(222,180,90,.2)}
+.mu-card li.mu-merc{border-color:#c9946e}
+.mu-card p{margin:4px 0 0;font-size:11px;color:#bfc6b4}
+#board .hb-tile.hb-stamp{box-shadow:inset 0 0 0 2px rgba(226,190,112,.55)}
+.mu-field{font-size:11px;color:#e2cd96}
