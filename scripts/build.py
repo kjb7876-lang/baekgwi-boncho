@@ -77,7 +77,9 @@ class Bundle:
         stamp = hashlib.sha256(page + "\n".join(art).encode()).hexdigest()[:12]
         manifest = json.dumps({"version": stamp, "assets": art}, separators=(",", ":"))
         worker = WORKER.read_text(encoding="utf-8").replace("@@release@@", manifest).encode("utf-8")
-        return {"index.html": page, "sw.js": worker, **self.files}
+        # A public privacy policy page for the app stores; it is plain HTML with no game code.
+        privacy = (SOURCE / "privacy.html").read_bytes()
+        return {"index.html": page, "sw.js": worker, "privacy.html": privacy, **self.files}
 
 
 def main():
@@ -108,7 +110,7 @@ def main():
         for name in stale:
             (DIST / name).unlink()
     total = sum(len(data) for data in release.values())
-    print(f"{OUTPUT.relative_to(ROOT)}   {len(page):,} bytes   + {len(release) - 2} assets   {total:,} bytes in all")
+    print(f"{OUTPUT.relative_to(ROOT)}   {len(page):,} bytes   + {len(release) - 3} assets   {total:,} bytes in all")
 
 
 if __name__ == "__main__":

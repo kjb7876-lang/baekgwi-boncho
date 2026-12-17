@@ -1,0 +1,40 @@
+/* 게임 정보 · 개인정보 · 출처, 그리고 안드로이드판의 뒤로 버튼.
+ * 표시와 안드로이드 껍데기 연결만 한다. 저장·난수·전투에는 손대지 않는다. */
+const About=(()=>{
+  const VERSION='1.0.0';
+  const isApp=()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch{return false;}};
+  function panel(){
+    return '<h3>한약BANG! 2 · 백귀본초 — 신사괴질</h3>'+
+      '<p>판 '+VERSION+(isApp()?' · 안드로이드판':' · 브라우저판')+' · 제작 몽세기록소</p>'+
+      '<h3>개인정보</h3>'+
+      '<p>이 게임은 이름, 연락처, 기기 식별값, 위치 같은 개인정보를 모으거나 서버로 보내지 않습니다. 진행 저장은 이 기기의 브라우저 저장소에만 남고, 저장 코드는 직접 복사할 때만 화면에 나타납니다. 게임을 지우면 저장도 함께 지워집니다.</p>'+
+      '<p>광고가 들어간 판이 나오면, 그 광고 회사가 받는 정보와 끄는 방법을 이 화면과 공개 개인정보처리방침에 먼저 적고 나서 올립니다.</p>'+
+      '<h3>약에 관한 안내</h3>'+
+      '<p>처방 이름과 약재 자료는 공개 문헌과 식약처 공개 자료에서 가져왔지만, 게임 속 조응·전투 효과는 모두 창작 설정입니다. 실제로 약을 고르거나 먹는 데 쓰지 마시고, 몸이 불편하면 의사·한의사·약사·한약사와 상의하세요.</p>'+
+      '<h3>출처와 권리</h3>'+
+      '<ul class="aboutCredits">'+
+      '<li>제목 글꼴: Noto Serif KR (Google), SIL Open Font License 1.1. 부분집합으로 줄여 넣었습니다.</li>'+
+      '<li>처방·약재 목록: 대한민국 식품의약품안전처 공개 자료, 고시 처방, 공개 약전·규격집. 카드마다 출전을 붙였습니다.</li>'+
+      '<li>평양 괴질 기록: 『순조실록』 순조 21년 기사(국사편찬위원회 조선왕조실록 누리집).</li>'+
+      '<li>인물·지역 원화와 전투 그림: 몽세기록소가 생성형 그림 도구로 만들고 고른 창작 그림입니다.</li>'+
+      '<li>조총·천보총·화포는 역사적 시각 모티브이고, 퇴마 탄환·귀약·축귀는 창작 설정입니다.</li>'+
+      '</ul>'+
+      '<p>© 2026 몽세기록소. 게임 속 글과 그림을 허락 없이 다시 배포하지 마세요.</p>';
+  }
+  let lastBack=0;
+  /* 안드로이드 껍데기가 뒤로 버튼마다 부른다. true면 게임이 처리했고, false면 게임을 닫아도 된다. */
+  function back(){
+    try{
+      if(typeof $==='function'&&$('chronicleWrap')&&!$('chronicleWrap').hidden&&typeof closeChronicle==='function'){closeChronicle();return true;}
+      if(typeof activePanel!=='undefined'&&activePanel&&typeof closePanel==='function'){closePanel();return true;}
+      if(typeof saveGame==='function')saveGame();
+      const now=Date.now();
+      if(now-lastBack<2000){lastBack=0;return false;}
+      lastBack=now;
+      if(typeof toast==='function')toast('뒤로 버튼을 한 번 더 누르면 게임을 닫습니다. 진행은 저장됐습니다.');
+      return true;
+    }catch{return false;}
+  }
+  return {VERSION,isApp,panel,back};
+})();
+window.HanyakBack=()=>About.back();
