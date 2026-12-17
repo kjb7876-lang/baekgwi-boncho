@@ -1,6 +1,6 @@
 
 /* Ink gazetteer and the calendar entry share the existing game sheet and pause state. */
-#atlasDoor{display:grid;grid-template-rows:19px 13px;justify-items:center;align-content:center;gap:1px;position:relative;height:44px;min-width:43px;padding:2px 4px;flex:0 0 auto;color:#ebd3a0;background:linear-gradient(150deg,#435247,#263d34 70%);border:1px solid #8e9474;border-radius:4px;box-shadow:inset 0 0 0 2px #273c34;font:700 10px/1.15 var(--sans);letter-spacing:.05em}
+#atlasDoor{display:grid;grid-template-rows:19px 13px;justify-items:center;align-content:center;gap:1px;position:relative;height:44px;min-width:43px;padding:2px 4px;flex:0 0 auto;color:#ebd3a0;background:linear-gradient(150deg,#435247,#263d34 70%);border:1px solid #8e9474;border-radius:4px;box-shadow:inset 0 0 0 2px #273c34;font:700 11px/1.15 var(--sans);letter-spacing:.05em}
 #atlasDoor svg{width:24px;height:18px}
 #atlasDoor:focus-visible,.at-atlas button:focus-visible,.at-atlas summary:focus-visible{outline:2px solid #efb962;outline-offset:2px}
 .rbCaption #atCurrentPlace{display:inline-block;vertical-align:bottom;max-width:13ch;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -30,8 +30,8 @@
 .at-mapbox{position:relative;margin:0 12px;aspect-ratio:320 / 179;isolation:isolate;overflow:hidden;border:1px solid #969a7d;outline:1px solid #b9b89f;outline-offset:2px;background:#91a496}
 .at-mapbox>svg{display:block;width:100%;height:100%}
 .at-mapbox::after{content:'';position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 14px #584c3730,inset 0 0 0 2px #f2e2bd3b}
-.at-atlas .at-pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-27%);display:flex;flex-direction:column;align-items:center;gap:2px;justify-content:flex-start;min-width:44px;min-height:42px;padding:2px 2px 0;z-index:1;border:0;border-radius:4px;background:none;color:#2f4839;font-size:clamp(10px,2.7vw,13px);font-weight:800;line-height:1.1}
-.at-pin i{width:12px;height:12px;display:grid;place-items:center;border-radius:50%;border:1.5px solid #596a52;background:#d5ceaf;box-shadow:0 0 0 1.5px #e4dfc3;color:#fff8df;font-style:normal;line-height:1;font-size:9px}
+.at-atlas .at-pin{position:absolute;left:var(--x);top:var(--y);transform:translate(-50%,-27%);display:flex;flex-direction:column;align-items:center;gap:2px;justify-content:flex-start;min-width:44px;min-height:42px;padding:2px 2px 0;z-index:1;border:0;border-radius:4px;background:none;color:#2f4839;font-size:clamp(11px,3vw,13px);font-weight:800;line-height:1.1}
+.at-pin i{width:12px;height:12px;display:grid;place-items:center;border-radius:50%;border:1.5px solid #596a52;background:#d5ceaf;box-shadow:0 0 0 1.5px #e4dfc3;color:#fff8df;font-style:normal;line-height:1;font-size:11px}
 .at-pin span{display:inline-block;white-space:nowrap;padding:2px 4px 3px;border-radius:3px;background:#e6dfc6d9;text-shadow:0 1px #f5edd3;font-family:var(--serif)}
 .at-pin[data-state=current] i,.at-pin[data-state=clear] i,.at-pin[data-state=open] i{width:15px;height:15px;margin-top:-1.5px;margin-bottom:-1.5px}
 .at-pin[data-state=current] i{border-color:#602e25;background:#923f30}
@@ -46,7 +46,7 @@
 .at-seal{display:grid;place-items:center;flex:none;width:35px;height:38px;border:2.5px double #934b36;color:#8b4534;font:750 22px/1 var(--serif);transform:rotate(-4deg);border-radius:3px}
 .at-cardhead small,.at-fine,.at-sample small{font-size:11px;color:#54624f}
 .at-atlas .at-cardhead h3,.at-atlas .at-lore h3{font:800 22px/1.3 var(--serif);color:#2c4031}
-.at-state{margin-left:auto;white-space:nowrap;border:1px solid #969b80;padding:2px 6px;border-radius:3px;color:#5a644e;font-size:10px}
+.at-state{margin-left:auto;white-space:nowrap;border:1px solid #969b80;padding:2px 6px;border-radius:3px;color:#5a644e;font-size:11px}
 .at-state[data-state=current]{border-color:#a27359;background:#ead9bc;color:#753c2b}
 .at-state[data-state=clear]{border-color:#7b8d6e;color:#37543d}
 .at-atlas .at-brief{padding-top:8px;font:540 13px/1.58 var(--serif);color:#384839}
@@ -95,7 +95,7 @@
   #sheetWrap[data-panel="atlas"] .sheetHead{min-height:45px}
   .at-mast{padding:10px 14px 8px}
   .at-card,.at-lore{margin-inline:12px}
-  #atlasDoor{min-width:34px;height:37px;grid-template-rows:15px 10px;font-size:9px}
+  #atlasDoor{min-width:34px;height:37px;grid-template-rows:15px 10px;font-size:11px}
   #atlasDoor svg{width:21px;height:15px}
   .rbCaption #atCurrentPlace{max-width:9ch}
 }
@@ -103,7 +103,7 @@
   .at-mastline{gap:6px}
   .at-plates{margin-top:6px}
   .at-mapbox{margin-inline:8px}
-  .at-pin{font-size:10px}
+  .at-pin{font-size:11px}
   .at-atlas .at-mastline h3{font-size:20px}
   .at-work{padding:7px}
 }
@@ -113,7 +113,7 @@
 .at-stages ol{list-style:none;padding:0;margin:2px 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px}
 .at-stages li{min-width:0}
 .at-stages button{width:100%;text-align:left;min-height:40px;padding:4px 7px;border:1px solid #b8baa2;background:#e0e1ca;color:#364c3a;border-radius:3px;font-size:11px}
-.at-stages button span{display:block;color:#56614e;font-size:10px}
+.at-stages button span{display:block;color:#56614e;font-size:11px}
 
 /* A field sketch previews the same embedded asset used by the battle renderer. */
 .at-landscape{margin:10px 0 13px;border:1px solid #9e9d7c;border-radius:5px;overflow:hidden;background:#293e38;position:relative}
@@ -132,13 +132,13 @@
 .at-fieldhead h4{font-size:13px}.at-fieldhead>span{font-size:11px;color:#4d614d}
 .at-fields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}
 .at-fields button{min-height:49px;text-align:left;padding:7px 8px;border:1px solid #939c7e;background:#e1e0c8;border-radius:4px;color:#324a37}
-.at-fields button b{font-size:12px;display:block}.at-fields button span{font-size:10px;display:block;margin-top:3px;color:#53604a}
+.at-fields button b{font-size:12px;display:block}.at-fields button span{font-size:11px;display:block;margin-top:3px;color:#53604a}
 .at-fields button[aria-pressed=true]{background:#34513f;border-color:#34513f;color:#fff0d2}.at-fields button[aria-pressed=true] span{color:#d1dec8}
 .at-fieldbrief{padding:9px 10px;background:#e0dfc6;border-left:3px solid #7c8f68;border-radius:0 3px 3px 0}
 .at-fieldbrief p{font-family:var(--serif);font-size:13px}.at-fieldbrief dl{display:grid;grid-template-columns:58px 1fr;gap:4px;margin:8px 0 0;font-size:11px}
 .at-fieldbrief dt{font-weight:750;color:#536148}.at-fieldbrief dd{margin:0;color:#334a39}
 #terrainBrief{display:flex;align-items:center;gap:7px;width:100%;min-height:34px;padding:4px 11px;text-align:left;border:0;border-top:1px solid #69735d40;border-radius:0;background:#243c31;color:#e4d9b9;font:500 11px var(--sans)}
-#terrainBrief>span{color:#c6b180;border:1px solid #817d5d;padding:1px 3px;font-family:var(--serif);font-size:10px}#terrainBrief>b{font-weight:600}#terrainBrief>small{margin-left:auto;color:#bccab2;white-space:nowrap}
+#terrainBrief>span{color:#c6b180;border:1px solid #817d5d;padding:1px 3px;font-family:var(--serif);font-size:11px}#terrainBrief>b{font-weight:600}#terrainBrief>small{margin-left:auto;color:#bccab2;white-space:nowrap}
 
 /* A pending map action is signalled where the player already looks: the map button and the terrain strip. */
 #atlasDoor[data-cue=go]::after,#atlasDoor[data-cue=task]::after,#atlasDoor[data-cue=wait]::after{content:"";position:absolute;top:-4px;right:-4px;width:11px;height:11px;border-radius:50%;background:#e0694b;border:2px solid #14221d;box-shadow:0 0 0 1px #f0c9a0}
