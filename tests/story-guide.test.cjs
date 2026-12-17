@@ -25,6 +25,17 @@ test('첫날 길잡이는 단계마다 다음에 누를 곳을 알려 주고 둘
   assert.equal(game.run('FirstDay.visible()'),true,'설정에서 다시 켤 수 있다');
 });
 
+test('첫날 길잡이의 할 일은 한 줄로 짧고 이유는 접혀 있다',()=>{
+  const game=openGame();
+  for(const stage of ['intel','weather','harvest','camp','night']){
+    game.run("S.day.stage='"+stage+"'");
+    const todo=game.run('FirstDay.step().todo').replace(/<[^>]+>/g,'');
+    assert.ok(todo.length<=34,stage+' 할 일이 깁니다: '+todo);
+    const html=game.run('FirstDay.markup()');
+    assert.match(html,/<details class="fdWhy"><summary>왜 하나요\?<\/summary>/,stage);
+  }
+});
+
 test('이미 밤을 넘겨 본 사람이 새 도전을 시작하면 길잡이가 저절로 뜨지 않는다',()=>{
   const game=openGame();
   game.run('S.meta.best=7');
