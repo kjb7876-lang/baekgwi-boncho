@@ -13,10 +13,10 @@
 .fdOff{margin-left:auto;min-height:30px;padding:3px 10px;border:1px solid #8d7a52;border-radius:5px;background:#f8f0d9;color:#4b4433;font-size:12px;white-space:nowrap;cursor:pointer}
 .fdTodo{margin:0;font-size:15px;line-height:1.5;color:#232a21}
 .fdTodo b,.fdWhy b{color:#8a3524}
-.fdWhy{margin:4px 0 0;font-size:13px;line-height:1.5;color:#4d5142}
+.fdWhy{margin:4px 0 0;font-size:13px;line-height:1.5;color:#4d5142}.fdWhy summary{cursor:pointer;font-size:12px;font-weight:700;color:#7a5a2c;list-style-position:inside}.fdWhy p{margin:3px 0 0}
 /* On a phone the timed board must stay whole on screen, so the card steps aside during the harvest. */
 @media(max-width:820px){body[data-stage="harvest"] #firstDayGuide{display:none}}
-@media(max-width:820px){#firstDayGuide{margin:6px 6px 0}.fdCard{padding:7px 10px 8px}.fdTodo{font-size:14px}.fdWhy{font-size:12.5px}}
+@media(max-width:820px){#firstDayGuide{margin:6px 6px 0}.fdCard{padding:7px 10px 8px}.fdTodo{font-size:14px}.fdWhy{font-size:12.5px}.fdWhy summary{padding:4px 0}}
 
 .chronicleGoal{margin:10px 0 0;padding:7px 10px;border:1px dashed #9a8660;border-radius:4px;font-size:13.5px;line-height:1.5;color:#3c4336;background:#efe4c577}
 .chronicleGoal b{color:#8a3524}
