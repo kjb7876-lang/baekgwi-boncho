@@ -48,6 +48,14 @@ const Weather = (() => {
     if(flats===1)return sticks[0]?'backdo':'do';
     return ['','','gae','geol','yut'][flats];
   }
+  /* 첫날은 기본 흐름을 끝까지 겪어 보도록 걸·윷·모(맑음·단비·풍년)만 나온다. */
+  const gentle=()=>typeof S!=='undefined'&&S.wave===1;
+  const GENTLE_RANK=3;
+  function oddsToday(){
+    const o=odds();if(!gentle())return o;
+    let sum=0;for(const t of tiers)if(t.rank>=GENTLE_RANK)sum+=o[t.id];
+    return Object.fromEntries(tiers.map(t=>[t.id,t.rank>=GENTLE_RANK?o[t.id]/sum*100:0]));
+  }
   function odds(p=FLAT){
     const q=1-p,c=[1,4,6,4,1],out={};
     out.mo=q**4;
@@ -59,14 +67,16 @@ const Weather = (() => {
     return Object.fromEntries(tiers.map(t=>[t.id,out[t.id]*100]));
   }
   function rethrowOdds(tier){
-    const o=odds(),rank=tierOf[tier].rank;let up=0,same=0,down=0;
+    const o=oddsToday(),rank=tierOf[tier].rank;let up=0,same=0,down=0;
     for(const t of tiers){const n=o[t.id];if(t.rank>rank)up+=n;else if(t.rank<rank)down+=n;else same+=n;}
     return {up,same,down};
   }
   function canRethrow(s){return !!s?.tier&&s.throws<2&&s.rolling<=0;}
   function roll(s){
-    s.sticks=Array.from({length:4},()=>rng()<FLAT);
-    s.tier=outcome(s.sticks);
+    let tries=0;
+    do{s.sticks=Array.from({length:4},()=>rng()<FLAT);s.tier=outcome(s.sticks);}
+    while(gentle()&&tierOf[s.tier].rank<GENTLE_RANK&&++tries<60);
+    if(gentle()&&tierOf[s.tier].rank<GENTLE_RANK){s.sticks=[true,true,true,false];s.tier='geol';}
     const pool=tierOf[s.tier].weathers;
     s.weather=pool[pool.length>1?Math.floor(rng()*pool.length):0];
     s.throws++;s.rolling=rollSeconds;s.idle=.9;
@@ -219,8 +229,8 @@ const Weather = (() => {
   }
   function weatherNames(t){return t.weathers.map(id=>specs[id].name).join('·');}
   function oddsTable(current){
-    const o=odds();
-    return '<ol class="yutOdds" aria-label="끗별 확률">'+tiers.map(t=>'<li'+(t.id===current?' aria-current="true"':'')+' data-rank="'+t.rank+'"><b>'+t.name+'</b><span>'+weatherNames(t)+'</span><small>'+pct(o[t.id])+'</small></li>').join('')+'</ol>';
+    const o=oddsToday();
+    return (gentle()?'<p class="wxNudge">첫날은 하늘이 돕습니다. 걸·윷·모만 나와 맑음·단비·풍년 가운데 하나입니다.</p>':'')+'<ol class="yutOdds" aria-label="끗별 확률">'+tiers.map(t=>'<li'+(t.id===current?' aria-current="true"':'')+' data-rank="'+t.rank+'"><b>'+t.name+'</b><span>'+weatherNames(t)+'</span><small>'+pct(o[t.id])+'</small></li>').join('')+'</ol>';
   }
   function rethrowPanel(s){
     if(s.throws>=2)return '<p class="wxNudge">오늘 다시 던지기를 썼습니다. 이 날씨로 갑니다.</p>';
@@ -276,6 +286,6 @@ const Weather = (() => {
       if(S.mode==='auto'&&!h.skillUsed&&remaining()<5)skill();
     }
   }
-  return {initDay,spin,rethrow,skip,canRethrow,rethrowOdds,tiers,beginHarvest,rotateField,skill,tick,panel,harvestPanel,live,summary,remaining,preparing,stepCountdown,
+  return {initDay,spin,rethrow,skip,canRethrow,rethrowOdds,oddsToday,tiers,beginHarvest,rotateField,skill,tick,panel,harvestPanel,live,summary,remaining,preparing,stepCountdown,
     terrain,terrainNames,resolveStage,onMove,record,rules,speed,dayspec,specs,odds,outcome};
 })();

@@ -93,11 +93,11 @@
 .yutOdds{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;font-variant-numeric:tabular-nums}
 .yutOdds li{display:grid;justify-items:center;gap:1px;padding:4px 1px;border:1px solid #55654f;border-radius:4px;background:#2a3d32;line-height:1.15;text-align:center}
 .yutOdds li b{font:700 14px/1.1 var(--serif,serif);color:#eed29b}
-.yutOdds li span{font-size:10.5px;color:#c9d0bc;word-break:keep-all}
+.yutOdds li span{font-size:11px;color:#c9d0bc;word-break:keep-all}
 .yutOdds li small{font-size:11px;color:#f0d9aa}
 .yutOdds li[data-rank="0"]{border-color:#8b4c3c}.yutOdds li[data-rank="5"]{border-color:#b39a5d}
 .yutOdds li[aria-current=true]{background:#4b5c3f;border-color:#f3d08b;box-shadow:inset 0 0 0 1px #f3d08b}
 .yutSplit{display:flex;justify-content:space-between;gap:6px;margin:5px 0;font-size:12px;color:#cfd5c1;font-variant-numeric:tabular-nums}
 .yutSplit b{color:#edcc94}.yutSplit .up b{color:#b9dc9a}.yutSplit .down b{color:#eaa48c}
-@media(max-width:380px){.yutSticks{gap:5px}.yutStick{width:12px;height:48px}.yutOdds li span{font-size:9.5px}}
+@media(max-width:380px){.yutSticks{gap:5px}.yutStick{width:12px;height:48px}.yutOdds li span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.yutDial[data-rolling=true] .yutStick{animation:none}}
