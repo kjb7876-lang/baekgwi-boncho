@@ -65,16 +65,21 @@ const MobilePlay=(()=>{
       if(set)return {label:'영웅 합성 · '+Roster.heroes[set[0].type].name+' '+(set[0].star+1)+'성',glyph:'fusion',act(){Roster.fuse(set[0].type,set[0].star);}};
     }
     // Hiring only helps when the recruit can stand in an open seat or completes a set of three.
-    const useful=t=>S.units.filter(u=>u.slot>=0&&u.slot<9).length<Roster.cap()||S.units.filter(u=>!u.contractEnd&&u.type===t&&u.star===1).length===2;
-    if(!seen.heroes&&typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('heroes'))&&Roster.roomForHire()){
-      const prices=(S.recruitOffers||[]).filter(useful).map(t=>Roster.recruitPrice(t,true)).filter(c=>c<=S.gold);
-      if(prices.length&&S.gold>=Math.min(...prices)*2)
-        return {label:'영웅 모집 · '+Math.min(...prices)+'냥부터',glyph:'heroes',act(){seen.heroes=true;openPanel('heroes');}};
+    // The button hires the best such offer itself (a set first), one press per recruit, so a thumb player's line
+    // keeps climbing stars instead of the purse filling while a bench of strays waits.
+    if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('heroes'))){
+      const pair=t=>S.units.filter(u=>!u.contractEnd&&u.type===t&&u.star===1).length===2;
+      const open=S.units.filter(u=>u.slot>=0&&u.slot<9).length<Roster.cap()&&Roster.roomForHire();
+      const offers=(S.recruitOffers||[]).map(t=>({t,combine:pair(t),price:Roster.recruitPrice(t,true)}))
+        .filter(o=>(o.combine||open)&&S.gold>=Math.ceil(o.price*1.5)).sort((a,b)=>b.combine-a.combine||a.price-b.price);
+      const o=offers[0];
+      if(o)return {label:'영웅 모집 · '+Roster.heroes[o.t].name+(o.combine?' 2성':'')+' · '+o.price+'냥',glyph:'heroes',act(){seen.heroes=true;Roster.recruit(o.t,true,o.combine);}};
     }
     // Later the coins go into permanent facilities, the long-term sink that also carries into the next run.
-    if(!seen.build&&typeof Economy!=='undefined'&&Economy.cheapestFacility&&(typeof Unlocks==='undefined'||Unlocks.open('research'))){
+    // The press builds the cheapest one itself while half again its price stays in the purse.
+    if(typeof Economy!=='undefined'&&Economy.cheapestFacility&&(typeof Unlocks==='undefined'||Unlocks.open('research'))){
       const c=Economy.cheapestFacility();
-      if(c&&S.gold>=c.cost*2)return {label:'시설 증축 · '+c.cost+'냥부터',glyph:'research',act(){seen.build=true;openPanel('research');}};
+      if(c&&S.gold>=Math.ceil(c.cost*1.5))return {label:'시설 증축 · '+c.name+' · '+c.cost+'냥',glyph:'research',act(){seen.build=true;Economy.act('up:'+c.id);}};
     }
     return null;
   }
