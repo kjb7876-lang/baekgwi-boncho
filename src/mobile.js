@@ -64,6 +64,11 @@ const MobilePlay=(()=>{
       if(prices.length&&S.gold>=Math.min(...prices)*2)
         return {label:'영웅 모집 · '+Math.min(...prices)+'냥부터',glyph:'heroes',act(){seen.heroes=true;openPanel('heroes');}};
     }
+    // Later the coins go into permanent facilities, the long-term sink that also carries into the next run.
+    if(!seen.build&&typeof Economy!=='undefined'&&Economy.cheapestFacility&&(typeof Unlocks==='undefined'||Unlocks.open('research'))){
+      const c=Economy.cheapestFacility();
+      if(c&&S.gold>=c.cost*2)return {label:'시설 증축 · '+c.cost+'냥부터',glyph:'research',act(){seen.build=true;openPanel('research');}};
+    }
     return null;
   }
   function scrollTop(){
@@ -97,7 +102,7 @@ const MobilePlay=(()=>{
   }
   function press(){
     const now=performance.now();
-    if(now-lastPress<340||activePanel||document.hidden||!$('chronicleWrap').hidden)return;
+    if(now-lastPress<340||activePanel||document.hidden||!$('chronicleWrap').hidden||(typeof Pacing!=='undefined'&&Pacing.isOpen()))return;
     lastPress=now;
     if(userPaused){togglePause();return;}
     if(S.phase==='relic'){openPanel('relics');return;}

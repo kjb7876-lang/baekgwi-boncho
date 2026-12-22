@@ -29,6 +29,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 순행 지도, 지역 풍경 | `src/campaign/atlas.js`, `atlas.css`, `scenery.js` |
 | 날짜, 전투 종료, 저장 수명 주기 | `src/daybook.js`와 `src/main.js` |
 | 첫날 길잡이 문구와 표시 조건 | `src/first-day.js` |
+| 메뉴가 열리는 날, 초반 선물·새 기능 카드·내일 열림 예고 | `src/unlock.js`, `src/pacing.js` |
 | 보스·지역 우두머리의 등장 대사와 퇴장 기록 | `src/campaign/boss-lines.js` |
 | 플레이 안내(처음이라면·낱말 풀이) | `src/main.js`의 `guide()` |
 | 피격·사망·보스 등장 연출, 화면 흔들림 | `src/combat-fx.js` (저장·난수와 무관한 표시 전용) |

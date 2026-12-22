@@ -101,3 +101,21 @@
 .yutSplit b{color:#edcc94}.yutSplit .up b{color:#b9dc9a}.yutSplit .down b{color:#eaa48c}
 @media(max-width:380px){.yutSticks{gap:5px}.yutStick{width:12px;height:48px}.yutOdds li span{font-size:11px}}
 @media(prefers-reduced-motion:reduce){.yutDial[data-rolling=true] .yutStick{animation:none}}
+/* Pacing reward cards: a short reveal for gifts, new menus, milestones and owner level-ups. */
+.pc-wrap{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:18px;background:#0b1411c4;animation:pcFade .25s ease-out}
+.pc-card{position:relative;overflow:hidden;width:min(340px,100%);padding:26px 20px 18px;border:1px solid #e0bf81;border-radius:10px;text-align:center;color:#2a2418;
+  background:radial-gradient(circle at 50% 0,#fff6dc,#ead9b0 60%,#d8c391);box-shadow:0 12px 40px #000a,inset 0 0 0 3px #f6e6bd88;animation:pcPop .42s cubic-bezier(.2,1.4,.4,1)}
+.pc-rays{position:absolute;left:50%;top:52px;width:340px;height:340px;margin:-170px 0 0 -170px;pointer-events:none;opacity:.35;
+  background:repeating-conic-gradient(from 0deg,#e3b65c 0 9deg,transparent 9deg 24deg);mask:radial-gradient(circle,#000 20%,transparent 68%);-webkit-mask:radial-gradient(circle,#000 20%,transparent 68%);animation:pcSpin 9s linear infinite}
+.pc-glyph{position:relative;display:inline-flex;align-items:center;justify-content:center;width:62px;height:62px;border-radius:50%;font:700 32px/1 var(--serif);font-style:normal;color:#fff3d2;
+  background:radial-gradient(circle at 35% 30%,#c9563e,#8b2a1c);box-shadow:0 0 0 3px #e9c98a,0 0 24px #e6a64f99;animation:pcSeal .6s .1s both}
+.pc-card h3{position:relative;margin:12px 0 6px;font:700 21px/1.25 var(--serif);letter-spacing:-.04em;color:#3a2412}
+.pc-reward{position:relative;display:inline-block;margin:2px 0 8px;padding:3px 12px;border-radius:14px;background:#8b2a1c;color:#ffe9b8;font:800 15px var(--sans);animation:pcPulse 1.2s .5s 2}
+.pc-card p{position:relative;margin:4px 0;font:14px/1.5 var(--sans);color:#3d3424}
+.pc-actions{position:relative;display:flex;gap:8px;justify-content:center;margin-top:14px}
+.pc-actions button{min-height:44px;min-width:110px;padding:8px 16px;border-radius:6px;font:800 15px var(--sans);border:1px solid #7a5a2c;background:#f3e4c0;color:#3a2a14}
+.pc-actions .pc-open{background:linear-gradient(170deg,#2f4a3c,#1f3329);color:#f1e7c8;border-color:#16261f}
+@keyframes pcFade{from{opacity:0}}@keyframes pcPop{from{transform:scale(.6) translateY(30px);opacity:0}}@keyframes pcSpin{to{transform:rotate(360deg)}}
+@keyframes pcSeal{from{transform:scale(2.2) rotate(-25deg);opacity:0}}@keyframes pcPulse{50%{transform:scale(1.12)}}
+@media(prefers-reduced-motion:reduce){.pc-wrap,.pc-card,.pc-rays,.pc-glyph,.pc-reward{animation:none}}
+.nightSeal em{display:block;margin-top:3px;font:700 11px var(--sans);font-style:normal;color:#ffd98a}

@@ -77,7 +77,7 @@ let nightSealNode=null;
 function nightSeal(night,flawless){
  if(nightSealNode)nightSealNode.remove();
  const e=document.createElement('div');e.className='nightSeal'+(night.damage?'':' clean');e.setAttribute('aria-hidden','true');
- e.innerHTML='<i>防</i><span><b>제'+night.number+'일 밤 방어 성공</b><small>퇴치 '+night.kills+' · 성벽 '+(night.damage?'−'+night.damage:'무피해')+' · +'+night.reward+'냥'+(flawless?' · 무피해 보너스':'')+'</small></span>';
+ e.innerHTML='<i>防</i><span><b>제'+night.number+'일 밤 방어 성공</b><small>퇴치 '+night.kills+' · 성벽 '+(night.damage?'−'+night.damage:'무피해')+' · +'+night.reward+'냥'+(flawless?' · 무피해 보너스':'')+'</small>'+(Pacing.teaser(night.number)?'<em>'+Pacing.teaser(night.number)+'</em>':'')+'</span>';
  nightSealNode=e;$('fieldVfx').append(e);setTimeout(()=>{e.remove();if(nightSealNode===e)nightSealNode=null},3400);
 }
 function onCombo(depth,count,automated=false){S.chain=depth;S.chainBest=Math.max(S.chainBest||0,depth);Rx.onCombo(depth);if(depth===3){const bonus=automated?3:7;S.gold+=bonus+Roster.mod('comboGold');fieldMessage('삼연쇄 · 엽전 +'+(bonus+Roster.mod('comboGold')))}if(depth===5)fieldMessage('오연쇄 · 초벌 땔감 비축');if(depth===7){S.day.nightVolley=8;fieldMessage('칠연쇄 · 야간 전군 강화 예약')}if(depth===10){S.day.nightBarrage=Math.min(3,(S.day.nightBarrage||0)+1);fieldMessage('천지풍년 · 야간 포격 비축');$('fieldVfx').classList.remove('flash');void $('fieldVfx').offsetWidth;$('fieldVfx').classList.add('flash')}clearTimeout(comboTimer);comboTimer=setTimeout(()=>{if(S)S.chain=0},3500);hud()}
@@ -100,7 +100,7 @@ function resolveTactics(result){
  }
  fieldMessage(effects.join(' · '));sfx('relic');
 }
-function addXP(n){S.xp+=n;let threshold=12+S.level*8;while(S.xp>=threshold){S.xp-=threshold;S.level++;threshold=12+S.level*8;toast('약방 주인 '+S.level+'레벨 · 편성 성장')}}
+function addXP(n){S.xp+=n;let threshold=12+S.level*8;while(S.xp>=threshold){const seats=Roster.cap();S.xp-=threshold;S.level++;threshold=12+S.level*8;toast('약방 주인 '+S.level+'레벨 · 편성 성장');Pacing.levelUp(S.level,seats,Roster.cap())}}
 function onKill(e){
  Campaign.onKill(e);S.kills++;const b=S.battle;b.killsThisWave=(b.killsThisWave||0)+1;
  const vanguard=!e.tiny&&b.killsThisWave<=5;
@@ -128,7 +128,7 @@ function endWave(){
  for(const u of S.units){const h=Roster.stats(u).hp;u.hp=Math.min(h,Math.max(h*revive,u.hp+h*heal))}
  if(Battle.tune.repair>0)S.wall=Math.min(S.maxWall,S.wall+Math.round(S.maxWall*Battle.tune.repair));
  S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall)};
- sfx('clear');haptic('success');nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 7냥 포함':''));if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices();openPanel('relics')}else nextWave();if(campaignEnded){S.meta.campaign.epiloguePending=true;if(S.phase==='prep')showCampaignEnding();}saveGame()
+ sfx('clear');haptic('success');nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 7냥 포함':''));Pacing.afterNight(w);if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices();openPanel('relics')}else nextWave();if(campaignEnded){S.meta.campaign.epiloguePending=true;if(S.phase==='prep')showCampaignEnding();}saveGame()
 }
 function showCampaignEnding(){
  if(!S.meta.campaign?.epiloguePending||S.phase!=='prep')return;
@@ -191,7 +191,7 @@ function squad(){
  setHTML('squadList',desktop.join(''));setHTML('mobileTeam',mobile.join(''));setText('squadCap',list.length+' / '+Roster.cap());
 }
 function hud(){
- if(!ready)return;Daybook.hud();Unlocks.hud();Dosing.hud();Purse.live();const z=Rx.hud(),a=S.phase,b=S.battle;if($('relicClock'))setText('relicClock',Math.max(0,Math.ceil(S.relicTimer||0)));
+ if(!ready)return;Daybook.hud();Unlocks.hud();Pacing.hud();Dosing.hud();Purse.live();const z=Rx.hud(),a=S.phase,b=S.battle;if($('relicClock'))setText('relicClock',Math.max(0,Math.ceil(S.relicTimer||0)));
  setText('money',Math.floor(S.gold).toLocaleString('ko-KR'));setText('waveDigit',String(S.wave).padStart(2,'0'));setText('waveGoal',S.endless?'/ ∞':'/ 30');setText('speedBtn',S.speed+'×');$('speedBtn').title='현재 '+S.speed+'배속';
  setText('wallNum',Math.ceil(S.wall)+' / '+S.maxWall);$('wallBar').style.width=Math.max(0,S.wall/S.maxWall*100)+'%';setText('difficultyBtn',difficultyNames[S.difficulty]);
  const p=a==='prep'?Daybook.hours[S.day.stage]+' · '+Daybook.labels[S.day.stage]:a==='combat'?(S.wave%10===0?'보스 출현':'방어 중'):a==='relic'?'유물 선택':a==='loss'?'약방 함락':'방어 성공';

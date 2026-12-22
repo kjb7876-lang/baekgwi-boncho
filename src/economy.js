@@ -678,7 +678,8 @@ const Economy = (() => {
     repaint();
     if(typeof saveGame==='function'&&!['qty','herb','tabCaravan','tabAuction','tabSpot','tabCard','booksTab','facTab','studyTab','studySel'].includes(key))saveGame();
   }
-  return {facilities,traders,herbs:ids,init,step,onWave,onWeather,enterCamp,live,act,panel,modeAllowed,autoSupplies,
+  function cheapestFacility(){return facilities.map(f=>({id:f.id,name:f.name,cost:cost(S,f.id)})).sort((a,b)=>a.cost-b.cost)[0]||null;}
+  return {cheapestFacility,facilities,traders,herbs:ids,init,step,onWave,onWeather,enterCamp,live,act,panel,modeAllowed,autoSupplies,
     tradeSummary:()=>{const t=ledger(S)?.travel;if(!t||t.day!==S.wave)return '장시 개장 전';const names=Object.keys(visitorDefs).filter(id=>t.arrivals[id]).map(id=>visitorDefs[id].name);return ['고을 장꾼',...names].join(' · ')},
     visitorChances:()=>chances(S),warSupply:()=>ledger(S)?.travel?.equipped?.day===S.wave?ledger(S).travel.equipped.id:null,
     inspectHerb:id=>{if(IngredientStock.known(id)){chosenHerb=id;openPanel('store');}},
