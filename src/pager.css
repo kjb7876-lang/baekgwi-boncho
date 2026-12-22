@@ -1,0 +1,60 @@
+/* 폰 세로 화면의 쪽 넘김(src/pager.js). body[data-pager]일 때만 적용된다. */
+#pageBar{display:none}
+body[data-pager]{overflow:hidden;height:100vh;height:100dvh;overscroll-behavior:none}
+body[data-pager] .shell{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(var(--nav-h,62px));box-sizing:border-box}
+body[data-pager] .masthead,body[data-pager] .dayBanner{flex:none}
+body[data-pager] .playGrid{flex:1 1 auto;min-height:0;overflow:hidden;position:relative;scrollbar-width:none;
+  clip-path:inset(0 0 var(--page-cut,0px) 0);touch-action:none}
+body[data-pager] .playGrid::-webkit-scrollbar{display:none}
+body[data-pager] .playGrid>*,body[data-pager] .fieldColumn>*{flex-shrink:0}
+/* Room after the last block so the last page can start at its own top. */
+body[data-pager] .playGrid::after{content:"";display:block;flex:none;order:999;height:var(--page-pad,100%)}
+body[data-pager] .footLine{display:none}
+body[data-pager] .opsNav{margin-top:0}
+body[data-pager] .mobileTeam{touch-action:pan-x}
+
+/* Page bar: sits right on top of the thumb bar. */
+body[data-pager]:not([data-pages="1"]) .shell{padding-bottom:calc(var(--nav-h,62px) + 36px)}
+body[data-pager] #pageBar:not([hidden]){display:grid;grid-template-columns:minmax(72px,auto) 1fr minmax(72px,auto);align-items:center;gap:6px;
+  position:fixed;z-index:6;left:0;right:0;max-width:565px;margin:0 auto;bottom:calc(var(--nav-h,62px) - 1px);
+  height:36px;padding:3px 8px;box-sizing:border-box;background:linear-gradient(180deg,#14211cee,#1b2b24);border-top:1px solid #4d5a47;
+  font:600 12px/1 var(--sans)}
+#pageBar button{min-height:30px;padding:0 10px;border:1px solid #66705a;border-radius:15px;background:#25362d;color:#e5dcc2;font:650 12px/1 var(--sans);
+  display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;max-width:46vw}
+#pageBar button span{overflow:hidden;text-overflow:ellipsis}
+#pageBar .pgNext{background:linear-gradient(155deg,#3c5541,#2b4232);border-color:#a48d5c;color:#f2e2b8}
+#pageBar button:disabled{opacity:.35}
+#pageBar .pgMid{display:flex;flex-direction:column;align-items:center;gap:3px;color:#b9bea8}
+#pageBar .pgDots{display:flex;gap:5px}
+#pageBar .pgDots i{width:6px;height:6px;border-radius:50%;background:#56604f}
+#pageBar .pgDots i.on{background:#e1bf7b;box-shadow:0 0 0 2px #e1bf7b33}
+#pageBar .pgCount{font:600 11px/1 var(--sans);color:#aab09c}
+body[data-panel-open] #pageBar{visibility:hidden}
+
+/* Turn animation: the new page slides in from the side it came from. */
+@media(prefers-reduced-motion:no-preference){
+  body[data-pager] .playGrid.pgIn>*{animation:pgIn .22s ease-out}
+  body[data-pager] .playGrid.pgBack>*{animation:pgBack .22s ease-out}
+  @keyframes pgIn{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
+  @keyframes pgBack{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
+}
+
+/* Harvest: the field takes the whole screen. The brand row and calendar step aside; wallet, pause and settings stay. */
+body[data-pager][data-stage=harvest] .dayBanner{display:none}
+body[data-pager][data-stage=harvest] .masthead{height:40px;margin:0}
+body[data-pager][data-stage=harvest] .brandSub{display:none}
+body[data-pager][data-stage=harvest] .brandName{font-size:19px}
+body[data-pager][data-stage=harvest] .brandSeal img{width:28px;height:28px}
+body[data-pager][data-stage=harvest] .playGrid{gap:0}
+body[data-pager][data-stage=harvest] #dailyWorkspace{border-radius:8px}
+body[data-pager][data-stage=harvest] .boardWrap{padding:2px 1px;flex:none}
+body[data-pager][data-stage=harvest] .boardWrap #board{aspect-ratio:auto;width:100%;height:var(--board-h,auto);max-width:none;--hb-gap:3px;padding:2px}
+body[data-pager][data-stage=harvest] .shell{padding-inline:4px}
+/* Camp: the night's support card joins the field on the first page instead of standing alone on the last. */
+body[data-pager][data-stage=camp] #tacticDock{order:0}
+/* Short phones moved the icons over the calendar row; with the calendar hidden they get their own slim row again. */
+body[data-pager][data-stage=harvest] .masthead{position:relative;right:auto;top:auto;border:0}
+body[data-pager][data-stage=harvest] .masthead .brand,body[data-pager][data-stage=harvest] .masthead .wallet{display:flex}
+body[data-pager][data-stage=harvest] .masthead .iconBtn{width:34px;min-width:34px;height:32px}
+/* Dawn: the day's work is the page, the field only a strip above it, so asking and the yut fit on one page. */
+body[data-pager]:is([data-stage=intel],[data-stage=weather]) .fieldArt{aspect-ratio:5.2}

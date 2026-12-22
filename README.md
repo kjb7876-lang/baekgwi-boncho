@@ -32,6 +32,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 메뉴가 열리는 날, 초반 선물·새 기능 카드·내일 열림 예고 | `src/unlock.js`, `src/pacing.js` |
 | 보스·지역 우두머리의 등장 대사와 퇴장 기록 | `src/campaign/boss-lines.js` |
 | 플레이 안내(처음이라면·낱말 풀이) | `src/main.js`의 `guide()` |
+| 폰 세로 화면의 쪽 넘김(밀기·쪽 단추)과 밭 수확 전체 화면 | `src/pager.js`, `src/pager.css`, `src/mobile.js`의 `fitBoard()` |
 | 피격·사망·보스 등장 연출, 화면 흔들림 | `src/combat-fx.js` (저장·난수와 무관한 표시 전용) |
 | 출처별 처방 및 제제 목록 | `src/data/` |
 | 실제 구성과 게임용 재료 연결 | `src/ingredients.js`, `src/prescription.js` |

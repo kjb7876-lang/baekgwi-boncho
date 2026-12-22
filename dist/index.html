@@ -1357,6 +1357,66 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
 .ms-pad .ms-drop{background:#dbb576;color:#2a2516;font-size:15px}
 .ms-stop{min-height:38px;font-size:12px;background:transparent;border-color:rgba(224,207,159,.3)}
 .ms-result b{color:#f0d391}
+</style><style>/* 폰 세로 화면의 쪽 넘김(src/pager.js). body[data-pager]일 때만 적용된다. */
+#pageBar{display:none}
+body[data-pager]{overflow:hidden;height:100vh;height:100dvh;overscroll-behavior:none}
+body[data-pager] .shell{height:100vh;height:100dvh;display:flex;flex-direction:column;padding-bottom:calc(var(--nav-h,62px));box-sizing:border-box}
+body[data-pager] .masthead,body[data-pager] .dayBanner{flex:none}
+body[data-pager] .playGrid{flex:1 1 auto;min-height:0;overflow:hidden;position:relative;scrollbar-width:none;
+  clip-path:inset(0 0 var(--page-cut,0px) 0);touch-action:none}
+body[data-pager] .playGrid::-webkit-scrollbar{display:none}
+body[data-pager] .playGrid>*,body[data-pager] .fieldColumn>*{flex-shrink:0}
+/* Room after the last block so the last page can start at its own top. */
+body[data-pager] .playGrid::after{content:"";display:block;flex:none;order:999;height:var(--page-pad,100%)}
+body[data-pager] .footLine{display:none}
+body[data-pager] .opsNav{margin-top:0}
+body[data-pager] .mobileTeam{touch-action:pan-x}
+
+/* Page bar: sits right on top of the thumb bar. */
+body[data-pager]:not([data-pages="1"]) .shell{padding-bottom:calc(var(--nav-h,62px) + 36px)}
+body[data-pager] #pageBar:not([hidden]){display:grid;grid-template-columns:minmax(72px,auto) 1fr minmax(72px,auto);align-items:center;gap:6px;
+  position:fixed;z-index:6;left:0;right:0;max-width:565px;margin:0 auto;bottom:calc(var(--nav-h,62px) - 1px);
+  height:36px;padding:3px 8px;box-sizing:border-box;background:linear-gradient(180deg,#14211cee,#1b2b24);border-top:1px solid #4d5a47;
+  font:600 12px/1 var(--sans)}
+#pageBar button{min-height:30px;padding:0 10px;border:1px solid #66705a;border-radius:15px;background:#25362d;color:#e5dcc2;font:650 12px/1 var(--sans);
+  display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;max-width:46vw}
+#pageBar button span{overflow:hidden;text-overflow:ellipsis}
+#pageBar .pgNext{background:linear-gradient(155deg,#3c5541,#2b4232);border-color:#a48d5c;color:#f2e2b8}
+#pageBar button:disabled{opacity:.35}
+#pageBar .pgMid{display:flex;flex-direction:column;align-items:center;gap:3px;color:#b9bea8}
+#pageBar .pgDots{display:flex;gap:5px}
+#pageBar .pgDots i{width:6px;height:6px;border-radius:50%;background:#56604f}
+#pageBar .pgDots i.on{background:#e1bf7b;box-shadow:0 0 0 2px #e1bf7b33}
+#pageBar .pgCount{font:600 11px/1 var(--sans);color:#aab09c}
+body[data-panel-open] #pageBar{visibility:hidden}
+
+/* Turn animation: the new page slides in from the side it came from. */
+@media(prefers-reduced-motion:no-preference){
+  body[data-pager] .playGrid.pgIn>*{animation:pgIn .22s ease-out}
+  body[data-pager] .playGrid.pgBack>*{animation:pgBack .22s ease-out}
+  @keyframes pgIn{from{opacity:.35;transform:translateX(26px)}to{opacity:1;transform:none}}
+  @keyframes pgBack{from{opacity:.35;transform:translateX(-26px)}to{opacity:1;transform:none}}
+}
+
+/* Harvest: the field takes the whole screen. The brand row and calendar step aside; wallet, pause and settings stay. */
+body[data-pager][data-stage=harvest] .dayBanner{display:none}
+body[data-pager][data-stage=harvest] .masthead{height:40px;margin:0}
+body[data-pager][data-stage=harvest] .brandSub{display:none}
+body[data-pager][data-stage=harvest] .brandName{font-size:19px}
+body[data-pager][data-stage=harvest] .brandSeal img{width:28px;height:28px}
+body[data-pager][data-stage=harvest] .playGrid{gap:0}
+body[data-pager][data-stage=harvest] #dailyWorkspace{border-radius:8px}
+body[data-pager][data-stage=harvest] .boardWrap{padding:2px 1px;flex:none}
+body[data-pager][data-stage=harvest] .boardWrap #board{aspect-ratio:auto;width:100%;height:var(--board-h,auto);max-width:none;--hb-gap:3px;padding:2px}
+body[data-pager][data-stage=harvest] .shell{padding-inline:4px}
+/* Camp: the night's support card joins the field on the first page instead of standing alone on the last. */
+body[data-pager][data-stage=camp] #tacticDock{order:0}
+/* Short phones moved the icons over the calendar row; with the calendar hidden they get their own slim row again. */
+body[data-pager][data-stage=harvest] .masthead{position:relative;right:auto;top:auto;border:0}
+body[data-pager][data-stage=harvest] .masthead .brand,body[data-pager][data-stage=harvest] .masthead .wallet{display:flex}
+body[data-pager][data-stage=harvest] .masthead .iconBtn{width:34px;min-width:34px;height:32px}
+/* Dawn: the day's work is the page, the field only a strip above it, so asking and the yut fit on one page. */
+body[data-pager]:is([data-stage=intel],[data-stage=weather]) .fieldArt{aspect-ratio:5.2}
 </style></head>
 <body>
 <div class="shell">
@@ -1384,15 +1444,15 @@ body[data-stage=intel] .rxFrame,body[data-stage=weather] .rxFrame{display:none}b
    <button id="terrainBrief" type="button" onclick="openPanel('atlas');CampaignAtlas.home()"><span>地形</span><b id="terrainBriefLabel">가운뎃길 · 낮은 담장</b><small id="terrainBriefCue">전장 효과 ›</small></button>
    <div class="fieldFoot"><div class="wallBox"><span class="wallIcon" data-icon="gate"></span><div class="wallTrack"><div><b>약방 내구도</b><span id="wallNum">100 / 100</span></div><div class="meter"><i id="wallBar"></i></div></div></div><button id="waveBtn" class="brassBtn" onclick="waveAction()">방어 시작 ▸</button></div>
   <div id="clNightDock" hidden></div>
-  <div id="firstDayGuideNight" hidden></div></section>
-  <div id="tacticDock"></div>
-  <section class="rxFrame" aria-label="접근 중인 질병귀 및 대응 처방">
+  <div id="firstDayGuideNight" data-page-name="길잡이" hidden></div></section>
+  <div id="tacticDock" data-page-name="군령패"></div>
+  <section class="rxFrame" data-page-name="처방전" aria-label="접근 중인 질병귀 및 대응 처방">
    <div class="rxPic" id="rxPic"></div>
    <div class="rxMain"><div class="rxKicker"><span>처방전</span><i></i><b id="rxGhost">어혈귀</b><small id="rxSymptom"></small></div><div class="rxTitleRow"><h2 id="rxName">당귀수산</h2><small id="rxTrait"></small></div><div class="rxIngredients" id="rxIngredients"></div></div>
    <div class="rxControl"><button id="rxAct" onclick="quickBrew()">전탕 시작</button><div class="rxLinks"><button id="rxAssign" class="rxDetails" onclick="assignBrew()">자동 배정</button><button class="rxDetails" onclick="openPanel('brew')">관리 ›</button></div></div>
    <div id="mobileTeam" class="mobileTeam" aria-label="출전 영웅 상태"></div><div class="rxMeter"><i id="rxProgress"></i></div>
   </section>
-  <section class="frame squadFrame"><div class="sectionHead"><div class="sectionTitle"><span class="sectionGlyph" data-icon="formation"></span><h2>출전 영웅</h2><span class="countTag" id="squadCap"></span></div><button class="textBtn" onclick="Unlocks.door('formation')">편성 <b>›</b></button></div><div id="squadList" class="squadList"></div></section>
+  <section class="frame squadFrame" data-page-name="출전 영웅"><div class="sectionHead"><div class="sectionTitle"><span class="sectionGlyph" data-icon="formation"></span><h2>출전 영웅</h2><span class="countTag" id="squadCap"></span></div><button class="textBtn" onclick="Unlocks.door('formation')">편성 <b>›</b></button></div><div id="squadList" class="squadList"></div></section>
  </div>
  <section id="dailyWorkspace" class="frame puzzleFrame" aria-label="하루 일과">
   <div id="firstDayGuide" hidden></div><div id="dayWorkbench"></div><div id="harvestWorkspace" hidden>
@@ -9280,7 +9340,9 @@ const MobilePlay=(()=>{
     }
     return null;
   }
+  function reveal(el){return typeof Pager!=='undefined'&&Pager.reveal(el);}
   function scrollTop(){
+    if(typeof Pager!=='undefined'&&Pager.active())return;
     if(!compact()||typeof window.scrollTo!=='function')return;
     window.scrollTo({top:0,left:0,behavior:'instant'});
   }
@@ -9289,6 +9351,20 @@ const MobilePlay=(()=>{
   function fitBoard(){
     const board=$('board'),wrap=board?.parentElement;if(!wrap?.style)return;
     let next='';
+    // Page mode: the harvest is the whole page, so the board takes every pixel the rows around it leave.
+    if(typeof Pager!=='undefined'&&Pager.active()&&S.day?.stage==='harvest'&&S.phase==='prep'){
+      const grid=document.querySelector('.playGrid'),frame=$('dailyWorkspace');
+      if(grid&&frame&&board.getBoundingClientRect){
+        const g=grid.getBoundingClientRect(),f=frame.getBoundingClientRect(),h=board.getBoundingClientRect().height;
+        const fit=Math.floor(Math.min(h+(g.bottom-f.bottom)-3,board.getBoundingClientRect().width*1.45));
+        next=fit>200?fit+'px':'';
+        if(Math.abs(parseFloat(boardFit)-fit)<2)return;
+      }
+      if(next===boardFit)return;
+      boardFit=next;if(next)wrap.style.setProperty('--board-h',next);else wrap.style.removeProperty('--board-h');
+      return;
+    }
+    if(wrap.style.getPropertyValue?.('--board-h'))wrap.style.removeProperty('--board-h');
     if(compact()&&S.day?.stage==='harvest'&&S.phase==='prep'&&window.innerHeight>window.innerWidth){
       const nav=document.querySelector('.opsNav'),top=board.getBoundingClientRect().top+(window.scrollY||0);
       const room=Math.floor(window.innerHeight-top-(nav?nav.getBoundingClientRect().height:0)-4);
@@ -9303,7 +9379,8 @@ const MobilePlay=(()=>{
     if(key!==lastStage){
       if(lastStage&&!activePanel)scrollTop();
       lastStage=key;paintInvalid=true;
-    }
+      if(typeof Pager!=='undefined')Pager.update(true);
+    }else if(typeof Pager!=='undefined')Pager.update(false);
     const [label,glyph,locked]=primary();
     fitBoard();
     setText('thumbLabel',label);setHTML('thumbIcon',icon(glyph));$('thumbAction').disabled=locked;
@@ -9322,7 +9399,7 @@ const MobilePlay=(()=>{
         if(Rx.hasDraft()){Rx.lockFormula();break;}
         const ask=freeAsk();if(ask){ask.click();break;}
         const pick=document.querySelector('#dayWorkbench .rx-comparisons');
-        if(pick){pick.scrollIntoView({block:'center',behavior:'smooth'});pick.classList.remove('pulse');void pick.offsetWidth;pick.classList.add('pulse');break;}
+        if(pick){if(!reveal(pick))pick.scrollIntoView({block:'center',behavior:'smooth'});pick.classList.remove('pulse');void pick.offsetWidth;pick.classList.add('pulse');break;}
         RxLibrary.open('base');
         break;
       }
@@ -9429,7 +9506,7 @@ const MobilePlay=(()=>{
     S.meta.graphics='auto';delete S.meta.graphicsAuto;paintInvalid=true;
   }
   function reset(){lastStage='';paintInvalid=true;lastPress=-Infinity;slowMs=16;slowSeen=0;lastDraw=0;if(weakDevice())autoThrift(false);}
-  return {init,draw,compact,hud,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,campNudge,utilityPaused:()=>utility.has(activePanel)};
+  return {init,draw,compact,reveal,hud,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,campNudge,utilityPaused:()=>utility.has(activePanel)};
 })();
 function haptic(kind='tap'){
   if(!S?.meta?.haptics||document.hidden||typeof navigator.vibrate!=='function')return;
@@ -9437,6 +9514,163 @@ function haptic(kind='tap'){
   try{navigator.vibrate(patterns[kind]||patterns.tap);}catch{}
 }
 function hapticSwitch(){S.meta.haptics=!S.meta.haptics;haptic('match');refresh();saveGame();}
+</script>
+<script>/* 폰 세로 화면은 길게 내려 읽는 대신 책장처럼 넘긴다(사용자 요청 12-22).
+   화면 한 장 높이에 맞춰 놓인 덩어리(전장, 처방전, 일지 카드…)의 윗선을 모아 쪽을 나누고,
+   쪽 사이는 옆으로 밀기·위아래로 밀기·마우스 바퀴·아래 쪽 단추로 넘긴다. 마지막 쪽의 단추는 첫 쪽으로 돌아온다.
+   DOM은 옮기지 않는다: .playGrid를 고정 높이 창으로 만들고 scrollTop을 쪽 시작에 맞춘 뒤 다음 덩어리는 잘라 가린다. */
+const Pager=(()=>{
+  let navH=0,on=false,grid=null,bar=null,pages=[{start:0,end:0}],cur=0,key='',ours=false,touch=null,wheelAt=0,query=null;
+  const BAR=34;
+  const doc=()=>typeof document!=='undefined'?document:null;
+  function wanted(){
+    if(typeof MobilePlay==='undefined'||!MobilePlay.compact())return false;
+    if(typeof window==='undefined'||!(window.innerHeight>window.innerWidth))return false;
+    return !!grid?.getBoundingClientRect;
+  }
+  function visible(el){return el.getClientRects?.().length>0;}
+  // Tops of blocks that fit within a page. A block taller than most of a page is opened up and its children used instead.
+  function collect(el,origin,H,out,depth){
+    for(const c of el.children||[]){
+      if(!visible(c)&&getComputedStyle(c).display!=='contents')continue;
+      if(getComputedStyle(c).display==='contents'){collect(c,origin,H,out,depth);continue;}
+      const r=c.getBoundingClientRect(),top=r.top-origin,bottom=r.bottom-origin;
+      if(r.height<1)continue;
+      out.tops.push(top);out.bottom=Math.max(out.bottom,bottom);
+      // A title bar stays with what it introduces: no page may end right under it.
+      if(r.height<110&&c.matches('.workHead,.sectionHead,header,h1,h2,h3'))out.glue.push(bottom);
+      if(r.height>H*.92&&depth<6&&c.children?.length&&!c.matches('canvas,#board,.boardWrap,svg'))collect(c,origin,H,out,depth+1);
+    }
+  }
+  function measure(H){
+    const origin=grid.getBoundingClientRect().top-grid.scrollTop,out={tops:[],bottom:0,glue:[]};
+    collect(grid,origin,H,out,0);
+    const tops=[...new Set(out.tops.map(t=>Math.max(0,Math.round(t))))].sort((a,b)=>a-b),total=Math.ceil(out.bottom);
+    const list=[];let start=0;
+    while(list.length<24){
+      if(total-start<=H+2){list.push({start,end:total});break;}
+      const fit=tops.filter(t=>t>start+H*.3&&t<=start+H&&!out.glue.some(g=>g>t-14&&g<=t+1));
+      const end=fit.length?fit[fit.length-1]:start+H;
+      list.push({start,end});start=end;
+    }
+    return list;
+  }
+  function label(p){
+    // The page's name: a block that names itself (data-page-name) first, else the first heading on it.
+    const origin=grid.getBoundingClientRect().top-grid.scrollTop;
+    const on=el=>{if(!visible(el))return false;const t=el.getBoundingClientRect().top-origin;return t>=p.start-1&&t<p.end;};
+    let best=null,top=Infinity;
+    for(const el of grid.querySelectorAll('[data-page-name],h1,h2,h3,h4')){
+      if(!on(el))continue;const t=el.getBoundingClientRect().top-origin+(el.dataset?.pageName?-1:0);
+      if(t<top){top=t;best=el;}
+    }
+    const s=(best?(best.dataset?.pageName||best.textContent):'').trim().replace(/\s+/g,' ');
+    return s.length>9?s.slice(0,9)+'…':s;
+  }
+  function paint(){
+    const p=pages[cur]||pages[0],H=grid.clientHeight;
+    ours=true;grid.scrollTop=p.start;setTimeout(()=>{ours=false;},0);
+    grid.style.setProperty('--page-cut',Math.max(0,H-(p.end-p.start))+'px');
+    const many=pages.length>1;bar.hidden=!many;doc().body.dataset.pages=many?String(pages.length):'1';
+    if(!many)return;
+    const last=cur===pages.length-1;
+    bar.querySelector('.pgPrev').disabled=cur===0;
+    bar.querySelector('.pgDots').innerHTML=pages.map((_,i)=>'<i'+(i===cur?' class="on"':'')+'></i>').join('');
+    bar.querySelector('.pgCount').textContent=(cur+1)+' / '+pages.length;
+    const next=bar.querySelector('.pgNext');
+    next.innerHTML=last?'<span>처음으로</span> ↺':'<span>'+(label(pages[cur+1])||'다음 쪽')+'</span> ›';
+    next.setAttribute('aria-label',last?'첫 쪽으로 돌아가기':'다음 쪽 보기');
+  }
+  function layout(force){
+    if(!on)return;
+    const H0=grid.clientHeight,k=H0+'|'+grid.scrollHeight+'|'+(typeof S!=='undefined'?S.phase+S.day?.stage+S.wave:'');
+    if(!force&&k===key)return;key=k;
+    const anchor=pages[cur]?.start||0;
+    let list=measure(H0);
+    if(list.length>1){doc().body.dataset.pages=String(list.length);list=measure(grid.clientHeight);}
+    else doc().body.dataset.pages='1';
+    pages=list;cur=Math.max(0,pages.findLastIndex?pages.findLastIndex(p=>p.start<=anchor+2):0);
+    if(cur>=pages.length)cur=pages.length-1;
+    grid.style.setProperty('--page-pad',grid.clientHeight+'px');
+    paint();key=grid.clientHeight+'|'+grid.scrollHeight+'|'+k.split('|')[2];
+  }
+  function go(i,dir){
+    if(!on||!pages.length)return;
+    const n=(i+pages.length)%pages.length;if(n===cur)return;
+    const back=dir??(n<cur?-1:1);cur=n;paint();
+    grid.classList.remove('pgIn','pgBack');void grid.offsetWidth;grid.classList.add(back<0?'pgBack':'pgIn');
+    if(typeof sfx==='function')try{sfx('tap');}catch{}
+    if(typeof MobilePlay!=='undefined')MobilePlay.relayout?.();
+  }
+  function next(){if(cur<pages.length-1)go(cur+1,1);}
+  function prev(){if(cur>0)go(cur-1,-1);}
+  function home(){cur=0;if(on)paint();}
+  // Open the page that holds el (a coach pointing at a card), instead of scrolling the page to it.
+  function reveal(el){
+    if(!on||!el?.getBoundingClientRect)return false;
+    const origin=grid.getBoundingClientRect().top-grid.scrollTop,t=el.getBoundingClientRect().top-origin;
+    let i=0;pages.forEach((p,j)=>{if(t>=p.start-2)i=j;});
+    if(i!==cur)go(i);return true;
+  }
+  const skip=t=>t?.closest?.('#board,input,select,textarea,.mobileTeam,.tacChoice,[data-no-page]');
+  function bind(){
+    grid.addEventListener('touchstart',e=>{
+      if(e.touches.length!==1||skip(e.target)){touch=null;return;}
+      const p=e.touches[0];touch=[p.clientX,p.clientY,performance.now()];
+    },{passive:true});
+    grid.addEventListener('touchmove',e=>{if(on&&touch&&e.cancelable)e.preventDefault();},{passive:false});
+    grid.addEventListener('touchend',e=>{
+      const t=touch;touch=null;if(!on||!t||pages.length<2)return;
+      const p=e.changedTouches[0],dx=p.clientX-t[0],dy=p.clientY-t[1];
+      if(performance.now()-t[2]>900)return;
+      if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3){dx<0?next():prev();return;}
+      if(Math.abs(dy)>56&&Math.abs(dy)>Math.abs(dx)*1.3){dy<0?(cur<pages.length-1&&next()):prev();}
+    },{passive:true});
+    grid.addEventListener('wheel',e=>{
+      if(!on)return;e.preventDefault();
+      const now=performance.now();if(now-wheelAt<420||Math.abs(e.deltaY)<8)return;wheelAt=now;
+      e.deltaY>0?(cur<pages.length-1&&next()):prev();
+    },{passive:false});
+    // Focus moving to a card on another page scrolls the window itself; follow it to that page instead.
+    grid.addEventListener('scroll',()=>{
+      if(!on||ours)return;
+      const y=grid.scrollTop;let i=0;pages.forEach((p,j)=>{if(y>=p.start-2)i=j;});
+      if(Math.abs(y-pages[cur].start)>2){if(i!==cur)cur=i;paint();}
+    },{passive:true});
+    window.addEventListener('keydown',e=>{
+      if(!on||(typeof activePanel!=='undefined'&&activePanel)||/INPUT|SELECT|TEXTAREA/.test(e.target?.tagName||''))return;
+      if(e.key==='PageDown'){e.preventDefault();next();}else if(e.key==='PageUp'){e.preventDefault();prev();}
+    });
+  }
+  function sync(){
+    const want=wanted();
+    if(want!==on){
+      on=want;const b=doc().body;
+      if(on){b.dataset.pager='on';key='';cur=0;}
+      else{delete b.dataset.pager;delete b.dataset.pages;bar.hidden=true;grid.style.removeProperty('--page-cut');grid.scrollTop=0;}
+    }
+    if(on){
+      const nav=doc().querySelector('.opsNav'),h=nav?Math.round(nav.getBoundingClientRect().height):0;
+      if(h>0&&h!==navH){navH=h;doc().body.style.setProperty('--nav-h',h+'px');key='';}
+      layout(false);
+    }
+  }
+  function init(){
+    const d=doc();grid=d?.querySelector?.('.playGrid');if(!grid?.getBoundingClientRect||typeof window==='undefined')return;
+    bar=d.createElement('nav');bar.id='pageBar';bar.hidden=true;bar.setAttribute('aria-label','쪽 넘기기');
+    bar.innerHTML='<button type="button" class="pgPrev" aria-label="앞쪽 보기">‹ <span>앞쪽</span></button><span class="pgMid"><span class="pgDots" aria-hidden="true"></span><b class="pgCount"></b></span><button type="button" class="pgNext"></button>';
+    bar.querySelector('.pgPrev').onclick=prev;
+    bar.querySelector('.pgNext').onclick=()=>cur===pages.length-1?go(0,-1):next();
+    const nav=d.querySelector('.opsNav');nav?.parentNode?.insertBefore(bar,nav);
+    bind();
+    query=window.matchMedia?.('(orientation:portrait)');
+    window.addEventListener('resize',()=>{key='';sync();});
+    sync();
+  }
+  // Called on every HUD refresh: cheap when nothing moved (one height check).
+  function update(stageChanged){if(!grid)return;if(stageChanged)cur=0,key='';sync();}
+  return {init,update,next,prev,home,reveal,active:()=>on,page:()=>cur,count:()=>pages.length};
+})();
 </script>
 <script>/* Each three-day commission lives inside the current run. Offers never advance the simulation RNG. */
 const Journey=(()=>{
@@ -11197,7 +11431,7 @@ function waveAction(){
  if(S.phase==='prep'){
    if(S.day.stage==='camp')startWave();
    else if(S.day.stage==='harvest')showHint();
-   else $('dailyWorkspace').scrollIntoView?.({block:'center',behavior:'smooth'});
+   else if(!MobilePlay.reveal($('dailyWorkspace')))$('dailyWorkspace').scrollIntoView?.({block:'center',behavior:'smooth'});
  }else if(S.phase==='relic')openPanel('relics');else if(['victory','loss'].includes(S.phase))openPanel('result');
 }
 function endWave(){
@@ -11323,7 +11557,7 @@ function frame(ms){if(!lastTick)lastTick=ms;const dt=Math.max(0,Math.min(.10,(ms
  if(saveClock>5){saveClock=0;if(!paused())saveGame()}}
  requestAnimationFrame(frame)}
 function boot(){
- MobilePlay.init();paintIcons();$('navButtons').innerHTML=ops.map(k=>'<button class="navItem" data-menu="'+k+'" onclick="openPanel(\''+k+'\')">'+icon(k)+'<span>'+menus[k]+'</span></button>').join('');
+ MobilePlay.init();Pager.init();paintIcons();$('navButtons').innerHTML=ops.map(k=>'<button class="navItem" data-menu="'+k+'" onclick="openPanel(\''+k+'\')">'+icon(k)+'<span>'+menus[k]+'</span></button>').join('');
  $('rxPic').style.backgroundImage='url('+window.SPIRIT_ART+')';if(window.CREST_ART){document.querySelector('.brandSeal').innerHTML='<img alt="" src="'+window.CREST_ART+'">';document.querySelector('.brandSeal').classList.add('illustrated')}
  const saved=readSave(AUTO_KEY);initState(saved,saved?.seed??freshSeed());MobilePlay.freshSession();refresh();restoreSpecial();
  $('battle').addEventListener('pointerup',e=>{if(paused())return;
