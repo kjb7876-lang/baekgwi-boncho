@@ -71,7 +71,7 @@ function setText(id,value){const e=$(id),s=String(value);if(e.textContent!==s)e.
 function setHTML(id,value){const e=$(id);if(e._lastHTML!==value){e._lastHTML=value;e.innerHTML=value}}
 function harvest(id,n){if(!Number.isFinite(n)||n<=0)return 0;const bonus=Roster.mod('harvest')||0;S.harvestCarry=S.harvestCarry||{};const total=n*(1+bonus)+(S.harvestCarry[id]||0);S.harvestCarry[id]=total-Math.floor(total);return Economy.add(id,Math.floor(total))}
 function puzzleRules(){return {specialRadius:Roster.mod('specialRadius'),bonusSpecialChance:Math.min(.8,Roster.mod('bonusSpecialChance'))}}
-function fieldMessage(msg){document.querySelectorAll('#fieldVfx .fieldFloat').forEach(o=>o.remove());const e=document.createElement('div');e.className='fieldFloat';e.textContent=msg;$('fieldVfx').append(e);setTimeout(()=>e.remove(),1300)}
+function fieldMessage(msg){document.querySelectorAll('#fieldVfx .fieldFloat').forEach(o=>o.remove());if(nightSealNode){nightSealNode.remove();nightSealNode=null}const e=document.createElement('div');e.className='fieldFloat';e.textContent=msg;$('fieldVfx').append(e);setTimeout(()=>e.remove(),1300)}
 // A defended night closes with a short seal over the field so the result registers before the next dawn's report.
 let nightSealNode=null;
 function nightSeal(night,flawless){

@@ -116,7 +116,7 @@ const Daybook=(()=>{
     if(st==='camp'){
       setHTML('campMedicine',Rx.campPanel());
       const n=S.day.formula?.base||Rx.current(),buffs=S.units.filter(u=>u.slot<9&&u.rxBuff?.left>0).length,j=S.rx.jobs[0];
-      setText('campRxBrief',j?j.name+' '+Rx.verbs(j.name).make+' 중 · '+Math.ceil(j.left)+'초':n+' · 약첩 적용 영웅 '+buffs+'명');
+      setText('campRxBrief',j?j.name+' '+Rx.verbs(j.name).make+' 중 · '+Math.ceil(j.left)+'초':n+' · '+(buffs?'미리 먹인 영웅 '+buffs+'명':'밤이 오면 출전 영웅에게 자동으로 먹입니다'));
     }
     if(st==='night'){
       const b=S.battle||{},w=DayClimate.current(),z=Battle.info(),d=Battle.status();

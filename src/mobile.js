@@ -2,7 +2,7 @@
 const MobilePlay=(()=>{
   const catalog=[['atlas','순행 지도'],['heroes','상인 고용'],['formation','편성'],['fusion','합성'],['farm','약밭'],['store','약장'],['brew','전탕실'],['market','약재 장터'],['research','시설·연구'],['books','의서 서고'],['catalogue','처방 총람'],['learning','약방 배움첩'],['auto','자동화'],['journey','장정·유물'],['settings','게임 설정']];
   const utility=new Set(['atlas','operations','settings','help','journey','catalogue','learning']);
-  const iconFor=k=>({learning:'research',catalogue:'research',journey:'research',books:'research',operations:'formation',help:'research'}[k]||k);
+  const iconFor=k=>({learning:'brush',catalogue:'scroll',journey:'flag',books:'shelf',operations:'formation',help:'research'}[k]||k);
   let lastStage='',lastPress=-Infinity,origin=null,fieldVisible=true,lastPaint=-Infinity,paintInvalid=true;
   let panelPath=[],pendingBack=false,motion=null,phone=null,observer=null;
   /* 저사양 휴대폰(개도국 무료 광고판 목표, 12-11): 메모리 2GB 이하 기기는 처음부터, 전투가 3초 넘게 25프레임 밑으로 떨어지면 그때 절전 화면으로 바꾼다.
@@ -41,9 +41,30 @@ const MobilePlay=(()=>{
       }
       case 'weather':return !S.day.sky?.tier?['윷 던지기','sprout',false]:S.day.sky.rolling>0?['결과 바로 보기','sprout',false]:['밭으로 가기','sprout',false];
       case 'harvest':return Weather.preparing()?['수확 준비','sprout',true]:['수확 힌트','hint',false];
-      case 'camp':return ['야간 방어 시작','gate',false];
+      case 'camp':{const n=campNudge();return n?[n.label,n.glyph,false]:['야간 방어 시작','gate',false];}
       default:return ['진행','play',true];
     }
+  }
+  // From day 8 herbs cost coins. Following the big button alone must not send an undosed line into the night
+  // (half damage, +30% taken) while the purse is full, so the button first offers the purchase, and once a
+  // badly damaged wall's repair. Each offer is made once a camp; pressing again starts the night.
+  function campNudge(){
+    if(typeof Dosing==='undefined'||typeof Purse==='undefined'||S.phase!=='prep'||S.day?.stage!=='camp')return null;
+    const seen=S.day.nudged||(S.day.nudged={});
+    if(!seen.herbs&&(typeof Unlocks==='undefined'||Unlocks.open('market'))){
+      const p=Dosing.plan();
+      if(p.list.length&&!p.aid&&p.cost>0&&S.gold>=Math.min(...p.list.map(r=>Dosing.priceOf(r.id,r.n,r.special))))
+        return {label:'약재 사기 · '+Math.min(p.cost,S.gold)+'냥',glyph:'market',act(){seen.herbs=true;Dosing.buy();}};
+    }
+    if(!seen.wall&&S.wall<S.maxWall*.6&&Purse.canRepair()&&S.gold>=Purse.repairCost())
+      return {label:'성벽 수리 · '+Purse.repairCost()+'냥',glyph:'gate',act(){seen.wall=true;Purse.repair();}};
+    // Coins piling up while the line stays at one star is the quiet way runs die at the first boss.
+    if(!seen.heroes&&typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('heroes'))&&Roster.roomForHire()){
+      const prices=(S.recruitOffers||[]).map(t=>Roster.recruitPrice(t,true)).filter(c=>c<=S.gold);
+      if(prices.length&&S.gold>=Math.min(...prices)*2)
+        return {label:'영웅 모집 · '+Math.min(...prices)+'냥부터',glyph:'heroes',act(){seen.heroes=true;openPanel('heroes');}};
+    }
+    return null;
   }
   function scrollTop(){
     if(!compact()||typeof window.scrollTo!=='function')return;
@@ -93,7 +114,7 @@ const MobilePlay=(()=>{
       }
       case 'weather':!S.day.sky?.tier?Weather.spin():S.day.sky.rolling>0?Weather.skip():Weather.beginHarvest();break;
       case 'harvest':showHint();break;
-      case 'camp':startWave();break;
+      case 'camp':{const n=campNudge();if(n){n.act();break;}startWave();break;}
     }
   }
   function opening(next){
@@ -188,7 +209,7 @@ const MobilePlay=(()=>{
   function hideTimers(){lastPress=-Infinity;lastPaint=-Infinity;lastDraw=0;}
   function setGraphics(){S.meta.graphics=S.meta.graphics==='economy'?'auto':'economy';S.meta.graphicsChosen=true;delete S.meta.graphicsAuto;paintInvalid=true;refresh();saveGame();}
   function reset(){lastStage='';paintInvalid=true;lastPress=-Infinity;slowMs=16;slowSeen=0;lastDraw=0;if(weakDevice())autoThrift(false);}
-  return {init,draw,compact,hud,press,opening,closed,returnPanel,focusPanel,reset,hideTimers,relayout,setGraphics,panelMarkup,utilityPaused:()=>utility.has(activePanel)};
+  return {init,draw,compact,hud,press,opening,closed,returnPanel,focusPanel,reset,hideTimers,relayout,setGraphics,panelMarkup,campNudge,utilityPaused:()=>utility.has(activePanel)};
 })();
 function haptic(kind='tap'){
   if(!S?.meta?.haptics||document.hidden||typeof navigator.vibrate!=='function')return;

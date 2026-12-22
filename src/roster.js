@@ -570,6 +570,6 @@ const Roster = (() => {
     return style+'<div class="ro-ui">'+contents+'</div>';
   }
   const relics=Object.fromEntries(Object.entries(R).map(([id,[name,group,desc,key,value]])=>[id,{id,name,group,desc,key,value}]));
-  return {heroes:H,skills,relics,jobs:JOBS,journeyFamily,journeyCounts,journeyNext,chooseAutoRelic,relicHarvest,relicDose,init,cap,stats,combatStats,inspect,inspectType,compareType,live,mod,synergies,bonus,portrait,panel,slot,slotClick,grab,drag,touchDrag,drop,cancelDrag,tab,setPreview,toggleLock,projection,give,randomHire,canHire,recruit,draft,hireMerc,reroll,fusible,fuse,dismiss,drill,trainingXP,trainingLv,onWave,relicChoices,takeRelic,freeRelic};
+  return {heroes:H,skills,relics,jobs:JOBS,journeyFamily,journeyCounts,journeyNext,chooseAutoRelic,relicHarvest,relicDose,init,cap,stats,combatStats,inspect,inspectType,compareType,live,mod,synergies,bonus,portrait,panel,slot,slotClick,grab,drag,touchDrag,drop,cancelDrag,tab,setPreview,toggleLock,projection,give,randomHire,canHire,recruit,recruitPrice,roomForHire,draft,hireMerc,reroll,fusible,fuse,dismiss,drill,trainingXP,trainingLv,onWave,relicChoices,takeRelic,freeRelic};
 })();
 if(typeof window!=='undefined')window.Roster=Roster;

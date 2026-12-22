@@ -199,5 +199,5 @@ const Dosing=(()=>{
     if(st==='harvest'&&document.getElementById('clField'))setHTML('clField',fieldLine());
     if(st==='camp'&&document.getElementById('clDose'))setHTML('clDose',campPanel());
   }
-  return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,buy,nightfall,dawn,hud,campPanel,FED,HUNGRY};
+  return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,priceOf,buy,nightfall,dawn,hud,campPanel,FED,HUNGRY};
 })();
