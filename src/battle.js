@@ -151,6 +151,29 @@ const Battle = (() => {
   function cell(slot){
     const row=Math.floor(slot/3),col=slot%3;return {x:202+col*80+row*15,y:210+row*48-col*3};
   }
+  // Render-only: where each soldier's weapon tip was last drawn, so shots and flashes leave the barrel.
+  const tips=new Map();
+  // A soldier's body language from the simulation's own clocks: _fire jumps to .32 on each attack and
+  // runs down; the reload clock tells how close the next attack is, for the wind-up.
+  function heroPose(u,t){
+    const f=clamp((u._fire||0)/.32,0,1),kick=f*f,ready=clamp((1-(u._cd||0)/(u._reload||1)-.62)/.38,0,1),w=ready*(1-f);
+    const pose={face:1,breath:.016*Math.sin(t*2.1+u.slot*1.3),lean:0,shift:[0,0],reach:0,thrust:0};
+    if(u.type==='gunner'||u.type==='marksman'||u.type==='hunter'){
+      pose.lean=-.08*kick+.02*w;pose.shift=[-5*kick,-1*kick];pose.thrust=-6*kick;pose.reach=-.05*kick;
+    }else if(u.type==='cannon'){
+      pose.thrust=-12*kick;pose.reach=-.05*kick;pose.lean=-.05*kick;pose.shift=[-2*kick,0];
+    }else if(u.type==='swordsman'){
+      // Raise the blade while the next cut comes up, then a downward slash that follows through.
+      pose.reach=-.6*w+.45*f;pose.lean=-.05*w+.14*f;pose.shift=[10*f,0];pose.thrust=6*f;
+    }else if(u.type==='exorcist'){
+      pose.thrust=-6*w+16*f;pose.reach=-.12*w+.05*f;pose.lean=.1*f-.03*w;pose.shift=[8*f,0];
+    }else if(u.type==='guard'){
+      pose.lean=.16*f-.07*w;pose.shift=[12*f-2*w,0];
+    }else if(u.type==='healer'){
+      pose.reach=-.22*f-.06*w;pose.thrust=5*f;pose.lean=.04*f;
+    }
+    return pose;
+  }
   function heroArt(g,u,p,t) {
     const star=u.star||1;
     const fired=(u._fire||0)>.08,stunned=u.hp<=0;
@@ -171,14 +194,13 @@ const Battle = (() => {
       g.strokeStyle=u.skillShield>0?'#9edfd2':u.rxShield>0?'#b9e8bd':'#ccb464';g.lineWidth=1.45;g.beginPath();g.ellipse(0,0,19+star,4.8,0,0,TAU);g.stroke();
     }
     // Blades step into the cut, guns kick back, and a struck soldier is knocked toward the wall.
-    const pain=stunned?0:CombatFX.hurtOf(u),lunge=closeTypes.includes(u.type)?5*clamp(((u._fire||0)-.2)/.12,0,1):fired?-1.5:0;
-    g.translate(lunge-3.5*pain*pain,step);
-    if(!stunned){const breath=Math.sin(t*2.1+u.slot*1.3);g.scale(1-.012*breath,1+.018*breath);}
-    const reload=clamp((u._cd||0)/(u._reload||1),0,1);
-    const handling=fired?-.045:Math.sin(Math.PI*reload)*.034;
-    const painted=CombatSprites.draw(g,u.type,76,handling);
+    const pain=stunned?0:CombatFX.hurtOf(u),knock=-3.5*pain*pain;
+    g.translate(knock,step);
+    const pose=stunned?null:heroPose(u,t);
+    const painted=CombatSprites.draw(g,u.type,76,0,pose);
+    if(painted&&pose){const tip=CombatSprites.weaponTip();if(tip)tips.set(u.uid,{x:p.x+scale*(knock+tip[0]),y:p.y+scale*(step+tip[1])});}
     if(!painted)heroInk(g,u,star,fired);
-    if(painted&&pain>0&&!CombatFX.thrifty())glare(g,u.type,pain*.6,handling);
+    if(painted&&pain>0&&!CombatFX.thrifty())glare(g,u.type,pain*.6,0,pose);
     const crown=painted?-CombatSprites.top-3:-64;
     if(star===3){g.fillStyle='#f0ce71';for(let i=0;i<3;i++)ellipse(g,-7+i*7,crown,1.7,1.7,'#f0ce71');}
     if(!stunned){
@@ -291,10 +313,10 @@ const Battle = (() => {
   ];
   function bossOf(w){if(w%10)return null;return BOSSES[[0,1,4,2,3][(Math.floor(w/10)-1)%5]];}
   // A second additive pass of the same sprite whitens only its painted pixels.
-  function glare(g,key,strength,tilt=0){
+  function glare(g,key,strength,tilt=0,pose=null){
     const alpha=g.globalAlpha;
     g.globalCompositeOperation='lighter';g.globalAlpha=alpha*strength;
-    CombatSprites.draw(g,key,76,tilt);
+    CombatSprites.draw(g,key,76,tilt,pose);
     g.globalCompositeOperation='source-over';g.globalAlpha=alpha;
   }
   // Render-only gait memory: how fast each foe is moving on screen and when it last swung.
@@ -311,6 +333,8 @@ const Battle = (() => {
       m.x=e.x;m.t=t;m.cool=e.cool||0;
     }else if(dt<0){m.t=t;m.x=e.x;}
     m.phase=e.x/(e.boss?30:21)*Math.PI;
+    // A foe standing to fight draws back while its next blow comes up.
+    m.windup=(1-m.move)*clamp(1-(e.cool||0)/.45,0,1)*((e.cool||0)>0?1:0);
     const k=(t-m.swing)/.32;
     m.lunge=k>=0&&k<1?Math.sin(Math.PI*Math.min(1,k*1.6))*(1-k):0;
     return m;
@@ -333,11 +357,9 @@ const Battle = (() => {
       else{g.translate(17*fall,3*fall);g.rotate(.62*fall);}
     }else{
       if(gait){
-        // Walking foes hop from foot to foot and lean into the road; idle ones keep the slow float.
-        const m=gait.move,up=Math.abs(Math.sin(gait.phase)),land=1-up;
-        g.translate(-gait.lunge*9,drift*2*(1-m)-up*(boss?2.5:4)*m);
-        g.rotate(-.07*m-.05*gait.lunge);
-        g.scale(1+.045*land*m,1-.06*land*m);
+        // The whole body rises a little on each step; legs, lean and the lunge are posed on the sprite.
+        const m=gait.move,up=Math.abs(Math.sin(gait.phase));
+        g.translate(0,drift*2*(1-m)-up*(boss?1.5:2.5)*m);
       }else g.translate(0,drift*2);
       if(born<1){const rest=(1-born)*(1-born);if(boss)g.translate(0,-48*rest);else g.translate(15*rest,0);}
       else if(e.hit>0&&!preview){const jolt=e.hit/.17;g.translate(jolt*jolt*(boss?2:5),0);}
@@ -347,10 +369,12 @@ const Battle = (() => {
     path(g,'M-2 -37Q7 -50 23 -48q19 -2 22 -14q4 14 -13 21q5 0 15 -4q-7 11 -23 12Z','rgba(42,45,42,.45)');
     if(e.shield>0){g.strokeStyle='rgba(164,208,189,.66)';g.lineWidth=1.8;g.beginPath();g.ellipse(0,-27,23,30,-.12,0,TAU);g.stroke();}
     g.save();g.rotate(flutter*.025);
-    const spriteKey=CombatSprites.enemyKey(e),painted=CombatSprites.draw(g,spriteKey,76);
+    const pose=gait?{face:-1,step:gait.phase,move:gait.move,breath:.014*Math.sin(t*2.4+(e.id||0)),
+      lean:.06*gait.move+.26*gait.lunge-.08*gait.windup,shift:[-14*gait.lunge+4*gait.windup,-2*gait.lunge]}:null;
+    const spriteKey=CombatSprites.enemyKey(e),painted=CombatSprites.draw(g,spriteKey,76,0,pose);
     if(!painted)foeInk(g,e,t,h,col);
     const white=ghost?.8*clamp(1-fall*4.5,0,1):preview?0:Math.min(.7,(e.hit||0)*4.2);
-    if(painted&&white>0&&!CombatFX.thrifty())glare(g,spriteKey,white);
+    if(painted&&white>0&&!CombatFX.thrifty())glare(g,spriteKey,white,0,pose);
     const lift=painted?Math.max(0,CombatSprites.top-71.25):0;
     if(e.campaignFinal&&e.phase===2)CampaignEnemies.contractArt(g,e,path,line);
     g.restore();
@@ -707,6 +731,8 @@ const Battle = (() => {
     if(list.length) return list.reduce((best,e)=>e.boss&&!best.boss?e:e.boss===best.boss&&e.x<best.x?e:best,list[0]);
     return wavespec(S.wave||1,0);
   }
+  // Flashes and cuts remember who made them; the drawing moves them to that soldier's weapon tip.
+  function tagFx(u){const f=S.battle?.fx,last=f?.[f.length-1];if(last&&!last.from)last.from=u.uid;}
   function fx(x,y,kind,color,size=1,x2=x,y2=y){
     const f=S.battle?.fx;if(!f||f.length>=MAX_FX)return;
     const life=kind==='ash'?1.5:kind==='slash'?.24:kind==='explosion'?.55:kind==='seal'?.55:kind==='slow'?.75:.34;
@@ -817,7 +843,7 @@ const Battle = (() => {
     const shot={raw,counterName:u.rxBuff?.name&&holdsCounter(u,u.rxBuff.name)?u.rxBuff.name:null,pierce:Math.max(ex.pierce||0,u.type==='marksman'?.12*skill:u.type==='gunner'?.12*(skill-1):0),aoe:innateAOE+(ex.splash||0),areaFactor:stats.areaDamage||1,color,star:skill,heavy:empowered,pierceCount:(ex.pierceTargets||0)+(u.type==='marksman'?(skill-1)+(empowered?1:0):0)};
     u._fire=.32;
     if(closeTypes.includes(u.type)){
-      hitShot(shot,e);fx(p.x+5,p.y-24,'slash',color,skill,e.x,e.y-28);
+      hitShot(shot,e);fx(p.x+5,p.y-24,'slash',color,skill,e.x,e.y-28);tagFx(u);
       if(u.type==='guard')e.stun=Math.max(e.stun,.16*skill);
     }else{
       const list=u.type==='hunter'?targets.slice(0,2+skill-1+(empowered?1:0)):[e];
@@ -826,9 +852,9 @@ const Battle = (() => {
         const alt=i?profile(u,target,stats):m;
         const hit=(alt.attack+(empowered?alt.skillPower:0))*(i?.73:1);
         S.battle.shots.push({...shot,raw:hit,target:target.id,x:p.x+19,y:p.y-29,ox:p.x+19,oy:p.y-29,
-          speed,kind:u.type==='cannon'?'shell':u.type==='exorcist'||u.type==='healer'?'sigil':'shot',life:2.7});
+          speed,kind:u.type==='cannon'?'shell':u.type==='exorcist'||u.type==='healer'?'sigil':'shot',life:2.7,from:u.uid});
       });
-      fx(p.x+(u.type==='cannon'?36:35),p.y-31,'muzzle',color,boosted?1.7:1+(skill-1)*.18);
+      fx(p.x+(u.type==='cannon'?36:35),p.y-31,'muzzle',color,boosted?1.7:1+(skill-1)*.18);tagFx(u);
       if(typeof sfx==='function'&&u.type==='cannon')sfx('cannon');
     }
     u._cd=Math.max(.12,stats.period);u._reload=u._cd;
@@ -1228,13 +1254,18 @@ const Battle = (() => {
       if(item.u)heroArt(g,item.u,item.p,t);else foeArt(g,item.e,t,!live||!!item.ghost,item.ghost);
     }
     if(live&&b){
-      for(const p of b.shots||[]){
+      for(const shot of b.shots||[]){
+        // The simulation fires from a fixed point; on screen the shot leaves the drawn barrel and
+        // eases onto its true path over its first stretch, so hits and timing are untouched.
+        let p=shot;const tip=shot.from!=null&&tips.get(shot.from);
+        if(tip){const gone=Math.hypot(shot.x-shot.ox,shot.y-shot.oy),w=clamp(1-gone/150,0,1),k=w*w*(3-2*w);
+          p={...shot,x:shot.x+(tip.x-shot.ox)*k,y:shot.y+(tip.y-shot.oy)*k,ox:tip.x,oy:tip.y};}
         const dx=p.x-p.ox,dy=p.y-p.oy,d=Math.hypot(dx,dy)||1;
         if(p.kind==='shell'){ellipse(g,p.x,p.y,4,3.5,'#39453b');line(g,[[p.x-dx/d*9,p.y-dy/d*9],[p.x-2*dx/d,p.y-2*dy/d]],p.color,1.8);}
         else if(p.kind==='sigil'){g.save();g.translate(p.x,p.y);g.rotate(t*4);path(g,'M0 -5l3 5 -3 5 -3 -5Z',p.color);g.restore();}
         else{line(g,[[p.x-dx/d*17,p.y-dy/d*17],[p.x,p.y]],p.color,2.1);ellipse(g,p.x,p.y,2,.95,'#ffefd4');}
       }
-      for(const f of b.fx||[])drawFX(g,f);
+      for(const f of b.fx||[]){const tip=f.from!=null&&tips.get(f.from);drawFX(g,tip&&(f.kind==='muzzle'||f.kind==='slash')?{...f,x:tip.x,y:tip.y}:f);}
     }
     drawWeather(g,weather.id,t);
     // Fireflies over the night path, with daylight carried by the sky wash.
