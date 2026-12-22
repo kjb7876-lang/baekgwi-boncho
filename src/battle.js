@@ -173,6 +173,7 @@ const Battle = (() => {
     // Blades step into the cut, guns kick back, and a struck soldier is knocked toward the wall.
     const pain=stunned?0:CombatFX.hurtOf(u),lunge=closeTypes.includes(u.type)?5*clamp(((u._fire||0)-.2)/.12,0,1):fired?-1.5:0;
     g.translate(lunge-3.5*pain*pain,step);
+    if(!stunned){const breath=Math.sin(t*2.1+u.slot*1.3);g.scale(1-.012*breath,1+.018*breath);}
     const reload=clamp((u._cd||0)/(u._reload||1),0,1);
     const handling=fired?-.045:Math.sin(Math.PI*reload)*.034;
     const painted=CombatSprites.draw(g,u.type,76,handling);
@@ -296,12 +297,31 @@ const Battle = (() => {
     CombatSprites.draw(g,key,76,tilt);
     g.globalCompositeOperation='source-over';g.globalAlpha=alpha;
   }
+  // Render-only gait memory: how fast each foe is moving on screen and when it last swung.
+  // Never saved and never read by the simulation, so replays and seeded rolls are untouched.
+  const gaits=new WeakMap();
+  function stride(e,t){
+    let m=gaits.get(e);
+    if(!m){m={x:e.x,t,move:0,cool:e.cool||0,swing:-9};gaits.set(e,m);return m;}
+    const dt=t-m.t;
+    if(dt>0){
+      const speed=Math.abs(e.x-m.x)/dt,goal=speed>4?1:0;
+      m.move+=(goal-m.move)*Math.min(1,dt*8);
+      if((e.cool||0)>m.cool+.3)m.swing=t;
+      m.x=e.x;m.t=t;m.cool=e.cool||0;
+    }else if(dt<0){m.t=t;m.x=e.x;}
+    m.phase=e.x/(e.boss?30:21)*Math.PI;
+    const k=(t-m.swing)/.32;
+    m.lunge=k>=0&&k<1?Math.sin(Math.PI*Math.min(1,k*1.6))*(1-k):0;
+    return m;
+  }
   function foeArt(g,e,t,preview=false,ghost=null){
     const h=e.horn||1,boss=!!e.boss,col=e.color||'#af6b57';
     const fall=ghost?clamp(1-ghost.life/ghost.max,0,1):0;
     const born=preview||ghost?1:clamp((e.age||0)/(boss?.5:.26),0,1);
     const scale=(boss?1.47:e.elite?1.2:e.tiny?.65:1)*(0.91+((e.y||230)-180)/420);
     const drift=Math.sin(t*2+(e.id||0)*1.8),flutter=Math.sin(t*4.2+(e.id||0));
+    const gait=preview||ghost?null:stride(e,t);
     g.save();g.translate(e.x,e.y);g.scale(scale,scale);
     if(ghost)g.globalAlpha=boss?clamp(2.8*(1-fall),0,1):1-fall*fall;
     else if(born<1)g.globalAlpha=born;
@@ -312,7 +332,13 @@ const Battle = (() => {
       if(boss){g.translate(Math.sin(t*64)*3.2*(1-fall),7*fall);g.scale(1+.1*fall,1-.34*fall*fall);}
       else{g.translate(17*fall,3*fall);g.rotate(.62*fall);}
     }else{
-      g.translate(0,drift*2);
+      if(gait){
+        // Walking foes hop from foot to foot and lean into the road; idle ones keep the slow float.
+        const m=gait.move,up=Math.abs(Math.sin(gait.phase)),land=1-up;
+        g.translate(-gait.lunge*9,drift*2*(1-m)-up*(boss?2.5:4)*m);
+        g.rotate(-.07*m-.05*gait.lunge);
+        g.scale(1+.045*land*m,1-.06*land*m);
+      }else g.translate(0,drift*2);
       if(born<1){const rest=(1-born)*(1-born);if(boss)g.translate(0,-48*rest);else g.translate(15*rest,0);}
       else if(e.hit>0&&!preview){const jolt=e.hit/.17;g.translate(jolt*jolt*(boss?2:5),0);}
     }
@@ -1142,18 +1168,52 @@ const Battle = (() => {
     const sx=w/W,sy=h/H,ratio=sx/sy;
     if(!(w>0&&h>0)||(ratio<=SQUEEZE&&ratio>=1/SQUEEZE))return {sx,sy,x:0,y:0};
     if(ratio>1){const ky=sx/SQUEEZE,shown=h/ky;return {sx,sy:ky,x:0,y:clamp(FIELD_FLOOR-shown,0,H-shown)};}
-    const kx=sy/SQUEEZE,shown=w/kx;return {sx:kx,sy,x:(W-shown)/2,y:0};
+    // Tall boxes (the phone night field) crop the sides, keeping more of the pharmacy wall than of the
+    // spawn edge: foes walk in from off screen, but the fight at the wall stays in view.
+    const kx=sy/SQUEEZE,shown=w/kx;return {sx:kx,sy,x:(W-shown)*.4,y:0};
   }
+  // Phones are 2.6x-3.5x screens: a 2x buffer is stretched by the browser and the ink art goes soft.
+  // Draw at the real density up to 3x, inside a pixel budget (a full 3x phone night field) so big tablets do not pay for it.
+  const PIXEL_BUDGET=6.6e5;
+  function fieldDpr(rect){
+    const device=window.devicePixelRatio||1,cap=S.meta.graphics==='economy'?1.75:3;
+    const fit=Math.sqrt(PIXEL_BUDGET/Math.max(1,rect.width*rect.height));
+    return Math.max(1,Math.min(cap,device,Math.max(2,fit)));
+  }
+  // The painted landscape, its scenery and the sky wash only change with the region, weather, stage or
+  // screen size, yet filling them cost about two thirds of each phone frame. They are painted once into
+  // a layer at screen resolution and copied every frame; figures, shots and effects stay live on top.
+  let layer=null,layerKey='';
+  function stage(cw,ch,dpr,v,weather,wash){
+    if(typeof document==='undefined'||!document.createElement)return null;
+    const key=[cw,ch,dpr,v.x,v.y,v.sx,v.sy,Campaign.nodeId(),CampaignScenery.profile(Campaign.nodeId()).key,weather.id,wash||'',S.phase].join();
+    if(layer&&key===layerKey)return layer;
+    if(!layer)layer=document.createElement('canvas');
+    if(!layer.getContext)return null;
+    layer.width=cw;layer.height=ch;
+    const g=layer.getContext('2d');if(!g)return null;
+    g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
+    g.setTransform(v.sx*dpr,0,0,v.sy*dpr,-v.x*v.sx*dpr,-v.y*v.sy*dpr);
+    g.lineCap='round';g.lineJoin='round';
+    back(g);CampaignScenery.paint(g,Campaign.nodeId(),path,line);skyWash(g,weather,wash);
+    layerKey=key;
+    return layer;
+  }
+  // Pictures that finish loading, and region changes, repaint the layer on the next frame.
+  function dropLayer(){layerKey='';}
   function draw(canvas,t=0){
     if(!canvas)return;
-    const rect=canvas.getBoundingClientRect(),dpr=Math.min(S.meta.graphics==='economy'?1.35:2,window.devicePixelRatio||1);
+    const rect=canvas.getBoundingClientRect(),dpr=fieldDpr(rect);
     if(rect.width<1||rect.height<1)return;
     const cw=Math.round(rect.width*dpr),ch=Math.round(rect.height*dpr);
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
-    const g=canvas.getContext('2d'),v=view(rect.width,rect.height);g.setTransform(v.sx*dpr,0,0,v.sy*dpr,-v.x*v.sx*dpr,-v.y*v.sy*dpr);CombatSprites.frame(rect.width);
+    const g=canvas.getContext('2d'),v=view(rect.width,rect.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.setTransform(v.sx*dpr,0,0,v.sy*dpr,-v.x*v.sx*dpr,-v.y*v.sy*dpr);CombatSprites.frame(rect.width);
+    const weather=climate(),wash=S.phase==='prep'?S.day?.stage:null,scene=stage(cw,ch,dpr,v,weather,wash);
     CombatFX.step(t);if(S.phase==='combat'||S.phase==='loss')CombatFX.camera(g,v.sx);
-    g.lineCap='round';g.lineJoin='round';back(g);CampaignScenery.paint(g,Campaign.nodeId(),path,line);
-    const weather=climate();skyWash(g,weather,S.phase==='prep'?S.day?.stage:null);drawGrid(g,t);
+    g.lineCap='round';g.lineJoin='round';
+    if(scene)g.drawImage(scene,v.x,v.y,cw/(v.sx*dpr),ch/(v.sy*dpr));
+    else{back(g);CampaignScenery.paint(g,Campaign.nodeId(),path,line);skyWash(g,weather,wash);}
+    drawGrid(g,t);
     Battlefields.paint(g,path,line);
     CampaignScenery.atmosphere(g,Campaign.nodeId(),t,S.meta.graphics==='economy',motionPreference?.matches);
     const b=S.battle,live=S.phase==='combat'||S.phase==='loss';
@@ -1222,5 +1282,5 @@ const Battle = (() => {
     }
     return best;
   }
-  return {tune,charms,strike,fresh,start,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+  return {tune,charms,strike,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();

@@ -247,7 +247,7 @@ function frame(ms){if(!lastTick)lastTick=ms;const dt=Math.max(0,Math.min(.10,(ms
 function boot(){
  MobilePlay.init();paintIcons();$('navButtons').innerHTML=ops.map(k=>'<button class="navItem" data-menu="'+k+'" onclick="openPanel(\''+k+'\')">'+icon(k)+'<span>'+menus[k]+'</span></button>').join('');
  $('rxPic').style.backgroundImage='url('+window.SPIRIT_ART+')';if(window.CREST_ART){document.querySelector('.brandSeal').innerHTML='<img alt="" src="'+window.CREST_ART+'">';document.querySelector('.brandSeal').classList.add('illustrated')}
- const saved=readSave(AUTO_KEY);initState(saved,saved?.seed??freshSeed());refresh();restoreSpecial();
+ const saved=readSave(AUTO_KEY);initState(saved,saved?.seed??freshSeed());MobilePlay.freshSession();refresh();restoreSpecial();
  $('battle').addEventListener('pointerup',e=>{if(paused())return;
    if(activePanel&&MobilePlay.compact())return;if(S.phase==='combat'&&Battle.strike($('battle'),e))return;const ix=Battle.pick($('battle'),e);if(ix<0)return;
    if(S.day.stage==='camp'&&S.phase==='prep')Roster.slot(ix);

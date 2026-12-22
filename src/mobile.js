@@ -12,7 +12,7 @@ const MobilePlay=(()=>{
   function autoThrift(note){
     if(!S?.meta||S.meta.graphicsChosen||S.meta.graphics==='economy')return false;
     S.meta.graphics='economy';S.meta.graphicsAuto=true;paintInvalid=true;
-    if(note&&typeof toast==='function')toast('화면이 느려 절전 화면(30프레임)으로 바꿨습니다. 설정에서 되돌릴 수 있습니다.');
+    if(note&&!S.meta.thriftNoted&&typeof toast==='function')S.meta.thriftNoted=true,toast('화면이 느려 절전 화면(30프레임)으로 바꿨습니다. 설정에서 되돌릴 수 있습니다.');
     return true;
   }
   function watchSpeed(ms){
@@ -157,7 +157,7 @@ const MobilePlay=(()=>{
     lastPaint=-Infinity;
   }
   function relayout(){
-    paintInvalid=true;
+    paintInvalid=true;if(typeof Battle!=='undefined')Battle.dropLayer?.();
     if(activePanel){
       const modal=compact(),shell=document.querySelector('.shell');
       $('sheetWrap').dataset.layer=modal?'modal':'dock';$('sheet').setAttribute('aria-modal',String(modal));
@@ -220,8 +220,14 @@ const MobilePlay=(()=>{
   function focusPanel(){if(compact())$('sheetTitle').focus?.({preventScroll:true});}
   function hideTimers(){lastPress=-Infinity;lastPaint=-Infinity;lastDraw=0;}
   function setGraphics(){S.meta.graphics=S.meta.graphics==='economy'?'auto':'economy';S.meta.graphicsChosen=true;delete S.meta.graphicsAuto;paintInvalid=true;refresh();saveGame();}
+  // A slow spell (a hot phone, a busy tab) used to keep the 30-frame field forever. Each new visit
+  // starts at full speed again; the frame watch drops back quietly if the device is still slow.
+  function freshSession(){
+    if(!S?.meta?.graphicsAuto||S.meta.graphicsChosen||weakDevice())return;
+    S.meta.graphics='auto';delete S.meta.graphicsAuto;paintInvalid=true;
+  }
   function reset(){lastStage='';paintInvalid=true;lastPress=-Infinity;slowMs=16;slowSeen=0;lastDraw=0;if(weakDevice())autoThrift(false);}
-  return {init,draw,compact,hud,press,opening,closed,returnPanel,focusPanel,reset,hideTimers,relayout,setGraphics,panelMarkup,campNudge,utilityPaused:()=>utility.has(activePanel)};
+  return {init,draw,compact,hud,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,campNudge,utilityPaused:()=>utility.has(activePanel)};
 })();
 function haptic(kind='tap'){
   if(!S?.meta?.haptics||document.hidden||typeof navigator.vibrate!=='function')return;
