@@ -70,7 +70,7 @@ test('한 번 더 징집은 엽전을 내고 쓸수록 값이 오르며 하루 �
   assert.equal(game.run('Muster.canExtra()'),false);
 });
 
-test('상인이 열리기 전에는 엽전 고용이 막히고 일곱째 날부터 열린다',()=>{
+test('상인이 열리기 전에는 엽전 고용이 막히고 셋째 날부터 열린다',()=>{
   const game=openGame();enterCamp(game);
   game.run('S.gold=500');
   const offer=game.run('S.recruitOffers[0]');
@@ -78,7 +78,7 @@ test('상인이 열리기 전에는 엽전 고용이 막히고 일곱째 날부�
   assert.equal(game.run('Roster.draft("guard")'),false);
   assert.equal(game.run('Roster.hireMerc()'),false);
   assert.equal(game.run('S.gold'),500);
-  game.run('S.wave=7');
+  game.run('S.wave=3');
   assert.equal(game.run('Unlocks.open("heroes")'),true);
   assert.equal(game.run(`Roster.recruit(${JSON.stringify(offer)})`),true);
 });

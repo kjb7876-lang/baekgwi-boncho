@@ -59,8 +59,15 @@ const MobilePlay=(()=>{
     if(!seen.wall&&S.wall<S.maxWall*.6&&Purse.canRepair()&&S.gold>=Purse.repairCost())
       return {label:'성벽 수리 · '+Purse.repairCost()+'냥',glyph:'gate',act(){seen.wall=true;Purse.repair();}};
     // Coins piling up while the line stays at one star is the quiet way runs die at the first boss.
+    // Three of a kind merge for free into a stronger star: offered every time a set is ready.
+    if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('fusion'))){
+      const set=Roster.fusible()[0];
+      if(set)return {label:'영웅 합성 · '+Roster.heroes[set[0].type].name+' '+(set[0].star+1)+'성',glyph:'fusion',act(){Roster.fuse(set[0].type,set[0].star);}};
+    }
+    // Hiring only helps when the recruit can stand in an open seat or completes a set of three.
+    const useful=t=>S.units.filter(u=>u.slot>=0&&u.slot<9).length<Roster.cap()||S.units.filter(u=>!u.contractEnd&&u.type===t&&u.star===1).length===2;
     if(!seen.heroes&&typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('heroes'))&&Roster.roomForHire()){
-      const prices=(S.recruitOffers||[]).map(t=>Roster.recruitPrice(t,true)).filter(c=>c<=S.gold);
+      const prices=(S.recruitOffers||[]).filter(useful).map(t=>Roster.recruitPrice(t,true)).filter(c=>c<=S.gold);
       if(prices.length&&S.gold>=Math.min(...prices)*2)
         return {label:'영웅 모집 · '+Math.min(...prices)+'냥부터',glyph:'heroes',act(){seen.heroes=true;openPanel('heroes');}};
     }

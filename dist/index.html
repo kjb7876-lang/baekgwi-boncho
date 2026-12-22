@@ -8151,7 +8151,7 @@ function closeChronicle(){
 const Unlocks=(()=>{
   // One or two new doors every day or two through the first fortnight, so something fresh arrives
   // just as the last thing becomes routine. Pacing shows each opening as a card.
-  const at={formation:2,fusion:3,journey:3,farm:4,masonry:5,store:6,books:6,heroes:7,market:7,research:9,catalogue:11,auto:13};
+  const at={formation:2,heroes:3,journey:3,fusion:4,farm:4,masonry:5,store:6,books:6,market:7,research:9,catalogue:11,auto:13};
   const names={heroes:'상인 고용',formation:'편성',market:'약재 장터',fusion:'합성',journey:'장정·유물',store:'약장',farm:'약밭',books:'의서 서고',catalogue:'처방 총람',masonry:'성벽 쌓기',research:'시설·연구',auto:'자동화'};
   const days=['','첫째','둘째','셋째','넷째','다섯째','여섯째','일곱째','여덟째','아홉째','열째','열하루째','열이틀째','열사흘째'];
   let announced=0;
@@ -8984,8 +8984,15 @@ const MobilePlay=(()=>{
     if(!seen.wall&&S.wall<S.maxWall*.6&&Purse.canRepair()&&S.gold>=Purse.repairCost())
       return {label:'성벽 수리 · '+Purse.repairCost()+'냥',glyph:'gate',act(){seen.wall=true;Purse.repair();}};
     // Coins piling up while the line stays at one star is the quiet way runs die at the first boss.
+    // Three of a kind merge for free into a stronger star: offered every time a set is ready.
+    if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('fusion'))){
+      const set=Roster.fusible()[0];
+      if(set)return {label:'영웅 합성 · '+Roster.heroes[set[0].type].name+' '+(set[0].star+1)+'성',glyph:'fusion',act(){Roster.fuse(set[0].type,set[0].star);}};
+    }
+    // Hiring only helps when the recruit can stand in an open seat or completes a set of three.
+    const useful=t=>S.units.filter(u=>u.slot>=0&&u.slot<9).length<Roster.cap()||S.units.filter(u=>!u.contractEnd&&u.type===t&&u.star===1).length===2;
     if(!seen.heroes&&typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('heroes'))&&Roster.roomForHire()){
-      const prices=(S.recruitOffers||[]).map(t=>Roster.recruitPrice(t,true)).filter(c=>c<=S.gold);
+      const prices=(S.recruitOffers||[]).filter(useful).map(t=>Roster.recruitPrice(t,true)).filter(c=>c<=S.gold);
       if(prices.length&&S.gold>=Math.min(...prices)*2)
         return {label:'영웅 모집 · '+Math.min(...prices)+'냥부터',glyph:'heroes',act(){seen.heroes=true;openPanel('heroes');}};
     }
