@@ -617,9 +617,11 @@ const Economy = (() => {
   function autoPanel(s){
     const options=[['manual','수동','퍼즐, 처방 선택과 복용 대상 직접 지정'],['semi','반자동','퍼즐 직접 조작 · 대응 처방 자동 전탕 및 복용'],['auto','완전 자동','퍼즐, 처방, 복용, 밤 방어 진행 자동']];
     return box('약방 운용',options.map(([id,name,desc])=>`<div class="eco-item"><div><b>${name}</b><small>${desc}</small></div>${btn(s.mode===id?'운용 중':modeAllowed(id)?'선택':(id==='semi'?'시설 합계 2':'시설 합계 5')+' 필요','mode:'+id,!modeAllowed(id)||s.mode===id,s.mode===id?'major':'')}</div>`).join(''))+
-      box('시험본 디버그',note('시험을 위해 세 가지 운용 방식을 즉시 해금합니다.')+
-        btn(s.meta.automationDebug?'전체 모드 해금됨':'테스트용 전체 모드 해금','autoDebug',!!s.meta.automationDebug));
+      (!debugShown(s)?'':box('시험본 디버그',note('시험을 위해 세 가지 운용 방식을 즉시 해금합니다.')+
+        btn(s.meta.automationDebug?'전체 모드 해금됨':'테스트용 전체 모드 해금','autoDebug',!!s.meta.automationDebug)));
   }
+  // The unlock-everything switch is for testers only: shipped players see it only with ?debug in the address.
+  function debugShown(s){try{return !!s.meta.automationDebug||/[?&]debug\b/.test(globalThis.location?.search||'');}catch{return false;}}
   const studyBonus=name=>.08*Math.sqrt(garden(S)?.study?.[name]||0)+.12*Math.sqrt(garden(S)?.timeTech||0);
   const gunBonus=()=>.055*Math.sqrt(level(S,'arsenal'))+.025*Math.sqrt(garden(S)?.installed||0);
   function panel(key){
