@@ -1,0 +1,52 @@
+// Real-browser playthrough bot: phone viewport (LAND=1 for landscape), real mouse taps checked with elementFromPoint,
+// Playwright fake clock to fast-forward. Serve dist/ first: (cd dist && python3 -m http.server 8765)
+// usage: node scripts/playtest/bot.cjs <story|standard|hard> <manual|semi|unlock|idle> <maxNights> <out.json> [seed]
+// idle = full auto with no taps; unlock = full auto plus big-button taps. Reports errors, covered taps, stuck states, odd numbers, nights.
+const {chromium}=require('playwright');
+const fs=require('fs');
+const [diff='standard',mode='manual',maxN='31',out='playtest-run.json',seedArg]=process.argv.slice(2);
+const MAXN=+maxN;
+(async()=>{
+  const browser=await chromium.launch();
+  const ctx=await browser.newContext({viewport:process.env.LAND?{width:844,height:390}:{width:390,height:844},deviceScaleFactor:1,isMobile:true,hasTouch:true});
+  const page=await ctx.newPage();
+  const log={diff,mode,errors:[],covered:{},stuck:[],nights:[],anomalies:[],events:[],actions:{}};
+  const err=(k,m)=>{if(log.errors.length<60)log.errors.push(k+' '+m);};
+  page.on('pageerror',e=>err('PAGE',e.message+' @'+(e.stack||'').split('\n')[1]));
+  page.on('console',m=>{if(m.type()==='error'||m.type()==='warning')err(m.type(),m.text().slice(0,300));});
+  page.on('dialog',d=>{log.events.push('dialog '+d.message());d.accept();});
+  if(seedArg)await page.addInitScript(s=>{const o=crypto.getRandomValues.bind(crypto);crypto.getRandomValues=a=>{a[0]=+s;return a;};},seedArg);
+  await page.clock.install();
+  await page.goto((process.env.GAME_URL||'http://localhost:8765/index.html'));
+  await page.clock.runFor(1500);
+  await page.addScriptTag({path:require('path').join(__dirname,'brain.js')});
+  await page.evaluate(([d,m])=>__bot.setup(d,m),[diff,mode]);
+  const t0=Date.now();let steps=0,lastKey='',sameFor=0,endlessDone=0;
+  while(true){
+    steps++;
+    const act=await page.evaluate(()=>__bot.decide());
+    if(act.night)log.nights.push(act.night);
+    if(act.anomaly)for(const a of act.anomaly)if(log.anomalies.length<80)log.anomalies.push(a);
+    if(act.event)log.events.push(act.event);
+    if(act.kind==='done'){log.end=act.why;break;}
+    if(act.kind==='tap'){
+      log.actions[act.label]=(log.actions[act.label]||0)+1;
+      if(act.cover){log.covered[act.label+' <- '+act.cover]=(log.covered[act.label+' <- '+act.cover]||0)+1;await page.evaluate(()=>__bot.forceClick());}
+      else await page.mouse.click(act.x,act.y);
+      await page.clock.runFor(act.wait||300);
+    }else await page.clock.runFor(act.wait||500);
+    // stuck: game-state key unchanged too long (in game-ish real ms of fake clock)
+    const key=await page.evaluate(()=>__bot.key());
+    if(key===lastKey)sameFor+=(act.wait||500);else{lastKey=key;sameFor=0;}
+    if(sameFor>180000){log.stuck.push({key,info:await page.evaluate(()=>__bot.info())});sameFor=0;await page.evaluate(()=>__bot.unstick());if(log.stuck.length>4){log.end='stuck';break;}}
+    if(act.cleared===12&&!log.reloaded){log.reloaded=await page.evaluate(()=>__bot.info());await page.reload();await page.clock.runFor(1500);await page.addScriptTag({path:require('path').join(__dirname,'brain.js')});await page.evaluate(([d,m])=>{__bot.setup(d,m);__bot.resume&&__bot.resume();},[diff,mode]);log.afterReload=await page.evaluate(()=>__bot.info());}
+    if(act.cleared>=MAXN){log.end='maxNights';break;}
+    if(Date.now()-t0>(+process.env.WALL_MIN||90)*60000){log.end='walltime';break;}
+    if(steps%200===0){log.summary=await page.evaluate(()=>__bot.info());fs.writeFileSync(out,JSON.stringify(log,null,1));}
+  }
+  log.summary=await page.evaluate(()=>__bot.info());
+  log.wallSec=Math.round((Date.now()-t0)/1000);
+  await page.screenshot({path:out.replace('.json','.png')});
+  fs.writeFileSync(out,JSON.stringify(log,null,1));
+  await browser.close();
+})().catch(e=>{console.error(e);process.exit(1);});

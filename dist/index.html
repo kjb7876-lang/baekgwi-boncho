@@ -4537,9 +4537,11 @@ const Economy = (() => {
   function autoPanel(s){
     const options=[['manual','수동','퍼즐, 처방 선택과 복용 대상 직접 지정'],['semi','반자동','퍼즐 직접 조작 · 대응 처방 자동 전탕 및 복용'],['auto','완전 자동','퍼즐, 처방, 복용, 밤 방어 진행 자동']];
     return box('약방 운용',options.map(([id,name,desc])=>`<div class="eco-item"><div><b>${name}</b><small>${desc}</small></div>${btn(s.mode===id?'운용 중':modeAllowed(id)?'선택':(id==='semi'?'시설 합계 2':'시설 합계 5')+' 필요','mode:'+id,!modeAllowed(id)||s.mode===id,s.mode===id?'major':'')}</div>`).join(''))+
-      box('시험본 디버그',note('시험을 위해 세 가지 운용 방식을 즉시 해금합니다.')+
-        btn(s.meta.automationDebug?'전체 모드 해금됨':'테스트용 전체 모드 해금','autoDebug',!!s.meta.automationDebug));
+      (!debugShown(s)?'':box('시험본 디버그',note('시험을 위해 세 가지 운용 방식을 즉시 해금합니다.')+
+        btn(s.meta.automationDebug?'전체 모드 해금됨':'테스트용 전체 모드 해금','autoDebug',!!s.meta.automationDebug)));
   }
+  // The unlock-everything switch is for testers only: shipped players see it only with ?debug in the address.
+  function debugShown(s){try{return !!s.meta.automationDebug||/[?&]debug\b/.test(globalThis.location?.search||'');}catch{return false;}}
   const studyBonus=name=>.08*Math.sqrt(garden(S)?.study?.[name]||0)+.12*Math.sqrt(garden(S)?.timeTech||0);
   const gunBonus=()=>.055*Math.sqrt(level(S,'arsenal'))+.025*Math.sqrt(garden(S)?.installed||0);
   function panel(key){
@@ -8191,7 +8193,28 @@ const Chronicle = (() => {
     if(S.phase!=='prep'||S.mode!=='auto')return;
     S.day.autoClock+=dt;
     if(stage()==='intel'&&S.day.autoClock>2.5)Rx.lockFormula(true);
+    else if(stage()==='camp'&&S.day.autoClock>3&&!S.day.autoSpent){S.day.autoSpent=true;autoCamp();}
     else if(stage()==='camp'&&S.day.autoClock>8&&(!S.rx.jobs.length||S.day.autoClock>14))startWave();
+  }
+  // Full auto must also turn the coins into strength, as the big button advises a thumb player:
+  // a purse that only fills sends an undosed one-star line into the boss nights.
+  // Order matches the camp nudges: herbs for tonight, a badly broken wall, free fusions, a hire for an empty seat,
+  // then the cheapest facility once twice its price is in hand. Each runs once a camp.
+  function autoCamp(){
+    try{
+      if(typeof Dosing!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('market'))){const p=Dosing.plan();if(p.list.length&&!p.aid&&p.cost>0)Dosing.buy(Math.floor(S.gold*.6));}
+      if(typeof Purse!=='undefined'&&S.wall<S.maxWall*.7&&Purse.canRepair()&&S.gold>=Purse.repairCost()*3)Purse.repair();
+      if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('fusion'))){for(let i=0;i<6;i++){const set=Roster.fusible()[0];if(!set||!Roster.fuse(set[0].type,set[0].star))break;}}
+      if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('heroes'))){
+        const seated=()=>S.units.filter(u=>u.slot>=0&&u.slot<9).length;
+        const pair=t=>S.units.filter(u=>!u.contractEnd&&u.type===t&&u.star===1).length===2;
+        for(const t of (S.recruitOffers||[]).slice()){
+          const combine=pair(t),price=Roster.recruitPrice(t,true);
+          if((combine||seated()<Roster.cap()&&Roster.roomForHire())&&S.gold>=price*2)Roster.recruit(t,true,combine);
+        }
+      }
+      if(typeof Economy!=='undefined'&&Economy.cheapestFacility&&(typeof Unlocks==='undefined'||Unlocks.open('research'))){const c=Economy.cheapestFacility();if(c&&S.gold>=c.cost*2)Economy.act('up:'+c.id);}
+    }catch(e){if(typeof console!=='undefined')console.warn('auto camp',e);}
   }
   return {init,reset,stage,begin,board,hud,auto,total,comparison,outbreak,dayName,labels,hours};
 })();

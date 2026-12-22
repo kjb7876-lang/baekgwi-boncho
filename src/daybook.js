@@ -131,7 +131,28 @@ const Daybook=(()=>{
     if(S.phase!=='prep'||S.mode!=='auto')return;
     S.day.autoClock+=dt;
     if(stage()==='intel'&&S.day.autoClock>2.5)Rx.lockFormula(true);
+    else if(stage()==='camp'&&S.day.autoClock>3&&!S.day.autoSpent){S.day.autoSpent=true;autoCamp();}
     else if(stage()==='camp'&&S.day.autoClock>8&&(!S.rx.jobs.length||S.day.autoClock>14))startWave();
+  }
+  // Full auto must also turn the coins into strength, as the big button advises a thumb player:
+  // a purse that only fills sends an undosed one-star line into the boss nights.
+  // Order matches the camp nudges: herbs for tonight, a badly broken wall, free fusions, a hire for an empty seat,
+  // then the cheapest facility once twice its price is in hand. Each runs once a camp.
+  function autoCamp(){
+    try{
+      if(typeof Dosing!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('market'))){const p=Dosing.plan();if(p.list.length&&!p.aid&&p.cost>0)Dosing.buy(Math.floor(S.gold*.6));}
+      if(typeof Purse!=='undefined'&&S.wall<S.maxWall*.7&&Purse.canRepair()&&S.gold>=Purse.repairCost()*3)Purse.repair();
+      if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('fusion'))){for(let i=0;i<6;i++){const set=Roster.fusible()[0];if(!set||!Roster.fuse(set[0].type,set[0].star))break;}}
+      if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('heroes'))){
+        const seated=()=>S.units.filter(u=>u.slot>=0&&u.slot<9).length;
+        const pair=t=>S.units.filter(u=>!u.contractEnd&&u.type===t&&u.star===1).length===2;
+        for(const t of (S.recruitOffers||[]).slice()){
+          const combine=pair(t),price=Roster.recruitPrice(t,true);
+          if((combine||seated()<Roster.cap()&&Roster.roomForHire())&&S.gold>=price*2)Roster.recruit(t,true,combine);
+        }
+      }
+      if(typeof Economy!=='undefined'&&Economy.cheapestFacility&&(typeof Unlocks==='undefined'||Unlocks.open('research'))){const c=Economy.cheapestFacility();if(c&&S.gold>=c.cost*2)Economy.act('up:'+c.id);}
+    }catch(e){if(typeof console!=='undefined')console.warn('auto camp',e);}
   }
   return {init,reset,stage,begin,board,hud,auto,total,comparison,outbreak,dayName,labels,hours};
 })();
