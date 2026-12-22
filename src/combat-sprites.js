@@ -71,13 +71,17 @@ const CombatSprites=(()=>{
     cannon:{hip:140,tip:[176,130],arm:{poly:[[102,128],[124,118],[180,116],[180,178],[102,178]],pivot:[136,170]}},
     swordsman:{hip:112,tip:[178,54],arm:{poly:[[86,74],[150,58],[182,44],[184,66],[124,92],[94,102],[84,92]],pivot:[92,86]}},
     exorcist:{hip:120,tip:[176,104],arm:{poly:[[92,98],[182,94],[182,122],[106,128],[92,126]],pivot:[96,112]}},
-    guard:{hip:124,tip:[178,82]},
+    // The spear slides through the rear hand. Only the part past the shield is lifted out of the body
+    // picture; the shaft over the shield stays drawn, so a thrust never leaves a hole in the shield.
+    guard:{hip:124,tip:[178,82],arm:{poly:[[52,103],[128,86],[140,75],[182,76],[182,87],[140,93],[128,98],[52,115]],
+      cut:[[124,86],[140,75],[182,76],[182,87],[140,93],[124,99]],pivot:[45,110]}},
     healer:{hip:118,tip:[120,88],arm:{poly:[[98,84],[124,52],[176,52],[176,112],[112,120],[98,114]],pivot:[104,110]}},
     pastor:{hip:120,tip:[142,38],arm:{poly:[[118,40],[124,6],[184,6],[184,84],[136,94],[118,86]],pivot:[124,88]}}
   };
   // Shapeless foes (a blood bubble, a slime heap, the ooze mother) wobble as a whole instead of walking.
   const BLOBS=new Set(['h05-hyeolheo','h07-seupche','h23-gudam-gwimo']);
-  const rigOf=key=>RIGS[key]||{hip:123,blob:BLOBS.has(key)};
+  // Foes face left; their reach (claws, sleeves, weapons) is taken a hand ahead of the feet at chest height.
+  const rigOf=key=>RIGS[key]||{hip:123,blob:BLOBS.has(key),tip:[Math.max(12,(window.ACTOR_FOOT_X?.[key]??.5)*192-60),82]};
   const parts=new Map();
   function cut(key,image){
     if(parts.has(key))return parts.get(key);
@@ -98,7 +102,7 @@ const CombatSprites=(()=>{
         // Upper body: everything above the hip band, with the weapon arm (if any) cut out of it.
         out.upper=box(0,0,n,hip+pad,u=>{
           u.drawImage(image,0,0);
-          if(rig.arm){u.globalCompositeOperation='destination-out';u.beginPath();poly(u,rig.arm.poly);u.fill();}
+          if(rig.arm){u.globalCompositeOperation='destination-out';u.beginPath();poly(u,rig.arm.cut||rig.arm.poly);u.fill();}
         });
         if(rig.arm){
           const xs=rig.arm.poly.map(q=>q[0]*k),ys=rig.arm.poly.map(q=>q[1]*k);
@@ -148,10 +152,11 @@ const CombatSprites=(()=>{
       if(rig.lower)put(g,mul(move(0,0),[1,0,0,1-.05*m*Math.abs(Math.cos(ph)),0,hy*.05*m*Math.abs(Math.cos(ph))]),rig.lower);
       else{
         // Legs swing about the hip in turn; the leg in the air lifts a little.
-        const a=Math.sin(ph)*.2*m,lift=6*k*m;
+        // stance 0..1: a fighting lunge, front foot forward and back leg pushed out.
+        const a=Math.sin(ph)*.2*m,lift=6*k*m,st=pose.stance||0;
         const back=face>0?rig.left:rig.right,front=face>0?rig.right:rig.left;
-        put(g,mul(move(0,-Math.max(0,-Math.sin(ph))*lift),turn(-a*face,hx,hy)),back);
-        put(g,mul(move(0,-Math.max(0,Math.sin(ph))*lift),turn(a*face,hx,hy)),front);
+        put(g,mul(move(0,-Math.max(0,-Math.sin(ph))*lift),turn((-a+.2*st)*face,hx,hy)),back);
+        put(g,mul(move(0,-Math.max(0,Math.sin(ph))*lift),turn((a-.26*st)*face,hx,hy)),front);
       }
       const br=pose.breath||0,sh=pose.shift||[0,0];
       let up=mul(move(sh[0]*k,sh[1]*k),turn((pose.lean||0)*face,hx,hy));

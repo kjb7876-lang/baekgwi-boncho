@@ -155,6 +155,39 @@ const Battle = (() => {
   const tips=new Map();
   // A soldier's body language from the simulation's own clocks: _fire jumps to .32 on each attack and
   // runs down; the reload clock tells how close the next attack is, for the wind-up.
+  // Render-only count of each soldier's blows: a new blow is when the _fire clock jumps back up.
+  const blows=new Map();
+  function blowOf(u){
+    const b=blows.get(u.uid)||{n:0,fire:0},fire=u._fire||0;
+    if(fire>b.fire+.05)b.n++;
+    b.fire=fire;blows.set(u.uid,b);return b.n;
+  }
+  // Weapon tip trails: the last tenth of a second of each blade, spear point or claw, drawn as a
+  // fading streak so a thrust reads as a straight jab and a swing as an arc, even on a small phone.
+  const trails=new Map(),TRAIL=.12;
+  function trace(who,x,y,t,live){
+    let list=trails.get(who);
+    if(!list){if(!live)return;list=[];trails.set(who,list);}
+    if(live)list.push({x,y,t});
+    while(list.length&&(t-list[0].t>TRAIL||t<list[0].t))list.shift();
+    if(!list.length)trails.delete(who);
+  }
+  function drawTrails(g,t,color){
+    g.save();g.lineCap='round';
+    for(const [who,list] of trails){
+      while(list.length&&t-list[0].t>TRAIL)list.shift();
+      if(list.length<2){if(!list.length)trails.delete(who);continue;}
+      let length=0;for(let i=1;i<list.length;i++)length+=Math.hypot(list[i].x-list[i-1].x,list[i].y-list[i-1].y);
+      if(length<9)continue;
+      const tint=typeof who==='string'?color.hero:color.foe;
+      for(let i=1;i<list.length;i++){
+        const a=list[i-1],b=list[i],k=1-(t-b.t)/TRAIL;
+        g.globalAlpha=.75*k*k;g.strokeStyle=tint;g.lineWidth=1+5*k;
+        g.beginPath();g.moveTo(a.x,a.y);g.lineTo(b.x,b.y);g.stroke();
+      }
+    }
+    g.restore();
+  }
   function heroPose(u,t){
     const f=clamp((u._fire||0)/.32,0,1),kick=f*f,ready=clamp((1-(u._cd||0)/(u._reload||1)-.62)/.38,0,1),w=ready*(1-f);
     const pose={face:1,breath:.016*Math.sin(t*2.1+u.slot*1.3),lean:0,shift:[0,0],reach:0,thrust:0};
@@ -162,13 +195,21 @@ const Battle = (() => {
       pose.lean=-.08*kick+.02*w;pose.shift=[-5*kick,-1*kick];pose.thrust=-6*kick;pose.reach=-.05*kick;
     }else if(u.type==='cannon'){
       pose.thrust=-12*kick;pose.reach=-.05*kick;pose.lean=-.05*kick;pose.shift=[-2*kick,0];
-    }else if(u.type==='swordsman'){
-      // Raise the blade while the next cut comes up, then a downward slash that follows through.
-      pose.reach=-.6*w+.45*f;pose.lean=-.05*w+.14*f;pose.shift=[10*f,0];pose.thrust=6*f;
-    }else if(u.type==='exorcist'){
-      pose.thrust=-6*w+16*f;pose.reach=-.12*w+.05*f;pose.lean=.1*f-.03*w;pose.shift=[8*f,0];
-    }else if(u.type==='guard'){
-      pose.lean=.16*f-.07*w;pose.shift=[12*f-2*w,0];
+    }else if(closeTypes.includes(u.type)||u.type==='exorcist'){
+      // Close fighters take turns between a thrust and a swing, counted from their own blows.
+      // Each winds up as the next blow comes due, steps into it on a lunge, then recovers.
+      const thrust=blowOf(u)%2===1;
+      pose.stance=Math.max(f,.45*w);
+      if(u.type==='guard'){
+        if(thrust){pose.thrust=-10*w+30*f;pose.lean=-.05*w+.16*f;pose.shift=[-3*w+14*f,2*pose.stance];}
+        else{pose.reach=-.32*w+.34*f;pose.thrust=8*f;pose.lean=-.1*w+.2*f;pose.shift=[-2*w+10*f,2*pose.stance];}
+      }else if(u.type==='swordsman'){
+        if(thrust){pose.reach=.3*w+.36*f;pose.thrust=-10*w+26*f;pose.lean=-.04*w+.18*f;pose.shift=[-3*w+16*f,2*pose.stance];}
+        else{pose.reach=-.9*w+.62*f;pose.thrust=8*f;pose.lean=-.08*w+.16*f;pose.shift=[-2*w+12*f,2*pose.stance];}
+      }else{
+        if(thrust){pose.thrust=-10*w+28*f;pose.reach=.04*f;pose.lean=-.04*w+.15*f;pose.shift=[-3*w+12*f,2*pose.stance];}
+        else{pose.reach=-.75*w+.5*f;pose.thrust=8*f;pose.lean=-.07*w+.14*f;pose.shift=[-2*w+10*f,2*pose.stance];}
+      }
     }else if(u.type==='healer'){
       pose.reach=-.22*f-.06*w;pose.thrust=5*f;pose.lean=.04*f;
     }
@@ -198,7 +239,10 @@ const Battle = (() => {
     g.translate(knock,step);
     const pose=stunned?null:heroPose(u,t);
     const painted=CombatSprites.draw(g,u.type,76,0,pose);
-    if(painted&&pose){const tip=CombatSprites.weaponTip();if(tip)tips.set(u.uid,{x:p.x+scale*(knock+tip[0]),y:p.y+scale*(step+tip[1])});}
+    if(painted&&pose){const tip=CombatSprites.weaponTip();if(tip){
+      const at={x:p.x+scale*(knock+tip[0]),y:p.y+scale*(step+tip[1])};tips.set(u.uid,at);
+      if(S.phase==='combat'&&(closeTypes.includes(u.type)||u.type==='exorcist'))trace('u'+u.uid,at.x,at.y,t,(u._fire||0)>0||pose.stance>.05);
+    }}
     if(!painted)heroInk(g,u,star,fired);
     if(painted&&pain>0&&!CombatFX.thrifty())glare(g,u.type,pain*.6,0,pose);
     const crown=painted?-CombatSprites.top-3:-64;
@@ -334,8 +378,8 @@ const Battle = (() => {
     }else if(dt<0){m.t=t;m.x=e.x;}
     m.phase=e.x/(e.boss?30:21)*Math.PI;
     // A foe standing to fight draws back while its next blow comes up.
-    m.windup=(1-m.move)*clamp(1-(e.cool||0)/.45,0,1)*((e.cool||0)>0?1:0);
-    const k=(t-m.swing)/.32;
+    m.windup=(1-m.move)*clamp(1-(e.cool||0)/.6,0,1)*((e.cool||0)>0?1:0);
+    const k=(t-m.swing)/.4;
     m.lunge=k>=0&&k<1?Math.sin(Math.PI*Math.min(1,k*1.6))*(1-k):0;
     return m;
   }
@@ -370,8 +414,13 @@ const Battle = (() => {
     if(e.shield>0){g.strokeStyle='rgba(164,208,189,.66)';g.lineWidth=1.8;g.beginPath();g.ellipse(0,-27,23,30,-.12,0,TAU);g.stroke();}
     g.save();g.rotate(flutter*.025);
     const pose=gait?{face:-1,step:gait.phase,move:gait.move,breath:.014*Math.sin(t*2.4+(e.id||0)),
-      lean:.06*gait.move+.26*gait.lunge-.08*gait.windup,shift:[-14*gait.lunge+4*gait.windup,-2*gait.lunge]}:null;
+      lean:.06*gait.move+.42*gait.lunge-.16*gait.windup,stance:Math.max(gait.lunge,.5*gait.windup),
+      shift:[-24*gait.lunge+7*gait.windup,-3*gait.lunge+3*gait.windup]}:null;
     const spriteKey=CombatSprites.enemyKey(e),painted=CombatSprites.draw(g,spriteKey,76,0,pose);
+    if(painted&&pose){const tip=CombatSprites.weaponTip();if(tip){
+      // The foe's transform here is translate, scale and a small bob; read the point back from the canvas.
+      const m=g.getTransform?.(),inv=m&&typeof m.a==="number"&&fieldInverse;if(inv){const dx=m.a*tip[0]+m.c*tip[1]+m.e,dy=m.b*tip[0]+m.d*tip[1]+m.f;
+        trace(e,inv.a*dx+inv.c*dy+inv.e,inv.b*dx+inv.d*dy+inv.f,t,gait.lunge>.05);}}}
     if(!painted)foeInk(g,e,t,h,col);
     const white=ghost?.8*clamp(1-fall*4.5,0,1):preview?0:Math.min(.7,(e.hit||0)*4.2);
     if(painted&&white>0&&!CombatFX.thrifty())glare(g,spriteKey,white,0,pose);
@@ -1227,15 +1276,18 @@ const Battle = (() => {
   }
   // Pictures that finish loading, and region changes, repaint the layer on the next frame.
   function dropLayer(){layerKey='';}
+  let fieldInverse=null;
   function draw(canvas,t=0){
     if(!canvas)return;
     const rect=canvas.getBoundingClientRect(),dpr=fieldDpr(rect);
     if(rect.width<1||rect.height<1)return;
     const cw=Math.round(rect.width*dpr),ch=Math.round(rect.height*dpr);
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
-    const g=canvas.getContext('2d'),v=view(rect.width,rect.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.setTransform(v.sx*dpr,0,0,v.sy*dpr,-v.x*v.sx*dpr,-v.y*v.sy*dpr);CombatSprites.frame(rect.width);
+    const g=canvas.getContext('2d'),v=view(rect.width,rect.height);g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';g.setTransform(v.sx*dpr,0,0,v.sy*dpr,-v.x*v.sx*dpr,-v.y*v.sy*dpr);
+CombatSprites.frame(rect.width);
     const weather=climate(),wash=S.phase==='prep'?S.day?.stage:null,scene=stage(cw,ch,dpr,v,weather,wash);
     CombatFX.step(t);if(S.phase==='combat'||S.phase==='loss')CombatFX.camera(g,v.sx);
+    fieldInverse=g.getTransform?.()?.inverse?.()||null;
     g.lineCap='round';g.lineJoin='round';
     if(scene)g.drawImage(scene,v.x,v.y,cw/(v.sx*dpr),ch/(v.sy*dpr));
     else{back(g);CampaignScenery.paint(g,Campaign.nodeId(),path,line);skyWash(g,weather,wash);}
@@ -1253,6 +1305,7 @@ const Battle = (() => {
     for(const item of actors){
       if(item.u)heroArt(g,item.u,item.p,t);else foeArt(g,item.e,t,!live||!!item.ghost,item.ghost);
     }
+    if(live&&b)drawTrails(g,t,{hero:'#fff0c4',foe:'#f2b3a0'});
     if(live&&b){
       for(const shot of b.shots||[]){
         // The simulation fires from a fixed point; on screen the shot leaves the drawn barrel and
