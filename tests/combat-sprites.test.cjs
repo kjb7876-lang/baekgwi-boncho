@@ -143,3 +143,15 @@ test('휴대폰의 낮은 전장 띠는 배경을 납작하게 누르지 않고 
   const tall=game.read('Battle.view(400,300)');
   assert.ok(tall.x>0&&tall.y===0&&tall.sy/tall.sx<=1.1001);
 });
+
+test('모든 아군 그림에 무기 끝과 몸 나눔 정보가 있고, 좌표는 원화 안에 있다',()=>{
+  const game=openGame();
+  const {rigs,units}=game.read(`({rigs:CombatSprites.rigs,units:Object.keys(Roster.heroes)})`);
+  for(const type of units){
+    const rig=rigs[type];
+    assert.ok(rig&&rig.tip,type);
+    const pts=[rig.tip,...(rig.arm?[rig.arm.pivot,...rig.arm.poly]:[])];
+    for(const [x,y] of pts)assert.ok(x>=0&&x<=192&&y>=0&&y<=192,type+' '+x+','+y);
+    assert.ok(rig.hip>90&&rig.hip<160,type);
+  }
+});
