@@ -4,25 +4,17 @@ const CampaignAtlas = (() => {
   'use strict';
   const escape = value => String(value ?? '').replace(/[&<>"']/g, key => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[key]));
   const attr = escape;
+  // Every pin names the slip's place [x,y]; a thin line ties the slip to the true position in AtlasMaps.
   const sheets = {
     land: {
       label:'조선 육로', caption:'나루에서 팔도까지',
-      pins:{soljae:[34,120,'약방'],ferry:[86,93,'나루'],pyeongyang:[133,56,'평양'],hwanghae:[157,117,'황해도'],hanyang:[215,143,'한양'],peninsula:[249,80,'팔도']},
-      edges:[
-        ['soljae','ferry','M34 120Q54 101 86 93'],['ferry','pyeongyang','M86 93Q102 69 133 56'],
-        ['pyeongyang','hwanghae','M133 56Q135 90 157 117'],['hwanghae','hanyang','M157 117Q188 117 215 143'],
-        ['hanyang','peninsula','M215 143Q247 116 249 80']
-      ]
+      note:'19세기 목판 지도 「해좌전도」의 산줄기·물길·바다 표현을 따라 새로 그렸습니다. 솔재현과 나루는 지어낸 곳입니다.',
+      pins:{soljae:[44,72,'약방'],ferry:[44,115,'나루'],pyeongyang:[44,158,'평양'],hwanghae:[44,201,'황해도'],hanyang:[52,244,'한양'],peninsula:[262,238,'팔도']}
     },
     sea: {
       label:'동방 해로', caption:'사해의 약재길',
-      pins:{qing:[64,61,'청'],japan:[278,81,'일본'],ryukyu:[218,126,'류큐'],vietnam:[84,147,'베트남'],baekdu:[192,35,'백두산'],peninsula:[181,83,'조선']},
-      edges:[
-        ['peninsula','qing','M181 83Q136 53 64 61'],['peninsula','japan','M181 83Q229 66 278 81'],
-        ['japan','ryukyu','M278 81Q260 119 218 126'],['qing','vietnam','M64 61C99 83 106 124 84 147'],
-        ['japan','baekdu','M278 81Q246 24 192 35'],['qing','baekdu','M64 61Q120 14 192 35'],
-        ['ryukyu','baekdu','M218 126Q237 54 192 35'],['vietnam','baekdu','M84 147Q105 63 192 35']
-      ]
+      note:'17세기 「천하여지도」의 산·이름표·물결 표현을 따라 새로 그렸습니다. 황하는 1855년에 바뀌기 전의 물길입니다.',
+      pins:{qing:[78,40,'청'],japan:[281,131,'일본'],ryukyu:[250,190,'류큐'],vietnam:[118,250,'베트남'],baekdu:[256,25,'백두산'],peninsula:[241,66,'조선']}
     }
   };
   const pinGroup = id => id in sheets.land.pins ? 'land' : 'sea';
@@ -33,32 +25,65 @@ const CampaignAtlas = (() => {
     const id=Campaign.nodeId();
     chosen=id; plate=pinGroup(id); page='map'; lastNode=id; selectedSample=''; examineResult=''; selectedField='';
   }
+  const ink='#3b3a2c';
+  function hanja(items,fill,halo) {
+    return '<g fill="'+(fill||ink)+'"'+(halo?' stroke="'+halo+'" stroke-width="13" stroke-linejoin="round" paint-order="stroke"':'')+'>'+items.map(([size,chars])=>chars.map(([code,x,y])=>'<path transform="translate('+x+' '+y+') scale('+(size/72).toFixed(4)+')" d="'+AtlasMaps.glyphs[code]+'"/>').join('')).join('')+'</g>';
+  }
+  const water=(d,w)=>'<path d="'+d+'" fill="none" stroke="#4c7189" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
+  function titleBox(title) {
+    const size=title[0],xs=title[1].map(c=>c[1]),y=title[1][0][2],x=Math.min(...xs)-5,w=Math.max(...xs)+size+5-x;
+    return '<g fill="#eadcb6" stroke="'+ink+'"><rect x="'+x+'" y="'+(y-3.5)+'" width="'+w+'" height="'+(size+7)+'" stroke-width="1.1"/><rect x="'+(x+1.8)+'" y="'+(y-1.7)+'" width="'+(w-3.6)+'" height="'+(size+3.4)+'" fill="none" stroke-width=".4"/></g>'+hanja([title]);
+  }
+  const frame=([w,h])=>'<g fill="none" stroke="'+ink+'"><rect x="3" y="3" width="'+(w-6)+'" height="'+(h-6)+'" stroke-width="1.3"/><rect x="5.6" y="5.6" width="'+(w-11.2)+'" height="'+(h-11.2)+'" stroke-width=".45"/></g>';
+  // 해좌전도: 바닷가의 푸른 붓질, 이어진 산줄기, 외줄 길, 도마다 색이 다른 고을 동그라미, 뱃길로 이은 섬.
+  function landSheet(m) {
+    const [w,h]=m.view,isles='M'+(m.ulleung[0]-5)+' '+m.ulleung[1]+'a5 3.6 0 1 0 10 0a5 3.6 0 1 0-10 0M'+(m.usan[0]-2.6)+' '+m.usan[1]+'a2.6 1.9 0 1 0 5.2 0a2.6 1.9 0 1 0-5.2 0';
+    const tone={p:'#c98a3c',h:'#8d6a9a',w:'#3f5f7c',g:'#d9b24a',k:'#5f8a6b',c:'#b8764f',y:'#7f8f4a',j:'#b5483a',z:'#b5483a'};
+    const shore=m.coast+m.tsushima+isles;
+    return '<rect width="'+w+'" height="'+h+'" fill="#e3d3aa"/><rect width="'+w+'" height="'+h+'" fill="url(#atHanji)"/>'+
+      '<g fill="none" stroke="#5b86a0" stroke-linejoin="round"><path d="'+shore+'" stroke-width="11" opacity=".2"/><path d="'+shore+'" stroke-width="6.5" opacity=".34"/><path d="'+shore+'" stroke-width="3" opacity=".6"/></g>'+
+      water(m.ways,1.1)+
+      '<path d="'+shore+'" fill="#efe3c1" stroke="'+ink+'" stroke-width=".8" stroke-linejoin="round"/>'+
+      '<path d="'+m.ridge+'" fill="#8b9a78" fill-opacity=".5" stroke="#4e5a45" stroke-width=".6" stroke-linejoin="round"/>'+
+      water(m.rivers,1.2)+water(m.frontier,2.2)+
+      '<path d="'+m.roads+'" fill="none" stroke="#a2543c" stroke-width=".6" opacity=".7"/>'+
+      Object.entries(m.towns).map(([k,d])=>'<path d="'+d+'" fill="'+tone[k]+'" stroke="'+ink+'" stroke-width=".35"/>').join('')+
+      '<path d="M'+(m.peak[0]-9)+' '+(m.peak[1]+4)+'q4-3 5-9l3-5 2 1.6 3-.6 2 4q2 6 6 9z" fill="#f6f0dd" stroke="'+ink+'" stroke-width=".8" stroke-linejoin="round"/><ellipse cx="'+(m.peak[0]+.6)+'" cy="'+(m.peak[1]-6.4)+'" rx="2.6" ry="1.2" fill="#5b86a0"/>'+
+      hanja(m.labels,ink,'#efe3c1')+titleBox(m.title)+frame(m.view);
+  }
+  // 천하여지도: 황토빛 땅, 따로 선 푸른 산, 도마다 색이 다른 이름 쪽지, 마름모 물결.
+  function seaSheet(m) {
+    const [w,h]=m.view,tone={r:'#a8402f',b:'#3d6478',g:'#5d7046'};
+    return '<rect width="'+w+'" height="'+h+'" fill="#a9a67c"/><rect width="'+w+'" height="'+h+'" fill="url(#atWave)"/>'+
+      '<g stroke="#4d4a35" stroke-width=".7" stroke-linejoin="round"><path d="'+m.coast+'" fill="#d8bd80"/><path d="'+m.joseon+'" fill="#ecdcb0"/></g>'+
+      '<path d="'+m.rivers+'" fill="none" stroke="#a98a4c" stroke-width="2.4" stroke-linejoin="round"/><path d="'+m.rivers+'" fill="none" stroke="#e6d19b" stroke-width="1.2" stroke-linejoin="round"/>'+
+      '<path d="'+m.wall+'" fill="none" stroke="#5a4a36" stroke-width=".8"/>'+
+      '<path d="'+m.ridge+'" fill="#54693f" stroke="#34432b" stroke-width=".5" stroke-linejoin="round"/><path d="'+m.spine+'" fill="#6d7f55" stroke="#3f4d34" stroke-width=".35"/>'+
+      m.slips.map(([t,x,y,label])=>{const ww=label[1].length*label[0]*1.03+4,hh=label[0]+3.4;return '<rect x="'+(x-ww/2).toFixed(1)+'" y="'+(y-hh/2).toFixed(1)+'" width="'+ww.toFixed(1)+'" height="'+hh.toFixed(1)+'" fill="'+tone[t]+'" stroke="#33301f" stroke-width=".5"/>'+hanja([label],'#f7ecd0');}).join('')+
+      hanja(m.labels)+titleBox(m.title)+frame(m.view);
+  }
   function woodcut(type) {
-    const defs='<defs><linearGradient id="atSea" x2=".2" y2="1"><stop stop-color="#acb5a8"/><stop offset="1" stop-color="#778d86"/></linearGradient><linearGradient id="atLand" x2=".8" y2="1"><stop stop-color="#ece0be"/><stop offset="1" stop-color="#c7bc94"/></linearGradient><pattern id="atWater" width="34" height="14" patternUnits="userSpaceOnUse"><path d="M-8 7q6 3 16 0m4 4 12-1m3-7 9-.7" fill="none" stroke="#4e6863" stroke-width=".65" opacity=".36"/></pattern><g id="atMountain"><path d="m-16 6 6-4 3-5 3 1 5-9 7 8 4 2 6 7q-9-4-16-3l-9 2z" fill="#647565" fill-opacity=".35"/><path d="m-15 5 7-6 1-3 3 1 5-8 2 6 4 3 4 2 4 4m-15-13 1 6-3 4m7-6 3 4" fill="none" stroke="#596b5a" stroke-width=".9" stroke-linejoin="round"/></g><g id="atPine" fill="#617361"><path d="m0 0-.5-7-4 .3 4-3.9-2.2.3 3.6-4.7 3.2 4.3-2.5-.3 4.7 5.1-4.5-.7L1.6 0z"/></g><g id="atShip" fill="none" stroke="#52645a" stroke-width=".85" stroke-linejoin="round"><path d="m-10 3 3 3 12 .6 5-3.6z" fill="#536459"/><path d="M0 3V-9m1 1q5 3 5.8 8H1z" fill="#e2d3aa"/><path d="m-1-6-5 7h5z" fill="#b2ac87"/></g><g id="atVillage" fill="#68755e" stroke="#596657" stroke-width=".6"><path d="m-7-4 6-3 5 3 3 .5-1 1-12 .5-2-.4zm2 2 7 .1v4h-7zm9 .6 4-2 5 2-1 .7-7 .4zm1 2 5-.4-.2 2.4H5z"/></g></defs>';
-    const land = type==='land'
-      ? '<path id="atShore" d="M-6-6h334v31q-12 7-10 14l-7 8 2 6-11 5-5 11-8 3-7 13 2 6-5 5 2 11-4 9 4 3-1 5 4 2 1 8 5 3-3 8-5 3 4 7-4 6-4-2-3 5 4 4-2 6-5 4 2 5-7 4-9-3-3 5-4-2-5 7-7-1-4 3-4-4-8 2-3-5-5 2-2-7-5 2-5-6-8 2-6-5-6-1-3-7-12 3-4-6h-8l-4-8-7 2-2-7-9-4 2-6-12-3-5 4-8-1-5 5-9-1-7 5-5-2-11 3-7-3-7 6-10-2-8 4-14-4-5 5-8-2-5 5H-6Z"/>'
-      : '<path id="atShore" d="M-6-5h258l-9 6-9 1-4 5-8 1-8 8-9 2-9 8 1 9-4 7 2 7-2 4 4 7-3 5 6 6 2 9 4 3-2 7-7 5-3-2-3 5-4-2-3 2-3-5 2-4-4-6 1-4-4-3 3-4-6-5 2-5-6-4 2-7-5-2-3-5-7 2-5-4-1-5-7-4-6 4-8-3-5 3 3 5-6 5-7 2 3 5 8 1 4 5 6-3 4 5-8 6-6-2-8 3-2 7-5 4 1 6-4 6 2 5-5 6-4 2-1 6-5 2-1 7-5 3-8-2-6 6-7 2 1 8-5 2 1 7 7 9 1 6 5 2 1 9-5 4-7-2-6-5-2 5-8-3-1 5-6 1 1 7-7 2-5-6-9-3-5 4-5-2-8 5-6-4H-6zm325 22-1 9-6 4-6-1-3 6-8 1 1 4-7 1 4-7-2-3 6-3 3-6 7 1 5-6zm-27 37 1 9-7 8 1 5-7 4-8-1-5 6-8 1-4 4-8-2 5-5 4-1 1-4 6 1 6-5 4 1 8-10 5-8zm-52 35 6 2-2 6-5 3-3-5zm-4 12-3 5-3 1 2-5zm-8 10-2 4-3 1 2-3zm-15 17 2-4 3-1-2 4zm-17 7 2-3 3 1-2 2zm-30-1 3 2-2 7-3 3-2-2 2-7z"/>';
-    const relief = type==='land' ? [[12,52,1.7],[30,44,1],[48,40,1.5],[66,37,.9],[81,30,1.15],[106,28,.9],[197,36,1.6],[215,30,1.2],[236,30,.9],[271,42,1.2],[248,105,.62],[109,151,1.05],[122,150,.7]] : [[20,61,1.35],[36,52,.8],[65,26,1.35],[81,24,1],[99,20,1.2],[124,27,.85],[148,21,.7],[208,12,.8],[19,108,1.1],[38,115,.7],[284,52,.45]];
-    const mountain = relief.map(([x,y,scale])=>'<use href="#atMountain" transform="translate('+x+' '+y+') scale('+scale+')"/>').join('');
-    const extras = type==='land'
-      ? '<path d="M44 15q9 19 29 33t25 31q7 11-8 22l-17 10q-22 8-33 30l-15 8m151-106q4 18 19 22t17 27q10 15 29 14l33 10" fill="none" stroke="#84998a" stroke-width="2" opacity=".73"/><g opacity=".75"><use href="#atVillage" x="50" y="125"/><use href="#atVillage" x="111" y="83"/><use href="#atVillage" x="231" y="141"/><use href="#atPine" x="55" y="71"/><use href="#atPine" x="60" y="73"/><use href="#atPine" x="207" y="108"/><use href="#atPine" x="211" y="109"/></g><use href="#atShip" x="293" y="126"/>'
-      : '<use href="#atShip" x="139" y="119"/><use href="#atShip" x="255" y="147"/><g opacity=".7"><use href="#atVillage" x="79" y="64"/><use href="#atVillage" x="96" y="145"/><use href="#atPine" x="171" y="40"/><use href="#atPine" x="177" y="41"/></g>';
-    return defs+'<rect width="320" height="179" fill="url(#atSea)"/><rect width="320" height="179" fill="url(#atWater)"/><g fill="url(#atLand)" stroke="#6f806e" stroke-width="1.3" stroke-linejoin="round">'+land+'</g><use href="#atShore" fill="none" stroke="#efddb9" opacity=".53" stroke-width="2" transform="translate(0,2)"/>'+mountain+extras+'<g transform="translate(303 23)" fill="none" stroke="#4c6255" stroke-width=".8"><path d="M0 9V-5m0 0-2.8 6L0 0l2.8 1z"/><text x="0" y="-6.5" text-anchor="middle" fill="#435449" stroke="none" font-size="6.5">北</text></g>';
+    const defs='<defs><pattern id="atHanji" width="46" height="38" patternUnits="userSpaceOnUse"><path d="M2 9q9-3 17 1m9 12q7 2 13-2M6 31q6-2 9 1m16-27q5 1 9-1" fill="none" stroke="#a48d59" stroke-width=".5" opacity=".28"/></pattern><pattern id="atWave" width="17" height="10" patternUnits="userSpaceOnUse"><path d="M0 5 8.5 0 17 5 8.5 10z M4 5.2 8.5 2.6M6.4 6.4l3.6-2" fill="none" stroke="#6b6b47" stroke-width=".5" opacity=".5"/></pattern></defs>';
+    return defs+(type==='land'?landSheet:seaSheet)(AtlasMaps[type]);
   }
   const status = (id,v) => v.record.includes(id)?'clear':v.nodeId===id?'current':v.routes?.some(r=>r.id===id&&r.open)?'open':'later';
   const stateLabel = {clear:'수복',current:'현재 거점',open:'항로 선택 가능',later:'미개척'};
   function mapCanvas(v) {
-    const chart=sheets[plate];
+    const chart=sheets[plate],map=AtlasMaps[plate],[w,h]=map.view;
     let paths='';
-    for(const [from,to,shape] of chart.edges) {
+    for(const [from,to,shape] of map.edges) {
       const cleared=v.record.includes(from)&&v.record.includes(to), approaching=to===v.nodeId&&v.record.includes(from);
-      paths+='<path d="'+shape+'" fill="none" stroke="'+(cleared?'#42674e':approaching?'#994e35':'#586952')+'" stroke-width="'+(cleared||approaching?'1.8':'1.1')+'" stroke-dasharray="'+(cleared?'0':'2.2 3.5')+'" opacity="'+(cleared||approaching?'.95':'.69')+'"/>';
+      paths+='<path d="'+shape+'" fill="none" stroke="'+(cleared?'#2f5c42':approaching?'#a5371f':'#4d4f3a')+'" stroke-width="'+(cleared||approaching?'2':'1.2')+'" stroke-dasharray="'+(cleared?'0':'2.2 3.2')+'" opacity="'+(cleared||approaching?'.95':'.72')+'"/>';
+    }
+    for(const [id,[x,y]] of Object.entries(chart.pins)) {
+      const [px,py]=map.places[id],on=id===chosen;
+      paths+='<path d="M'+x+' '+y+'L'+px+' '+py+'" stroke="'+(on?'#1f3a2c':ink)+'" stroke-width="'+(on?'1.3':'.7')+'" opacity="'+(on?'1':'.7')+'"/><circle cx="'+px+'" cy="'+py+'" r="3.6" fill="#f7ecd0" stroke="'+(on?'#a5371f':ink)+'" stroke-width="1.3"'+(id==='soljae'||id==='ferry'?' stroke-dasharray="1.8 1.2"':'')+'/><circle cx="'+px+'" cy="'+py+'" r="1.4" fill="'+(on?'#a5371f':ink)+'"/>';
     }
     const markers=Object.entries(chart.pins).map(([id,[x,y,label]])=>{
       const n=node(id),s=status(id,v),selected=id===chosen;
-      return '<button type="button" class="at-pin" style="--x:'+x/3.2+'%;--y:'+y/1.79+'%" data-at-pin="'+id+'" data-state="'+s+'" aria-label="'+attr(n.name+' · '+stateLabel[s])+'" aria-pressed="'+selected+'" onclick="CampaignAtlas.inspect(\''+id+'\')"><i aria-hidden="true">'+(s==='clear'?'✓':s==='current'?'◆':'')+'</i><span>'+escape(label)+'</span></button>';
+      return '<button type="button" class="at-pin" style="--x:'+(x/w*100).toFixed(2)+'%;--y:'+(y/h*100).toFixed(2)+'%" data-at-pin="'+id+'" data-state="'+s+'" aria-label="'+attr(n.name+' · '+stateLabel[s])+'" aria-pressed="'+selected+'" onclick="CampaignAtlas.inspect(\''+id+'\')"><span><i aria-hidden="true">'+(s==='clear'?'✓':s==='current'?'◆':'')+'</i>'+escape(label)+'</span></button>';
     }).join('');
-    return '<div class="at-mapbox" role="group" aria-label="'+chart.label+' 지도"><svg viewBox="0 0 320 179" preserveAspectRatio="none" aria-hidden="true">'+woodcut(plate)+paths+'</svg>'+markers+'</div>';
+    return '<div class="at-mapbox" data-plate="'+plate+'" role="group" aria-label="'+chart.label+' 지도" style="aspect-ratio:'+w+' / '+h+'"><svg viewBox="0 0 '+w+' '+h+'" aria-hidden="true">'+woodcut(plate)+paths+'</svg>'+markers+'</div><p class="at-mapnote">'+chart.note+'</p>';
   }
   function panelButton(fn,content,cls,disabled=false) {
     return '<button type="button" class="'+cls+'" onclick="'+fn+'" '+(disabled?'disabled':'')+'>'+content+'</button>';
