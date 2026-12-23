@@ -83,7 +83,9 @@ const MobilePlay=(()=>{
     }
     return null;
   }
+  function reveal(el){return typeof Pager!=='undefined'&&Pager.reveal(el);}
   function scrollTop(){
+    if(typeof Pager!=='undefined'&&Pager.active())return;
     if(!compact()||typeof window.scrollTo!=='function')return;
     window.scrollTo({top:0,left:0,behavior:'instant'});
   }
@@ -92,6 +94,20 @@ const MobilePlay=(()=>{
   function fitBoard(){
     const board=$('board'),wrap=board?.parentElement;if(!wrap?.style)return;
     let next='';
+    // Page mode: the harvest is the whole page, so the board takes every pixel the rows around it leave.
+    if(typeof Pager!=='undefined'&&Pager.active()&&S.day?.stage==='harvest'&&S.phase==='prep'){
+      const grid=document.querySelector('.playGrid'),frame=$('dailyWorkspace');
+      if(grid&&frame&&board.getBoundingClientRect){
+        const g=grid.getBoundingClientRect(),f=frame.getBoundingClientRect(),h=board.getBoundingClientRect().height;
+        const fit=Math.floor(Math.min(h+(g.bottom-f.bottom)-3,board.getBoundingClientRect().width*1.45));
+        next=fit>200?fit+'px':'';
+        if(Math.abs(parseFloat(boardFit)-fit)<2)return;
+      }
+      if(next===boardFit)return;
+      boardFit=next;if(next)wrap.style.setProperty('--board-h',next);else wrap.style.removeProperty('--board-h');
+      return;
+    }
+    if(wrap.style.getPropertyValue?.('--board-h'))wrap.style.removeProperty('--board-h');
     if(compact()&&S.day?.stage==='harvest'&&S.phase==='prep'&&window.innerHeight>window.innerWidth){
       const nav=document.querySelector('.opsNav'),top=board.getBoundingClientRect().top+(window.scrollY||0);
       const room=Math.floor(window.innerHeight-top-(nav?nav.getBoundingClientRect().height:0)-4);
@@ -106,7 +122,8 @@ const MobilePlay=(()=>{
     if(key!==lastStage){
       if(lastStage&&!activePanel)scrollTop();
       lastStage=key;paintInvalid=true;
-    }
+      if(typeof Pager!=='undefined')Pager.update(true);
+    }else if(typeof Pager!=='undefined')Pager.update(false);
     const [label,glyph,locked]=primary();
     fitBoard();
     setText('thumbLabel',label);setHTML('thumbIcon',icon(glyph));$('thumbAction').disabled=locked;
@@ -125,7 +142,7 @@ const MobilePlay=(()=>{
         if(Rx.hasDraft()){Rx.lockFormula();break;}
         const ask=freeAsk();if(ask){ask.click();break;}
         const pick=document.querySelector('#dayWorkbench .rx-comparisons');
-        if(pick){pick.scrollIntoView({block:'center',behavior:'smooth'});pick.classList.remove('pulse');void pick.offsetWidth;pick.classList.add('pulse');break;}
+        if(pick){if(!reveal(pick))pick.scrollIntoView({block:'center',behavior:'smooth'});pick.classList.remove('pulse');void pick.offsetWidth;pick.classList.add('pulse');break;}
         RxLibrary.open('base');
         break;
       }
@@ -232,7 +249,7 @@ const MobilePlay=(()=>{
     S.meta.graphics='auto';delete S.meta.graphicsAuto;paintInvalid=true;
   }
   function reset(){lastStage='';paintInvalid=true;lastPress=-Infinity;slowMs=16;slowSeen=0;lastDraw=0;if(weakDevice())autoThrift(false);}
-  return {init,draw,compact,hud,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,campNudge,utilityPaused:()=>utility.has(activePanel)};
+  return {init,draw,compact,reveal,hud,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,campNudge,utilityPaused:()=>utility.has(activePanel)};
 })();
 function haptic(kind='tap'){
   if(!S?.meta?.haptics||document.hidden||typeof navigator.vibrate!=='function')return;

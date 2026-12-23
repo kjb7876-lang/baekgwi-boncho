@@ -119,7 +119,7 @@ function waveAction(){
  if(S.phase==='prep'){
    if(S.day.stage==='camp')startWave();
    else if(S.day.stage==='harvest')showHint();
-   else $('dailyWorkspace').scrollIntoView?.({block:'center',behavior:'smooth'});
+   else if(!MobilePlay.reveal($('dailyWorkspace')))$('dailyWorkspace').scrollIntoView?.({block:'center',behavior:'smooth'});
  }else if(S.phase==='relic')openPanel('relics');else if(['victory','loss'].includes(S.phase))openPanel('result');
 }
 function endWave(){
@@ -245,7 +245,7 @@ function frame(ms){if(!lastTick)lastTick=ms;const dt=Math.max(0,Math.min(.10,(ms
  if(saveClock>5){saveClock=0;if(!paused())saveGame()}}
  requestAnimationFrame(frame)}
 function boot(){
- MobilePlay.init();paintIcons();$('navButtons').innerHTML=ops.map(k=>'<button class="navItem" data-menu="'+k+'" onclick="openPanel(\''+k+'\')">'+icon(k)+'<span>'+menus[k]+'</span></button>').join('');
+ MobilePlay.init();Pager.init();paintIcons();$('navButtons').innerHTML=ops.map(k=>'<button class="navItem" data-menu="'+k+'" onclick="openPanel(\''+k+'\')">'+icon(k)+'<span>'+menus[k]+'</span></button>').join('');
  $('rxPic').style.backgroundImage='url('+window.SPIRIT_ART+')';if(window.CREST_ART){document.querySelector('.brandSeal').innerHTML='<img alt="" src="'+window.CREST_ART+'">';document.querySelector('.brandSeal').classList.add('illustrated')}
  const saved=readSave(AUTO_KEY);initState(saved,saved?.seed??freshSeed());MobilePlay.freshSession();refresh();restoreSpecial();
  $('battle').addEventListener('pointerup',e=>{if(paused())return;
