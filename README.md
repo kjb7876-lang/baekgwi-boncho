@@ -27,6 +27,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 지역별 군세와 백귀무당의 계약 단계, 수복 전장 기반 위협도 | `src/campaign/enemies.js`와 `src/battle.js` |
 | 44개 전장의 지형·진입·돌파 기록 | `src/campaign/battlefields.js` |
 | 순행 지도, 지역 풍경 | `src/campaign/atlas.js`, `atlas.css`, `scenery.js` |
+| 순행 지도의 해안선·산줄기·물길·지명 그림 | `scripts/build_atlas_maps.py`가 `src/campaign/atlas-maps.js`를 만든다. 이름표 자리는 `atlas.js`의 `sheets` |
 | 날짜, 전투 종료, 저장 수명 주기 | `src/daybook.js`와 `src/main.js` |
 | 첫날 길잡이 문구와 표시 조건 | `src/first-day.js` |
 | 메뉴가 열리는 날, 초반 선물·새 기능 카드·내일 열림 예고 | `src/unlock.js`, `src/pacing.js` |
