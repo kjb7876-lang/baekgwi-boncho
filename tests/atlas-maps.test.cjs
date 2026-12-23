@@ -5,7 +5,7 @@ const {openGame}=require('./game-runtime.cjs');
 function sheet(game,plate){
   game.run(`openPanel('atlas');CampaignAtlas.showPlate('${plate}')`);
   const html=game.run("CampaignAtlas.panel()"),[w,h]=game.read(`AtlasMaps.${plate}.view`);
-  const pins=[...html.matchAll(/--x:([\d.]+)%;--y:([\d.]+)%" data-at-pin="(\w+)"/g)].map(m=>({id:m[3],x:m[1]/100*w,y:m[2]/100*h}));
+  const pins=[...html.matchAll(/--x:([\d.]+)%;--y:([\d.]+)%" data-at-pin="(\w+)"[\s\S]*?<\/i>([^<]+)/g)].map(m=>({id:m[3],x:m[1]/100*w,y:m[2]/100*h,text:m[4]}));
   return {html,w,h,pins,map:game.read(`AtlasMaps.${plate}`)};
 }
 
@@ -14,13 +14,13 @@ test('두 지도의 이름표는 화면 안에 있고 가장 좁은 폰에서도
   for(const [plate,ids] of [['land',['soljae','ferry','pyeongyang','hwanghae','hanyang','peninsula']],['sea',['qing','japan','ryukyu','vietnam','baekdu','peninsula']]]){
     const {pins,w,h,map}=sheet(game,plate);
     assert.deepEqual(pins.map(p=>p.id),ids);
-    // 320px phone: the map is 304px wide and a pin is 40px tall and at most 76px wide.
-    const scale=(320-16)/w,tall=40/scale,wide=76/scale;
+    // 320px phone: the map is 304px wide and a pin is 40px tall and as wide as its name.
+    const scale=(320-16)/w,tall=40/scale,wide=p=>(p.text.length*12+32)/scale;
     for(const p of pins){
-      assert.ok(p.x-wide/2>0&&p.x+wide/2<w&&p.y-tall/2>0&&p.y+tall/2<h,p.id+' 이름표가 지도 안에 있다');
+      assert.ok(p.x-wide(p)/2>0&&p.x+wide(p)/2<w&&p.y-tall/2>0&&p.y+tall/2<h,p.id+' 이름표가 지도 안에 있다');
       const [x,y]=map.places[p.id];assert.ok(x>0&&x<w&&y>0&&y<h,p.id+' 실제 자리가 지도 안에 있다');
     }
-    for(const a of pins)for(const b of pins)if(a.id<b.id)assert.ok(Math.abs(a.x-b.x)>=wide-6||Math.abs(a.y-b.y)>=tall-3,a.id+'/'+b.id+' 누르는 자리');
+    for(const a of pins)for(const b of pins)if(a.id<b.id)assert.ok(Math.abs(a.x-b.x)>=(wide(a)+wide(b))/2||Math.abs(a.y-b.y)>=tall-3,a.id+'/'+b.id+' 누르는 자리');
   }
 });
 
