@@ -250,7 +250,7 @@ const MobilePlay=(()=>{
     S.meta.graphics='auto';delete S.meta.graphicsAuto;paintInvalid=true;
   }
   function reset(){lastStage='';paintInvalid=true;lastPress=-Infinity;slowMs=16;slowSeen=0;lastDraw=0;if(weakDevice())autoThrift(false);}
-  return {init,draw,compact,reveal,hud,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,campNudge,utilityPaused:()=>utility.has(activePanel)};
+  return {init,draw,compact,reveal,hud,primary,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,campNudge,utilityPaused:()=>utility.has(activePanel)};
 })();
 function haptic(kind='tap'){
   if(!S?.meta?.haptics||document.hidden||typeof navigator.vibrate!=='function')return;

@@ -91,6 +91,11 @@ const Sound=(()=>{
     tick:[.035,(o,t)=>{hiss(o,t,{gain:.17,decay:.018,cut:3200,q:2});tone(o,'triangle',1250,t,{gain:.028,decay:.02})}],
     stamp:[.12,(o,t)=>{tone(o,'sine',46,t,{from:150,glide:.07,gain:.34,decay:.22});hiss(o,t,{gain:.2,decay:.06,filter:'lowpass',cut:1500,sweep:260});hiss(o,t+.03,{gain:.05,decay:.12,cut:2600,q:.8})}],
     star:[.09,(o,t,n)=>{bell(o,BRIGHT[clip(7+(n||0)*2,0,12)]*2,t,.11);tone(o,'sine',90,t,{from:200,glide:.06,gain:.16,decay:.1})}],
+    // 윷가락 넷은 굵기가 조금씩 달라 소리도 다르다.
+    clack:[.02,(o,t,n)=>{const k=n||0,f=[1010,1130,900,1240][k%4],v=k>3?.55:1;tone(o,'sine',f,t,{from:f*1.22,glide:.012,gain:.2*v,decay:.055});tone(o,'triangle',f*2.31,t,{gain:.06*v,decay:.028});hiss(o,t,{gain:.17*v,decay:.022,cut:2700,q:1.1});tone(o,'sine',165,t,{from:240,glide:.03,gain:.15*v,decay:.07})}],
+    yut:[.4,(o,t)=>{hiss(o,t,{attack:.12,gain:.2,decay:.3,cut:420,sweep:2100,q:.8});[.62,.7,.76,.86,.98].forEach((d,i)=>{const f=[1010,1130,900,1240,1060][i],v=i>3?.5:1;tone(o,'sine',f,t+d,{from:f*1.22,glide:.012,gain:.18*v,decay:.055});hiss(o,t+d,{gain:.15*v,decay:.022,cut:2700,q:1.1});tone(o,'sine',165,t+d,{from:240,glide:.03,gain:.13*v,decay:.07})})}],
+    gust:[.5,(o,t)=>{hiss(o,t,{attack:.3,gain:.17,decay:.75,cut:300,sweep:900,q:1.4});tone(o,'sine',61,t,{from:92,glide:.4,gain:.2,decay:.6});[7,6,5].forEach((k,i)=>pluck(o,DARK[k],t+.06+i*.13,.13,.7))}],
+    paper:[.12,(o,t)=>{hiss(o,t,{attack:.02,gain:.13,decay:.09,filter:'highpass',cut:2600});hiss(o,t+.07,{attack:.03,gain:.1,decay:.13,cut:3400,sweep:1500,q:.9})}],
     whoosh:[.2,(o,t)=>{hiss(o,t,{attack:.12,gain:.3,decay:.36,cut:420,sweep:2300,q:.8})}],
     streak:[.3,(o,t,n)=>{const k=clip(n||0,0,2);run(o,[5,7,8,10,12].slice(k,k+3).map(i=>BRIGHT[i]),t,.055,.13,.45);deok(o,t+.11,.1);if(k>1)clang(o,t+.13,.04)}],
     talisman:[.12,(o,t)=>{hiss(o,t,{attack:.02,gain:.11,decay:.12,cut:1400,sweep:5200,q:1.4});bell(o,1567.98,t+.05,.055)}],

@@ -13,6 +13,8 @@ const Pager=(()=>{
     if(typeof NightStage!=='undefined'&&NightStage.active())return false;
     // So does the harvest: the board is the whole page.
     if(typeof HarvestStage!=='undefined'&&HarvestStage.active())return false;
+    // The other parts of the day are pictures of their own; the ledger behind them still turns pages.
+    if(typeof DayStage!=='undefined'&&DayStage.active())return false;
     return !!grid?.getBoundingClientRect;
   }
   function visible(el){return el.getClientRects?.().length>0;}

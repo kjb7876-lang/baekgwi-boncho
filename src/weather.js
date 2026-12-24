@@ -82,7 +82,8 @@ const Weather = (() => {
     const pool=tierOf[s.tier].weathers;
     s.weather=pool[pool.length>1?Math.floor(rng()*pool.length):0];
     s.throws++;s.rolling=rollSeconds;s.idle=.9;
-    if(typeof sfx==='function')sfx('move');
+    // The phone's yard plays each stick as it lands; elsewhere one sound carries the whole throw.
+    if(typeof sfx==='function')sfx(typeof DayStage!=='undefined'&&DayStage.active()?'whoosh':'yut');
   }
   function spin(){
     if(!usable('weather'))return false;
