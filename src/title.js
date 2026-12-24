@@ -149,19 +149,20 @@ const TitleScreen=(()=>{
     return true;
   }
   function go(){
-    if(!live||busy)return;busy=true;
+    if(!root||busy)return;busy=true;
     // The first touch wakes the sound engine, so the entrance waits a moment for it.
     setTimeout(()=>play('enter'),130);if(typeof haptic==='function')haptic('success');
     if(!S.meta.readChronicle)tale();else finish();
   }
   function tale(){
-    if(!live)return;busy=true;
+    // While the picture sinks away the screen is still live but its root is gone; a second tap must not start the tale twice.
+    if(!root||root.classList.contains('story'))return;busy=true;
     root.classList.add('story');el('tsMenu').inert=true;el('tsTale').hidden=false;scene=-1;
     el('tsDots').innerHTML=SCENES.map(()=>'<i></i>').join('');
     setTimeout(next,still()?0:380);
   }
   function next(){
-    if(!live)return;
+    if(!root)return;
     if(++scene>=SCENES.length){finish();return;}
     const c=SCENES[scene],last=scene===SCENES.length-1;
     root.dataset.mood=c.mood;camera(scene);

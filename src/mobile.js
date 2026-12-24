@@ -184,7 +184,8 @@ const MobilePlay=(()=>{
     const shell=document.querySelector('.shell');if(shell&&'inert' in shell)shell.inert=false;
     panelPath=[];
     if(!wasOpen)return;
-    if(!skipHistory&&window.history?.state?.hanyakSheet){try{pendingBack=true;history.back();}catch{pendingBack=false;}}
+    // One step back is enough: a sheet reopened and closed again before the first step lands must not leave the game.
+    if(!skipHistory&&!pendingBack&&window.history?.state?.hanyakSheet){try{pendingBack=true;history.back();}catch{pendingBack=false;}}
     if(origin?.isConnected&&typeof origin.focus==='function')origin.focus({preventScroll:true});origin=null;
     lastPaint=-Infinity;
   }

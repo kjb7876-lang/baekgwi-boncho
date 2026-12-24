@@ -89,3 +89,14 @@ test('장면을 그리는 모듈은 시드 난수를 쓰지 않는다',()=>{
     assert.ok(!/\brngn?\(|rngState/.test(code),name);
   }
 });
+
+test('a sheet reopened and closed in a hurry takes one step back, never two, so a phone stays in the game',()=>{
+  const game=openGame();
+  const steps=game.read(`(()=>{
+    let back=0;window.history={state:null,pushState(s){this.state=s;},back(){back++;}};
+    window.matchMedia=()=>({matches:true,addEventListener(){},addListener(){}});MobilePlay.init();
+    // The browser takes the step later, so both closings happen before the state changes.
+    openPanel('settings');closePanel();openPanel('settings');closePanel();return back;
+  })()`);
+  assert.equal(steps,1);
+});

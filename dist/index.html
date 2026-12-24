@@ -11981,7 +11981,7 @@ delete document.body.dataset.panelOpen;
 const shell=document.querySelector('.shell');if(shell&&'inert' in shell)shell.inert=false;
 panelPath=[];
 if(!wasOpen)return;
-if(!skipHistory&&window.history?.state?.hanyakSheet){try{pendingBack=true;history.back();}catch{pendingBack=false;}}
+if(!skipHistory&&!pendingBack&&window.history?.state?.hanyakSheet){try{pendingBack=true;history.back();}catch{pendingBack=false;}}
 if(origin?.isConnected&&typeof origin.focus==='function')origin.focus({preventScroll:true});origin=null;
 lastPaint=-Infinity;
 }
@@ -12531,7 +12531,7 @@ held[h]=Math.max(0,(held[h]||0)-part);shown[h]=Math.min(S.inventory[h]||0,(shown
 }
 const coins=frame.coins||0;
 if(coins>0){
-goldHold=performance.now()+900;const mid=FieldBoard.spot(frame.removed[Math.floor(frame.removed.length/2)]),c=el('hvPurse').querySelector('.nsCoin').getBoundingClientRect();
+goldHold=performance.now()+900;const mid=FieldBoard.spot(frame.removed[Math.floor(frame.removed.length/2)])||[window.innerWidth/2,window.innerHeight/2],c=el('hvPurse').querySelector('.nsCoin').getBoundingClientRect();
 const n=slow?1:Math.min(5,1+Math.floor(coins/2));let left=coins;
 for(let j=0;j<n;j++){const part=j===n-1?left:Math.floor(coins/n);left-=part;fly(null,[mid[0]+(Math.random()-.5)*30,mid[1]],[c.left+c.width/2,c.top+c.height/2],still()?200:560,70+j*60,()=>{goldShown=Math.min(Math.floor(S.gold),goldShown+part);if(!on)return;text('hvGold',goldShown.toLocaleString('ko-KR'));kick(el('hvPurse'),'got',240);sfx('chink',j);},'coin');}
 }
@@ -13623,18 +13623,18 @@ root.focus({preventScroll:true});
 return true;
 }
 function go(){
-if(!live||busy)return;busy=true;
+if(!root||busy)return;busy=true;
 setTimeout(()=>play('enter'),130);if(typeof haptic==='function')haptic('success');
 if(!S.meta.readChronicle)tale();else finish();
 }
 function tale(){
-if(!live)return;busy=true;
+if(!root||root.classList.contains('story'))return;busy=true;
 root.classList.add('story');el('tsMenu').inert=true;el('tsTale').hidden=false;scene=-1;
 el('tsDots').innerHTML=SCENES.map(()=>'<i></i>').join('');
 setTimeout(next,still()?0:380);
 }
 function next(){
-if(!live)return;
+if(!root)return;
 if(++scene>=SCENES.length){finish();return;}
 const c=SCENES[scene],last=scene===SCENES.length-1;
 root.dataset.mood=c.mood;camera(scene);

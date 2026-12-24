@@ -209,7 +209,7 @@ const HarvestStage=(()=>{
     }
     const coins=frame.coins||0;
     if(coins>0){
-      goldHold=performance.now()+900;const mid=FieldBoard.spot(frame.removed[Math.floor(frame.removed.length/2)]),c=el('hvPurse').querySelector('.nsCoin').getBoundingClientRect();
+      goldHold=performance.now()+900;const mid=FieldBoard.spot(frame.removed[Math.floor(frame.removed.length/2)])||[window.innerWidth/2,window.innerHeight/2],c=el('hvPurse').querySelector('.nsCoin').getBoundingClientRect();
       const n=slow?1:Math.min(5,1+Math.floor(coins/2));let left=coins;
       for(let j=0;j<n;j++){const part=j===n-1?left:Math.floor(coins/n);left-=part;fly(null,[mid[0]+(Math.random()-.5)*30,mid[1]],[c.left+c.width/2,c.top+c.height/2],still()?200:560,70+j*60,()=>{goldShown=Math.min(Math.floor(S.gold),goldShown+part);if(!on)return;text('hvGold',goldShown.toLocaleString('ko-KR'));kick(el('hvPurse'),'got',240);sfx('chink',j);},'coin');}
     }
