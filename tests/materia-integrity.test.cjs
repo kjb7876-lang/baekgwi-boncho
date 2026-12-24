@@ -40,6 +40,11 @@ test('고시 100방은 1–100번을 빠짐없이 보존하고 모든 출전 조
   assert.deepEqual(result.counts,{entries:614,variants:1700,materials:1003,referenceOnly:71,clinicalHerbs:102});
 });
 
+test('열 단위로 묶어 보낸 품목 자료는 원본과 한 글자도 다르지 않게 풀린다',()=>{
+  const source=JSON.parse(require('node:fs').readFileSync(require('node:path').resolve('src/data/product-index.json'),'utf8'));
+  assert.deepEqual(openGame().read('MateriaCatalogue.productIndex'),source);
+});
+
 test('1,700개 출전별 재료 선택은 부족 시 차감 없이 거절되고 충족 시 정확히 한 번 차감·완성된다',()=>{
   const game=openGame();
   const report=game.read(`(()=>{

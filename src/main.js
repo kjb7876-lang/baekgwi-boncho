@@ -120,7 +120,7 @@ function waveAction(){
    if(S.day.stage==='camp')startWave();
    else if(S.day.stage==='harvest')showHint();
    else if(!MobilePlay.reveal($('dailyWorkspace')))$('dailyWorkspace').scrollIntoView?.({block:'center',behavior:'smooth'});
- }else if(S.phase==='relic')openPanel('relics');else if(['victory','loss'].includes(S.phase))openPanel('result');
+ }else if(S.phase==='relic')offerRelic();else if(['victory','loss'].includes(S.phase))openPanel('result');
 }
 function endWave(){
  if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0);const gold=5+Math.min(23,Math.floor(w/3))+(flawless?7:0);Purse.earn('night',gold);Dosing.dawn();addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
@@ -128,9 +128,9 @@ function endWave(){
  for(const u of S.units){const h=Roster.stats(u).hp;u.hp=Math.min(h,Math.max(h*revive,u.hp+h*heal))}
  if(Battle.tune.repair>0)S.wall=Math.min(S.maxWall,S.wall+Math.round(S.maxWall*Battle.tune.repair));
  S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall)};
- sfx('clear');haptic('success');Pacing.afterNight(w);if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices();openPanel('relics')}else nextWave();
+ sfx('clear');haptic('success');Pacing.afterNight(w);if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices()}else nextWave();
  // The dawn screen carries the whole report. Without a canvas the old seal and line do.
- if(!Ceremony.night(S.lastNight,flawless)){nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 7냥 포함':''));}
+ if(!Ceremony.night(S.lastNight,flawless)){nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 7냥 포함':''));if(S.phase==='relic')offerRelic();}
  if(campaignEnded){S.meta.campaign.epiloguePending=true;if(S.phase==='prep')showCampaignEnding();}saveGame()
 }
 function showCampaignEnding(){
@@ -139,9 +139,11 @@ function showCampaignEnding(){
  openPanel('atlas');CampaignAtlas.tab('lore');
 }
 function nextWave(){S.wave=S.cleared+1;S.phase='prep';S.prepLeft=8;S.prepExtensionUsed=0;S.battle=Battle.fresh();Daybook.reset();Journey.init();Tactics.enterWave(S.wave);S.volleyBoost=0;closePanel(true);refresh();showCampaignEnding()}
+// Every third dawn a chest is opened; where it cannot be drawn, the same three stand in the sheet.
+function offerRelic(){if(!Ceremony.relic())openPanel('relics');}
 function finishRelic(){if(S.phase!=='relic')return;if(S.cleared===30&&!S.endless){S.phase='victory';openPanel('result');Ceremony.victory()}else{nextWave();Ceremony.curtain('dawn');}saveGame()}
 function enterEndless(){if(S.phase!=='victory')return;S.endless=true;nextWave();saveGame()}
-function restoreSpecial(){if(S.meta.campaign?.epiloguePending&&S.phase==='prep'){showCampaignEnding();return}if(S.phase==='relic')openPanel('relics');if(['victory','loss'].includes(S.phase))openPanel('result');else if(S.phase==='prep'&&!S.meta.readChronicle)openChronicle(false)}
+function restoreSpecial(){if(S.meta.campaign?.epiloguePending&&S.phase==='prep'){showCampaignEnding();return}if(S.phase==='relic')offerRelic();if(['victory','loss'].includes(S.phase))openPanel('result');else if(S.phase==='prep'&&!S.meta.readChronicle)openChronicle(false)}
 // A new muster in a recovered campaign receives war funds from the regions already restored.
 // The stipend is granted once per restart and never depends on the lost run's purse.
 function restartStipend(meta){const regions=meta?.campaign?.record?.length||0;return S.difficulty==='story'?0:Math.min(180,regions*18);}
@@ -168,7 +170,7 @@ function guide(){return '<button class="study-inline" type="button" onclick="Stu
 function resultPanel(){return '<div class="major"><h3>'+(S.phase==='victory'?'제30일 밤 약방 방어 성공':'약방 방어선 붕괴')+'</h3><p>밤 '+S.cleared+'번 방어 · 질병귀 '+S.kills+'마리 퇴치 · 최고 '+S.chainBest+'연쇄</p>'+RunBook.result()+StudyBridge.recap(S.phase==='victory'?S.lastNight?.comparison:Daybook.comparison())+(S.phase==='victory'?'<button onclick="enterEndless()">무한 방어 시작 ▸</button>':'<p>시설·연구·수련과 도감 기록은 다음 도전으로 이어집니다.</p><button onclick="RunBook.retry(false)">새 판으로 재도전</button> <button onclick="RunBook.retry(true)">같은 판 재도전</button>')+'</div>'}
 function panelContent(k){if(k==='masonry')return Masonry.panel();if(k==='atlas')return CampaignAtlas.panel();if(k==='learning')return StudyUI.panel();if(k==='catalogue')return RxLibrary.panel();if(k==='journey')return RunBook.panel();if(k==='operations')return MobilePlay.panelMarkup();if(k==='orders')return '<div id="ordersDock"></div>';if(k==='books')return Rx.bookPanel('research');if(['heroes','fusion','formation','relics','soldier'].includes(k))return (k==='relics'&&S.phase==='relic'?Journey.brief():'')+Roster.panel(k)+(k==='relics'&&S.phase==='relic'&&S.mode==='auto'?'<p>완전 자동 운용 중 · <strong id="relicClock">'+Math.ceil(S.relicTimer??5)+'</strong>초 뒤 유물을 선택합니다.</p>':'');if(['brew','codex'].includes(k))return Rx.panel(k);if(['farm','store','research','market','auto'].includes(k))return Economy.panel(k);if(k==='climate')return DayClimate.panel();if(k==='difficulty')return difficultyPanel();if(k==='settings')return describeSettings();if(k==='help')return guide();if(k==='about')return About.panel();if(k==='result')return resultPanel();return ''}
 function renderPanel(reset=false){if(!activePanel)return;if(!reset&&activePanel==='atlas'&&document.querySelector('.at-atlas'))return;if(!reset&&activePanel==='learning'&&document.querySelector('.stg-study'))return;if(!reset&&activePanel==='catalogue'&&document.querySelector('.rxc-library'))return;if(!reset&&document.activeElement?.dataset?.ingredientSearch!==undefined)return;if(!reset&&activePanel==='settings'&&document.activeElement?.id==='seedEntry')return;const el=$('sheetContent'),y=reset?0:el.scrollTop;const details=reset?[]:[...el.querySelectorAll('details')].map(d=>d.open);el.innerHTML=panelContent(activePanel);el.querySelectorAll('details').forEach((d,i)=>{if(details[i]!==undefined)d.open=details[i]});el.scrollTop=y;if(activePanel==='orders')Tactics.hud()}
-function openPanel(k){if(k==='chronicle'){openChronicle();return}if(!menus[k]||!$('chronicleWrap').hidden)return;if(k==='operations')Unlocks.seen();const changed=k!==activePanel;MobilePlay.opening(k);if(changed&&k==='atlas')CampaignAtlas.reset();activePanel=k;$('sheetWrap').dataset.panel=k;$('sheetWrap').hidden=false;let label=menus[k];if(k==='relics'&&S.phase!=='relic')label='보유 유물';setText('sheetTitle',label);$('sheetIcon').innerHTML=icon(k==='journey'||k==='learning'?'research':k==='operations'||k==='orders'?'formation':k==='books'?'research':k==='soldier'?'heroes':k==='climate'?'sprout':k==='result'||k==='masonry'?'gate':k==='settings'||k==='help'||k==='about'?'settings':k==='formation'?'formation':k);renderPanel(changed);if(changed)MobilePlay.focusPanel();document.querySelectorAll('.navItem').forEach(b=>b.classList.toggle('chosen',b.dataset.menu===k));hud()}
+function openPanel(k){if(k==='chronicle'){openChronicle();return}if(!menus[k]||!$('chronicleWrap').hidden)return;if(k==='operations')Unlocks.seen();const changed=k!==activePanel;MobilePlay.opening(k);if(changed&&k==='atlas')CampaignAtlas.reset();activePanel=k;$('sheetWrap').dataset.panel=k;$('sheetWrap').hidden=false;let label=menus[k];if(k==='relics'&&S.phase!=='relic')label='보유 유물';setText('sheetTitle',label);$('sheetIcon').innerHTML=MobilePlay.picture(k);renderPanel(changed);if(changed)MobilePlay.focusPanel();document.querySelectorAll('.navItem').forEach(b=>b.classList.toggle('chosen',b.dataset.menu===k));hud()}
 function closePanel(force=false,skipHistory=false){activePanel='';$('sheetWrap').hidden=true;MobilePlay.closed(skipHistory);document.querySelectorAll('.navItem.chosen').forEach(b=>b.classList.remove('chosen'));if(ready)hud()}
 function doseText(u){const d=u.rxBuff;return (d.batch?.score<40?'역류 · ':'')+d.name;}
 function squad(){

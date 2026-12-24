@@ -2,7 +2,13 @@
 const MobilePlay=(()=>{
   const catalog=[['atlas','순행 지도'],['heroes','상인 고용'],['formation','편성'],['fusion','합성'],['farm','약밭'],['store','약장'],['brew','전탕실'],['market','약재 장터'],['research','시설·연구'],['books','의서 서고'],['catalogue','처방 총람'],['learning','약방 배움첩'],['auto','자동화'],['journey','장정·유물'],['settings','게임 설정']];
   const utility=new Set(['atlas','operations','settings','help','journey','catalogue','learning']);
-  const iconFor=k=>({learning:'brush',catalogue:'scroll',journey:'flag',books:'shelf',operations:'formation',help:'research'}[k]||k);
+  // The coloured pictures from the stages stand for the same rooms in the menu and on the sheet's brass medal.
+  const painted={atlas:'map',heroes:'hire',soldier:'hire',brew:'dose',books:'books',learning:'study',journey:'trip',operations:'menu'};
+  function picture(k){
+    if(painted[k])return DayStage.art[painted[k]];
+    if(NightStage.art[{orders:'orders',masonry:'repair',result:'repair'}[k]])return NightStage.art[{orders:'orders',masonry:'repair',result:'repair'}[k]];
+    return RelicArt.svg({store:'cabinet',codex:'dongui',climate:'farm',difficulty:'elite',relics:'pendant',help:'folio',about:'folio'}[k]||k);
+  }
   let lastStage='',lastPress=-Infinity,origin=null,fieldVisible=true,lastPaint=-Infinity,paintInvalid=true;
   let panelPath=[],pendingBack=false,motion=null,phone=null,observer=null;
   /* 저사양 휴대폰(개도국 무료 광고판 목표, 12-11): 메모리 2GB 이하 기기는 처음부터, 전투가 3초 넘게 25프레임 밑으로 떨어지면 그때 절전 화면으로 바꾼다.
@@ -22,7 +28,7 @@ const MobilePlay=(()=>{
     if(slowSeen>=3000&&slowMs>40&&autoThrift(true)){slowMs=16;slowSeen=0;if(typeof saveGame==='function')saveGame();}
   }
   function compact(){return phone?.matches??false;}
-  function panelMarkup(){const soon=Unlocks.upcoming();return '<div class="mobileOpsGrid">'+catalog.filter(([k])=>Unlocks.open(k)).map(([k,n])=>'<button type="button" onclick="openPanel(&quot;'+k+'&quot;)">'+icon(iconFor(k))+'<span>'+n+'</span></button>').join('')+'</div>'+(soon?'<p class="opsSoon">'+soon+'</p>':'');}
+  function panelMarkup(){const soon=Unlocks.upcoming();return '<div class="mobileOpsGrid">'+catalog.filter(([k])=>Unlocks.open(k)).map(([k,n])=>'<button type="button" class="op-'+k+'" onclick="openPanel(&quot;'+k+'&quot;)"><i>'+picture(k)+'</i><span>'+n+'</span></button>').join('')+'</div>'+(soon?'<p class="opsSoon">'+soon+'</p>':'');}
   // Before the first answer the thumb asks the free question, so the coach and the big button agree.
   function freeAsk(){
     if(Object.keys(S.day.scoutNotes||{}).length)return null;
@@ -135,7 +141,7 @@ const MobilePlay=(()=>{
     if(now-lastPress<340||activePanel||document.hidden||!$('chronicleWrap').hidden||(typeof Pacing!=='undefined'&&Pacing.isOpen()))return;
     lastPress=now;
     if(userPaused){togglePause();return;}
-    if(S.phase==='relic'){openPanel('relics');return;}
+    if(S.phase==='relic'){offerRelic();return;}
     if(S.phase==='loss'||S.phase==='victory'){openPanel('result');return;}
     if(S.phase==='combat'){openPanel('orders');return;}
     switch(S.day.stage){
@@ -160,6 +166,7 @@ const MobilePlay=(()=>{
     if(compact()&&first&&window.history?.pushState){
       try{if(!history.state?.hanyakSheet)history.pushState({hanyakSheet:true},'');}catch{}
     }
+    if(first)wrap.classList.remove('pulled');
     document.body.dataset.panelOpen='yes';wrap.dataset.layer=compact()?'modal':'dock';
     $('sheet').setAttribute('aria-modal',compact()?'true':'false');
     const shell=document.querySelector('.shell');if(shell&&compact()&&'inert' in shell)shell.inert=true;
@@ -231,6 +238,13 @@ const MobilePlay=(()=>{
       if(activePanel)closePanel();
     },{passive:false});
     $('sheetWrap').addEventListener('click',e=>{if(e.target===$('sheetWrap')&&compact())closePanel();});
+    // The sheet follows a finger pulling its head down, and closes once it is clearly on its way.
+    const head=document.querySelector('.sheetHead'),sheet=$('sheet');let pull=null;
+    const settle=away=>{if(!pull)return;pull=null;sheet.style.transform='';if(away)closePanel();};
+    head?.addEventListener('pointerdown',e=>{if(compact()&&e.isPrimary!==false&&!e.target.closest('button'))pull={y:e.clientY,t:e.timeStamp,d:0};});
+    head?.addEventListener('pointermove',e=>{if(!pull)return;pull.d=Math.max(0,e.clientY-pull.y);$('sheetWrap').classList.add('pulled');sheet.style.transform=pull.d?'translateY('+pull.d+'px)':'';});
+    head?.addEventListener('pointerup',e=>{if(pull)settle(pull.d>96||pull.d>34&&pull.d/Math.max(1,e.timeStamp-pull.t)>.6);});
+    head?.addEventListener('pointercancel',()=>settle(false));
     document.addEventListener('keydown',e=>{
       if(e.key!=='Tab'||!activePanel||!compact())return;
       const focusable=[...$('sheet').querySelectorAll('button:not(:disabled),select:not(:disabled),input:not(:disabled),a[href],summary')].filter(el=>el.getClientRects().length);
@@ -251,7 +265,7 @@ const MobilePlay=(()=>{
     S.meta.graphics='auto';delete S.meta.graphicsAuto;paintInvalid=true;
   }
   function reset(){lastStage='';paintInvalid=true;lastPress=-Infinity;slowMs=16;slowSeen=0;lastDraw=0;if(weakDevice())autoThrift(false);}
-  return {init,draw,compact,reveal,hud,primary,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,campNudge,utilityPaused:()=>utility.has(activePanel)};
+  return {init,draw,compact,reveal,hud,primary,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,picture,campNudge,utilityPaused:()=>utility.has(activePanel)};
 })();
 function haptic(kind='tap'){
   if(!S?.meta?.haptics||document.hidden||typeof navigator.vibrate!=='function')return;

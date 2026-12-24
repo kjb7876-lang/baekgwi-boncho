@@ -6,7 +6,7 @@ const Tactics = (() => {
   const lines = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
   const cropFocus = {당귀:'gun',홍화:'gun',갈근:'gun',황련:'gun',황기:'ward',작약:'ward',인삼:'ward',복령:'ward'};
   const maxDraws=3, movesPerDraw=3;
-  let host=null, lastMarkup='', rulesOpen=false;
+  let host=null, lastMarkup='', rulesOpen=false, dealt=false;
   function fresh(wave){
     return {wave,draws:0,earned:0,moves:0,shiftUsed:false,offer:null,selected:-1,
       reserve:[],opened:false,autoWait:.7,last:''};
@@ -66,14 +66,15 @@ const Tactics = (() => {
     if(!active())return false;
     const t=enterWave(S.wave);
     if(t.offer||stock(t)<=0)return false;
-    rulesOpen=false;t.draws++;t.offer=makeOffer();t.selected=-1;t.opened=true;t.autoWait=.8;
+    rulesOpen=false;dealt=true;t.draws++;t.offer=makeOffer();t.selected=-1;t.opened=true;t.autoWait=.8;
     playSound('move');render();persist();return true;
   }
   function preview(column){
     const t=enterWave(S.wave);
     if(!active()||!t.offer||!Number.isInteger(column)||column< -1||column>2||t.shiftUsed)return false;
     t.selected=t.selected===column?-1:column;
-    t.opened=true;render();persist();return true;
+    if(evaluate(rotated(t.offer.cells,t.selected)).lit.size)playSound('move');
+    dealt=false;t.opened=true;render();persist();return true;
   }
   function use(index){
     if(S.phase!=='combat'||!active())return false;
@@ -152,15 +153,17 @@ const Tactics = (() => {
   function odds(o){
     return !o.focus?'혼합밭 · 칸마다 세 무늬 각 ⅓':o.crop+'밭 · '+labels[o.focus]+' 46%, 나머지 각 27%';
   }
+  // In the sheet each tile shows its picture; the narrow dock keeps the single character.
+  const picture=role=>role==='brew'?DayStage.art.dose:NightStage.art[role==='gun'?'cannon':'ward'];
   function choice(t){
     const o=t.offer,col=t.shiftUsed?-1:t.selected,view=rotated(o.cells,col),{results,lit}=evaluate(view);
-    const cells=view.map((role,i)=>'<span role="img" aria-label="'+labels[role]+(lit.has(i)?' 연결':'')+'" class="tacCell tac-'+role+(lit.has(i)?' lined':'')+(col===i%3?' shifted':'')+'"><b aria-hidden="true">'+seals[role]+'</b><small>'+labels[role]+'</small></span>').join('');
+    const cells=view.map((role,i)=>'<span role="img" aria-label="'+labels[role]+(lit.has(i)?' 연결':'')+'" class="tacCell tac-'+role+(lit.has(i)?' lined':'')+(col===i%3?' shifted':'')+'"><i class="tacPic" aria-hidden="true">'+picture(role)+'</i><b aria-hidden="true">'+seals[role]+'</b><small>'+labels[role]+'</small></span>').join('');
     const controls=t.shiftUsed?'<span class="tacExhaust">오늘 열 이동 사용</span>':[0,1,2].map(c=>'<button type="button" aria-label="'+(c+1)+'열 한 칸 내리기 미리보기" aria-pressed="'+(col===c)+'" class="tacShift'+(col===c?' selected':'')+'" onclick="Tactics.preview('+c+')">'+(c+1)+' ↓</button>').join('');
     const n=count(results);
     const effect=results.blank?'가장 부족한 대응 약재 1개':[
       results.gun?'포격 지원':null,results.ward?'수호 지원':null,results.brew?'전군 회복·전탕 가속':null
     ].filter(Boolean).join(' / ');
-    return '<div class="tacChoice" role="group" aria-label="전술패 발동 결정"><div class="tacTable"><div class="tacCells">'+cells+'</div><div class="tacShifts">'+controls+'</div></div><div class="tacDecision"><div class="tacResult">'+(n?summary(results):'완성선 없음')+'</div><span class="tacEffect">'+effect+'</span><small>'+(t.shiftUsed?'여덟 방향의 완성선이 함께 발동합니다.':col>=0?(col+1)+'열 이동 미리보기 · 확정할 때 사용':'열 하나를 내려 결과를 비교하세요.')+'</small><button type="button" class="tacConfirm" onclick="Tactics.activate()">'+(S.phase==='prep'?'군령고에 보관':'지금 발령')+'</button></div><div class="tacOdds">'+odds(o)+' · 무늬당 최대 3줄 효과</div></div>';
+    return '<div class="tacChoice'+(dealt?' dealt':'')+'" role="group" aria-label="전술패 발동 결정"><div class="tacTable"><div class="tacCells">'+cells+'</div><div class="tacShifts">'+controls+'</div></div><div class="tacDecision"><div class="tacResult">'+(n?summary(results):'완성선 없음')+'</div><span class="tacEffect">'+effect+'</span><small>'+(t.shiftUsed?'여덟 방향의 완성선이 함께 발동합니다.':col>=0?(col+1)+'열 이동 미리보기 · 확정할 때 사용':'열 하나를 내려 결과를 비교하세요.')+'</small><button type="button" class="tacConfirm" onclick="Tactics.activate()">'+(S.phase==='prep'?'군령고에 보관':'지금 발령')+'</button></div><div class="tacOdds">'+odds(o)+' · 무늬당 최대 3줄 효과</div></div>';
   }
   function drumBar(){
     const b=S.battle;if(!b)return '';

@@ -318,5 +318,5 @@ const DayStage=(()=>{
     if(on==='intel'&&!userPaused&&DawnDesk.press())return;
     MobilePlay.press();
   }
-  return {hud,draw,press,again,short,aside:()=>{if(!paused())other?.();},levy:recruit,mend,rest:sendRest,drop:setDown,ledger:openLedger,active:()=>on,wanted,resize(){size='';if(on)paint();}};
+  return {art:TILE,hud,draw,press,again,short,aside:()=>{if(!paused())other?.();},levy:recruit,mend,rest:sendRest,drop:setDown,ledger:openLedger,active:()=>on,wanted,resize(){size='';if(on)paint();}};
 })();

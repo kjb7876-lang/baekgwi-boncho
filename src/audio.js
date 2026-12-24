@@ -108,6 +108,8 @@ const Sound=(()=>{
     recruit:[.1,(o,t)=>{kung(o,t,.22);run(o,[BRIGHT[5],BRIGHT[8]],t+.03,.1,.14,.6)}],
     fusion:[.2,(o,t)=>{run(o,[5,6,8,10].map(i=>BRIGHT[i]),t,.075,.14,.7);bell(o,BRIGHT[10]*2,t+.3,.06)}],
     relic:[.15,(o,t)=>{bell(o,1318.5,t,.1);bell(o,1975.5,t+.12,.07)}],
+    // 유물함: 빗장이 풀리고 뚜껑이 열리면 빛이 쏟아진다.
+    chest:[.5,(o,t)=>{kung(o,t,.32);hiss(o,t+.02,{attack:.07,gain:.15,decay:.42,cut:480,sweep:5200,q:.9});[5,7,8,10,12].forEach((k,i)=>bell(o,BRIGHT[k]*2,t+.1+i*.065,.06))}],
     stage:[.5,(o,t)=>run(o,[BRIGHT[5],BRIGHT[7],BRIGHT[8]],t,.11,.11,.8)],
     wave:[.5,(o,t)=>{kung(o,t,.34);kung(o,t+.22,.26);kung(o,t+.38,.36);deok(o,t+.38,.12);tone(o,'sawtooth',146.8,t+.05,{attack:.08,hold:.5,decay:.25,gain:.06,from:138,glide:.2,filter:'lowpass',cut:700})}],
     alarm:[.6,(o,t)=>[0,.12,.24].forEach(d=>clang(o,t+d,.07))],

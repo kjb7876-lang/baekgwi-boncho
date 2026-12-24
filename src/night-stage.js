@@ -24,6 +24,12 @@ const NightStage=(()=>{
     return src?'background-image:url('+src+');background-size:'+(192*zoom).toFixed(1)+'px;background-position:'+(w/2-p[0]*zoom).toFixed(1)+'px '+(h*.52-p[1]*zoom).toFixed(1)+'px':'';
   }
 
+  // The same head for a square of any size: percentages instead of pixels. `c` is how much of the picture shows.
+  function crop(type,c=84){
+    const src=window.ACTOR_SPRITES?.[type],p=HEAD[type]||[88,58];
+    return src?'background-image:url('+src+');background-size:'+(19200/c).toFixed(1)+'%;background-position:'+(100*(p[0]-c/2)/(192-c)).toFixed(1)+'% '+(100*(p[1]-c*.54)/(192-c)).toFixed(1)+'%':'';
+  }
+
   /* ── 밤 지원 단추 ── */
   const SKILLS=[
     {id:'cannon',name:'화포',full:'화포 지원',cost:()=>Purse.cannonCost(),use:()=>Purse.cannon(),run:b=>(b.gunStock||0)>0?(b.gunTime||0)/6:0},
@@ -267,5 +273,5 @@ const NightStage=(()=>{
     clearTimeout(streakTimer);streakTimer=setTimeout(hideStreak,2300);
     if(n===5||n===8||n===15)if(typeof sfx==='function')sfx('streak',n>8?2:n>5?1:0);
   }
-  return {hud,active:()=>on,wanted,use,drum,rite,sound,coin,expect,streak,face,art,resize(){size='';if(on)paint();}};
+  return {hud,active:()=>on,wanted,use,drum,rite,sound,coin,expect,streak,face,crop,art,resize(){size='';if(on)paint();}};
 })();

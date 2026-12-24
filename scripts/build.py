@@ -11,6 +11,7 @@ one only for markup or styles, where leading spaces mean nothing.
 Source directives:
     @@text(src/x.js)@@       include another source file
     @@json(src/x.json)@@     compact JSON
+    @@table(src/x.json)@@    a long list of flat records stored by column, which compresses a third smaller
     @@base64(src/x.bin)@@    raw base64, always inline
     @@svg(src/x.svg)@@       data: URI of a small drawing kept as text, which compresses far better than base64
     @@asset(src/x.webp)@@    a URL: assets/x.<hash>.webp on the web, a data: URI in the single file
@@ -29,7 +30,7 @@ ASSETS = SOURCE / "assets"
 DIST = ROOT / "dist"
 OUTPUT = DIST / "index.html"
 WORKER = SOURCE / "sw.js"
-DIRECTIVE = re.compile(r"@@(text|base64|json|actors|asset|svg)\((src/[a-z0-9./-]+)\)@@")
+DIRECTIVE = re.compile(r"@@(text|base64|json|table|actors|asset|svg)\((src/[a-z0-9./-]+)\)@@")
 MIME = {".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
         ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav"}
 # Whole lines only, so a "//" or "/*" inside a string or after code is never touched.
@@ -47,6 +48,29 @@ def drawing(text):
     """An SVG as a data: URI that may stand inside double quotes in HTML, CSS or JavaScript."""
     text = re.sub(r"\s+", " ", re.sub(r">\s+<", "><", text.strip())).replace('"', "'")
     return "data:image/svg+xml," + re.sub(r"[%#<>&\\]", lambda sign: f"%{ord(sign[0]):02X}", text)
+
+
+def by_column(records):
+    """Store flat records column by column; a column that only repeats another one becomes a rule.
+
+    `src/shell.html` turns the result back into the records. No value may be null: null means "not there".
+    """
+    names = list(dict.fromkeys(name for record in records for name in record))
+    if any(value is None for record in records for value in record.values()):
+        raise ValueError("A table record may leave a field out, but not set it to null")
+    columns, same = {}, {}
+    for name in names:
+        for other in columns:
+            sample = next((r for r in records if name in r), None)
+            if sample is None or other not in sample or not isinstance(sample[name], str) or not sample[name].endswith(str(sample[other])):
+                continue
+            prefix = sample[name][:len(sample[name]) - len(str(sample[other]))]
+            if all((r.get(name) == prefix + str(r[other])) if other in r else name not in r for r in records):
+                same[name] = [other, prefix]
+                break
+        else:
+            columns[name] = [record.get(name) for record in records]
+    return {"rows": len(records), "columns": columns, "same": same}
 
 
 class Bundle:
@@ -85,6 +109,8 @@ class Bundle:
             if kind == "asset":
                 return self.asset(child)
             data = json.loads(child.read_text(encoding="utf-8"))
+            if kind == "table":
+                data = by_column(data)
             if kind == "actors":
                 data = {entry["id"]: self.asset((ROOT / entry["path"]).resolve()) for entry in data if entry["group"] != "herb"}
             # JSON is embedded inside a script element; a record may contain HTML text.

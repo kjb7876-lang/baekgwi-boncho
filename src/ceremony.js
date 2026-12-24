@@ -1,4 +1,4 @@
-/* 하루의 마디마다 서는 화면: 해 질 녘 수확 정산, 밤을 지킨 새벽, 무너진 밤, 서른 밤의 끝, 그리고 때가 바뀌는 먹 장막.
+/* 하루의 마디마다 서는 화면: 해 질 녘 수확 정산, 밤을 지킨 새벽, 사흘마다 열리는 유물함, 무너진 밤, 서른 밤의 끝, 그리고 때가 바뀌는 먹 장막.
    상금·징집·패배는 이미 정해진 뒤이고 여기서는 그 결과를 보여 주기만 한다. 저장 값과 난수에는 손대지 않는다.
    캔버스를 쓸 수 없는 환경에서는 켜지지 않으며, 그때는 예전의 짧은 알림이 그대로 나온다. */
 const Ceremony=(()=>{
@@ -126,7 +126,39 @@ const Ceremony=(()=>{
         (teaser?'<p class="cmNews">'+esc(teaser)+'</p>':'')+go(relic?'유물 고르기':'새 날 맞이하기')+'</footer>',
       steps:[[90,()=>{show('s1')();play('stamp');}],[560,show('s2')],[920,()=>{show('s3')();play('star',0);}],[1110,()=>{if(marks>1)play('star',1);}],[1300,()=>{if(marks>2)play('star',2);}],
         [1420,()=>{show('s4')();count('cmKills',n.kills);count('cmGold',n.reward,620,v=>'+'+won(v));play('chink',2);}],[1980,()=>{show('s5')();if(best)play('sword');}],[2320,show('s6')]],
-      leave:relic?null:()=>curtain('dawn')});
+      leave:relic?()=>treasure():()=>curtain('dawn')});
+  }
+
+  /* ── 사흘마다 열리는 유물함: 석 점이 튀어나와 뒤집히고, 하나를 골라 가진다 ── */
+  const chest='<svg class="cmChest" viewBox="0 0 220 150" aria-hidden="true"><defs><linearGradient id="cmBeam" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#fff3bd"/><stop offset="1" stop-color="#ffd76a" stop-opacity="0"/></linearGradient></defs><g stroke="#1d0a05" stroke-width="4" stroke-linejoin="round"><g class="open"><path d="M34 58L46 14q64-14 128 0l12 44z" fill="#5a1710"/><path d="M48 54l8-32q54-10 108 0l8 32z" fill="#8f2a1c" stroke-width="2.500"/></g><path d="M26 60h168v18H26z" fill="#ffe08a" stroke="none"/><path class="beam" d="M40 66L-30-70h280L180 66z" fill="url(#cmBeam)" stroke="none"/><path d="M20 70h180l-8 70q-82 12-164 0z" fill="#8c2a1a"/><g class="lid"><path d="M16 74q0-48 40-54 54-8 108 0 40 6 40 54z" fill="#a5341f"/><path d="M34 62q2-28 28-32 48-7 96 0" fill="none" stroke="#e97a58" stroke-width="4" stroke-linecap="round"/></g></g><g fill="none" stroke="#ffcf5a" stroke-width="5"><path d="M20 78h180M31 134q79 10 158 0M56 80l5 58M164 80l-5 58"/></g><g fill="#ffcf5a" stroke="#1d0a05" stroke-width="3"><circle cx="110" cy="82" r="15"/><path d="M104 78h12v14h-12z" fill="#5a1710"/></g><g fill="#bfe9df" opacity=".9"><path d="M80 104q6-10 14 0-8 10-14 0zM126 104q8-10 14 0-6 10-14 0z"/><circle cx="110" cy="116" r="4"/><circle cx="98" cy="118" r="2.500"/><circle cx="122" cy="118" r="2.500"/></g></svg>';
+  let take='';
+  function treasure(){
+    if(S.phase!=='relic')return false;
+    const offer=Roster.relicChoices(),best=Roster.chooseAutoRelic(offer);take=best;
+    const up=raise('relic',{label:'유물 고르기',back:'<div class="cmVault"><i class="cmRays"></i></div>',auto:1500,
+      body:'<header><small class="cmKicker">사흘을 지킨 보답</small>'+title('유물 고르기')+'<ul class="cmSets" id="cmSets"></ul></header>'+
+        '<div class="cmTable">'+chest+'<ol class="cmRelics">'+offer.map((id,i)=>{
+          const r=Roster.relicInfo(id,true);
+          return '<li class="'+r.key+'" data-relic="'+id+'" style="--i:'+i+'"><div class="cmTurn"><span class="bk" aria-hidden="true">寶</span><button type="button" class="ft" onclick="Ceremony.choose(\''+id+'\')"><span class="cmArt">'+RelicArt.svg(id)+'</span><b>'+esc(r.name)+'</b><small>'+r.family+(r.rank?' · 강화':'')+'</small></button></div>'+(id===best?'<em>추천</em>':'')+'</li>';
+        }).join('')+'</ol></div><footer><div class="cmLore" id="cmLore" aria-live="polite"></div>'+go('이 유물 갖기')+'</footer>',
+      steps:[[90,()=>{show('s1')();play('drum');}],[620,()=>{show('s2')();play('chest');buzz('success');}],[900,()=>{show('s3')();play('whoosh');}],...[1180,1330,1480].map(t=>[t,()=>play('paper')]),[1780,()=>{show('s4')();choose(best);}],[2050,show('s6')]],
+      leave:()=>Roster.takeRelic(take)});
+    if(up)tally();
+    return up;
+  }
+  const buzz=kind=>{if(typeof haptic==='function')haptic(kind);};
+  // Four families stand under the title; the light that would go on if this one is taken blinks.
+  function tally(){
+    const r=Roster.relicInfo(take,true),ready=root.classList.contains('s4');
+    el('cmSets').innerHTML=Roster.relicFamilies().map(f=>'<li class="'+f.key+(ready&&f.key===r.key?' on':'')+'"><i>'+f.mark+'</i><span><b>'+f.name+'</b><u>'+[1,2,3,4].map(n=>'<s class="'+(n<=f.count?'lit':ready&&f.key===r.key&&n===r.after&&r.after>f.count?'next':'')+(n%2?'':' mark')+'"></s>').join('')+'</u></span></li>').join('');
+  }
+  function choose(id){
+    if(kind!=='relic'||!root||root.classList.contains('got')||!Roster.relicChoices().includes(id))return;
+    if(!done&&root.classList.contains('s3')&&!root.classList.contains('s4'))rush();
+    take=id;const r=Roster.relicInfo(id,true);
+    for(const li of root.querySelectorAll('.cmRelics li')){const on=li.dataset.relic===id;li.classList.toggle('on',on);li.querySelector('.ft').setAttribute('aria-pressed',on);}
+    el('cmLore').innerHTML='<h3>'+esc(r.name)+(r.rank?' <i>'+(r.rank+1)+'겹</i>':'')+'</h3><p>'+esc(r.desc)+'</p>'+(r.tier?'<small class="'+(r.unlocked?'ready':'')+'"><b>'+r.family+' '+(r.unlocked?r.tier+'종 달성':r.after+'/'+r.tier+'종')+'</b> '+esc(r.effect)+'</small>':'<small><b>'+r.family+'</b> 네 가지를 모두 모았습니다.</small>');
+    tally();if(done)play('move');
   }
 
   /* ── 해 질 녘 정산: 광주리에 담긴 약재와 저녁에 찾아온 장정 ── */
@@ -190,6 +222,11 @@ const Ceremony=(()=>{
   /* ── 단추 ── */
   function pick(what){
     if(!root||!done)return rush();
+    if(kind==='relic'){
+      if(root.classList.contains('got'))return;
+      root.classList.add('got');clearTimeout(autoTimer);play('stamp');buzz('success');
+      timers.push(setTimeout(()=>play('relic'),150),setTimeout(()=>close(),still()?30:760));return;
+    }
     if(what==='fresh')return close(()=>RunBook.retry(false));
     if(what==='same')return close(()=>RunBook.retry(true));
     if(what==='endless')return close(()=>enterEndless());
@@ -198,7 +235,7 @@ const Ceremony=(()=>{
   }
 
   /* ── 먹 장막: 때가 바뀔 때 한 번 쓸고 지나간다. 누르기를 막지 않는다 ── */
-  const SHEET={field:'수확',night:'밤',dawn:'아침'};
+  const SHEET={field:'수확',night:'밤',dawn:'새벽'};
   function omen(k){
     const w=S.wave,boss=w%10===0;
     if(k==='night')return boss?'우두머리가 옵니다':'질병귀 '+(S.battle?.total||0)+'무리가 옵니다';
@@ -214,5 +251,5 @@ const Ceremony=(()=>{
     play(k==='night'?'drum':'whoosh');
     return true;
   }
-  return {night,harvest,loss,victory,curtain,go:pick,rush,open:()=>!!root,kind:()=>kind,ready:()=>done};
+  return {night,harvest,relic:treasure,choose,loss,victory,curtain,go:pick,rush,open:()=>!!root,kind:()=>kind,ready:()=>done};
 })();

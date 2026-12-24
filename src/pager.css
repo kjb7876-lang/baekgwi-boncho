@@ -17,18 +17,18 @@ body[data-pager] .mobileTeam{touch-action:pan-x}
 body[data-pager]:not([data-pages="1"]) .shell{padding-bottom:calc(var(--nav-h,62px) + 36px)}
 body[data-pager] #pageBar:not([hidden]){display:grid;grid-template-columns:minmax(72px,auto) 1fr minmax(72px,auto);align-items:center;gap:6px;
   position:fixed;z-index:6;left:0;right:0;max-width:565px;margin:0 auto;bottom:calc(var(--nav-h,62px) - 1px);
-  height:36px;padding:3px 8px;box-sizing:border-box;background:linear-gradient(180deg,#14211cee,#1b2b24);border-top:1px solid #4d5a47;
+  height:36px;padding:3px 8px;box-sizing:border-box;background:linear-gradient(180deg,#2c1810ee,#382016);border-top:1px solid #6e4d39;
   font:600 12px/1 var(--sans)}
-#pageBar button{min-height:30px;padding:0 10px;border:1px solid #66705a;border-radius:15px;background:#25362d;color:#e5dcc2;font:650 12px/1 var(--sans);
+#pageBar button{min-height:30px;padding:0 10px;border:1px solid #85644b;border-radius:15px;background:#452a1e;color:#e5dcc2;font:650 12px/1 var(--sans);
   display:flex;align-items:center;justify-content:center;gap:5px;white-space:nowrap;max-width:46vw}
 #pageBar button span{overflow:hidden;text-overflow:ellipsis}
-#pageBar .pgNext{background:linear-gradient(155deg,#3c5541,#2b4232);border-color:#a48d5c;color:#f2e2b8}
+#pageBar .pgNext{background:linear-gradient(155deg,#674531,#523324);border-color:#a48d5c;color:#f2e2b8}
 #pageBar button:disabled{opacity:.35}
-#pageBar .pgMid{display:flex;flex-direction:column;align-items:center;gap:3px;color:#b9bea8}
+#pageBar .pgMid{display:flex;flex-direction:column;align-items:center;gap:3px;color:#ccb898}
 #pageBar .pgDots{display:flex;gap:5px}
-#pageBar .pgDots i{width:6px;height:6px;border-radius:50%;background:#56604f}
+#pageBar .pgDots i{width:6px;height:6px;border-radius:50%;background:#725543}
 #pageBar .pgDots i.on{background:#e1bf7b;box-shadow:0 0 0 2px #e1bf7b33}
-#pageBar .pgCount{font:600 11px/1 var(--sans);color:#aab09c}
+#pageBar .pgCount{font:600 11px/1 var(--sans);color:#bdaa8c}
 body[data-panel-open] #pageBar{visibility:hidden}
 
 /* Turn animation: the new page slides in from the side it came from. */

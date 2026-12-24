@@ -20,7 +20,13 @@ function dropProductList(html){
   const from=at+DATA_START.length,to=html.indexOf(DATA_END,from);
   const data=JSON.parse(html.slice(from,to));
   data.productListHidden=true;
-  data.productIndex=data.productIndex.map(p=>({id:p.id,name:'허가 품목 '+p.id,url:p.url,status:p.status,permit:p.permit,form:p.form,ingredientText:p.ingredientText}));
+  // build.py 는 품목 목록을 열 단위로 묶는다. 남길 열만 옮기고, 이름은 품목기준코드로 다시 만든다.
+  const list=data.productIndex,kept={rows:list.rows,columns:{},same:{}};
+  for(const field of ['id','status','permit','form','ingredientText','url']){
+    if(field in list.columns)kept.columns[field]=list.columns[field];else kept.same[field]=list.same[field];
+  }
+  kept.same.name=['id','허가 품목 '];
+  data.productIndex=kept;
   for(const e of data.entries)for(const ref of e.productSources||[]){
     delete ref.representativeName;
     if(ref.ingredientNote)ref.ingredientNote='대표 품목의 허가 주성분 표기. 다른 품목은 각 상세정보에서 확인.';
