@@ -749,5 +749,5 @@ const Rx = (() => {
     }
     refresh();
   }
-  return {data,sources,verbs,materialRef,materialCost,pickMaterials,materialLabel,openCodex,canCommission,commission,bookDefs,bookPanel,ownsBook,acquireBook,buyBook,estimate,rankCandidates,clinicalDebrief,forecastLabel,init,step,start,give,quick,onCombo,hud,panel,updatePanel,act,effects,current,hasDraft,unlocked,has,kettle,autoTarget,scoutReport,intelPanel,campPanel,writeDraft,reconfirm,followClue,lockFormula,scoreFormula,qualityNote,batchLabel,nextDose,refine,canRefine,validCounter,canBrew,canGive,instant,isField};
+  return {data,sources,verbs,materialRef,materialCost,pickMaterials,materialLabel,openCodex,canCommission,commission,bookDefs,bookPanel,ownsBook,acquireBook,buyBook,estimate,rankCandidates,supported,clinicalDebrief,forecastLabel,init,step,start,give,quick,onCombo,hud,panel,updatePanel,act,effects,current,hasDraft,unlocked,has,kettle,autoTarget,scoutReport,intelPanel,campPanel,writeDraft,reconfirm,followClue,lockFormula,scoreFormula,qualityNote,batchLabel,nextDose,refine,canRefine,validCounter,canBrew,canGive,instant,isField};
 })();

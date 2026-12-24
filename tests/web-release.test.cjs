@@ -34,7 +34,7 @@ test('서비스 워커 목록과 게임이 가리키는 원화 파일이 배포 
   assert.equal(wanted.length,98);
   for(const source of wanted){assert.ok(release.assets.includes(source),source);assert.ok(artBytes(source).length>0);}
   // Besides the artwork there are only the home-screen icon and the heading font.
-  assert.deepEqual(release.assets.filter(name=>!wanted.includes(name)).map(name=>name.replace(/\.[0-9a-f]{10}/,'')),['assets/app-icon.png','assets/seogwan.woff2']);
+  assert.deepEqual(release.assets.filter(name=>!wanted.includes(name)).map(name=>name.replace(/\.[0-9a-f]{10}/,'')),['assets/app-icon.png','assets/herbs/saenggang.webp','assets/seogwan.woff2']);
   // The worker must at least parse and register its three handlers.
   const heard=[];
   vm.runInNewContext(worker,{self:{registration:{scope:'https://example.test/game/'},location:{origin:'https://example.test'},addEventListener:type=>heard.push(type)},URL,caches:{},fetch(){},setTimeout});

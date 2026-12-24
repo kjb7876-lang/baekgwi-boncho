@@ -186,6 +186,11 @@ const Journey=(()=>{
     const open=expanded===String(S.seed)+'/'+c.start;
     return '<details class="jrSelect" '+(open?'open':'')+' ontoggle="Journey.remember(this)"><summary><span><b>사흘 장정</b> '+c.start+'–'+c.end+'일</span><strong>'+def(c.draft).name+' <i>변경</i></strong></summary><div class="jrPick"><p>봉인할 때 출발 경비를 한 번 씁니다. 셋째 밤에 완수하면 사례금과 해당 계통 유물 후보를 받습니다. 미달이면 경비는 돌아오지 않습니다.</p>'+['home',...c.offers].map(id=>card(c,id)).join('')+'</div></details>';
   }
+  // The same three choices as plain data, for a screen that draws its own cards.
+  function options(){
+    const c=current();if(!available())return [];
+    return ['home',...c.offers].map(id=>{const m=def(id);return {id,name:m.name,seal:m.seal,fee:m.fee,pay:m.pay,kind:families[m.family]||'',goal:m.describe?m.describe(m.goal(c.start)):'추가 과업 없이 사흘을 방어합니다.',on:c.draft===id};});
+  }
   function ledger(){
     const c=current();if(!c)return '';
     const journal=S.journey,id=c.locked?c.chosen:c.draft,m=jobs[id],total=totals();
@@ -198,5 +203,5 @@ const Journey=(()=>{
       '<h3>지난 장정 <small>의뢰 '+total.success+'/'+total.attempted+'회 완수</small></h3>'+
       (history?'<ol>'+history+'</ol>':'<p>첫 결산은 제'+c.end+'일 방어 뒤에 기록됩니다.</p>')+'</section>';
   }
-  return {init,select,lock,signal,finishNight,endRun,rewardFamily,noteRelic,totals,panel,brief,ledger,remember};
+  return {init,select,lock,signal,finishNight,endRun,rewardFamily,noteRelic,totals,panel,brief,ledger,remember,options};
 })();

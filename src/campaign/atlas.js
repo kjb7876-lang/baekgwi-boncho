@@ -260,6 +260,6 @@ const CampaignAtlas = (() => {
       e.dataset.node=f.id;e.title=place;e.setAttribute('aria-label',e.title);
     }
   }
-  return {panel,reset,tab,showPlate,inspect,field,stage,home,work,route,cycle,identify,hud};
+  return {panel,reset,tab,showPlate,inspect,field,stage,home,work,route,cycle,identify,hud,cue};
 })();
 

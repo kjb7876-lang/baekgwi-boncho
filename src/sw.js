@@ -8,9 +8,9 @@ self.addEventListener('install',event=>{
   // Usually served from the HTTP cache of the visit that registered this worker.
   event.waitUntil((async()=>{
     await (await caches.open(SHELL)).add('./');
-    // The heading font is requested by CSS before this worker controls the page, so store it here.
+    // CSS asks for the heading font and the ginger icon by itself, outside the page's download list, so store them here.
     const art=await caches.open(ART);
-    await Promise.all(RELEASE.assets.filter(name=>name.endsWith('.woff2')).map(name=>art.add(name).catch(()=>{})));
+    await Promise.all(RELEASE.assets.filter(name=>name.endsWith('.woff2')||name.startsWith('assets/herbs/')).map(name=>art.add(name).catch(()=>{})));
     await self.skipWaiting();
   })());
 });

@@ -33,7 +33,7 @@ test('전투 원화와 생강이 배포본에 들어가며 건강은 별도 아�
   for(const entry of catalog){
     const master=fs.readFileSync(entry.path);
     if (entry.group==='herb'){
-      assert.ok(docs.includes('data:image/webp;base64,'+master.toString('base64')));
+      assert.ok(artBytes(docs.match(/\.ginger-art\{[^}]*url\("([^"]+)"\)/)[1]).equals(master));
       assert.match(game.run("IngredientView.icon('생강')"),/ginger-art/);
       assert.doesNotMatch(game.run("IngredientView.icon('건강')"),/ginger-art/);
     } else {

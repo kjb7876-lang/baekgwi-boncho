@@ -4,7 +4,9 @@
     python3 scripts/build.py --check               verify the committed web release
     python3 scripts/build.py --single FILE.html    write everything into one file that runs from disk
 
-Comments that fill whole lines of a script or stylesheet stay in src/; the player does not download them.
+Comments that fill whole lines of a script or stylesheet, and the indentation of every line, stay in src/;
+the player does not download them. A template literal over several lines loses its indentation too, so use
+one only for markup or styles, where leading spaces mean nothing.
 
 Source directives:
     @@text(src/x.js)@@       include another source file
@@ -36,8 +38,9 @@ LICENCE = re.compile(r"OFL|licen[cs]e|copyright", re.I)
 
 
 def without_notes(text):
-    """Drop comment lines, except one that carries a licence notice."""
-    return NOTE.sub(lambda note: note[0] if LICENCE.search(note[0]) else "", text)
+    """Drop indentation and comment lines, except a comment that carries a licence notice."""
+    text = NOTE.sub(lambda note: note[0] if LICENCE.search(note[0]) else "", text)
+    return re.sub(r"^[ \t]+", "", text, flags=re.M)
 
 
 def drawing(text):
