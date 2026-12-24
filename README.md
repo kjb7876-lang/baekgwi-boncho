@@ -45,7 +45,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 약재 퍼즐, 군영, 장터 | `src/puzzle.js`, `src/roster.js`, `src/economy.js` |
 | 제목 글꼴 부분집합(글자 추가 후 재생성) | `scripts/subset_font.py`, `src/assets/seogwan.woff2`, `seogwan.chars.txt` |
 
-`src/shell.html`이 스크립트 로드 순서를 정한다. 빌드하면 소스와 참고 데이터는 `dist/index.html`에, 전장·전투 원화와 제목 글꼴은 내용 해시가 붙은 이름으로 `dist/assets/`에 나뉘어 들어가고, 한 번 연 뒤 연결 없이도 열리게 하는 `dist/sw.js`가 함께 만들어진다. 첫 화면은 약 0.7MB만 받고 원화는 보일 때 받는다. 새 그림·글꼴·소리 파일은 소스에서 `@@asset(src/assets/...)@@`로 가리키면 같은 방식으로 나뉜다(`@@base64(...)@@`는 항상 HTML 안에 들어가므로 작은 아이콘에만 쓴다). 소스를 수정한 뒤 생성된 `dist/`를 함께 커밋한다. 한 파일 오프라인판은 `python3 scripts/build.py --single 경로.html`로 만든다. 휴대폰 로딩·메모리·프레임 수치는 Playwright가 있는 환경에서 `node scripts/perf_phone.cjs`로 다시 잰다. GitHub Actions는 빌드 일치와 게임 회귀 테스트를 수행한다.
+`src/shell.html`이 스크립트 로드 순서를 정한다. 빌드하면 소스와 참고 데이터는 `dist/index.html`에, 전장·전투 원화와 제목 글꼴은 내용 해시가 붙은 이름으로 `dist/assets/`에 나뉘어 들어가고, 한 번 연 뒤 연결 없이도 열리게 하는 `dist/sw.js`가 함께 만들어진다. 처음 열 때 글꼴과 타이틀 그림까지 약 1.8MB를 받고, 전장 원화는 보일 때 받는다. 새 그림·글꼴·소리 파일은 소스에서 `@@asset(src/assets/...)@@`로 가리키면 같은 방식으로 나뉜다(`@@base64(...)@@`는 항상 HTML 안에 들어가므로 작은 아이콘에만 쓴다). 소스를 수정한 뒤 생성된 `dist/`를 함께 커밋한다. 한 파일 오프라인판은 `python3 scripts/build.py --single 경로.html`로 만든다. 휴대폰 로딩·메모리·프레임 수치는 Playwright가 있는 환경에서 `node scripts/perf_phone.cjs`로 다시 잰다. GitHub Actions는 빌드 일치와 게임 회귀 테스트를 수행한다.
 
 저장 키는 구판과 같다. 시설과 수복한 거점은 재도전에도 유지된다. 구판에서 수복한 지역은 네 전장 완료로 이전하고 현 거점의 승수는 최대 네 전장까지 반영한다. 정찰·조제가 진행 중이던 날은 해당 의뢰를 마친 뒤 새 지형 효과가 적용된다. 브라우저 저장은 기기와 사이트 주소별로 관리된다.
 
