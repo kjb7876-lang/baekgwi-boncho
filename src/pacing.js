@@ -48,23 +48,53 @@ const Pacing=(()=>{
     if(typeof activePanel!=='undefined'&&activePanel)return false;
     if(TitleScreen.open()||Ceremony.open())return false;const c=document.getElementById('chronicleWrap');return !(c&&!c.hidden);
   }
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const medal=k=>'<i class="pc-medal op-'+k+'">'+MobilePlay.picture(k)+'</i>';
+  // Eleven coins heaped by hand: x, y, tilt.
+  const HEAP=[[58,92,0],[102,96,0],[146,92,0],[80,78,1],[124,78,1],[36,98,0],[168,98,0],[102,62,1],[70,58,-14],[136,60,16],[102,38,8]];
+  const coins=()=>'<svg class="pc-coins" viewBox="0 0 204 118" aria-hidden="true"><defs><g id="pcCoin"><ellipse cy="5" rx="25" ry="17" fill="#6b3f10"/><ellipse rx="25" ry="17" fill="#f2bf4c" stroke="#7d4a12" stroke-width="2.4"/><ellipse rx="19" ry="12.4" fill="none" stroke="#a8691c" stroke-width="1.8"/><path d="M-5-4h10l2 8h-14z" fill="#3d2008" stroke="#7d4a12" stroke-width="1.4"/><path d="M-19-6q7-7 17-8" fill="none" stroke="#fff3bd" stroke-width="3" stroke-linecap="round"/></g></defs>'+
+    HEAP.map(([x,y,r],i)=>'<use href="#pcCoin" style="--i:'+i+'" transform="translate('+x+' '+y+') rotate('+r+')"/>').join('')+'</svg>';
+  function seats(){
+    const n=Roster.cap(),men=S.units.filter(u=>u.slot>=0&&u.slot<9).slice(0,n-1);
+    return '<div class="pc-seats">'+Array.from({length:n},(_,i)=>i===n-1?'<i class="new">＋</i>':men[i]?'<i style="'+NightStage.face(men[i].type,.56,52,52)+'"></i>':'<i></i>').join('')+'</div>';
+  }
+  // The picture is worked out from the card itself, so cards waiting in an older save get one too.
+  function look(card){
+    const face=(key,cls)=>'<i class="pc-man '+cls+'" style="background-image:url('+(window.ACTOR_SPRITES?.[key]||'')+')"></i>';
+    switch(card.glyph){
+      case '新':return ['새로 열림',medal(card.open)];
+      case '人':return ['선물',face('hunter','')];
+      case '錢':return ['선물',coins()];
+      case '陣':return ['승급',seats()];
+      case '市':return ['오늘의 소식',medal('market')];
+      case '鬼':return ['오늘의 소식',face(CombatSprites.enemyKey({boss:true,horn:Battle.bosses[0].horn}),'shade')];
+    }
+    return ['오늘의 소식','<i class="pc-glyph">'+esc(card.glyph)+'</i>'];
+  }
   function paint(){
     if(showing||!queue().length||!ready())return;
     const card=queue()[0],wrap=document.createElement('div');
-    wrap.className='pc-wrap';wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');
-    const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    wrap.innerHTML='<div class="pc-card"><div class="pc-rays" aria-hidden="true"></div><i class="pc-glyph">'+esc(card.glyph)+'</i><h3>'+esc(card.title)+'</h3>'+
-      (card.reward?'<strong class="pc-reward">'+esc(card.reward)+'</strong>':'')+card.lines.filter(Boolean).map(l=>'<p>'+esc(l)+'</p>').join('')+
-      '<div class="pc-actions">'+(card.open?'<button type="button" class="pc-open" onclick="Pacing.close(true)">열어 보기</button>':'')+'<button type="button" class="pc-ok" onclick="Pacing.close(false)">'+(card.open?'나중에':'좋아요')+'</button></div></div>';
-    showing={card,wrap};document.body.appendChild(wrap);
-    if(typeof sfx==='function')sfx(card.reward?'recruit':'clear');
+    // Doors that open on the same morning share one card.
+    let n=1;if(card.glyph==='新')while(queue()[n]?.glyph==='新')n++;
+    const cards=queue().slice(0,n),many=n>1,[tag,art]=many?['새로 열림','']:look(card);
+    wrap.className='pc-wrap'+(card.glyph==='鬼'?' omen':'')+(CombatFX.thrifty()?' thrift':'');wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label',many?tag:card.title);
+    wrap.innerHTML='<i class="pc-rays" aria-hidden="true"></i><div class="pc-card"><b class="pc-tag">'+tag+'</b>'+(art?'<div class="pc-art">'+art+'<u></u><u></u><u></u></div>':'')+
+      '<h3>'+esc(many?'새 문이 열렸습니다':card.title.replace(/^새로 열림 · /,''))+'</h3>'+
+      (card.reward?'<strong class="pc-reward">'+esc(card.reward)+'</strong>':'')+
+      (many?'<ul class="pc-doors">'+cards.map(c=>'<li><button type="button" onclick="Pacing.close(\''+c.open+'\')">'+medal(c.open)+'<span><b>'+esc(Unlocks.name(c.open))+'</b><small>'+esc(c.lines[0]||'')+'</small></span></button></li>').join('')+'</ul>':
+        card.lines.filter(Boolean).map(l=>'<p>'+esc(l)+'</p>').join(''))+
+      '<div class="pc-actions">'+(card.open&&!many?'<button type="button" class="pc-open" onclick="Pacing.close(true)">열어 보기</button>':'')+'<button type="button" class="pc-ok" onclick="Pacing.close(false)">'+(card.open&&!many?'나중에':'좋아요')+'</button></div></div>';
+    showing={cards,wrap};document.body.appendChild(wrap);
+    if(typeof sfx==='function'){sfx(card.glyph==='鬼'?'drum':card.reward?'recruit':'clear');if(card.glyph==='錢')setTimeout(()=>{if(showing?.wrap===wrap)sfx('chink',5);},260);}
     if(typeof haptic==='function')haptic('success');
   }
+  // true opens what the card was about; the name of a door opens that one.
   function close(open){
-    const s=showing;if(!s)return;showing=null;queue().shift();s.wrap.remove();
-    if(open&&s.card.open&&typeof Unlocks!=='undefined')Unlocks.door(s.card.open);
+    const s=showing;if(!s)return;showing=null;queue().splice(0,s.cards.length);s.wrap.remove();
+    const door=open===true?s.cards[0].open:open;
+    if(door&&typeof Unlocks!=='undefined')Unlocks.door(door);
     if(typeof saveGame==='function')saveGame();
-    if(!(open&&s.card.open))setTimeout(paint,260);
+    if(!door)setTimeout(paint,260);
   }
   function hud(){dawn();paint();}
   const pending=()=>queue().length;

@@ -42,10 +42,11 @@
 
 /* 운영 메뉴: 약장 서랍처럼 짜 맞춘 칸 */
 .mobileOpsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
-#sheetContent .mobileOpsGrid button{--c1:#7a7468;--c2:#26221d;display:grid;justify-items:center;align-content:center;gap:3px;min-height:86px;padding:7px 2px 8px;border:1.5px solid #dcae6c;border-radius:13px;background:radial-gradient(90% 70% at 50% 18%,var(--c1),var(--c2));box-shadow:0 3px 0 #140807,0 5px 10px #0008,inset 0 0 0 2px #1d0f0c,inset 0 9px 10px -6px #ffffff50;color:#fff0cf;font:800 15px/1.1 var(--serif);letter-spacing:-.04em}
+#sheetContent .mobileOpsGrid button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:86px;padding:7px 2px 8px;border:1.5px solid #dcae6c;border-radius:13px;background:radial-gradient(90% 70% at 50% 18%,var(--c1,#7a7468),var(--c2,#26221d));box-shadow:0 3px 0 #140807,0 5px 10px #0008,inset 0 0 0 2px #1d0f0c,inset 0 9px 10px -6px #ffffff50;color:#fff0cf;font:800 15px/1.1 var(--serif);letter-spacing:-.04em}
 .mobileOpsGrid i{display:block;width:46px;height:46px;filter:drop-shadow(0 3px 2px #0007)}.mobileOpsGrid svg{width:46px;height:46px}
 .mobileOpsGrid span{text-shadow:0 1px 2px #000}
-#sheetContent .mobileOpsGrid :is(.op-atlas,.op-farm){--c1:#5d8f6a;--c2:#17301f}#sheetContent .mobileOpsGrid :is(.op-heroes,.op-formation){--c1:#4a7fa6;--c2:#142a3c}#sheetContent .mobileOpsGrid :is(.op-fusion,.op-brew){--c1:#c0743a;--c2:#3f1c0e}#sheetContent .mobileOpsGrid :is(.op-store,.op-market){--c1:#a08449;--c2:#33260f}#sheetContent .mobileOpsGrid :is(.op-research,.op-auto){--c1:#6d8a86;--c2:#1c2c2b}#sheetContent .mobileOpsGrid :is(.op-books,.op-catalogue){--c1:#a5503a;--c2:#391510}#sheetContent .mobileOpsGrid :is(.op-learning,.op-journey){--c1:#7a5aa6;--c2:#251a3c}
+/* One colour to a room: the menu tile here, and the medal on the card that announces it. */
+.op-atlas,.op-farm{--c1:#5d8f6a;--c2:#17301f}.op-heroes,.op-formation{--c1:#4a7fa6;--c2:#142a3c}.op-fusion,.op-brew{--c1:#c0743a;--c2:#3f1c0e}.op-store,.op-market{--c1:#a08449;--c2:#33260f}.op-research,.op-auto{--c1:#6d8a86;--c2:#1c2c2b}.op-books,.op-catalogue{--c1:#a5503a;--c2:#391510}.op-learning,.op-journey{--c1:#7a5aa6;--c2:#251a3c}
 #sheetContent .opsSoon{margin:12px 2px 2px;padding:9px 12px;border:1.5px dashed #a87c48;border-radius:10px;color:#ffe0a8;font-size:14px}
 
 /* 군령패: 서랍 안에서는 세 줄 패판이 주인공이다 */
@@ -79,6 +80,9 @@
   .sheetHead{touch-action:none}
   #sheetWrap:not([hidden]) #sheet{animation:sheetUp .24s cubic-bezier(.2,.8,.3,1) both}
   #sheetWrap.pulled #sheet{animation:none}
+  /* A notice raised from inside the drawer goes above it, not over the lines being read. */
+  #sheetWrap:not([hidden])+#toast{top:calc(52px + env(safe-area-inset-top,0px));bottom:auto;z-index:15}
+  #toast{width:max-content;max-width:calc(100% - 28px);padding:9px 17px 10px;border:1.5px solid #e2b566;border-radius:21px;background:linear-gradient(#5a2d19f5,#32170cf7);box-shadow:0 0 0 1.5px #2a1209,0 7px 18px #0009,inset 0 1px #ffdca03d;color:#ffefcf;font-size:14px;font-weight:700;line-height:1.35;text-wrap:balance}
   #sheetContent{padding-top:19px;font-size:14.5px}
   #sheetContent small{font-size:max(12px,1em)}
   .op-atlas:only-child{grid-column:1/-1}

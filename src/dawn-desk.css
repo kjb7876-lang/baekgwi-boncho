@@ -93,7 +93,7 @@
 .dsTrips em{text-align:right;font-size:12px;font-weight:700;line-height:1.4;color:#6b4a28;white-space:nowrap}.dsTrips u{text-decoration:none;color:#b3341d;font-weight:800}.dsTrips .poor em{color:#b3341d;opacity:.75}
 
 /* ── 봉인: 창호문 ── */
-#dsVeil{position:absolute;inset:0;z-index:20;overflow:hidden}
+#dsVeil{position:absolute;inset:0;z-index:20;overflow:hidden;animation:dsRoom 1.55s step-end both}
 #dsVeil>i{position:absolute;top:0;bottom:0;width:51%;background:linear-gradient(90deg,#3b2012,#6d4326 3% 4%,#3b2012 6%,#0000 6% 94%,#3b2012 94%,#6d4326 96% 97%,#2a150b),repeating-linear-gradient(0deg,#0000 0 118px,#5a351d 118px 121px,#0000 121px 129px,#5a351d 129px 132px,#0000 132px 140px,#5a351d 140px 143px),repeating-linear-gradient(90deg,#0000 0 27px,#5a351d 27px 30px),radial-gradient(90% 60% at 60% 46%,#fff4d2,#f0d9a6 60%,#cfa768)}
 #dsVeil .l{left:0;animation:dsDoorL 1.55s both}#dsVeil .r{right:0;animation:dsDoorR 1.55s both}
 #dsVeil>div{position:absolute;left:50%;top:45%;width:min(300px,80vw);margin-left:calc(min(300px,80vw)/-2);transform:translateY(-50%);display:grid;justify-items:center;gap:7px;padding:26px 18px 40px;border-radius:5px 9px 4px 10px;color:#3b2412;background:repeating-linear-gradient(93deg,#0000 0 4px,#9a6f3210 4px 5px),radial-gradient(120% 120% at 0 0,#fffdf3,#f8ebc9 62%,#e9d2a0);box-shadow:0 0 0 1.5px #8d642f,0 0 0 6px #fff3d2,0 0 0 7.5px #8d642f,0 18px 40px #2a1206a6;animation:dsOath 1.55s both}
@@ -116,6 +116,7 @@
 @keyframes dsReplyIn{0%{opacity:0;transform:rotate(16deg) scale(2.3)}70%{opacity:1}}
 @keyframes dsBeat{to{filter:brightness(1.18);box-shadow:0 0 0 1.5px #5a1408,0 4px 0 #5a1408,0 0 18px #ff8a4cc0,inset 0 0 0 2px #ffd9a070}}
 @keyframes dsChop{0%{opacity:0;transform:rotate(-24deg) scale(2.6)}65%{opacity:1;transform:rotate(-8deg) scale(.93)}100%{transform:rotate(-8deg)}}
+@keyframes dsRoom{0%{background:#2a1409}12%,100%{background:none}}
 @keyframes dsDoorL{0%{transform:translateX(-26%)}8%{transform:none}66%{transform:none;animation-timing-function:cubic-bezier(.6,0,.4,1)}100%{transform:translateX(-101%)}}
 @keyframes dsDoorR{0%{transform:translateX(26%)}8%{transform:none}66%{transform:none;animation-timing-function:cubic-bezier(.6,0,.4,1)}100%{transform:translateX(101%)}}
 @keyframes dsOath{0%{opacity:0;transform:translateY(-50%) scale(.8)}12%{opacity:1;transform:translateY(-50%)}66%{opacity:1;transform:translateY(-50%)}84%,100%{opacity:0;transform:translateY(-62%) scale(1.06)}}

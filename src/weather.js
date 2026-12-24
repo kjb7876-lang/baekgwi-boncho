@@ -26,6 +26,7 @@ const Weather = (() => {
   const tips={clear:'이웃한 약재를 밀어 셋을 맞추기',rain:'이슬 칸은 두 배',frost:'서리 칸은 옆에서 녹이기',snow:'눈 칸은 옆에서 녹이기',drought:'넷 이상 맞추면 물꼬 트임',flood:'특수 약재로 물 빼기',bumper:'줄 약재가 저절로 자람'};
   const fallbackYield={clear:1.08,rain:1.2,frost:.95,snow:.88,drought:.8,flood:.9,bumper:1.4};
   const prepSeconds = 3, startCueSeconds = .65, rollSeconds = .9;
+  let beat = 1;
   const terrainNames={dew:'이슬',ice:'서리',dry:'마른 흙',mud:'침수'};
   const day=()=>S.day;
   function fresh(){return {v:2,sticks:null,tier:null,weather:null,throws:0,rolling:0,idle:.95};}
@@ -121,7 +122,9 @@ const Weather = (() => {
     d.harvest.turned=false;
     if(typeof Puzzle!=='undefined')Puzzle.newBoard();
     if(typeof DayClimate!=='undefined')DayClimate.activate(id);
-    notify();Ceremony.curtain('field',specs[id].name+' · '+tips[id]);return true;
+    notify();
+    // The curtain hides the first second, so the three counts share the two seconds and a bit that can be seen.
+    beat=Ceremony.curtain('field',specs[id].name+' · '+tips[id])?.75:1;return true;
   }
   function preparing() {
     return day()?.stage === 'harvest' && day().harvest?.readyLeft > 0;
@@ -130,7 +133,7 @@ const Weather = (() => {
     const cue = $('harvestCue'), board = $('board');
     const left = day()?.stage === 'harvest' ? day().harvest?.readyLeft : undefined;
     const mode = left > 0 ? 'ready' : left > -startCueSeconds ? 'go' : '';
-    const label = mode === 'ready' ? String(Math.ceil(left - 1e-9)) : mode ? '시작!' : '';
+    const label = mode === 'ready' ? String(Math.min(prepSeconds, Math.ceil(left / beat - 1e-9))) : mode ? '시작!' : '';
     if (cue.dataset.mode !== mode) {
       cue.dataset.mode = mode;
       cue.hidden = !mode;
