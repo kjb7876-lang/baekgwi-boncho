@@ -24,7 +24,7 @@ function rng(){S.rngState=(((S.rngState>>>0)+0x6D2B79F5)>>>0);let t=S.rngState;t
 function freshSeed(){const numbers=new Uint32Array(1);if(window.crypto?.getRandomValues)return window.crypto.getRandomValues(numbers)[0];return Date.now()>>>0;}
 function randomizeSeed(){const input=$('seedEntry');if(input)input.value=String(freshSeed());}
 function seedCode(str){const x=String(str==null||str===''?1821:str);if(/^\d{1,10}$/.test(x))return Number(x)>>>0;let n=2166136261;for(const c of x)n=Math.imul(n^c.charCodeAt(0),16777619);return n>>>0}
-function paused(){return userPaused||document.hidden||MobilePlay.utilityPaused()||($('chronicleWrap')?.hidden===false)}
+function paused(){return userPaused||document.hidden||MobilePlay.utilityPaused()||($('chronicleWrap')?.hidden===false)||TitleScreen.open()}
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
 // A notice about the previous step must not linger over the next stage's controls.
 function dismissToast(){clearTimeout(toastTimer);$('toast').classList.remove('show')}
@@ -240,19 +240,19 @@ function tick(dt){
 
 }
 function frame(ms){if(!lastTick)lastTick=ms;const dt=Math.max(0,Math.min(.10,(ms-lastTick)/1000));lastTick=ms;if(!document.hidden){
- tick(dt*CombatFX.pace(dt));if(!paused())scenicClock+=dt;MobilePlay.draw(ms);uiClock+=dt;saveClock+=dt;
+ tick(dt*CombatFX.pace(dt));if(!paused())scenicClock+=dt;if(!TitleScreen.open())MobilePlay.draw(ms);uiClock+=dt;saveClock+=dt;
  if(uiClock>=.24){uiClock=0;hud();if(activePanel==='brew')Rx.updatePanel();if(activePanel==='soldier'||activePanel==='formation')Roster.live();if(activePanel)Economy.live()}
  if(saveClock>5){saveClock=0;if(!paused())saveGame()}}
  requestAnimationFrame(frame)}
 function boot(){
  MobilePlay.init();Pager.init();paintIcons();$('navButtons').innerHTML=ops.map(k=>'<button class="navItem" data-menu="'+k+'" onclick="openPanel(\''+k+'\')">'+icon(k)+'<span>'+menus[k]+'</span></button>').join('');
  $('rxPic').style.backgroundImage='url('+window.SPIRIT_ART+')';if(window.CREST_ART){document.querySelector('.brandSeal').innerHTML='<img alt="" src="'+window.CREST_ART+'">';document.querySelector('.brandSeal').classList.add('illustrated')}
- const saved=readSave(AUTO_KEY);initState(saved,saved?.seed??freshSeed());MobilePlay.freshSession();refresh();restoreSpecial();
+ const saved=readSave(AUTO_KEY);initState(saved,saved?.seed??freshSeed());MobilePlay.freshSession();refresh();TitleScreen.show({done:()=>{lastTick=0;refresh();restoreSpecial();}});
  $('battle').addEventListener('pointerup',e=>{if(paused())return;
    if(activePanel&&MobilePlay.compact())return;if(S.phase==='combat'&&Battle.strike($('battle'),e))return;const ix=Battle.pick($('battle'),e);if(ix<0)return;
    if(S.day.stage==='camp'&&S.phase==='prep')Roster.slot(ix);
    else if(S.phase==='combat'){const unit=S.units.find(u=>u.slot===ix);if(unit)Roster.inspect(unit.uid);}});
- document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('chronicleWrap').hidden)closeChronicle();else if(activePanel)MobilePlay.returnPanel();else togglePause()}});
+ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!TitleScreen.open()){if(!$('chronicleWrap').hidden)closeChronicle();else if(activePanel)MobilePlay.returnPanel();else togglePause()}});
  Sound.init();
  document.addEventListener('visibilitychange',()=>{lastTick=0;MobilePlay.hideTimers();if(document.hidden)saveGame()});
  window.addEventListener('pagehide',()=>saveGame());window.addEventListener('pageshow',()=>{lastTick=0;MobilePlay.hideTimers()});

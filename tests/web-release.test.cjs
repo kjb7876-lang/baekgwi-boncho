@@ -30,8 +30,8 @@ test('서비스 워커 목록과 게임이 가리키는 원화 파일이 배포 
   (function walk(dir){for(const n of fs.readdirSync(dir)){const f=path.join(dir,n);fs.statSync(f).isDirectory()?walk(f):onDisk.push(path.relative(root,f).split(path.sep).join('/'));}})(path.join(root,'assets'));
   assert.deepEqual(release.assets,onDisk.sort());
   const game=openGame(),wanted=game.read('OfflineArt.wanted()');
-  // 46 actors, 40 authored fields, the shared first field and three regional fallbacks.
-  assert.equal(wanted.length,90);
+  // 46 actors, 40 authored fields, the shared first field, three regional fallbacks and seven title layers.
+  assert.equal(wanted.length,97);
   for(const source of wanted){assert.ok(release.assets.includes(source),source);assert.ok(artBytes(source).length>0);}
   assert.equal(release.assets.filter(name=>!wanted.includes(name)).join(),release.assets.find(name=>name.endsWith('.woff2')));
   // The worker must at least parse and register its three handlers.

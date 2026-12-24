@@ -5,8 +5,8 @@ const OfflineArt=(()=>{
   let queue=[],running=false;
   const remote=source=>typeof source==='string'&&source&&!source.startsWith('data:');
   function wanted(){
-    // Units and foes first (small, seen on the first night), then battlefields in campaign order.
-    const all=[...Object.values(window.ACTOR_SPRITES||{}),window.BATTLE_LANDSCAPE,
+    // Units and foes first (small, seen on the first night), then the title, then battlefields in campaign order.
+    const all=[...Object.values(window.ACTOR_SPRITES||{}),window.BATTLE_LANDSCAPE,...TitleScreen.pictures,
       ...Object.values(window.FIELD_LANDSCAPES||{}),...Object.values(window.CAMPAIGN_LANDSCAPES||{})];
     return [...new Set(all)].filter(remote);
   }

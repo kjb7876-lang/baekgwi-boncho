@@ -46,7 +46,7 @@ const Pacing=(()=>{
   function ready(){
     if(!live()||S.phase!=='prep'||S.day?.stage==='harvest'||typeof document==='undefined')return false;
     if(typeof activePanel!=='undefined'&&activePanel)return false;
-    const c=document.getElementById('chronicleWrap');return !(c&&!c.hidden);
+    if(TitleScreen.open())return false;const c=document.getElementById('chronicleWrap');return !(c&&!c.hidden);
   }
   function paint(){
     if(showing||!queue().length||!ready())return;

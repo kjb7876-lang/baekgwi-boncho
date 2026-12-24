@@ -97,7 +97,7 @@ async function load(browser, base, net, repeat) {
       return {firstPaint: paint ? Math.round(paint.startTime) : null, playable: Math.round(nav.domContentLoadedEventEnd)};
     });
     // A new player reads the foreword first; the battlefield picture is requested once it closes.
-    await page.evaluate(() => { window.__pictures.length = 0; if (!document.getElementById('chronicleWrap').hidden) closeChronicle(); });
+    await page.evaluate(() => { window.__pictures.length = 0; if (typeof TitleScreen !== 'undefined') TitleScreen.skip(); if (!document.getElementById('chronicleWrap').hidden) closeChronicle(); });
     await page.waitForFunction(() => window.__pictures.length > 0, null, {timeout: 30000}).catch(() => {});
     timing.fieldArtWait = await page.evaluate(() => window.__pictures.length ? window.__pictures[0].ms : null);
     return timing;
@@ -124,7 +124,7 @@ async function play(browser, base) {
   const page = await context.newPage(), cdp = await context.newCDPSession(page);
   await cdp.send('Performance.enable'); await cdp.send('HeapProfiler.enable');
   await page.goto(base, {waitUntil: 'load'});
-  await page.evaluate(() => { if (!document.getElementById('chronicleWrap').hidden) closeChronicle(); });
+  await page.evaluate(() => { if (typeof TitleScreen !== 'undefined') TitleScreen.skip(); if (!document.getElementById('chronicleWrap').hidden) closeChronicle(); });
   await page.waitForTimeout(3000);
   await cdp.send('HeapProfiler.collectGarbage');
   const metric = async () => Object.fromEntries((await cdp.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));

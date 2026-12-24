@@ -26,6 +26,7 @@ const About=(()=>{
   /* 안드로이드 껍데기가 뒤로 버튼마다 부른다. true면 게임이 처리했고, false면 게임을 닫아도 된다. */
   function back(){
     try{
+      if(typeof TitleScreen!=='undefined'&&TitleScreen.open()){if(typeof saveGame==='function')saveGame();return false;}
       if(typeof $==='function'&&$('chronicleWrap')&&!$('chronicleWrap').hidden&&typeof closeChronicle==='function'){closeChronicle();return true;}
       if(typeof activePanel!=='undefined'&&activePanel&&typeof closePanel==='function'){closePanel();return true;}
       if(typeof saveGame==='function')saveGame();

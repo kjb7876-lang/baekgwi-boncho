@@ -60,9 +60,10 @@ function probe(minPx){
     const page=await browser.newPage({viewport:{width,height:740},deviceScaleFactor:2,isMobile:true,hasTouch:true});
     const errors=[];page.on('pageerror',e=>errors.push(String(e)));
     await page.goto(url);await page.waitForTimeout(600);
-    await page.evaluate(()=>{try{if(typeof closeChronicle==='function'&&!document.getElementById('chronicleWrap')?.hidden)closeChronicle();}catch(e){}});
-    for(const stage of STAGES){
-      await page.evaluate(st=>{try{if(st==='night'){if(typeof startWave==='function')startWave();}else Daybook.begin(st);}catch(e){window.__layoutErr=String(e);}},stage);
+    for(const stage of ['title','tale',...STAGES]){
+      if(stage==='title')await page.waitForFunction(()=>typeof TitleScreen==='undefined'||document.querySelector('#titleScreen.on'),null,{timeout:15000}).then(()=>page.waitForTimeout(2600));
+      else if(stage==='tale'){await page.evaluate(()=>{if(typeof TitleScreen!=='undefined')TitleScreen.go();});await page.waitForTimeout(3200);}
+      else await page.evaluate(st=>{try{if(typeof TitleScreen!=='undefined'&&TitleScreen.open())TitleScreen.skip();if(!document.getElementById('chronicleWrap')?.hidden)closeChronicle();if(st==='night'){if(typeof startWave==='function')startWave();}else Daybook.begin(st);}catch(e){window.__layoutErr=String(e);}},stage);
       await page.waitForTimeout(500);
       const r=await page.evaluate(probe,MIN_PX),tiny=Object.entries(r.tiny);
       console.log(`\n=== ${width}px · ${stage} · page width ${r.scrollWidth}${r.scrollWidth>width+1?' (WIDER THAN SCREEN)':''}`);

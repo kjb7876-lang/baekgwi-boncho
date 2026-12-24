@@ -45,6 +45,10 @@ window.__bot=(()=>{
     }
     if(endless&&S.cleared>=endless+3)return done({kind:'done',why:'victory+endless3'});
     // overlays
+    if(typeof TitleScreen!=='undefined'&&TitleScreen.open()){
+      const tale=document.getElementById('tsTale');
+      return done(tap(tale.hidden?document.getElementById('tsGo'):tale.querySelector('.tsNext'),'title'));
+    }
     const chron=document.getElementById('chronicleWrap');
     if(chron&&!chron.hidden){const b=btns('#chronicleWrap button');const last=b[b.length-1];if(last)return done(tap(last,'chronicle'));}
     if(typeof Pacing!=='undefined'&&Pacing.isOpen()){pacingOpen++;const b=btns('.pc-actions button');const pick=b.find(x=>x.classList.contains(pacingOpen%3===0?'pc-open':'pc-ok'))||b[0];if(pick)return done(tap(pick,'pacing:'+pick.textContent.trim()));}
