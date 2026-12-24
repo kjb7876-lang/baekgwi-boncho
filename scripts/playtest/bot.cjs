@@ -1,6 +1,7 @@
 // Real-browser playthrough bot: phone viewport (LAND=1 for landscape), real mouse taps checked with elementFromPoint,
 // Playwright fake clock to fast-forward. Serve dist/ first: (cd dist && python3 -m http.server 8765)
 // usage: node scripts/playtest/bot.cjs <story|standard|hard> <manual|semi|unlock|idle> <maxNights> <out.json> [seed]
+// ECO=1 plays with power-saving graphics, which also makes the run faster.
 // idle = full auto with no taps; unlock = full auto plus big-button taps. Reports errors, covered taps, stuck states, odd numbers, nights.
 const {chromium}=require('playwright');
 const fs=require('fs');
@@ -20,7 +21,7 @@ const MAXN=+maxN;
   await page.goto((process.env.GAME_URL||'http://localhost:8765/index.html'));
   await page.clock.runFor(1500);
   await page.addScriptTag({path:require('path').join(__dirname,'brain.js')});
-  await page.evaluate(([d,m])=>__bot.setup(d,m),[diff,mode]);
+  await page.evaluate(([d,m,e])=>__bot.setup(d,m,e),[diff,mode,!!process.env.ECO]);
   const t0=Date.now();let steps=0,lastKey='',sameFor=0,endlessDone=0;
   while(true){
     steps++;

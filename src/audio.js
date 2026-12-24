@@ -3,7 +3,7 @@
 // over traditional rhythm cycles (굿거리, 자진모리) that are common heritage.
 const Sound=(()=>{
   let ctx=null,master=null,sfxBus=null,musicBus=null,grain=null,timer=null,seen=null;
-  let scene=null,sceneOut=null,barAt=0,barNo=0,lastPlay=0,lastClear=-9;
+  let scene=null,sceneOut=null,barAt=0,barNo=0,lastPlay=0,lastClear=-9,warmth=0;
   const recent={},clip=(n,a,b)=>Math.max(a,Math.min(b,n));
   const meta=()=>(typeof S!=='undefined'&&S&&S.meta)||{};
   const sfxOn=()=>!meta().mute&&meta().sound!==false;
@@ -25,10 +25,59 @@ const Sound=(()=>{
     const echo=ctx.createDelay(.5),damp=ctx.createBiquadFilter(),back=ctx.createGain(),wet=ctx.createGain();
     echo.delayTime.value=.27;damp.type='lowpass';damp.frequency.value=1700;back.gain.value=.3;wet.gain.value=.2;
     musicBus.connect(echo);echo.connect(damp);damp.connect(back);back.connect(echo);damp.connect(wet);wet.connect(master);
+    // Phones with cores to spare also get the real thing: a short wooden hall, a little different in each ear.
+    if((navigator.hardwareConcurrency||2)>=4&&ctx.createConvolver)try{
+      const hall=ctx.createConvolver(),send=ctx.createGain(),air=ctx.createGain();
+      hall.buffer=room();send.gain.value=.22;air.gain.value=1;wet.gain.value=.1;
+      musicBus.connect(air);sfxBus.connect(send);send.connect(air);air.connect(hall);
+      const back2=ctx.createGain();back2.gain.value=.34;hall.connect(back2);back2.connect(master);
+    }catch{}
     grain=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);
     const d=grain.getChannelData(0);let x=20231207;
     for(let i=0;i<d.length;i++){x=(x*1664525+1013904223)>>>0;d[i]=x/2147483648-1;}
     scene=null;sceneOut=null;
+  }
+  // The hall: a few early slaps off the walls, then noise that dies away and darkens over a second.
+  function room(){
+    const rate=ctx.sampleRate,len=Math.floor(rate*1.15),b=ctx.createBuffer(2,len,rate);
+    for(let side=0;side<2;side++){
+      const d=b.getChannelData(side);let x=20240115+side*977,low=0;
+      for(let i=0;i<len;i++){
+        x=(x*1664525+1013904223)>>>0;const s=i/len;
+        low+=((x/2147483648-1)-low)*(.62-.5*s);d[i]=low*(i<rate*.014?0:Math.exp(-6.2*s));
+      }
+      [.011,.019,.027,.041].forEach((at,i)=>{d[Math.floor(rate*(at+side*.0023*(i%2?1:-1)))]+=(.9-.17*i)*(i%2?-1:1);});
+    }
+    return b;
+  }
+  // 가야금 줄. A pinch of noise runs round a loop one period long and loses its upper notes lap by lap
+  // (Karplus-Strong), then rings through a paulownia board. Each pitch is worked out once and kept.
+  const strings=new Map(),RATE=24000;
+  function string(f){
+    const key=Math.round(f*20);let made=strings.get(key);
+    if(!made){const wave=ringing(f);made=ctx.createBuffer(1,wave.length,RATE);made.getChannelData(0).set(wave);strings.set(key,made);}
+    return made;
+  }
+  function ringing(f){
+    // ring: seconds for the ground note to fall 60 dB. soft: how fast the upper notes go; it also wears the ground note, so keep makes up for that.
+    const ring=clip(300/f+1.5,1.7,4),soft=clip(.5-(f-180)/2000,.12,.5),len=Math.floor(RATE*Math.min(2.6,ring*.8));
+    const whole=RATE/f-soft,n=Math.floor(whole-.1),part=whole-n,c=(1-part)/(1+part),turn=2*Math.PI*f/RATE;
+    const keep=Math.min(.99995,10**(-3/(f*ring))/Math.sqrt(1-2*soft*(1-soft)*(1-Math.cos(turn))));
+    const pinch=new Float32Array(n),loop=new Float32Array(n);let x=Math.round(f*20)*7919+31,tip=0,mean=0;
+    for(let i=0;i<n;i++){x=(x*1664525+1013904223)>>>0;tip+=((x/2147483648-1)-tip)*.6;pinch[i]=tip;}
+    const at=Math.max(1,Math.round(n*.19));                       // where along the string the finger is
+    for(let i=0;i<n;i++){loop[i]=pinch[i]-pinch[(i-at+n)%n];mean+=loop[i]/n;}
+    for(let i=0;i<n;i++)loop[i]-=mean;
+    const out=new Float32Array(len),body=[[225,.045,.55],[480,.05,.4]].map(([hz,r,g])=>({a:2*(1-r)*Math.cos(2*Math.PI*hz/RATE),b:-((1-r)**2),g:g*r*2,y:0,z:0}));
+    const strike=Math.floor(RATE*.07);let p=0,last=0,inn=0,was=0,power=0;
+    for(let i=0;i<len;i++){
+      const s=loop[p],low=keep*((1-soft)*s+soft*last),fine=c*low+inn-c*was;last=s;inn=low;was=fine;loop[p]=fine;p=p+1===n?0:p+1;
+      let v=s;for(const m of body){const y=m.g*s+m.a*m.y+m.b*m.z;m.z=m.y;m.y=y;v+=y;}
+      out[i]=v;if(i<strike)power+=v*v;
+    }
+    // Equal loudness for every pitch, measured over the first moment of the note.
+    const tail=Math.floor(RATE*.1),even=.3/Math.sqrt(power/strike);for(let i=0;i<len;i++)out[i]*=Math.min(1,(len-i)/tail)*even;
+    return out;
   }
   function release(node,...rest){node.onended=()=>{try{node.disconnect();rest.forEach(n=>n.disconnect())}catch{}}}
   // tone: one oscillator with a struck (attack → decay) or held (attack → hold → release) envelope.
@@ -58,9 +107,18 @@ const Sound=(()=>{
     src.connect(f);f.connect(amp);amp.connect(out);src.start(t,(t*7.3)%.9);src.stop(t+a+d+.03);release(src,f,amp);
   }
   // Instruments. Names say which sound each one imitates; none uses a recording.
-  const pluck=(out,f,t,v=.14,len=1.1)=>{ // 가야금: a struck string that settles a touch flat
-    tone(out,'triangle',f,t,{gain:v,decay:len,from:f*1.014,glide:.07,vibrato:len>1.4?.006:0});
-    tone(out,'sine',f*2,t,{gain:v*.32,decay:len*.45});hiss(out,t,{gain:v*.3,decay:.018,filter:'highpass',cut:2600});
+  const STRING=1.2;
+  const pluck=(out,f,t,v=.14,len=1.1)=>{ // 가야금: a plucked string that settles a touch flat
+    const src=ctx.createBufferSource(),amp=ctx.createGain(),bend=src.playbackRate,extra=[amp],loud=v*STRING;
+    src.buffer=string(f);const end=t+Math.min(src.buffer.duration-.02,len*1.7+.15);
+    bend.setValueAtTime(1.013,t);bend.exponentialRampToValueAtTime(1,t+.075);
+    if(len>1.2){ // 농현: the left hand presses the string behind the bridge
+      const lfo=ctx.createOscillator(),depth=ctx.createGain();lfo.frequency.value=5;
+      depth.gain.setValueAtTime(0,t+.18);depth.gain.linearRampToValueAtTime(.0075,t+.5);
+      lfo.connect(depth);depth.connect(bend);lfo.start(t);lfo.stop(end);extra.push(lfo,depth);
+    }
+    amp.gain.setValueAtTime(loud,t);amp.gain.setValueAtTime(loud,Math.max(t,end-.22));amp.gain.linearRampToValueAtTime(.0001,end);
+    src.connect(amp);amp.connect(out);src.start(t);src.stop(end+.02);release(src,...extra);
   };
   const flute=(out,f,t,dur,v=.07)=>{ // 대금: breathy held note with slow vibrato
     tone(out,'sine',f,t,{attack:.11,hold:dur,decay:.34,gain:v,vibrato:.007,from:f*.985,glide:.12});
@@ -139,13 +197,13 @@ const Sound=(()=>{
     title:{pulse:.31,scale:DARK,open:1,drum:[[0,1,.5],[6,1,.2],[9,0,.12]],bass:[0,2],
       lead:[[[0,5,3],[3,7,3],[6,8,5]],[[0,9,2],[2,8,1],[3,7,3],[6,5,5]],[[0,7,3],[3,8,2],[5,9,1],[6,10,5]],[[0,9,2],[2,8,1],[3,7,2],[5,6,1],[6,5,6]]],
       air:[[[3,10,7]],[[0,8,4],[6,7,5]],[[3,12,7]],[[0,10,3],[4,9,2],[7,8,4]]]},
-    day:{pulse:.27,scale:BRIGHT,drum:[[0,1,.5],[2,0,.3],[4,1,.3],[5,0,.2],[6,1,.4],[8,0,.3],[10,1,.3],[11,0,.2]],bass:[0,3],
+    day:{pulse:.27,scale:BRIGHT,loud:1.25,drum:[[0,1,.5],[2,0,.3],[4,1,.3],[5,0,.2],[6,1,.4],[8,0,.3],[10,1,.3],[11,0,.2]],bass:[0,3],
       lead:[[[0,5,3],[3,6,2],[5,5,1],[6,4,3],[9,3,3]],[[0,4,2],[2,5,1],[3,6,3],[6,7,2],[8,6,1],[9,5,3]],[[0,5,3],[3,6,2],[5,8,1],[6,7,3],[9,6,3]],[[0,6,2],[2,5,1],[3,4,3],[6,3,2],[8,4,1],[9,5,3]]],
       air:[[[0,8,5],[6,7,5]],[[0,9,5],[6,8,5]],[[0,10,5],[6,9,5]],[[0,8,5],[6,5,5]]]},
     harvest:{pulse:.17,scale:BRIGHT,drum:[[0,1,.6],[0,0,.3],[3,1,.4],[6,1,.5],[8,0,.4],[9,1,.4],[11,0,.2]],bass:[0,3],
       lead:[[[0,5,2],[2,6,1],[3,7,2],[5,6,1],[6,5,2],[8,4,1],[9,5,3]],[[0,7,2],[2,8,1],[3,7,2],[5,6,1],[6,7,3],[9,6,2],[11,5,1]],[[0,5,2],[2,6,1],[3,7,2],[5,8,1],[6,10,2],[8,8,1],[9,7,3]],[[0,8,2],[2,7,1],[3,6,2],[5,5,1],[6,4,2],[8,3,1],[9,5,3]]],
       air:[[[0,10,10]],[[0,8,10]],[[0,10,10]],[[0,7,4],[6,5,5]]]},
-    dusk:{pulse:.3,scale:DARK,drum:[[0,1,.3],[6,0,.15]],bass:[0,3],
+    dusk:{pulse:.3,scale:DARK,loud:1.6,drum:[[0,1,.3],[6,0,.15]],bass:[0,3],
       lead:[[[0,5,4],[4,6,2],[6,7,6]],[[0,8,3],[3,7,3],[6,6,2],[8,5,4]],[[0,7,4],[4,8,2],[6,9,6]],[[0,8,3],[3,7,1],[4,6,2],[6,5,6]]],
       air:[[[6,10,5]],[[8,7,3]],[[6,12,5]],[[6,8,5]]]},
     night:{pulse:.14,scale:DARK,battle:1,drum:[[0,1,.7],[2,0,.3],[3,1,.45],[5,0,.3],[6,1,.6],[8,0,.4],[9,1,.45],[10,0,.25],[11,0,.35]],
@@ -155,27 +213,45 @@ const Sound=(()=>{
       vamp:[[0,0],[2,0],[3,2],[6,3],[8,3],[9,1]],
       lead:[[[0,10,3],[3,9,2],[5,8,1],[6,7,3],[9,8,3]],[[0,7,2],[2,8,1],[3,10,3],[6,12,5]],[[0,12,2],[2,10,1],[3,9,3],[6,8,2],[8,7,1],[9,5,3]],[[0,7,3],[3,6,3],[6,5,6]]]}
   };
-  function bar(tune,n,t,out){
-    const p=tune.pulse,sc=tune.scale,part=n%4,pass=Math.floor(n/4),at=k=>t+k*p;
-    tune.drum.forEach(([k,low,v])=>low?kung(out,at(k),v*(tune.battle?.27:.2)):deok(out,at(k),v*(tune.battle?.2:.12)));
+  // How much is going on, from 0 (quiet) to 1. The music follows it bar by bar: foes at the gate, a cracked
+  // wall, a full field; by day, the last seconds before the sun goes down.
+  function heat(){
+    if(S.phase==='combat'){
+      const live=(S.battle?.enemies||[]).filter(e=>e.hp>0&&!e.gone),near=live.reduce((m,e)=>Math.max(m,clip((640-e.x)/330,0,1)),0);
+      return clip(.5*near+.35*clip(live.length/9,0,1)+.5*clip(1.3-1.9*(S.wall||0)/(S.maxWall||1),0,1),0,1);
+    }
+    return S.phase==='prep'&&S.day.stage==='harvest'&&!Weather.preparing()?clip((10.5-Weather.remaining())/6,0,1):0;
+  }
+  // Drums stay in the middle; strings sit a little to the left and the wind instruments to the right.
+  function bar(tune,n,t,centre,hot=0,p=tune.pulse){
+    const sc=tune.scale,part=n%4,pass=Math.floor(n/4),at=k=>t+k*p,out=centre.left||centre,wind=centre.right||centre;
+    const push=tune.battle?.62+.6*hot:1;
+    tune.drum.forEach(([k,low,v])=>{if(tune.battle===1&&hot<.18&&v<.4)return;low?kung(centre,at(k),v*push*(tune.battle?.27:.2)):deok(centre,at(k),v*push*(tune.battle?.2:.12));});
+    if(!tune.battle&&hot>.35){
+      [0,3,6,9].forEach(k=>kung(centre,at(k),.07+.08*hot));[1,2,4,5,7,8,10,11].forEach(k=>deok(centre,at(k),.02+.05*hot));
+      if(hot>.8)clang(centre,t,.022);
+    }
     if(tune.battle){
-      drone(out,sc[0]/2,t,p*11,.075);
-      if(tune.battle>1&&part%2)drone(out,sc[0]/2*1.0595,at(6),p*5,.05);
-      tune.vamp.forEach(([k,s])=>pluck(out,sc[s],at(k),.11,.35));
-      if(n%8===0)gong(out,t,tune.battle>1?.16:.11,sc[0]/2);
-      if(tune.battle>1&&part===0)clang(out,t,.035);
-      // The lead answers every other bar on skirmish nights and never rests against a boss.
-      if(tune.battle>1||n%2===0)tune.lead[tune.battle>1?part:(n/2)%4].forEach(([k,s,len])=>reed(out,sc[s],at(k),len*p*.8,.05));
+      drone(centre,sc[0]/2,t,p*11,.075);
+      if(tune.battle>1&&part%2)drone(centre,sc[0]/2*1.0595,at(6),p*5,.05);
+      tune.vamp.forEach(([k,s])=>pluck(out,sc[s],at(k),.085+.04*hot,.35));
+      if(n%8===0)gong(centre,t,tune.battle>1?.16:.11,sc[0]/2);
+      if(tune.battle>1&&part===0||hot>.75&&part%2===0)clang(centre,t,.035);
+      // The reed answers every other bar on a quiet night, every bar once the gate is in danger, and never rests
+      // against a boss. At the worst of it a flute doubles the line an octave up.
+      if(tune.battle>1||n%2===0||hot>.55)tune.lead[tune.battle>1?part:Math.floor(n/2)%4].forEach(([k,s,len])=>{
+        reed(wind,sc[s],at(k),len*p*.8,.05);if(hot>.7&&s+5<sc.length)flute(wind,sc[s+5],at(k),len*p*.6,.026);
+      });
       return;
     }
     tune.bass.forEach((s,i)=>pluck(out,sc[s]/2,at(i*6),.1,1.4));
-    if(tune.open){if(part===0)gong(out,t,.1,sc[0]/2);drone(out,sc[0]/2,t,p*10,.035);}
+    if(tune.open){if(part===0)gong(centre,t,.1,sc[0]/2);drone(centre,sc[0]/2,t,p*10,.035);}
     tune.lead[part].forEach(([k,s,len],i)=>{
       // Every other pass, the phrase is answered a step higher on its last note, so the loop does not sound mechanical.
       const lift=pass%2&&part===1&&i===tune.lead[part].length-1?1:0;
       pluck(out,sc[s+lift],at(k),.15,Math.max(.6,len*p*1.5));
     });
-    if(pass%2||tune.open)tune.air[part].forEach(([k,s,len])=>flute(out,sc[s],at(k),len*p,.05));
+    if(pass%2||tune.open)tune.air[part].forEach(([k,s,len])=>flute(wind,sc[s],at(k),len*p,.05));
   }
   function wanted(){
     if(typeof S==='undefined'||!S||!S.day||!musicOn())return null;
@@ -191,11 +267,18 @@ const Sound=(()=>{
     if(next!==scene){
       if(sceneOut){const old=sceneOut;fade(old,0,.25);setTimeout(()=>{try{old.disconnect()}catch{}},5000);}
       scene=next;sceneOut=null;
-      if(next){sceneOut=ctx.createGain();sceneOut.gain.value=0;fade(sceneOut,1,.35);sceneOut.connect(musicBus);barAt=ctx.currentTime+.12;barNo=0;}
+      if(next){
+        sceneOut=ctx.createGain();sceneOut.gain.value=0;fade(sceneOut,TUNES[next].loud||1,.35);sceneOut.connect(musicBus);barAt=ctx.currentTime+.12;barNo=0;warmth=0;
+        if(ctx.createStereoPanner)for(const [side,at] of [['left',-.3],['right',.34]]){const pan=ctx.createStereoPanner();pan.pan.value=at;pan.connect(sceneOut);sceneOut[side]=pan;}
+      }
     }
     if(!scene)return;
     const tune=TUNES[scene];
-    while(barAt<ctx.currentTime+.3){try{bar(tune,barNo,barAt,sceneOut)}catch{}barNo++;barAt+=tune.pulse*12;}
+    while(barAt<ctx.currentTime+.3){
+      const now=heat();warmth=now>warmth?now:warmth+(now-warmth)*.35;
+      const p=tune.pulse*(tune.battle?1-.06*warmth:1-.12*warmth);
+      try{bar(tune,barNo,barAt,sceneOut,warmth,p)}catch{}barNo++;barAt+=p*12;
+    }
   }
   // Events the game does not announce through sfx() are read from the state, so game logic stays untouched.
   function watch(){
@@ -257,14 +340,14 @@ const Sound=(()=>{
     return row('모든 소리',"soundSwitch('mute')",m.mute?'소리 꺼짐':'소리 켜짐')+row('효과음',"soundSwitch('sound')",m.sound!==false?'소리 켜짐':'소리 꺼짐')+row('배경음',"soundSwitch('music')",m.music!==false?'음악 켜짐':'음악 꺼짐')+row('음량',"soundSwitch('volume')",VOLUME_NAMES[(m.volume??2)-1]||'보통');
   }
   // Renders a tune or an effect without speakers, for automated level checks.
-  async function preview(name,seconds=8){
+  async function preview(name,seconds=8,hot=0){
     const live=[ctx,master,sfxBus,musicBus,grain,scene,sceneOut];
     const off=new OfflineAudioContext(1,Math.ceil(seconds*44100),44100);
     graph(off);master.gain.value=1;
-    if(TUNES[name])for(let n=0,t=.05;t<seconds;n++,t+=TUNES[name].pulse*12)bar(TUNES[name],n,t,musicBus);
+    if(TUNES[name])for(let n=0,t=.05;t<seconds;n++,t+=TUNES[name].pulse*12)bar(TUNES[name],n,t,musicBus,hot);
     else FX[name][1](sfxBus,.05);
     [ctx,master,sfxBus,musicBus,grain,scene,sceneOut]=live;
     return (await off.startRendering()).getChannelData(0);
   }
-  return {init,play,unlock,flip,settings,preview,muted:()=>!!meta().mute,effects:Object.keys(FX),tunes:Object.keys(TUNES)};
+  return {init,play,unlock,flip,settings,preview,muted:()=>!!meta().mute,effects:Object.keys(FX),tunes:Object.keys(TUNES),wave:ringing,RATE};
 })();

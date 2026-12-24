@@ -146,7 +146,7 @@ const DayStage=(()=>{
       const o=Weather.rethrowOdds(s.tier);
       if(Weather.canRethrow(s)&&o.up>0){
         setHTML('dsSide','<button type="button" class="dsAgain" onclick="DayStage.again()"><b>다시 던지기</b><span class="dsOddsBar"><i class="up" style="width:'+o.up+'%"></i><i class="same" style="width:'+o.same+'%"></i><i class="down" style="width:'+o.down+'%"></i></span><small><em class="up">좋아짐 '+pct(o.up)+'</em><em>그대로 '+pct(o.same)+'</em><em class="down">나빠짐 '+pct(o.down)+'</em></small></button>');
-      }else setHTML('dsSide','<p class="dsHint">'+(o.up>0?'다시 던진 결과로 정해졌습니다':'이보다 좋은 하늘은 없습니다')+'</p>');
+      }else setHTML('dsSide',s.throws>1||!o.up?'<p class="dsHint">'+(o.up>0?'다시 던진 결과로 정해졌습니다':'이보다 좋은 하늘은 없습니다')+'</p>':'');
     }else{
       const odds=Weather.oddsToday();
       setHTML('dsRow','<ol class="dsOdds" aria-label="끗마다 나올 확률">'+Weather.tiers.map(t=>'<li data-rank="'+t.rank+'" class="'+(odds[t.id]?'':'off')+(t.weathers.length>1?' two':'')+'"><b>'+t.name+'</b><span>'+t.weathers.map(id=>SKY[id]).join('')+'</span><small>'+t.weathers.map(id=>Weather.specs[id].name).join('·')+'</small><em>'+(odds[t.id]?pct(odds[t.id]):'–')+'</em></li>').join('')+'</ol>');

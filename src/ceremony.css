@@ -194,7 +194,7 @@
   .cmTitle{font-size:min(13vh,60px,calc(48vw/var(--len,5)))}.cmHaul{width:min(34vw,52vh)}.cmMan{width:min(17vw,36vh)}.cmTrophy{right:46%;top:26%}.cmTotal{bottom:14%}
 }
 @keyframes cmBye{to{opacity:0}}
-@keyframes cmFlash{0%{opacity:.85}100%{opacity:0}}
+@keyframes cmFlash{0%{opacity:.58}100%{opacity:0}}
 @keyframes cmFade{0%{opacity:0}100%{opacity:1}}
 @keyframes cmJolt{0%,100%{transform:none}18%{transform:translateY(-5px) rotate(-1.6deg)}34%{transform:rotate(1.4deg)}52%{transform:translateY(-8px) rotate(-1.8deg)}70%{transform:rotate(1.6deg)}84%{transform:translateY(-3px)}}
 @keyframes cmFly{0%{transform:translate(calc((1 - var(--i))*108%),62%) scale(.25) rotate(calc((var(--i) - 1)*-24deg))}55%{transform:translateY(-22%) scale(1.04)}100%{transform:none}}

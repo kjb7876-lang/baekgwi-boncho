@@ -26,6 +26,15 @@ test('전투가 3초 넘게 25프레임 밑으로 떨어지면 절전 화면으�
   assert.notEqual(combat(openGame(),16,4).graphics,'economy');
 });
 
+test('낮 무대가 화면을 채우고 움직일 때도 느리면 절전 화면으로 바꾼다',()=>{
+  const game=openGame();
+  game.run("Battle.draw=()=>{};userPaused=false;S.phase='prep'");
+  let ms=1000;const run=()=>{for(const end=ms+4000;ms<=end;ms+=60)game.run('MobilePlay.draw('+ms+')');return game.read('S.meta.graphics');};
+  assert.notEqual(run(),'economy','the old page is left alone');
+  game.run("DayStage.active=()=>'camp'");
+  assert.equal(run(),'economy');
+});
+
 test('절전을 직접 고른 사람은 느린 기기에서도 그대로 둔다',()=>{
   const game=openGame({navigator:{deviceMemory:8}});
   game.run('MobilePlay.setGraphics();MobilePlay.setGraphics()');

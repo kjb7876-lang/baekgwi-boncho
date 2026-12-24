@@ -100,7 +100,9 @@ const NightScene=(()=>{
       if(fallen){x=f.cx+clamp((fallen.e.x-f.cx)*.5,-60,110);y=mix(f.cy,l.gy(fallen.e.y)-30,.5);z=1.17;ease=5;}
     }
     const k=1-Math.exp(-dt*ease);
-    camera.x+=(x-camera.x)*k;camera.y+=(y-camera.y)*k;camera.z+=(z-camera.z)*k;
+    // Close enough counts as arrived, so a resting camera really rests (see plate below).
+    const near_=(a,b,e)=>Math.abs(b-a)<e?b:a+(b-a)*k;
+    camera.x=near_(camera.x,x,.05);camera.y=near_(camera.y,y,.05);camera.z=near_(camera.z,z,.0004);
   }
 
   /* ── Small painted pieces, made once ───────────────────────────────────── */
@@ -147,7 +149,8 @@ const NightScene=(()=>{
 
   /* ── Painted layers ────────────────────────────────────────────────────── */
   let far=null,near=null,rim=null,farKey='',nearKey='';
-  function drop(){farKey='';nearKey='';}
+  const plate={c:null,key:'',seen:'',rest:0};
+  function drop(){farKey='';nearKey='';plate.key='';}
   function brightness(image){
     const c=canvasOf(12,6),g=c?.getContext('2d');
     try{g.drawImage(image,0,0,12,6);const d=g.getImageData(0,0,12,6).data;let n=0;for(let i=0;i<d.length;i+=4)n+=d[i]*.3+d[i+1]*.59+d[i+2]*.11;return n/(d.length/4);}
@@ -378,8 +381,7 @@ const NightScene=(()=>{
     if(key!==nearKey){nearKey=key;near=buildNear(f,picture?.image,picture?.key||'rural',weather,q,dusk);}
   }
   // Scenery, field and wall. The far painting drifts at half the camera's pace.
-  function back(g,l,dpr,t,picture,weather,jolt){
-    layers(l,picture,weather);
+  function paintings(g,l,dpr,jolt){
     const f=l.f,z=camera.z,slow=1+(z-1)*.5;
     g.setTransform(dpr,0,0,dpr,0,0);g.globalAlpha=1;
     g.fillStyle='#101a20';g.fillRect(0,0,f.w,f.h);
@@ -390,6 +392,21 @@ const NightScene=(()=>{
       g.setTransform(dpr*slow,0,0,dpr*slow,(f.w/2+(dx-f.w/2)*slow)*dpr,(ground-f.horizon*slow)*dpr);
       g.drawImage(far.c,far.x,far.y,far.w,far.h);
     }
+  }
+  // Three screen-sized pictures are laid over each other on every frame. While the camera rests they
+  // never change, so they are joined once into a plate and copied as one: half the pixels, less heat.
+  function back(g,l,dpr,t,picture,weather,jolt){
+    layers(l,picture,weather);
+    const f=l.f,steady=!jolt||!jolt.x&&!jolt.y&&(jolt.k||1)===1,key=[farKey,dpr,camera.x,camera.y,camera.z].join();
+    plate.rest=steady&&key===plate.seen?plate.rest+1:0;plate.seen=key;
+    if(plate.rest>3){
+      const c=g.canvas;
+      if(plate.key!==key||plate.c.width!==c.width||plate.c.height!==c.height){
+        plate.c??=document.createElement('canvas');plate.c.width=c.width;plate.c.height=c.height;
+        paintings(plate.c.getContext('2d',{alpha:false}),l,dpr,null);plate.key=key;
+      }
+      g.setTransform(1,0,0,1,0,0);g.globalAlpha=1;g.drawImage(plate.c,0,0);
+    }else paintings(g,l,dpr,jolt);
     // Lamp light and the bank of mist that lies along the foot of the hills.
     apply(g,l,dpr,jolt);
     const eco=thrifty();

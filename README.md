@@ -35,12 +35,17 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 플레이 안내(처음이라면·낱말 풀이) | `src/main.js`의 `guide()` |
 | 폰 세로 화면의 쪽 넘김(밀기·쪽 단추)과 밭 수확 전체 화면 | `src/pager.js`, `src/pager.css`, `src/mobile.js`의 `fitBoard()` |
 | 피격·사망·보스 등장 연출, 화면 흔들림 | `src/combat-fx.js` (저장·난수와 무관한 표시 전용) |
+| 폰 세로 화면의 무대: 타이틀, 새벽 책상, 날씨 마당, 밭, 저녁 야영, 밤 전장 | `src/title.js`, `dawn-desk.js`와 `desk-scene.js`, `yut-scene.js`, `harvest-stage.js`와 `harvest-board.js`, `camp-scene.js`, `night-stage.js`와 `night-scene.js`. 낮 화면의 뼈대는 `day-stage.js` |
+| 수확 정산·승리·함락·유물 상자 장면과 장막 전환 | `src/ceremony.js`, `src/ceremony.css` |
+| 약재·유물·메뉴 그림(코드로 그린 SVG) | `src/herb-art.js`, `src/relic-art.js`, `day-stage.js`의 `TILE` |
+| 운영 창(서랍)의 겉모습 | `src/sheet-skin.css`. 창 안 새 카드는 여기의 `--paper`, `--lacquer`, `--gild`를 쓴다 |
+| 효과음·배경음 합성, 상황 따라 두꺼워지는 음악 | `src/audio.js` (`heat()`가 긴박함을 0~1로 읽는다) |
 | 출처별 처방 및 제제 목록 | `src/data/` |
 | 실제 구성과 게임용 재료 연결 | `src/ingredients.js`, `src/prescription.js` |
 | 약재 퍼즐, 군영, 장터 | `src/puzzle.js`, `src/roster.js`, `src/economy.js` |
 | 제목 글꼴 부분집합(글자 추가 후 재생성) | `scripts/subset_font.py`, `src/assets/seogwan.woff2`, `seogwan.chars.txt` |
 
-`src/shell.html`이 스크립트 로드 순서를 정한다. 빌드하면 소스와 참고 데이터는 `dist/index.html`에, 전장·전투 원화와 제목 글꼴은 내용 해시가 붙은 이름으로 `dist/assets/`에 나뉘어 들어가고, 한 번 연 뒤 연결 없이도 열리게 하는 `dist/sw.js`가 함께 만들어진다. 첫 화면은 약 0.5MB만 받고 원화는 보일 때 받는다. 새 그림·글꼴·소리 파일은 소스에서 `@@asset(src/assets/...)@@`로 가리키면 같은 방식으로 나뉜다(`@@base64(...)@@`는 항상 HTML 안에 들어가므로 작은 아이콘에만 쓴다). 소스를 수정한 뒤 생성된 `dist/`를 함께 커밋한다. 한 파일 오프라인판은 `python3 scripts/build.py --single 경로.html`로 만든다. 휴대폰 로딩·메모리·프레임 수치는 Playwright가 있는 환경에서 `node scripts/perf_phone.cjs`로 다시 잰다. GitHub Actions는 빌드 일치와 게임 회귀 테스트를 수행한다.
+`src/shell.html`이 스크립트 로드 순서를 정한다. 빌드하면 소스와 참고 데이터는 `dist/index.html`에, 전장·전투 원화와 제목 글꼴은 내용 해시가 붙은 이름으로 `dist/assets/`에 나뉘어 들어가고, 한 번 연 뒤 연결 없이도 열리게 하는 `dist/sw.js`가 함께 만들어진다. 첫 화면은 약 0.7MB만 받고 원화는 보일 때 받는다. 새 그림·글꼴·소리 파일은 소스에서 `@@asset(src/assets/...)@@`로 가리키면 같은 방식으로 나뉜다(`@@base64(...)@@`는 항상 HTML 안에 들어가므로 작은 아이콘에만 쓴다). 소스를 수정한 뒤 생성된 `dist/`를 함께 커밋한다. 한 파일 오프라인판은 `python3 scripts/build.py --single 경로.html`로 만든다. 휴대폰 로딩·메모리·프레임 수치는 Playwright가 있는 환경에서 `node scripts/perf_phone.cjs`로 다시 잰다. GitHub Actions는 빌드 일치와 게임 회귀 테스트를 수행한다.
 
 저장 키는 구판과 같다. 시설과 수복한 거점은 재도전에도 유지된다. 구판에서 수복한 지역은 네 전장 완료로 이전하고 현 거점의 승수는 최대 네 전장까지 반영한다. 정찰·조제가 진행 중이던 날은 해당 의뢰를 마친 뒤 새 지형 효과가 적용된다. 브라우저 저장은 기기와 사이트 주소별로 관리된다.
 

@@ -11,7 +11,7 @@ const MobilePlay=(()=>{
   }
   let lastStage='',lastPress=-Infinity,origin=null,fieldVisible=true,lastPaint=-Infinity,paintInvalid=true;
   let panelPath=[],pendingBack=false,motion=null,phone=null,observer=null;
-  /* 저사양 휴대폰(개도국 무료 광고판 목표, 12-11): 메모리 2GB 이하 기기는 처음부터, 전투가 3초 넘게 25프레임 밑으로 떨어지면 그때 절전 화면으로 바꾼다.
+  /* 저사양 휴대폰(개도국 무료 광고판 목표, 12-11): 메모리 2GB 이하 기기는 처음부터, 전투나 낮 무대가 3초 넘게 25프레임 밑으로 떨어지면 그때 절전 화면으로 바꾼다.
      절전을 직접 켜고 끈 사람(meta.graphicsChosen)은 건드리지 않는다. 바꾼 값은 meta에 남아 다음 실행·새 판에도 이어진다. */
   let slowMs=16,slowSeen=0,lastDraw=0;
   function weakDevice(){const mem=Number(typeof navigator!=='undefined'&&navigator?.deviceMemory);return mem>0&&mem<=2;}
@@ -21,9 +21,11 @@ const MobilePlay=(()=>{
     if(note&&!S.meta.thriftNoted&&typeof toast==='function')S.meta.thriftNoted=true,toast('화면이 느려 절전 화면(30프레임)으로 바꿨습니다. 설정에서 되돌릴 수 있습니다.');
     return true;
   }
+  // Scenes that fill the screen and keep moving; the old pages barely animate.
+  const staged=()=>S.phase==='combat'||typeof DayStage!=='undefined'&&!!DayStage.active()||typeof HarvestStage!=='undefined'&&HarvestStage.active();
   function watchSpeed(ms){
     const gap=lastDraw?ms-lastDraw:0;lastDraw=ms;
-    if(!gap||gap>250||S.phase!=='combat'||paused()||S.meta.graphicsChosen||S.meta.graphics==='economy')return;
+    if(!(gap>0)||gap>250||!staged()||paused()||S.meta.graphicsChosen||S.meta.graphics==='economy')return;
     slowMs+=(Math.min(80,gap)-slowMs)*.05;slowSeen+=gap;
     if(slowSeen>=3000&&slowMs>40&&autoThrift(true)){slowMs=16;slowSeen=0;if(typeof saveGame==='function')saveGame();}
   }

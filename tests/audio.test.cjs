@@ -38,6 +38,27 @@ test('소리 설정은 처음부터 켜져 있고 각 단추가 저장되는 값
   assert.deepEqual(game.read('[S.meta.music,S.meta.volume,S.meta.mute]'), [true, 1, false]);
 });
 
+test('가야금 줄 소리는 악보의 음높이와 3센트 안으로 맞고 1초 가까이 울린다', () => {
+  const game = openGame();
+  const rate = game.run('Sound.RATE');
+  for (const note of [82.41, 98, 196, 329.63, 587.33, 880, 1046.5]) {
+    const wave = Float64Array.from(game.read('Array.from(Sound.wave(' + note + '))'));
+    const from = Math.floor(rate * .12), span = Math.floor(rate * .5);
+    const strength = hz => {
+      let c = 0, s = 0;
+      for (let i = 0; i < span; i++) {
+        const w = .5 - .5 * Math.cos(2 * Math.PI * i / span), turn = 2 * Math.PI * hz * i / rate;
+        c += wave[from + i] * w * Math.cos(turn); s += wave[from + i] * w * Math.sin(turn);
+      }
+      return Math.hypot(c, s);
+    };
+    let best = 0, cents = 99;
+    for (let k = -30; k <= 30; k++) { const v = strength(note * 2 ** (k / 1200)); if (v > best) { best = v; cents = k; } }
+    assert.ok(Math.abs(cents) <= 3, note + 'Hz is off by ' + cents + ' cents');
+    assert.ok(wave.length / rate > 1.3 && wave.every(Number.isFinite), note + 'Hz rings');
+  }
+});
+
 test('배경음과 효과음은 녹음 파일 없이 합성으로만 들어 있다', () => {
   const source = fs.readFileSync(path.resolve('src/audio.js'), 'utf8');
   assert.doesNotMatch(source, /\.(mp3|ogg|wav|m4a)\b|new Audio\(|data:audio/);
