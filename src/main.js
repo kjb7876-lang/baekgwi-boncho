@@ -71,7 +71,7 @@ function setText(id,value){const e=$(id),s=String(value);if(e.textContent!==s)e.
 function setHTML(id,value){const e=$(id);if(e._lastHTML!==value){e._lastHTML=value;e.innerHTML=value}}
 function harvest(id,n){if(!Number.isFinite(n)||n<=0)return 0;const bonus=Roster.mod('harvest')||0;S.harvestCarry=S.harvestCarry||{};const total=n*(1+bonus)+(S.harvestCarry[id]||0);S.harvestCarry[id]=total-Math.floor(total);return Economy.add(id,Math.floor(total))}
 function puzzleRules(){return {specialRadius:Roster.mod('specialRadius'),bonusSpecialChance:Math.min(.8,Roster.mod('bonusSpecialChance'))}}
-function fieldMessage(msg){document.querySelectorAll('#fieldVfx .fieldFloat').forEach(o=>o.remove());if(nightSealNode){nightSealNode.remove();nightSealNode=null}const e=document.createElement('div');e.className='fieldFloat';e.textContent=msg;$('fieldVfx').append(e);setTimeout(()=>e.remove(),1300)}
+function fieldMessage(msg){if(HarvestStage.note(msg))return;document.querySelectorAll('#fieldVfx .fieldFloat').forEach(o=>o.remove());if(nightSealNode){nightSealNode.remove();nightSealNode=null}const e=document.createElement('div');e.className='fieldFloat';e.textContent=msg;$('fieldVfx').append(e);setTimeout(()=>e.remove(),1300)}
 // A defended night closes with a short seal over the field so the result registers before the next dawn's report.
 let nightSealNode=null;
 function nightSeal(night,flawless){
@@ -214,7 +214,7 @@ function hud(){
  setHTML('rxIngredients',visibleIngredients.map(it=>'<span class="'+(it.owned<it.need?'need':'')+'">'+it.name+' '+it.owned+'/'+it.need+'</span>').join('')+(z.ingredients.length>5?'<button class="rx-all-ingredients" type="button" onclick="openPanel(&quot;brew&quot;)">전체 '+z.ingredients.length+'종</button>':''));
  setText('rxAct',z.action);$('rxAct').disabled=!z.canAct||['loss','victory'].includes(a);$('rxProgress').style.width=z.progress*100+'%';
  setHTML('comboTag','<span>연쇄</span><b>×'+(S.chain||0)+'</b>');setText('modeFoot',modes[S.mode]+' 운용');setText('stageFoot',Economy.stage());setText('footerRecord',S.meta.best?'최고 기록 제'+S.meta.best+'일 밤':'최고 기록 없음');
- setHTML('pauseBtn',icon(userPaused?'play':'pause'));$('pauseBtn').setAttribute('aria-label',userPaused?'게임 재개':'일시정지');$('pauseVeil').hidden=!userPaused;NightStage.hud();squad();Tactics.hud();MobilePlay.hud();CampaignAtlas.hud();
+ setHTML('pauseBtn',icon(userPaused?'play':'pause'));$('pauseBtn').setAttribute('aria-label',userPaused?'게임 재개':'일시정지');$('pauseVeil').hidden=!userPaused;NightStage.hud();HarvestStage.hud();squad();Tactics.hud();MobilePlay.hud();CampaignAtlas.hud();
  const mute=$('muteBtn');if(mute.dataset.off!==String(Sound.muted())){mute.dataset.off=String(Sound.muted());mute.innerHTML=icon(Sound.muted()?'mute':'speaker');mute.setAttribute('aria-label',Sound.muted()?'소리 켜기':'소리 끄기');mute.title=Sound.muted()?'소리 켜기':'소리 끄기'}
 }
 function refresh(){if(!ready)return;Daybook.board(true);hud();renderPanel(false);Puzzle.render()}
@@ -240,7 +240,7 @@ function tick(dt){
 
 }
 function frame(ms){if(!lastTick)lastTick=ms;const dt=Math.max(0,Math.min(.10,(ms-lastTick)/1000));lastTick=ms;if(!document.hidden){
- tick(dt*CombatFX.pace(dt));if(!paused())scenicClock+=dt;if(!TitleScreen.open())MobilePlay.draw(ms);uiClock+=dt;saveClock+=dt;
+ tick(dt*CombatFX.pace(dt));if(!paused())scenicClock+=dt;if(!TitleScreen.open()){MobilePlay.draw(ms);FieldBoard.draw(performance.now());HarvestStage.draw(ms);}uiClock+=dt;saveClock+=dt;
  if(uiClock>=.24){uiClock=0;hud();if(activePanel==='brew')Rx.updatePanel();if(activePanel==='soldier'||activePanel==='formation')Roster.live();if(activePanel)Economy.live()}
  if(saveClock>5){saveClock=0;if(!paused())saveGame()}}
  requestAnimationFrame(frame)}

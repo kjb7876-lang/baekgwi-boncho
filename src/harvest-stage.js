@@ -1,0 +1,244 @@
+/* 폰 세로 화면의 수확 화면. 판이 화면을 채우고, 남은 시간은 산을 넘어가는 해로, 필요한 약재는 판 위 일곱 칸으로 보인다.
+   규칙과 값은 puzzle.js·weather.js·muster.js가 정하고 여기서는 보여 주기와 단추만 맡는다.
+   데스크톱·가로 화면은 예전 배치에 새 판 그림만 얹어 쓴다. */
+const HarvestStage=(()=>{
+  const TALL=1.3,VALLEY="@@asset(src/assets/harvest/valley.webp)@@";
+  const CALLS=['','','좋다!','얼쑤!','얼씨구!','지화자!','지화자!','신명 난다!'];
+  let scene=null,hud=null,deck=null,call=null,on=false,size='',chipKey='',shown={},held={},goldShown=0,goldHold=0,secs=-1,callTimer=0,noteTimer=0,flying=0,air=[],airAt=0,airSize='',lastBingo=0,turnWish=0,told='';
+  const el=id=>document.getElementById(id);
+  const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
+  const thrifty=()=>typeof CombatFX!=='undefined'&&CombatFX.thrifty();
+  const still=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const svg=body=>'<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round" stroke="#22140a" stroke-width="1.8">'+body+'</g></svg>';
+  const art={
+    hint:svg('<path d="M20 3.500c7 0 12 5 12 11.5 0 5-3 7.6-5 10.5-.8 1.2-1 2.5-1 3.500H14c0-1-.2-2.3-1-3.5-2-2.9-5-5.5-5-10.500C8 8.5 13 3.5 20 3.500z" fill="#ffd95e"/><path d="M13 13c.4-3.2 3-5.3 6-5.5" stroke="#fff8d8" stroke-width="2.6" fill="none"/><path d="M16.5 28v-7.500l-3-3.500M23.5 28v-7.500l3-3.5" fill="none" stroke="#b56a12" stroke-width="1.6"/><path d="M14 29.500h12v3H14zM15.5 33h9l-1.5 4h-6z" fill="#a9b6ae"/>'),
+    help:svg('<path d="M6 36L25 12" stroke-width="5.6"/><path d="M6 36L25 12" stroke="#c98f4e" stroke-width="2.6"/><path d="M19 6l15 9.500c-1.5 4.5-6 6.5-9.5 5L15 13.500C14.5 10 16 7 19 6z" fill="#9fb0ac"/><path d="M20 8.500l11.5 7.3" stroke="#eef6f2" stroke-width="1.8"/><circle cx="9" cy="10" r="5" fill="#ffce4a"/><path d="M9 7.500v5M6.5 10h5" stroke="#7d3d08" stroke-width="1.8"/>'),
+    turn:svg('<path d="M3 34q17-7 34 0" fill="none" stroke-width="5"/><path d="M3 34q17-7 34 0" fill="none" stroke="#9b663a" stroke-width="2.6"/><path d="M20 30V15" stroke-width="4.2"/><path d="M20 30V15" stroke="#6fb04a" stroke-width="2"/><path d="M20 18C11 19 7 13 7 7c8-.5 13 3 13 11zM20 16c0-8 5-12 13-12 0 7-4 12-13 12z" fill="#8fd05c"/><path d="M29 22c3 1 5 3 5 6M36 25l-1.8 3.6-3.6-1.6" fill="none" stroke="#fff0b8" stroke-width="2.2"/>'),
+    book:svg('<path d="M7 6h22q4 0 4 4v24H11q-4 0-4-4z" fill="#2f6b57"/><path d="M11 30h22v4H11q-3-2 0-4z" fill="#f4e6bf"/><path d="M12 6v24" stroke="#f0cf86" stroke-width="1.5"/><path d="M16 11h12v12H16z" fill="#f7e6b8"/><path d="M22 21v-6M22 17c-3 0-4-2-4-3.5 2.5 0 4 1 4 3.500zM22 16c0-2 1.5-3.5 4-3.5 0 2-1.5 3.5-4 3.500z" fill="#5fa04a" stroke="#2c5a2a" stroke-width="1.1"/>')
+  };
+
+  /* ── 뼈대 ── */
+  function mount(){
+    if(hud)return true;
+    const wrap=document.querySelector('.boardWrap'),home=el('harvestWorkspace');if(!wrap?.append||!home?.append)return false;
+    scene=document.createElement('div');scene.id='hvScene';scene.setAttribute('aria-hidden','true');
+    scene.innerHTML='<i class="hvSky dawn"></i><i class="hvSky noon"></i><i class="hvSky dusk"></i><i class="hvSun" id="hvSun"></i><i class="hvValley" id="hvValley"></i><i class="hvTint"></i><i class="hvField"></i><canvas id="hvAir"></canvas>';
+    hud=document.createElement('div');hud.id='harvestHud';
+    hud.innerHTML='<div class="hvTop"><button type="button" class="nsBtn" onclick="togglePause()" aria-label="일시정지"><i></i><i></i></button><div class="nsTitle"><b id="hvTitle"></b><small id="hvNote"></small></div>'+
+      '<span class="nsPurse" id="hvPurse" aria-label="보유 엽전"><i class="nsCoin"></i><b id="hvGold"></b></span></div>'+
+      '<div class="hvClock" id="hvClock" role="timer" aria-label="남은 수확 시간"><b id="hvSecs"></b></div><ol class="hvNeeds" id="hvNeeds" aria-label="오늘 밭의 약재"></ol>';
+    deck=document.createElement('div');deck.id='harvestDeck';
+    deck.innerHTML='<div class="hvMeters"><div class="hvDoses" id="hvDoses"><small>약첩</small><span id="hvPacks"></span><b id="hvDoseNum"></b></div>'+
+      '<div class="hvLink" id="hvLink"><small>속수확</small><i></i><i></i><i></i></div><div class="hvBingo" id="hvBingo"><small>밭 빙고</small><b id="hvBingoNum">0</b><small>줄</small></div></div>'+
+      '<div class="hvTools"><button type="button" id="hvHint" onclick="HarvestStage.hint()"><span>'+art.hint+'</span><b>힌트</b></button><button type="button" id="hvHelp" onclick="HarvestStage.help()"><span>'+art.help+'</span><b>두레 +4초</b></button>'+
+      '<button type="button" id="hvTurn" onclick="HarvestStage.turn()"><span>'+art.turn+'</span><b>다음 이랑</b></button><button type="button" id="hvBook" onclick="StudyBridge.harvest()"><span>'+art.book+'</span><b>본초</b></button></div>'+
+      '<div class="nsRest" id="hvRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="hvRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속 거두기</button><div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div></div></div>';
+    call=document.createElement('div');call.className='hvCall';call.id='hvCall';call.setAttribute('aria-hidden','true');call.innerHTML='<b></b><span></span>';
+    const ribbon=document.createElement('div');ribbon.className='hvRibbon';ribbon.id='hvRibbon';ribbon.setAttribute('aria-hidden','true');
+    home.prepend(scene);home.append(hud,deck);hud.append(ribbon);wrap.append(call);
+    el('hvValley').style.backgroundImage='url('+VALLEY+')';
+    return true;
+  }
+  function wanted(){
+    if(typeof S==='undefined'||S?.phase!=='prep'||S.day?.stage!=='harvest'||!S.day.harvest||typeof MobilePlay==='undefined'||!MobilePlay.compact()||!FieldBoard.on())return false;
+    return window.innerHeight>=window.innerWidth*TALL;
+  }
+  function toggle(next){
+    if(next&&!mount())return;
+    on=next;
+    if(on){
+      document.body.dataset.harveststage=S.day.harvest?.weather||'clear';size=chipKey=airSize='';secs=-1;air=[];lastBingo=Muster.bingo();goldShown=S.gold;held={};turnWish=0;told='';chips();layout();
+    }else{
+      delete document.body.dataset.harveststage;document.body.classList.remove('hvLow');hideCall();document.querySelectorAll('.hvFly').forEach(n=>n.remove());flying=0;
+    }
+    if(typeof MobilePlay!=='undefined')MobilePlay.relayout();
+  }
+  // Board first: it takes the full width and up to 1.32 times that in height; the sky gets what is left above.
+  // On short phones the sun climbs into the title row and the board takes its place.
+  function layout(){
+    const W=window.innerWidth,H=window.innerHeight,key=W+'x'+H+'|'+deck.offsetHeight;
+    if(key===size)return;
+    const low=H/W<1.92;document.body.classList.toggle('hvLow',low);
+    const row=hud.querySelector('.hvTop').getBoundingClientRect(),top=row.bottom,chips=el('hvNeeds').offsetHeight,foot=deck.offsetHeight,w=Math.min(W-14,560);
+    const h=Math.floor(Math.min(w*1.32,H-foot-top-chips-(low?8:46)-18)),y=Math.floor(H-foot-h-9),st=document.body.style,set=(k,v)=>st.setProperty('--hv-'+k,v+'px');
+    set('w',w);set('h',h);set('y',y);set('chips',y-chips-10);set('sky',y-chips*.45);
+    // The sun's low and high points: just over the chips, and just under the title row.
+    const sink=low?row.top+row.height/2+3:y-chips-10-36,rise=low?sink-3:Math.min(sink-3,top+26);set('low',sink);set('amp',sink-rise);
+    if(low){const a=el('hvTitle').parentElement.getBoundingClientRect(),b=el('hvPurse').getBoundingClientRect(),x=Math.min(b.left-26,Math.max(a.left+el('hvTitle').offsetWidth+30,W*.5));set('from',x);set('to',Math.max(x,b.left-26));}
+    FieldBoard.measure();FieldBoard.redraw();
+    size=W+'x'+H+'|'+deck.offsetHeight;
+  }
+
+  /* ── 값 옮겨 적기 ── */
+  function text(id,v){const n=el(id);v=String(v);if(n._t!==v){n._t=v;n.textContent=v;return true;}return false;}
+  function flag(node,name,value){value=!!value;const k='_f'+name;if(node&&node[k]!==value){node[k]=value;node.classList.toggle(name,value);}}
+  function kick(node,name,ms){
+    if(!node?.classList)return;node.classList.remove(name);void node.offsetWidth;node.classList.add(name);
+    clearTimeout(node['_k'+name]);node['_k'+name]=setTimeout(()=>node.classList.remove(name),ms);
+  }
+  const pool=()=>S.day?.harvest?.pool||Puzzle.keys;
+  const goals=()=>Dosing.fieldCost(Rx.materialCost(S.day?.formula?.base||Rx.current())||{}).cost;
+  function snap(){for(const h of pool())if(!(held[h]>0))shown[h]=S.inventory[h]||0;}
+  function chips(){
+    const list=pool(),need=goals(),key=list.join();
+    if(key!==chipKey){
+      chipKey=key;shown={};held={};snap();
+      el('hvNeeds').innerHTML=list.map((h,k)=>'<li data-h="'+k+'" style="--hi:'+FieldBoard.BODY[k][0]+';--face:'+FieldBoard.BODY[k][1]+';--lo:'+FieldBoard.BODY[k][2]+'"><i class="hvSeed">'+HerbArt.svg(h)+'</i><b></b><em></em></li>').join('');
+      el('hvTitle').textContent=(S.day.formula?.base||Rx.current())+' 약초밭';
+    }
+    snap();
+    [...el('hvNeeds').children].forEach((n,k)=>{
+      const h=list[k],want=need[h]||0,have=Math.floor(shown[h]||0),v=want?Math.min(have,99)+'/'+want:'×'+have;
+      if(n._v!==v){
+        n._v=v;n.children[1].textContent=v;n.style.setProperty('--full',want?clamp(have/want,0,1):0);
+        n.setAttribute('aria-label',h+' '+(want?'필요 '+want+'개 중 '+have+'개':have+'개'));
+        const done=want>0&&have>=want;if(done&&n._f!==true&&n._f!==undefined){kick(n,'fill',760);sfx('star',2);}
+        if(n._f!==done){n._f=done;n.classList.toggle('done',done);}
+        n.classList.toggle('spare',!want);
+      }
+    });
+  }
+  function clock(){
+    const h=S.day.harvest;if(!h)return;
+    const left=Weather.remaining(),k=clamp(1-h.work/Math.max(1,h.base),0,1),ready=Weather.preparing(),n=Math.ceil(left);
+    const st=scene.style,box=el('hvClock');
+    if(scene._k!==k){scene._k=k;st.setProperty('--sun',k.toFixed(4));hud.style.setProperty('--sun',k.toFixed(4));st.setProperty('--rise',Math.sin(k*Math.PI).toFixed(4));hud.style.setProperty('--rise',Math.sin(k*Math.PI).toFixed(4));}
+    flag(scene,'late',k>.62);flag(box,'late',k>.62);flag(box,'hurry',!ready&&left<=5.2);
+    text('hvSecs',n);
+    if(secs!==n){
+      if(!ready&&secs>0&&n<=5&&n>0&&n<secs&&!paused()){sfx('tick',5-n);kick(box,'beat',420);kick(el('board')?.parentElement,'hvAlarm',420);}
+      secs=n;
+    }
+  }
+  function meters(){
+    const h=S.day.harvest,need=Math.max(1,S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length),have=Math.min(need,Dosing.ready());
+    const key=have+'/'+need;
+    if(el('hvPacks')._v!==key){
+      const was=el('hvPacks')._h;el('hvPacks')._v=key;el('hvPacks')._h=have;
+      el('hvPacks').innerHTML=Array.from({length:Math.min(need,9)},(_,i)=>'<i class="'+(i<have?'on':'')+'"></i>').join('');text('hvDoseNum',key);
+      flag(el('hvDoses'),'done',have>=need);if(was!==undefined&&have>was){kick(el('hvDoses'),'got',700);sfx('stamp');ribbon('약첩 '+have+'명분 완성');}
+    }
+    const link=el('hvLink'),count=h.linkCount||0;
+    if(link._n!==count){link._n=count;[...link.querySelectorAll('i')].forEach((n,i)=>n.classList.toggle('on',i<count));if(count)kick(link,'got',300);}
+    const v=count?Math.round(clamp((h.linkLeft||0)/5,0,1)*100)+'%':'0%';if(link._v!==v){link._v=v;link.style.setProperty('--left',v);}
+    const b=Muster.bingo();if(text('hvBingoNum',b)&&b>lastBingo)kick(el('hvBingo'),'got',700);lastBingo=b;
+    const help=el('hvHelp'),used=h.skillUsed,turn=el('hvTurn');
+    if(help.disabled!==!!(used||Weather.preparing()))help.disabled=!!(used||Weather.preparing());
+    flag(help,'hot',!used&&!Weather.preparing()&&Weather.remaining()<8);
+    const label=used?'두레 완료':'두레 +4초';if(help.children[1].textContent!==label)help.children[1].textContent=label;
+    const can=!!Weather.canRotate(true),want=goals(),full=can&&pool().every(x=>(S.inventory[x]||0)>=(want[x]||0));if(turn.disabled===can)turn.disabled=!can;flag(turn,'hot',full);
+    if(full&&told!==chipKey){told=chipKey;ribbon('이 이랑은 다 찼습니다 · 다음 이랑으로');}
+    if(turnWish&&performance.now()>turnWish)turnWish=0;if(turnWish&&Weather.canRotate())openFurrow();
+    const t2=h.turned?'이랑 완료':'다음 이랑';if(turn.children[1].textContent!==t2)turn.children[1].textContent=t2;
+    if(el('hvHint').disabled!==Weather.preparing())el('hvHint').disabled=Weather.preparing();
+  }
+  function purse(){
+    const now=Math.floor(S.gold);if(now<goldShown||performance.now()>goldHold)goldShown=now;
+    text('hvGold',goldShown.toLocaleString('ko-KR'));
+  }
+  function rest(){
+    const r=el('hvRest');if(r.hidden===userPaused)r.hidden=!userPaused;
+    if(userPaused)text('hvRestInfo',Daybook.dayName(S.wave)+' 수확 · 해 지기까지 '+Math.ceil(Weather.remaining())+'초');
+  }
+  function paint(){
+    if(!on||!S.day?.harvest)return;
+    const spec=Weather.dayspec(S.day.harvest?.weather);
+    layout();chips();clock();meters();purse();rest();
+    text('hvNote',spec.name+' · '+({clear:'이웃한 약재를 밀어 셋을 맞추기',rain:'이슬 칸은 두 배',frost:'서리 칸은 옆에서 녹이기',snow:'눈 칸은 옆에서 녹이기',drought:'넷 이상 맞추면 물꼬 트임',flood:'특수 약재로 물 빼기',bumper:'줄 약재가 저절로 자람'}[S.day.harvest?.weather]||''));
+  }
+  function hudTick(){
+    const next=wanted();
+    if(next!==on)toggle(next);
+    if(on)paint();
+  }
+
+  /* ── 하늘: 비·눈·꽃가루가 산자락 위에서만 흩날린다 ── */
+  function drawAir(t){
+    const c=el('hvAir'),kind=S.day.harvest?.weather||'clear',w=window.innerWidth,h=Math.round(parseFloat(document.body.style.getPropertyValue('--hv-y'))||0);
+    if(!h)return;
+    const key=w+'x'+h+kind;if(key!==airSize){airSize=key;c.width=w;c.height=h;air=[];}
+    if(still()){return;}
+    if(t-airAt<(thrifty()?66:32))return;const dt=Math.min(.08,(t-airAt)/1000||0);airAt=t;
+    const g=c.getContext('2d'),want=Math.round({rain:34,flood:46,snow:44,bumper:20,frost:20,drought:14}[kind]||12)*(thrifty()?.4:1);
+    while(air.length<want)air.push({x:Math.random()*w,y:Math.random()*h,s:.5+Math.random(),p:Math.random()*6.3});
+    g.clearRect(0,0,w,h);
+    for(const p of air){
+      if(kind==='rain'||kind==='flood'){p.y+=dt*(420+p.s*260);p.x-=dt*90;g.strokeStyle='rgba(226,246,255,'+(.3+p.s*.22)+')';g.lineWidth=.9;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(p.x+2.6,p.y-11*p.s-5);g.stroke();}
+      else if(kind==='snow'){p.y+=dt*(26+p.s*30);p.x+=Math.sin(t/900+p.p)*.5;g.fillStyle='rgba(255,255,255,'+(.55+p.s*.3)+')';g.beginPath();g.arc(p.x,p.y,1+p.s*1.3,0,6.3);g.fill();}
+      else{
+        const gold=kind==='bumper',cold=kind==='frost',dust=kind==='drought';p.y+=dt*(gold?20:cold?8:dust?-6:-7)*p.s;p.x+=dt*(dust?34:10)*p.s;
+        g.globalAlpha=(gold?.95:.75)*(.45+.55*Math.sin(t/520+p.p));g.fillStyle=gold?'#ffd95e':cold?'#e8fbff':dust?'#d9a763':'#fff3bf';
+        if(gold){g.save();g.translate(p.x,p.y);g.rotate(t/700+p.p);g.beginPath();g.ellipse(0,0,3.4*p.s+1,1.5*p.s+.6,0,0,6.3);g.fill();g.restore();}else{g.beginPath();g.arc(p.x,p.y,.8+p.s,0,6.3);g.fill();}
+        g.globalAlpha=1;
+      }
+      if(p.y>h+12){p.y=-10;p.x=Math.random()*(w+60);}if(p.y<-14){p.y=h;p.x=Math.random()*w;}if(p.x<-12)p.x=w+8;if(p.x>w+14)p.x=-8;
+    }
+  }
+  function draw(t){if(on&&!document.hidden){if(!paused())drawAir(t);}}
+
+  /* ── 거둔 약재가 판에서 위 칸으로, 엽전은 주머니로 ── */
+  function fly(img,from,to,ms,delay,done,cls=''){
+    const n=document.createElement('i');n.className='hvFly '+cls;if(img)n.append(img);document.body.append(n);flying++;
+    const end=()=>{if(!n.isConnected)return;n.remove();flying=Math.max(0,flying-1);done?.();};
+    const bend=(from[0]<to[0]?-1:1)*(18+Math.random()*34),mx=(from[0]+to[0])/2+bend,my=(from[1]+to[1])/2-10;
+    const at=(x,y,s,r)=>'translate('+x.toFixed(1)+'px,'+y.toFixed(1)+'px) scale('+s+') rotate('+r+'deg)';
+    n.style.transform=at(from[0],from[1],1,0);
+    if(typeof n.animate!=='function'){end();return;}
+    n.animate([{transform:at(from[0],from[1],1,0),opacity:0},{transform:at(from[0]+bend*.25,from[1]-16,1.25,-8),opacity:1,offset:.18},{transform:at(mx,my,1.05,12),offset:.55},{transform:at(to[0],to[1],.52,0),opacity:1}],{duration:ms,delay,easing:'cubic-bezier(.42,.02,.6,1)',fill:'both'});
+    setTimeout(end,ms+delay+20);
+  }
+  // One cascade step: its herbs leave the board together and are counted when they land.
+  function reap(frame,prev){
+    if(!on)return;
+    const list=pool(),slow=thrifty()||still(),gains=frame.gains||{};
+    for(const [h,n] of Object.entries(gains)){
+      if(!(n>0))continue;
+      const k=list.indexOf(h),chip=el('hvNeeds').children[k];if(!chip)continue;
+      const cells=frame.removed.filter(i=>prev[i].h===h);if(!cells.length)continue;
+      const count=slow?1:Math.min(cells.length,flying>16?1:3),r=chip.children[0].getBoundingClientRect(),to=[r.left+r.width/2,r.top+r.height/2];
+      let rest=n;held[h]=(held[h]||0)+n;
+      for(let j=0;j<count;j++){
+        const part=j===count-1?rest:Math.max(0,Math.round(n/count));rest-=part;
+        const from=FieldBoard.spot(cells[Math.floor(j*cells.length/count)]);if(!from){held[h]-=part;continue;}
+        const img=FieldBoard.icon(h).cloneNode();
+        fly(img,from,to,still()?200:470+Math.random()*90,j*55,()=>{
+          held[h]=Math.max(0,(held[h]||0)-part);shown[h]=Math.min(S.inventory[h]||0,(shown[h]||0)+part);kick(chip,'got',240);if(on)chips();
+        });
+      }
+    }
+    const coins=frame.coins||0;
+    if(coins>0){
+      goldHold=performance.now()+900;const mid=FieldBoard.spot(frame.removed[Math.floor(frame.removed.length/2)]),c=el('hvPurse').querySelector('.nsCoin').getBoundingClientRect();
+      const n=slow?1:Math.min(5,1+Math.floor(coins/2));let left=coins;
+      for(let j=0;j<n;j++){const part=j===n-1?left:Math.floor(coins/n);left-=part;fly(null,[mid[0]+(Math.random()-.5)*30,mid[1]],[c.left+c.width/2,c.top+c.height/2],still()?200:560,70+j*60,()=>{goldShown=Math.min(Math.floor(S.gold),goldShown+part);if(!on)return;text('hvGold',goldShown.toLocaleString('ko-KR'));kick(el('hvPurse'),'got',240);sfx('chink',j);},'coin');}
+    }
+  }
+  function hideCall(){clearTimeout(callTimer);clearTimeout(noteTimer);if(call)call.className='hvCall';const r=el('hvRibbon');if(r)r.className='hvRibbon';}
+  // The crowd's shouts of a farm song answer each cascade.
+  function cheer(depth,ids){
+    if(!call||depth<2)return;
+    const tier=depth>=7?4:depth>=5?3:depth>=4?2:depth>=3?1:0;
+    // Two in a row happens all the time: a small word by the herbs is enough, and the board stays clear.
+    if(!tier){FieldBoard.word(ids,'좋다!',true,-.62);return;}
+    call.children[0].textContent=CALLS[Math.min(CALLS.length-1,depth)];call.children[1].textContent=depth+'연쇄';
+    call.className='hvCall';void call.offsetWidth;call.className='hvCall show t'+tier;
+    clearTimeout(callTimer);callTimer=setTimeout(()=>{call.className='hvCall';},950+tier*120);
+    if(depth===4||depth===6)sfx('fever');
+  }
+  function ribbon(msg){
+    const r=el('hvRibbon');if(!r)return false;r.textContent=msg;r.className='hvRibbon';void r.offsetWidth;r.className='hvRibbon show';
+    clearTimeout(noteTimer);noteTimer=setTimeout(()=>{r.className='hvRibbon';},1700);return true;
+  }
+  function note(msg){return on?ribbon(msg):false;}
+
+  /* ── 단추 ── */
+  function hint(){if(paused())return;if(Puzzle.hint())kick(el('hvHint'),'fired',420);}
+  function help(){
+    if(!Weather.skill()){return;}
+    kick(el('hvHelp'),'fired',620);kick(el('hvClock'),'plus',900);ribbon('두레꾼이 왔습니다 · 해가 4초 더 머뭅니다');sfx('drum');paint();
+  }
+  function openFurrow(){turnWish=0;if(Weather.rotateField()){kick(el('hvTurn'),'fired',620);chipKey='';ribbon('새 이랑을 열었습니다');sfx('whoosh');paint();}}
+  // Pressed in the middle of a cascade, the next furrow opens as soon as the board is still.
+  function turn(){if(Weather.canRotate())openFurrow();else if(Weather.canRotate(true)){turnWish=performance.now()+2500;kick(el('hvTurn'),'fired',420);}}
+  return {hud:hudTick,draw,active:()=>on,wanted,reap,cheer,note,hint,help,turn,pictures:[VALLEY],resize(){size='';if(on)paint();}};
+})();

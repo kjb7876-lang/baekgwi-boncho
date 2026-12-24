@@ -6,7 +6,7 @@ const OfflineArt=(()=>{
   const remote=source=>typeof source==='string'&&source&&!source.startsWith('data:');
   function wanted(){
     // Units and foes first (small, seen on the first night), then the title, then battlefields in campaign order.
-    const all=[...Object.values(window.ACTOR_SPRITES||{}),window.BATTLE_LANDSCAPE,...TitleScreen.pictures,
+    const all=[...Object.values(window.ACTOR_SPRITES||{}),window.BATTLE_LANDSCAPE,...TitleScreen.pictures,...HarvestStage.pictures,
       ...Object.values(window.FIELD_LANDSCAPES||{}),...Object.values(window.CAMPAIGN_LANDSCAPES||{})];
     return [...new Set(all)].filter(remote);
   }

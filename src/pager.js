@@ -11,6 +11,8 @@ const Pager=(()=>{
     if(typeof window==='undefined'||!(window.innerHeight>window.innerWidth))return false;
     // The night has a full screen of its own, with nothing to turn to.
     if(typeof NightStage!=='undefined'&&NightStage.active())return false;
+    // So does the harvest: the board is the whole page.
+    if(typeof HarvestStage!=='undefined'&&HarvestStage.active())return false;
     return !!grid?.getBoundingClientRect;
   }
   function visible(el){return el.getClientRects?.().length>0;}

@@ -1,0 +1,166 @@
+/* 밭 팡팡의 새 판(src/harvest-board.js)과 폰 세로 수확 화면(src/harvest-stage.js). */
+
+/* ── 어느 화면에서나: 캔버스가 판을 그리고 단추는 투명하게 그 위에 남는다 ── */
+.boardWrap{position:relative}
+#fieldCanvas{position:absolute;left:0;top:0;z-index:1;pointer-events:none}
+#board.hb-board.hb-canvas{--hb-gap:0px;padding:0;gap:0;border:0;background:none;box-shadow:none;z-index:2}
+#board.hb-canvas:before{display:none}
+#board.hb-board.hb-canvas .hb-tile{background:none;border:0;box-shadow:none;outline:0;animation:none;filter:none;transform:none;border-radius:10px}
+#board.hb-canvas .hb-tile:before,#board.hb-canvas .hb-tile:after{display:none!important}
+#board.hb-board.hb-canvas .hb-tile:focus-visible{outline:3px solid #fff6cf;outline-offset:-3px}
+
+/* ── 폰 세로 ── */
+#hvScene,#harvestHud,#harvestDeck,.hvCall,.hvRibbon{display:none}
+body[data-harveststage]{overflow:hidden;height:100vh;height:100dvh;overscroll-behavior:none;--ns-top:env(safe-area-inset-top,0px);--ns-foot:env(safe-area-inset-bottom,0px)}
+body[data-harveststage] :is(.masthead,.dayBanner,.fieldFrame,#tacticDock,.rxFrame,.squadFrame,#pageBar,.footLine){display:none!important}
+body[data-harveststage] .playGrid{display:block}
+body[data-harveststage] .opsNav{visibility:hidden}
+body[data-harveststage] #dailyWorkspace{position:fixed;inset:0;z-index:7;margin:0;padding:0;border:0;border-radius:0;box-shadow:none;background:#20301f;overflow:hidden;contain:layout paint}
+body[data-harveststage] #dailyWorkspace>:not(#harvestWorkspace),body[data-harveststage] #harvestWorkspace>:not(#hvScene,#harvestHud,#harvestDeck,.boardWrap){display:none!important}
+body[data-harveststage] #harvestWorkspace{display:block;position:absolute;inset:0;margin:0;padding:0}
+body[data-harveststage] #harvestWorkspace .boardWrap{position:absolute;z-index:3;left:50%;top:var(--hv-y,200px);width:var(--hv-w,360px);height:var(--hv-h,440px);margin:0 0 0 calc(var(--hv-w,360px)/-2);padding:0;overflow:visible}
+body[data-harveststage] #harvestWorkspace .boardWrap #board{width:100%;height:100%;max-width:none;aspect-ratio:auto;margin:0}
+body[data-harveststage] #board[data-note]:after{display:none}
+body[data-harveststage] #toast{top:calc(var(--hv-y,200px) + 12px);bottom:auto;z-index:15}
+
+/* 하늘과 산: --sun 0(아침)에서 1(해넘이)까지 */
+#hvScene,#harvestHud{--sun:0;--rise:0;--sx:calc(33vw + 53vw*var(--sun));--sy:calc(var(--hv-low,90px) - var(--hv-amp,30px)*var(--rise))}
+body.hvLow :is(#hvScene,#harvestHud){--sx:calc(var(--hv-from,50vw) + (var(--hv-to,60vw) - var(--hv-from,50vw))*var(--sun))}
+body.hvLow #hvNote{display:none}
+#hvScene{position:absolute;inset:0;z-index:0;pointer-events:none;overflow:hidden}
+body[data-harveststage] #hvScene{display:block}
+#hvScene>i{position:absolute;display:block}
+.hvSky{left:0;right:0;top:0;height:var(--hv-sky,200px)}
+.hvSky.noon{background:linear-gradient(#5fb0d9,#a9d9e2 46%,#f3eccb 92%)}
+.hvSky.dawn{background:linear-gradient(#f0b98a,#f7dba6 48%,#fdf3cf);opacity:calc(1 - var(--sun)*4.5)}
+.hvSky.dusk{background:linear-gradient(#5b3b6b,#c2553f 44%,#ffb24d 86%,#ffe08a);opacity:calc((var(--sun) - .5)*2.3)}
+.hvSun{left:0;top:0;width:210px;height:210px;margin:-105px 0 0 -105px;border-radius:50%;transform:translate(var(--sx),var(--sy));transition:transform .3s linear;background:radial-gradient(closest-side,#fff3bfd9,#ffe08a80 34%,#ffd97a2b 66%,#ffd97a00)}
+.late .hvSun{background:radial-gradient(closest-side,#ffc27ad9,#ff8a4a80 36%,#ff7a3529 68%,#ff7a3500)}
+.hvValley{left:0;bottom:calc(100% - var(--hv-sky,200px) - 1px);height:calc(var(--hv-sky,200px)*.9);aspect-ratio:1200/318;background-size:100% 100%;background-repeat:no-repeat;transform:translateX(calc(var(--sun)*(100vw - 100%)*.92));transition:transform .3s linear}
+.hvTint{left:0;right:0;top:0;height:var(--hv-sky,200px);mix-blend-mode:multiply;background:linear-gradient(#d06a52,#f7a65a);opacity:calc((var(--sun) - .55)*1.7)}
+body[data-harveststage=snow] .hvSky.noon{background:linear-gradient(#8ea8bd,#c9d6de 60%,#eef1ee)}
+body[data-harveststage=snow] .hvValley{filter:brightness(1.25) saturate(.45)}
+body[data-harveststage=frost] .hvSky.noon{background:linear-gradient(#7fb3d6,#cfe4ea 60%,#f3f6ee)}
+body[data-harveststage=rain] .hvSky.noon,body[data-harveststage=flood] .hvSky.noon{background:linear-gradient(#5d7f8f,#9db9b9 55%,#dfe3cb)}
+body[data-harveststage=rain] .hvValley,body[data-harveststage=flood] .hvValley{filter:saturate(.85) brightness(.94)}
+body[data-harveststage=drought] .hvSky.noon{background:linear-gradient(#e6a24d,#f5cf86 55%,#fbeabb)}
+body[data-harveststage=drought] .hvValley{filter:sepia(.55) saturate(1.25)}
+body[data-harveststage=bumper] .hvSky.noon{background:linear-gradient(#4fb6c9,#c4e7c4 48%,#ffeaa6 92%)}
+.hvField{left:0;right:0;bottom:0;top:var(--hv-sky,200px);background:
+  linear-gradient(#cfdc7a80,#0000 14px),
+  repeating-linear-gradient(96deg,#0000 0 26px,#22340f3d 26px 31px,#d7e58a14 31px 33px),
+  linear-gradient(#7f9a4a,#547536 14%,#36572d 45%,#1f3722 80%)}
+#hvAir{position:absolute;left:0;top:0;width:100vw;height:var(--hv-y,200px)}
+
+/* 위쪽 계기판 */
+body[data-harveststage] #harvestHud{display:block;position:absolute;inset:0;z-index:4;padding:calc(8px + var(--ns-top)) 10px 0;pointer-events:none;color:#2f1d0c;font:600 12px/1.2 var(--sans);--brass:#cfa861}
+#harvestHud button,#harvestDeck button{pointer-events:auto;touch-action:manipulation;-webkit-tap-highlight-color:transparent;user-select:none;-webkit-user-select:none}
+.hvTop{display:flex;align-items:center;gap:9px;max-width:640px;margin:0 auto}
+.hvTop .nsTitle{text-shadow:none}
+.hvTop .nsTitle b{color:#fff4d2;font-size:19px;-webkit-text-stroke:4px #35200f;paint-order:stroke fill}
+.hvTop .nsTitle small{color:#fff0cd;font-weight:700;-webkit-text-stroke:3px #35200f;paint-order:stroke fill}
+/* 해가 곧 시계다: 아침에 산자락에서 떠서 넘어갈 때까지가 수확 시간 */
+.hvClock{position:absolute;left:0;top:0;width:54px;height:54px;margin:-27px 0 0 -27px;display:grid;place-items:center;border-radius:50%;transform:translate(var(--sx),var(--sy));transition:transform .3s linear;
+  background:radial-gradient(circle at 40% 32%,#fffdf0 0 14%,#ffe98f 46%,#ffc13d 78%,#f09a1c);box-shadow:0 0 0 2px #fff3c0,0 0 0 4.5px #a3640f,0 3px 8px 4px #00000040,0 0 22px 8px #ffe08a90}
+.hvClock:before{content:"";position:absolute;inset:-13px;z-index:-1;border-radius:50%;background:repeating-conic-gradient(#ffdf7d 0 7deg,#0000 7deg 22.5deg);-webkit-mask:radial-gradient(closest-side,#0000 82%,#000 83% 98%,#0000);mask:radial-gradient(closest-side,#0000 82%,#000 83% 98%,#0000)}
+.hvClock b{font:800 27px/1 var(--serif);letter-spacing:-.05em;color:#6b2703;text-shadow:0 1px 0 #fff6cf;font-variant-numeric:tabular-nums}
+.hvClock.late{background:radial-gradient(circle at 40% 32%,#fff1cf 0 12%,#ffb25a 44%,#f4662c 80%,#d23a17);box-shadow:0 0 0 2px #ffe3b0,0 0 0 4.5px #8c2a0c,0 3px 8px 4px #00000040,0 0 24px 9px #ff8a4aa0}
+.hvClock.late:before{background:repeating-conic-gradient(#ffab5c 0 7deg,#0000 7deg 22.5deg)}
+.hvClock.late b{color:#5a1204;text-shadow:0 1px 0 #ffdca8}
+.hvClock.hurry b{font-size:42px;color:#fffaf0;text-shadow:0 2px 0 #6d0e04;-webkit-text-stroke:5px #7d1206;paint-order:stroke fill}
+.hvClock.beat b{animation:hvBeat .42s ease-out}
+.hvClock.plus:after{content:"+4";position:absolute;left:52px;top:4px;font:800 26px/1 var(--serif);color:#fffbe0;-webkit-text-stroke:5px #1b5b33;paint-order:stroke fill;animation:hvPlus .9s ease-out both}
+.hvNeeds{position:absolute;left:50%;top:var(--hv-chips,120px);width:var(--hv-w,360px);margin:0 0 0 calc(var(--hv-w,360px)/-2);padding:0;list-style:none;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:3px}
+.hvNeeds li{--full:0;position:relative;display:flex;flex-direction:column;align-items:center;gap:1px;padding:3px 0 3px;border-radius:9px;border:1.5px solid #5a371a;background:linear-gradient(#fffaea,#f0dcae);box-shadow:0 2px 0 #4a2b12,0 3px 6px #0006,inset 0 0 0 1px #fff8}
+.hvNeeds li:before{content:"";position:absolute;inset:1px;border-radius:7px;background:linear-gradient(0deg,color-mix(in srgb,var(--face) 62%,#fff8dc) calc(var(--full)*100%),#0000 0);transition:background .2s}
+.hvSeed{position:relative;width:33px;height:33px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 38% 28%,var(--hi),var(--face) 52%,var(--lo));box-shadow:0 1px 2px #0007,inset 0 1px 1px #fffb}
+.hvSeed .herb-illustration{width:28px;height:28px;display:block}
+.hvNeeds b{position:relative;font:800 13px/1.05 var(--sans);color:#33200f;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.hvNeeds em{position:absolute;right:-3px;top:-6px;width:19px;height:19px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#9be38c,#2d8a45);border:1.5px solid #fff6d6;box-shadow:0 1px 3px #0008;transform:scale(0);transition:transform .22s cubic-bezier(.3,1.8,.5,1)}
+.hvNeeds em:after{content:"";position:absolute;left:5.5px;top:2px;width:4px;height:8px;border:solid #fff;border-width:0 2.4px 2.4px 0;transform:rotate(42deg)}
+.hvNeeds .done em{transform:scale(1)}
+.hvNeeds .done{border-color:#c98f1d;background:linear-gradient(#fffbe3,#ffe08a)}
+.hvNeeds .spare{filter:saturate(.7);background:linear-gradient(#e8e0cb,#cbbd9b)}
+.hvNeeds .got{animation:hvGot .24s ease-out}
+.hvNeeds .fill{animation:hvFill .76s ease-out}
+
+/* 아래 손잡이판: 볏짚 엮은 광주리 빛깔 */
+body[data-harveststage] #harvestDeck{display:block;position:absolute;inset:auto 0 0;z-index:4;padding:11px 9px calc(10px + var(--ns-foot));color:#f8ecd0;font:600 12px/1.2 var(--sans);
+  background:linear-gradient(#ffe7b033,#0000 2px),repeating-linear-gradient(90deg,#0000 0 21px,#0003 21px 22px),repeating-linear-gradient(0deg,#ffffff06 0 6px,#0002 6px 12px),linear-gradient(#5a3b20,#38230f 55%,#241507);box-shadow:0 -3px 0 #2a180a,0 -5px 0 #a87643,0 -6px 0 #2a180a,0 -10px 18px #0007}
+#harvestDeck>div{max-width:620px;margin-inline:auto}
+.hvMeters{display:flex;align-items:center;gap:7px;height:30px}
+.hvMeters>div{display:flex;align-items:center;gap:5px;height:28px;padding:0 9px;border-radius:15px;background:#1d1107c7;border:1px solid #8a6335;box-shadow:inset 0 1px 3px #0009;white-space:nowrap}
+.hvMeters small{font-size:11.5px;font-weight:700;color:#e8cf9a}
+.hvMeters b{font:800 15px/1 var(--serif);color:#ffe39a;font-variant-numeric:tabular-nums}
+.hvDoses{flex:1;min-width:0}
+.hvDoses span{display:flex;gap:3px;flex:1;min-width:0;overflow:hidden}
+.hvDoses span i{flex:none;width:15px;height:17px;border-radius:3px 3px 5px 5px;background:linear-gradient(#7b6a4d,#57472f);opacity:.65;position:relative}
+.hvDoses span i:after{content:"";position:absolute;left:0;right:0;top:7px;height:2.5px;background:#3c2c18}
+.hvDoses span i.on{opacity:1;background:linear-gradient(#fffbea,#ecd8a4);box-shadow:0 0 6px #ffe39a90}
+.hvDoses span i.on:after{background:#c3412c}
+.hvDoses.done{border-color:#ffe08a;background:#4b3410e0}
+.hvLink{--left:0%;position:relative;overflow:hidden}
+.hvLink:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--left);background:linear-gradient(90deg,#8be06a,#ffe27a);transition:width .24s linear}
+.hvLink i{width:12px;height:17px;border-radius:12px 1px 12px 1px;background:#4c4429;border:1px solid #7e6d40;transform:rotate(14deg)}
+.hvLink i.on{background:linear-gradient(135deg,#d6ff9a,#54b23e);border-color:#f2ffd0;box-shadow:0 0 8px #a4f07a}
+.hvMeters .got{animation:hvGot .3s ease-out}
+.hvTools{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.hvTools button{--c1:#8a7748;--c2:#33260f;position:relative;height:62px;padding:3px 2px 0;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;border:1.5px solid #e2b96c;color:#fff4d6;background:radial-gradient(90% 72% at 50% 16%,var(--c1),var(--c2) 90%);box-shadow:0 3px 0 #1b0f05,0 5px 9px #0009,inset 0 0 0 2px #1a0f06,inset 0 8px 10px -6px #ffffff66;transition:transform .08s}
+.hvTools button:hover{filter:none}
+.hvTools button:active{transform:translateY(3px) scale(.97);box-shadow:0 0 0 #1b0f05,inset 0 0 0 2px #1a0f06}
+.hvTools button span,.hvTools svg{display:block;width:35px;height:35px}
+.hvTools svg{filter:drop-shadow(0 2px 2px #0009)}
+.hvTools button b{font:800 13.5px/1.15 var(--serif);letter-spacing:-.04em;text-shadow:0 1px 2px #000;white-space:nowrap}
+#hvHint{--c1:#d39a2f;--c2:#5b3208}#hvHelp{--c1:#c25a34;--c2:#46170c}#hvTurn{--c1:#4d9a48;--c2:#15371b}#hvBook{--c1:#3f7f8f;--c2:#10303a}
+.hvTools button:disabled{filter:saturate(.25) brightness(.68);opacity:1}
+.hvTools .hot{border-color:#fff3c4;animation:hvHot 1s ease-in-out infinite alternate}
+.hvTools .fired:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle,#fffbe2,#ffd67a88 45%,#0000 72%);animation:nsFlash .6s ease-out forwards;pointer-events:none}
+body[data-harveststage] #hvRest{z-index:9}
+
+/* 판 위의 외침과 알림 */
+body[data-harveststage] .hvCall{display:block;position:absolute;left:50%;top:36%;z-index:6;width:0;opacity:0;pointer-events:none;text-align:center;white-space:nowrap}
+.hvCall b,.hvCall span{position:absolute;left:0;transform:translate(-50%,-50%)}
+.hvCall b{font:800 58px/1 var(--serif);letter-spacing:-.07em;color:#fff3b8;-webkit-text-stroke:9px #5d1c06;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #300d02) drop-shadow(0 0 16px #ffb13b)}
+.hvCall span{top:41px;padding:4px 14px 5px;border-radius:14px;font:800 17px/1 var(--serif);color:#fff6d4;background:#8f2413;border:1.5px solid #ffd98a;box-shadow:0 3px 8px #0009}
+.hvCall.show{animation:hvCall .95s cubic-bezier(.2,.9,.3,1) both}
+.hvCall.t1 b{font-size:66px;color:#ffe98a}.hvCall.t2 b{font-size:74px;color:#ffd45e;-webkit-text-stroke-color:#7a1604}.hvCall.t2 span{top:48px}
+.hvCall.t3 b{font-size:82px;color:#ffc23d;-webkit-text-stroke-color:#8e0f0a}.hvCall.t3 span{top:53px}
+.hvCall.t4 b{font-size:78px;color:#fff7c9;-webkit-text-stroke:10px #a10d2c;filter:drop-shadow(0 5px 0 #3d0212) drop-shadow(0 0 24px #ff5a7a)}.hvCall.t4 span{top:52px}
+body[data-harveststage] .hvRibbon{display:block;position:absolute;left:50%;top:calc(var(--hv-y,200px) - 10px);z-index:7;max-width:96%;padding:4px 15px 5px;border-radius:4px;pointer-events:none;opacity:0;transform:translateX(-50%);white-space:nowrap;font:800 13.5px/1.15 var(--serif);letter-spacing:-.03em;color:#fff2cb;background:linear-gradient(90deg,#7c2414,#b23a22 18% 82%,#7c2414);border:1.5px solid #ffd98a;box-shadow:0 4px 12px #0009}
+.hvRibbon.show{animation:hvRibbon 1.7s ease-out both}
+.hvFly{position:fixed;left:0;top:0;z-index:30;width:40px;height:40px;margin:-20px 0 0 -20px;pointer-events:none;will-change:transform;filter:drop-shadow(0 3px 3px #0008)}
+.hvFly img{width:100%;height:100%;display:block}
+.hvFly.coin{width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#fff0b8,#edbd55 45%,#a9722a 82%);box-shadow:0 0 0 1.5px #5f3b10,inset 0 0 0 2px #ffe49a80}
+.hvFly.coin:after{content:"";position:absolute;inset:7px;background:#4c2e0d;border-radius:1px}
+body[data-harveststage] .hvAlarm:after{content:"";position:absolute;inset:-7px;z-index:4;border-radius:14px;box-shadow:inset 0 0 0 3px #ff6a3d,inset 0 0 38px #ff3b1ca8;pointer-events:none;animation:hvAlarm .42s ease-out both}
+
+/* 시작 셈: 세로 화면에서는 붓글씨 숫자가 판 가운데 찍힌다 */
+body[data-harveststage] #harvestCue{z-index:8}
+body[data-harveststage] .harvestCueCard{gap:23px;min-width:172px;padding:14px 22px 18px;border:0;border-radius:50%;background:radial-gradient(closest-side,#1a0f06e8 40%,#1a0f0690 72%,#1a0f0600);box-shadow:none}
+body[data-harveststage] .harvestCueCard span{font:800 16px/1 var(--serif);color:#ffe3a4}
+body[data-harveststage] .harvestCueCard strong{font-size:96px;line-height:1;color:#fff5cf;-webkit-text-stroke:8px #7a2208;paint-order:stroke fill;filter:drop-shadow(0 5px 0 #360e02)}
+body[data-harveststage] #harvestCue[data-mode=go] .harvestCueCard{background:radial-gradient(closest-side,#40200ad0 30%,#40200a00)}
+body[data-harveststage] #harvestCue[data-mode=go] .harvestCueCard strong{font-size:74px;color:#ffe27a;animation:hvBeat .5s ease-out}
+
+@media(max-height:700px){
+  .hvTools button{height:52px}.hvTools button span,.hvTools svg{width:28px;height:28px}
+  .hvTools{margin-top:7px}body[data-harveststage] #harvestDeck{padding-top:8px;padding-bottom:calc(7px + var(--ns-foot))}
+  .hvSeed{width:28px;height:28px}.hvSeed .herb-illustration{width:24px;height:24px}
+  .hvClock{width:42px;height:42px;margin:-21px 0 0 -21px}.hvClock b{font-size:22px}.hvClock.hurry b{font-size:32px}.hvClock:before{inset:-9px}
+}
+@media(max-width:350px){
+  .hvMeters{gap:4px}.hvMeters>div{padding:0 6px;gap:3px}.hvTop .nsTitle b{font-size:17px}.hvDoses span i{width:12px}
+  .hvTools{gap:5px}.hvTools button b{font-size:12.5px}
+}
+@keyframes hvBeat{0%{transform:scale(1.75)}45%{transform:scale(.94)}100%{transform:scale(1)}}
+@keyframes hvPlus{0%{opacity:0;transform:translateY(12px) scale(.6)}25%{opacity:1;transform:translateY(0) scale(1.2)}100%{opacity:0;transform:translateY(-26px)}}
+@keyframes hvGot{40%{transform:scale(1.13)}}
+@keyframes hvFill{0%{box-shadow:0 2px 0 #4a2b12,0 0 0 0 #ffe27a}35%{transform:scale(1.16);box-shadow:0 2px 0 #4a2b12,0 0 22px 7px #ffe27a}100%{box-shadow:0 2px 0 #4a2b12,0 0 0 12px #ffe27a00}}
+@keyframes hvHot{to{box-shadow:0 3px 0 #1b0f05,0 0 18px 3px #ffd56a,inset 0 0 0 2px #1a0f06}}
+@keyframes hvCall{0%{opacity:0;transform:scale(2.3) rotate(-7deg)}16%{opacity:1;transform:scale(.92) rotate(-3deg)}26%{transform:scale(1.06) rotate(-3deg)}36%,70%{opacity:1;transform:scale(1) rotate(-3deg)}100%{opacity:0;transform:translateY(-46px) scale(1.04) rotate(-3deg)}}
+@keyframes hvRibbon{0%{opacity:0;transform:translate(-50%,-14px) scaleX(.5)}12%{opacity:1;transform:translate(-50%,0) scaleX(1.03)}18%,78%{opacity:1;transform:translate(-50%,0)}100%{opacity:0;transform:translate(-50%,-8px)}}
+@keyframes hvAlarm{0%{opacity:1}100%{opacity:0}}
+@media(prefers-reduced-motion:reduce){
+  #harvestHud *,#harvestDeck *,.hvCall,.hvRibbon,#hvScene *{animation-duration:.01ms!important;transition:none!important}
+  .hvCall.show,.hvRibbon.show{animation:none!important;opacity:1}
+}

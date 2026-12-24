@@ -3,10 +3,11 @@
 /* Mobile layout report: opens dist/index.html in Chromium at narrow phone widths and lists
  * (1) visible text smaller than MIN_PX, (2) pages wider than the screen, (3) lines of text that overlap,
  * (4) text cut off by its box (listed for review, not counted as a problem).
+ * WIDTHS=320 checks one width, so the three can run side by side.
  * Runs in CI (needs playwright + chromium). STRICT=1 makes problems fail the job. */
 const path=require('path');
 const {chromium}=require('playwright');
-const MIN_PX=Number(process.env.MIN_PX||11),WIDTHS=[320,360,390],STAGES=['intel','weather','harvest','camp','night'];
+const MIN_PX=Number(process.env.MIN_PX||11),WIDTHS=(process.env.WIDTHS||'320,360,390').split(',').map(Number),STAGES=['intel','weather','harvest','camp','night'];
 const url='file://'+path.resolve(process.env.GAME_HTML||'dist/index.html');
 
 function probe(minPx){
@@ -63,7 +64,7 @@ function probe(minPx){
     for(const stage of ['title','tale',...STAGES]){
       if(stage==='title')await page.waitForFunction(()=>typeof TitleScreen==='undefined'||document.querySelector('#titleScreen.on'),null,{timeout:15000}).then(()=>page.waitForTimeout(2600));
       else if(stage==='tale'){await page.evaluate(()=>{if(typeof TitleScreen!=='undefined')TitleScreen.go();});await page.waitForTimeout(3200);}
-      else await page.evaluate(st=>{try{if(typeof TitleScreen!=='undefined'&&TitleScreen.open())TitleScreen.skip();if(!document.getElementById('chronicleWrap')?.hidden)closeChronicle();if(st==='night'){if(typeof startWave==='function')startWave();}else Daybook.begin(st);}catch(e){window.__layoutErr=String(e);}},stage);
+      else await page.evaluate(st=>{try{if(typeof TitleScreen!=='undefined'&&TitleScreen.open())TitleScreen.skip();if(!document.getElementById('chronicleWrap')?.hidden)closeChronicle();if(st==='night'){if(typeof startWave==='function')startWave();}else if(st==='harvest'){Daybook.begin('weather');S.day.sky={v:2,sticks:[true,true,true,false],tier:'geol',weather:'clear',throws:1,rolling:0,idle:9};Weather.beginHarvest();}else Daybook.begin(st);}catch(e){window.__layoutErr=String(e);}},stage);
       await page.waitForTimeout(500);
       const r=await page.evaluate(probe,MIN_PX),tiny=Object.entries(r.tiny);
       console.log(`\n=== ${width}px · ${stage} · page width ${r.scrollWidth}${r.scrollWidth>width+1?' (WIDER THAN SCREEN)':''}`);

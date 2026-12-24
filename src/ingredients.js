@@ -53,20 +53,6 @@ const IngredientStock=(()=>{
   const find=query=>{const q=normalized(query);return ids.filter(id=>normalized(id).includes(q));};
   const uses=id=>[...(index.get(id)||[])];
   function hash(text) {let value=2166136261;for(const c of text)value=Math.imul(value^c.codePointAt(0),16777619);return value>>>0;}
-  const ingredientArtGroups = [
-    ['갈근 인삼 천궁 백출 창출 지황 숙지황 생지황 오약 황련 황금 도라지 길경 지모 천마 백작약 적작약 당귀미 당귀신 자감초 원지 향부자 세신 마황 독활 강활'.split(' '),'root'],
-    ['대추 산조인 치자 행인 도인 의이인 산사 오매 오미자 사인 산수유 구기자 토사자 모과 연자 연육 연교 자소자 우방자'.split(' '),'fruit'],
-    ['박하 소엽 자소엽 곽향 인진 애엽 상엽 자소 방풍 총백 형개 죽엽 목통'.split(' '),'leaf'],
-    ['감국 국화 금은화 형개수 괴화 홍화'.split(' '),'flower'],
-    ['망초 석고 모려 활석 용골 노감석 붕사 금박 소금 청염 동록 자석 주사'.split(' '),'mineral'],
-    ['용안육 황백 후박 진피 청피 계피 계지 육계 귤홍 귤피 목단피 상백피 지골피'.split(' '),'bark'],
-    ['아교 녹용 계자황 백강잠 선태 백밀 꿀 백초상 황랍 죽력 물 술 청주 대추 달인 물 소맥'.split(' '),'pouch']
-  ];
-  const art=new Map(ingredientArtGroups.flatMap(([names,g])=>names.map(x=>[x,g])));
-  function iconType(id) {
-    if(/엑스|추출|농축|말액/.test(id))return 'jar';
-    return art.get(id.replace(/\(.*\)/,''))||'pouch';
-  }
   function fieldPool(cost,inventory,specialty,previous=[]) {
     // The field grows for the whole night line and never grows a special herb (see Dosing).
     let banned=[];
@@ -81,5 +67,5 @@ const IngredientStock=(()=>{
     const base=id.replace(/\([^)]{4,}\)/g,'').trim();
     return base.length>6?base.slice(0,5)+'…':base;
   }
-  return {field,core,ids,get,forms,known,find,uses,hash,iconType,fieldPool,shortName,normalizeName:name};
+  return {field,core,ids,get,forms,known,find,uses,hash,fieldPool,shortName,normalizeName:name};
 })();

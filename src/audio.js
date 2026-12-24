@@ -84,6 +84,7 @@ const Sound=(()=>{
     match:[.05,(o,t,n)=>{const step=clip((n??(typeof S!=='undefined'&&S.chain)??0),0,7);pluck(o,BRIGHT[5+step],t,.17,.5);if(step>1)pluck(o,BRIGHT[Math.min(12,7+step)],t+.06,.1,.4);if(step>2)kung(o,t,.14+.02*step);if(step>4)bell(o,BRIGHT[Math.min(12,5+step)]*2,t+.09,.045)}],
     beam:[.12,(o,t,n)=>{hiss(o,t,{attack:.03,gain:.11,decay:.26,cut:700,sweep:4200,q:1.5});run(o,[5,7,8,10,12].slice(0,3+clip(n||0,0,2)).map(i=>BRIGHT[i]),t+.02,.035,.1,.35);tone(o,'sine',70,t+.03,{from:180,glide:.12,gain:.18,decay:.2})}],
     fever:[1,(o,t)=>{kung(o,t,.3);kung(o,t+.14,.3);deok(o,t+.14,.12);run(o,[7,8,10,12].map(i=>BRIGHT[i]),t+.02,.06,.15,.6);clang(o,t+.28,.04)}],
+    refuse:[.12,(o,t)=>{tone(o,'triangle',150,t,{from:215,glide:.06,gain:.13,decay:.09});tone(o,'triangle',128,t+.08,{from:170,glide:.05,gain:.1,decay:.09});hiss(o,t,{gain:.06,decay:.03,filter:'lowpass',cut:900})}],
     brew:[.12,(o,t)=>{[0,.07,.15].forEach((d,i)=>tone(o,'sine',[300,380,520][i],t+d,{from:[210,260,330][i],glide:.05,gain:.12,decay:.08}));hiss(o,t,{attack:.05,gain:.05,decay:.3,filter:'highpass',cut:4200})}],
     coin:[.08,(o,t)=>{bell(o,2093,t,.07);bell(o,2637,t+.07,.06)}],
     chink:[.045,(o,t,n)=>bell(o,[2093,2349,2637,3136,3520][clip(n||0,0,4)],t,.04)],

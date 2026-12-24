@@ -93,6 +93,7 @@ const MobilePlay=(()=>{
   let boardFit='';
   function fitBoard(){
     const board=$('board'),wrap=board?.parentElement;if(!wrap?.style)return;
+    if(typeof HarvestStage!=='undefined'&&HarvestStage.active())return;
     let next='';
     // Page mode: the harvest is the whole page, so the board takes every pixel the rows around it leave.
     if(typeof Pager!=='undefined'&&Pager.active()&&S.day?.stage==='harvest'&&S.phase==='prep'){

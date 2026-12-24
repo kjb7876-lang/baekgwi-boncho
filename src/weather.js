@@ -161,9 +161,10 @@ const Weather = (() => {
     Puzzle.newBoard();
     notify();return true;
   }
-  function canRotate(){
+  // `soon` leaves out the move still playing on the board: the button stays lit and waits its turn.
+  function canRotate(soon){
     const h=day()?.harvest;
-    return usable('harvest')&&!preparing()&&h?.pool&&!h.turned&&remaining()>3&&!Puzzle.busy()&&
+    return usable('harvest')&&!preparing()&&h?.pool&&!h.turned&&remaining()>3&&(soon||!Puzzle.busy())&&
       Object.entries(Rx.materialCost(day().formula.base)).some(([id,n])=>!h.pool.includes(id)&&(S.inventory[id]||0)<n);
   }
   function bonusSupply(h){
@@ -281,11 +282,11 @@ const Weather = (() => {
         s.idle-=dt;if(s.idle<=0){if(!s.tier)spin();else if(tierOf[s.tier].rank<=1&&canRethrow(s))rethrow();else beginHarvest();}
       }
     }else if(d.stage==='harvest'&&d.harvest&&!preparing()){
-      const h=d.harvest;h.work=Math.max(0,h.work-dt*dayspec().rate);
+      const h=d.harvest;h.work=Math.max(0,h.work-dt*dayspec().rate*Puzzle.pace());
       if(h.work===0){enterCamp();return;}
       if(S.mode==='auto'&&!h.skillUsed&&remaining()<5)skill();
     }
   }
-  return {initDay,spin,rethrow,skip,canRethrow,rethrowOdds,oddsToday,tiers,beginHarvest,rotateField,skill,tick,panel,harvestPanel,live,summary,remaining,preparing,stepCountdown,
+  return {initDay,spin,rethrow,skip,canRethrow,rethrowOdds,oddsToday,tiers,beginHarvest,rotateField,canRotate,skill,tick,panel,harvestPanel,live,summary,remaining,preparing,stepCountdown,
     terrain,terrainNames,resolveStage,onMove,record,rules,speed,dayspec,specs,odds,outcome};
 })();

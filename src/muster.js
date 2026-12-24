@@ -34,6 +34,8 @@ const Muster=(()=>{
   function stampString(h){return typeof h?.stamps==='string'&&h.stamps.length===SIZE?h.stamps:'0'.repeat(SIZE);}
   function countLines(str){let n=0;for(const line of LINES)if(line.every(i=>str[i]==='1'))n++;return n;}
   function bingo(){const h=harvest();return h?countLines(stampString(h)):0;}
+  // The finished lines themselves, for the light that runs along a new one.
+  function lines(){const h=harvest(),str=h?stampString(h):'';return str?LINES.filter(l=>l.every(i=>str[i]==='1')):[];}
   function stamped(i){const h=harvest();return !!h&&S.day?.stage==='harvest'&&stampString(h)[i]==='1';}
   /* 수확 교환 한 단계에서 거둔 칸에 도장을 찍는다. 새 빙고가 생기면 밭 위에 알린다. */
   function stamp(ids){
@@ -222,5 +224,5 @@ const Muster=(()=>{
     const o=[0,4,7,10].map(L=>'운 '+L+': '+oddsLine(odds(L))).join('<br>');
     return '<p>해질녘마다 고을 장정 '+DRAWS+'명이 저절로 모입니다. 운 점수는 아침 윷 끗(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)에 낮 수확판 빙고 줄 수(가로·세로·대각선 일곱 칸을 모두 거둔 줄, 최대 5)를 더한 값입니다.</p><p>'+o+'</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 밤에는 엽전으로 화포·수호 방패·긴급 징집·성벽 수리를 부를 수 있습니다. 엽전으로 병종을 골라 고용하는 상인은 약재 장터와 같은 날 열립니다.</p>';
   }
-  return {LINES,TIERS,DRAWS,EXTRA_MAX,extra,extraCost,canExtra,odds,luck,bingo,stamp,stamped,muster,arrange,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
+  return {LINES,lines,TIERS,DRAWS,EXTRA_MAX,extra,extraCost,canExtra,odds,luck,bingo,stamp,stamped,muster,arrange,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
 })();
