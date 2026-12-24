@@ -275,7 +275,7 @@ const Roster = (() => {
     dismissTarget=null;
     if(!preparing()){const u=find(i);if(u){inspect(u.uid);return true}return false;}
     const dest=find(i), picked=Number.isInteger(S.rosterSelected)?find(S.rosterSelected):undefined;
-    if(!picked){S.rosterSelected=dest?i:null;if(dest)toast(`${H[dest.type].name} · 이동할 자리 선택`);refresh();return !!dest;}
+    if(!picked){S.rosterSelected=dest?i:null;if(dest&&!(typeof DayStage!=='undefined'&&DayStage.active()))toast(`${H[dest.type].name} · 이동할 자리 선택`);refresh();return !!dest;}
     if(i===picked.slot){S.rosterSelected=null;refresh();return true;}
     return movePair(picked.slot,i);
   }

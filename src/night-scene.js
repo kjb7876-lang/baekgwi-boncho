@@ -1,4 +1,4 @@
-/* The portrait phone's night field: the same battle seen from a higher camera, filling the whole screen.
+/* The portrait phone's field, at dusk and by night: the same battle seen from a higher camera, filling the whole screen.
    World x is kept as it is, the three ground rows are spread apart, and anything above the ground keeps
    its own height, so figures stay round and shots still leave the barrel.
    Presentation only: nothing here is saved, read by the simulation or drawn from the seeded rng.
@@ -14,6 +14,9 @@ const NightScene=(()=>{
   const calm=()=>!!motion?.matches;
   const thrifty=()=>typeof CombatFX!=='undefined'&&CombatFX.thrifty();
   const inset={top:104,bottom:40};
+  // 'dusk' while the camp is being set, 'night' once the gate is shut.
+  let hour='night';
+  function setHour(h){hour=h;}
   function setInset(top,bottom){
     top=Math.round(top);bottom=Math.round(bottom);
     if(Math.abs(top-inset.top)<2&&Math.abs(bottom-inset.bottom)<2)return;
@@ -44,6 +47,7 @@ const NightScene=(()=>{
     return frame;
   }
   const camera={x:0,y:0,z:1,vx:0,at:NaN,ready:false};
+  const CAMP=1.16,campLeft=58;
   // Everything the drawing code asks for: ground rows, heights above ground, and the way back from a tap.
   function lens(w,h){
     const f=layout(w,h);
@@ -70,6 +74,8 @@ const NightScene=(()=>{
   function direct(l,t,b,live){
     const f=l.f,dt=Number.isFinite(camera.at)?clamp(t-camera.at,0,.1):0;camera.at=t;
     let x=f.cx,y=f.cy,z=1,ease=2.6;
+    // At dusk nobody is on the road yet, so the picture leans in on the yard, the line and the fire.
+    if(!live&&hour==='dusk'){z=CAMP;x=campLeft+f.span/z/2;ease=1.7;}
     const night=typeof S!=='undefined'?S.wave:0;
     if(live&&b&&(scene.battle!==b)){
       scene={battle:b,night,start:t};
@@ -77,7 +83,7 @@ const NightScene=(()=>{
       if((b.elapsed||0)<.6&&!calm()){camera.x=f.cx+230;camera.y=f.cy-26;camera.z=1.1;}
       else{camera.x=f.cx;camera.y=f.cy;camera.z=1;}
     }
-    if(calm()){camera.x=x;camera.y=y;camera.z=1;return;}
+    if(calm()){camera.x=x;camera.y=y;camera.z=live?1:z;return;}
     if(live&&b){
       const foes=(b.enemies||[]).filter(e=>e.hp>0&&!e.gone),boss=foes.find(e=>e.boss);
       const age=t-scene.start;
@@ -149,7 +155,7 @@ const NightScene=(()=>{
   }
   // The landscape painting, grown to a backdrop. The sky above its top edge is the painting's own first
   // rows turned upward and sunk into the night, so trees and cloud run on behind the status bar.
-  function buildFar(f,pic,key,weather,q){
+  function buildFar(f,pic,key,weather,q,dusk){
     const base=GROUND[key]??206,scale=clamp((f.horizon-inset.top*.62)/base,1.22*f.s,2.05*f.s);
     const pad=26,shift=130,x0=Math.max(0,40-pad/scale),x1=Math.min(900,x0+(f.w+pad*2+shift)/scale);
     const lip=22,height=f.horizon+lip*scale+pad;
@@ -168,16 +174,18 @@ const NightScene=(()=>{
     const lum=brightness(pic),deep=clamp((lum-62)/95,0,1);
     g.globalCompositeOperation='multiply';
     const wash=g.createLinearGradient(0,-top,0,base+lip);
-    wash.addColorStop(0,'#36485f');wash.addColorStop(.55,tint('#93a5b4','#566b84',deep));wash.addColorStop(1,tint('#a9b0ac','#6d7f8c',deep));
+    if(dusk){wash.addColorStop(0,'#6a5aa6');wash.addColorStop(.4,tint('#d08cb0','#b0709a',deep));wash.addColorStop(.7,tint('#ffb48a','#ee9a70',deep));wash.addColorStop(1,tint('#ffc79c','#dca07c',deep));}
+    else{wash.addColorStop(0,'#36485f');wash.addColorStop(.55,tint('#93a5b4','#566b84',deep));wash.addColorStop(1,tint('#a9b0ac','#6d7f8c',deep));}
     g.fillStyle=wash;g.fillRect(x0,-top,x1-x0,top+base+lip);
+    if(dusk)sunset(g,x0,x1,-top,base,lip);
     g.globalCompositeOperation='source-over';
     // Air between the far hills and the field.
     const haze=g.createLinearGradient(0,base*.5,0,base+6);
-    haze.addColorStop(0,'rgba(120,146,160,0)');haze.addColorStop(1,'rgba(126,150,160,.2)');
+    haze.addColorStop(0,dusk?'rgba(255,190,130,0)':'rgba(120,146,160,0)');haze.addColorStop(1,dusk?'rgba(255,196,140,.26)':'rgba(126,150,160,.2)');
     g.fillStyle=haze;g.fillRect(x0,base*.5,x1-x0,base*.5+lip);
     weatherWash(g,weather,x0,-top,x1-x0,top+base+lip);
     const crown=g.createLinearGradient(0,-top,0,base*.42);
-    crown.addColorStop(0,'rgba(7,12,17,.96)');crown.addColorStop(clamp((inset.top*.8)/(top*scale+base*.42*scale),.1,.7),'rgba(8,14,20,.62)');crown.addColorStop(1,'rgba(10,17,24,0)');
+    crown.addColorStop(0,dusk?'rgba(36,20,50,.94)':'rgba(7,12,17,.96)');crown.addColorStop(clamp((inset.top*.8)/(top*scale+base*.42*scale),.1,.7),dusk?'rgba(60,30,66,.5)':'rgba(8,14,20,.62)');crown.addColorStop(1,dusk?'rgba(90,40,70,0)':'rgba(10,17,24,0)');
     g.fillStyle=crown;g.fillRect(x0,-top,x1-x0,top+base*.42);
     // The painting's foot melts into the field painted under it.
     g.globalCompositeOperation='destination-out';
@@ -186,6 +194,19 @@ const NightScene=(()=>{
     g.fillStyle=foot;g.fillRect(x0,base-4,x1-x0,lip+8);
     g.globalCompositeOperation='source-over';
     return {c,scale,x:(x0-40)*scale,y:-pad,w:(x1-x0)*scale,h:height};
+  }
+  // The sun goes down behind the gate side; the dark comes from the road the enemy will take.
+  function sunset(g,x0,x1,y0,base,lip){
+    const w=x1-x0,h=base+lip-y0,cx=x0+w*.27,cy=base*.66,wash=(op,fill)=>{g.globalCompositeOperation=op;g.fillStyle=fill;g.fillRect(x0,y0,w,h);};
+    const hue=g.createLinearGradient(x0,base,x0+w*.8,y0);
+    hue.addColorStop(0,'rgba(255,132,40,.62)');hue.addColorStop(.38,'rgba(250,84,74,.46)');hue.addColorStop(.72,'rgba(138,52,132,.5)');hue.addColorStop(1,'rgba(54,40,140,.6)');
+    wash('overlay',hue);
+    const sun=g.createRadialGradient(cx,cy,0,cx,cy,w*.4);
+    sun.addColorStop(0,'rgba(255,236,180,.86)');sun.addColorStop(.075,'rgba(255,210,124,.8)');sun.addColorStop(.17,'rgba(255,164,80,.6)');sun.addColorStop(.5,'rgba(240,92,58,.24)');sun.addColorStop(1,'rgba(200,60,60,0)');
+    wash('screen',sun);
+    const dark=g.createLinearGradient(x0+w*.34,0,x0+w*.72,0);
+    dark.addColorStop(0,'rgba(74,44,110,0)');dark.addColorStop(1,'rgba(60,38,104,.8)');
+    wash('multiply',dark);
   }
   function tint(a,b,k){
     const p=parseInt(a.slice(1),16),q=parseInt(b.slice(1),16),m=s=>Math.round(mix(p>>s&255,q>>s&255,k));
@@ -196,7 +217,7 @@ const NightScene=(()=>{
     if(c){g.fillStyle=c;g.fillRect(x,y,w,h);}
   }
   // Open ground: the painting's own soil, laid in overlapping bands that grow toward the viewer.
-  function buildNear(f,pic,key,weather,q){
+  function buildNear(f,pic,key,weather,q,dusk){
     const x0=f.left-46,x1=f.left+f.span+300,y0=ROW-(f.first-f.horizon)/f.s-10,y1=ROW+(f.h-f.first)/f.s+18;
     const W=x1-x0,H=y1-y0,c=canvasOf(W*f.s*q,H*f.s*q),g=c?.getContext('2d');if(!g)return null;
     const u=f.s*q;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
@@ -223,15 +244,23 @@ const NightScene=(()=>{
     }
     g.globalCompositeOperation='multiply';
     const wash=g.createLinearGradient(0,y0,0,y1);
-    wash.addColorStop(0,tint('#a8b2b4','#7c8d98',deep));wash.addColorStop(.45,tint('#b4b8b0','#8b979a',deep));wash.addColorStop(1,tint('#5c6664','#3c484d',deep));
+    if(dusk){wash.addColorStop(0,tint('#eec09a','#d29a78',deep));wash.addColorStop(.45,tint('#e6bd9e','#c69a82',deep));wash.addColorStop(1,tint('#8a6470','#6d4c5c',deep));}
+    else{wash.addColorStop(0,tint('#a8b2b4','#7c8d98',deep));wash.addColorStop(.45,tint('#b4b8b0','#8b979a',deep));wash.addColorStop(1,tint('#5c6664','#3c484d',deep));}
     g.fillStyle=wash;g.fillRect(x0,y0,W,H);
     g.globalCompositeOperation='source-over';
     weatherWash(g,weather,x0,y0,W,H);
     dress(g,f,x0,x1,y0,y1,key,weather);
     paintWall(g,f);
-    const dusk=g.createLinearGradient(0,y1-150,0,y1);
-    dusk.addColorStop(0,'rgba(6,11,12,0)');dusk.addColorStop(1,'rgba(6,11,12,.86)');
-    g.fillStyle=dusk;g.fillRect(x0,y1-150,W,152);
+    if(dusk){
+      // The last sun lies along the tiles; the far end of the road is already dark.
+      g.globalCompositeOperation='overlay';g.fillStyle='rgba(255,138,58,.34)';g.fillRect(x0,y0,W,H);
+      g.globalCompositeOperation='multiply';
+      const road=g.createLinearGradient(x0+W*.42,0,x0+W*.8,0);road.addColorStop(0,'rgba(74,44,110,0)');road.addColorStop(1,'rgba(62,40,108,.78)');
+      g.fillStyle=road;g.fillRect(x0,y0,W,H);g.globalCompositeOperation='source-over';
+    }
+    const low=g.createLinearGradient(0,y1-150,0,y1);
+    low.addColorStop(0,dusk?'rgba(34,14,22,0)':'rgba(6,11,12,0)');low.addColorStop(1,dusk?'rgba(34,14,22,.8)':'rgba(6,11,12,.86)');
+    g.fillStyle=low;g.fillRect(x0,y1-150,W,152);
     return {c,x:x0,y:y0,w:W,h:H};
   }
   // Trodden lanes, pebbles, tufts and the pools of lantern light.
@@ -344,9 +373,9 @@ const NightScene=(()=>{
   }
   function layers(l,picture,weather){
     const f=l.f,eco=thrifty(),q=Math.min(typeof window!=='undefined'?window.devicePixelRatio||1:1,eco?1.2:1.7);
-    const key=[f.w,f.h,inset.top,inset.bottom,picture?.key,!!picture?.image,weather?.id,eco].join();
-    if(key!==farKey){farKey=key;far=picture?.image?buildFar(f,picture.image,picture.key,weather,q):null;rim=eco?null:buildRim(f);}
-    if(key!==nearKey){nearKey=key;near=buildNear(f,picture?.image,picture?.key||'rural',weather,q);}
+    const dusk=hour==='dusk',key=[f.w,f.h,inset.top,inset.bottom,picture?.key,!!picture?.image,weather?.id,eco,hour].join();
+    if(key!==farKey){farKey=key;far=picture?.image?buildFar(f,picture.image,picture.key,weather,q,dusk):null;rim=eco?null:buildRim(f);}
+    if(key!==nearKey){nearKey=key;near=buildNear(f,picture?.image,picture?.key||'rural',weather,q,dusk);}
   }
   // Scenery, field and wall. The far painting drifts at half the camera's pace.
   function back(g,l,dpr,t,picture,weather,jolt){
@@ -366,7 +395,7 @@ const NightScene=(()=>{
     const eco=thrifty();
     for(let n=0;n<3;n++){
       const [x,y]=lantern(f,n),flick=calm()?1:1+.09*Math.sin(t*9.1+n*2.2)+.06*Math.sin(t*15.7+n);
-      glow(g,x,y,52*f.k*flick,'#ffb45a',.62);
+      glow(g,x,y,52*f.k*flick,'#ffb45a',hour==='dusk'?.45:.62);
       if(!eco)glow(g,x+26*f.k,y+34*f.k,120*f.k,'#d98a3c',.2*flick,56*f.k);
     }
     const m=eco?null:mist();
@@ -401,5 +430,5 @@ const NightScene=(()=>{
     }
   }
   function reset(){camera.ready=false;scene={night:-1,start:0};}
-  return {tall,lens,apply,view:window_,direct,back,front,glow,fade,wallX,setInset,drop,reset,camera:()=>({x:camera.x,y:camera.y,z:camera.z}),inset:()=>({...inset})};
+  return {tall,lens,apply,view:window_,direct,back,front,glow,fade,wallX,setInset,setHour,drop,reset,camera:()=>({x:camera.x,y:camera.y,z:camera.z}),inset:()=>({...inset})};
 })();

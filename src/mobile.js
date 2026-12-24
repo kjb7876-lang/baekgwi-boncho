@@ -192,7 +192,8 @@ const MobilePlay=(()=>{
     watchSpeed(ms);
     if(!fieldVisible||!$('chronicleWrap').hidden)return;
     const halted=paused(),mode=S.meta.graphics||'auto';
-    const fps=halted?0:S.phase==='combat'?(mode==='economy'||motion?.matches?30:60):(mode==='economy'||motion?.matches?6:15);
+    const camp=typeof DayStage!=='undefined'&&DayStage.active()==='camp';
+    const fps=halted?0:S.phase==='combat'?(mode==='economy'||motion?.matches?30:60):(mode==='economy'||motion?.matches?6:15)*(camp?2:1);
     if(!paintInvalid&&Number.isFinite(lastPaint)&&(!fps||ms-lastPaint+1<1000/fps))return;
     const interval=fps?1000/fps:0;
     if(!paintInvalid&&interval&&Number.isFinite(lastPaint)){

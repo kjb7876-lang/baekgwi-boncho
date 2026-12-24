@@ -267,5 +267,5 @@ const NightStage=(()=>{
     clearTimeout(streakTimer);streakTimer=setTimeout(hideStreak,2300);
     if(n===5||n===8||n===15)if(typeof sfx==='function')sfx('streak',n>8?2:n>5?1:0);
   }
-  return {hud,active:()=>on,wanted,use,drum,rite,sound,coin,expect,streak,face,resize(){size='';if(on)paint();}};
+  return {hud,active:()=>on,wanted,use,drum,rite,sound,coin,expect,streak,face,art,resize(){size='';if(on)paint();}};
 })();

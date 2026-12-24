@@ -94,6 +94,7 @@ const Sound=(()=>{
     // 윷가락 넷은 굵기가 조금씩 달라 소리도 다르다.
     clack:[.02,(o,t,n)=>{const k=n||0,f=[1010,1130,900,1240][k%4],v=k>3?.55:1;tone(o,'sine',f,t,{from:f*1.22,glide:.012,gain:.2*v,decay:.055});tone(o,'triangle',f*2.31,t,{gain:.06*v,decay:.028});hiss(o,t,{gain:.17*v,decay:.022,cut:2700,q:1.1});tone(o,'sine',165,t,{from:240,glide:.03,gain:.15*v,decay:.07})}],
     yut:[.4,(o,t)=>{hiss(o,t,{attack:.12,gain:.2,decay:.3,cut:420,sweep:2100,q:.8});[.62,.7,.76,.86,.98].forEach((d,i)=>{const f=[1010,1130,900,1240,1060][i],v=i>3?.5:1;tone(o,'sine',f,t+d,{from:f*1.22,glide:.012,gain:.18*v,decay:.055});hiss(o,t+d,{gain:.15*v,decay:.022,cut:2700,q:1.1});tone(o,'sine',165,t+d,{from:240,glide:.03,gain:.13*v,decay:.07})})}],
+    crackle:[.05,(o,t)=>{const n=1+Math.floor(Math.random()*3);for(let i=0;i<n;i++){const d=i*(.03+Math.random()*.06);hiss(o,t+d,{attack:.001,gain:.035+Math.random()*.035,decay:.012+Math.random()*.02,cut:1500+Math.random()*2600,q:1.6})}}],
     gust:[.5,(o,t)=>{hiss(o,t,{attack:.3,gain:.17,decay:.75,cut:300,sweep:900,q:1.4});tone(o,'sine',61,t,{from:92,glide:.4,gain:.2,decay:.6});[7,6,5].forEach((k,i)=>pluck(o,DARK[k],t+.06+i*.13,.13,.7))}],
     paper:[.12,(o,t)=>{hiss(o,t,{attack:.02,gain:.13,decay:.09,filter:'highpass',cut:2600});hiss(o,t+.07,{attack:.03,gain:.1,decay:.13,cut:3400,sweep:1500,q:.9})}],
     whoosh:[.2,(o,t)=>{hiss(o,t,{attack:.12,gain:.3,decay:.36,cut:420,sweep:2300,q:.8})}],

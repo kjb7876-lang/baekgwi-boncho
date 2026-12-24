@@ -254,6 +254,11 @@ const Battle = (() => {
     g.fillStyle=color;g.fillRect(x,y,w*v,h);
     g.fillStyle=edge;g.fillRect(x,y,w*v,h*.36);
   }
+  // Rank stars over a soldier's head, outlined so they read against sky, straw and snow alike.
+  function rank(g,x,y,r){
+    g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.46:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.closePath();
+    g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle='#2a1608';g.stroke();g.fillStyle='#ffd95e';g.fill();
+  }
   function heroArt(g,u,p,t) {
     const star=u.star||1,tall=lens.tall;
     const fired=(u._fire||0)>.08,stunned=u.hp<=0,fight=S.phase==='combat';
@@ -294,13 +299,14 @@ const Battle = (() => {
     if(!painted)heroInk(g,u,star,fired);
     if(painted&&pain>0&&!CombatFX.thrifty())glare(g,u.type,pain*.6,0,pose);
     const crown=painted?-CombatSprites.top-3:-64;
-    if(star>=2&&painted&&tall){g.fillStyle='#f0ce71';for(let i=0;i<star;i++)ellipse(g,(i-(star-1)/2)*5.4,crown+8,1.7,1.7,'#f6d67c');}
+    if(star>=2&&painted&&tall)for(let i=0;i<star;i++)rank(g,(i-(star-1)/2)*8.6,crown+7,4.1);
     else if(star===3){g.fillStyle='#f0ce71';for(let i=0;i<3;i++)ellipse(g,-7+i*7,crown,1.7,1.7,'#f0ce71');}
     if(!stunned){
       const stats=Roster.stats(u),tech=fight&&Roster.skills?.[u.type],life=u.hp/stats.hp,charge=tech?energyOf(u,tech)/tech.cost:0;
       if(tall){
         const y=7*lens.flat*.78;
-        meter(g,-14,y,28,3.4,life,life<.32?'#e0644a':life<.6?'#e3b85c':'#8fd07f');
+        // In camp only the wounded show a bar.
+        if(S.phase!=='prep'||life<.995)meter(g,-14,y,28,3.4,life,life<.32?'#e0644a':life<.6?'#e3b85c':'#8fd07f');
         if(tech)meter(g,-14,y+5.2,28,1.9,charge,u._skillGlow>0||charge>=1?'#ffd97a':'#63c9b5');
       }else{
         g.fillStyle='rgba(18,34,31,.68)';g.fillRect(-11,5,22,2.5);
@@ -1457,11 +1463,13 @@ const Battle = (() => {
     g.restore();
   }
   const TALL_BUDGET=1.25e6;
+  // The portrait phone sees the field from above both while setting the camp and through the night.
+  const raised=(w,h)=>(S.day?.stage==='night'||S.phase==='prep'&&S.day?.stage==='camp')&&NightScene.tall(w,h);
   function draw(canvas,t=0){
     if(!canvas)return;
     const rect=canvas.getBoundingClientRect();
     if(rect.width<1||rect.height<1)return;
-    const tall=S.day?.stage==='night'&&NightScene.tall(rect.width,rect.height);
+    const tall=raised(rect.width,rect.height),camp=tall&&S.phase==='prep';
     const dpr=tall?Math.max(1,Math.min(S.meta.graphics==='economy'?1.3:3,window.devicePixelRatio||1,Math.sqrt(TALL_BUDGET/(rect.width*rect.height)))):fieldDpr(rect);
     const cw=Math.round(rect.width*dpr),ch=Math.round(rect.height*dpr);
     if(canvas.width!==cw||canvas.height!==ch){canvas.width=cw;canvas.height=ch;}
@@ -1470,12 +1478,13 @@ const Battle = (() => {
     let v,jolt=null;
     CombatFX.step(t);
     if(tall){
-      lens=NightScene.lens(rect.width,rect.height);CombatSprites.frame(390);
+      NightScene.setHour(camp?'dusk':'night');lens=NightScene.lens(rect.width,rect.height);CombatSprites.frame(390);
       NightScene.direct(lens,t,b,live);jolt=CombatFX.jolt();
       NightScene.back(g,lens,dpr,t,CampaignScenery.picture(Campaign.nodeId()),weather,jolt);
       NightScene.apply(g,lens,dpr,jolt);v=NightScene.view(lens);
       fieldInverse=g.getTransform?.()?.inverse?.()||null;g.lineCap='round';g.lineJoin='round';
       Battlefields.relief(g,path,line,lens.gy(207+Battlefields.current().lane*47),lens.k,lens.f.left+lens.f.span);
+      if(camp)CampScene.under(g,lens,t);
     }else{
       lens=FLAT;const w=view(rect.width,rect.height);
       v={x:w.x,y:w.y,w:rect.width/w.sx,h:rect.height/w.sy,scale:w.sx};
@@ -1494,13 +1503,14 @@ const Battle = (() => {
     if(live&&b)drawSignals(g,b,t);
     if(live&&b?.pastor){g.save();if(tall){const y=lens.gy(231);g.translate(NightScene.wallX(lens.f,y)+40*lens.k,y);g.scale(lens.k,lens.k);g.translate(-156,-235);}CampaignEnemies.pastorArt(g,t,path,line,ellipse,(b.riteGlow||0)>b.elapsed);g.restore();}
     if(live && b?.fields)for(const f of b.fields){const y=lens.gy(f.y);ellipse(g,f.x,y,f.r,12*lens.flat,'rgba(127,162,103,.32)');if(tall)for(let i=0;i<4;i++)ellipse(g,f.x+Math.sin(i*2.3+t*.6)*f.r*.6,y+Math.cos(i*1.7)*9,7+3*Math.sin(t*2+i),4,'rgba(178,206,140,.34)');}
-    const actors=S.units.filter(u=>u.slot>=0&&u.slot<9).map(u=>{const c=cell(u.slot);return {p:{x:c.x,y:lens.gy(c.y)},u};});
+    const actors=S.units.filter(u=>u.slot>=0&&u.slot<9).map(u=>{const c=cell(u.slot);return {p:camp&&CampScene.held(u.slot)||{x:c.x,y:lens.gy(c.y)},u};});
     if(live)for(const e of b?.enemies||[])actors.push({p:{x:e.x,y:lens.gy(e.y)},e});
     if(live)for(const ghost of CombatFX.ghosts())actors.push({p:{x:ghost.e.x,y:lens.gy(ghost.e.y)},e:ghost.e,ghost});
     actors.sort((a,c)=>a.p.y-c.p.y);
     for(const item of actors){
       if(item.u)heroArt(g,item.u,item.p,t);else foeArt(g,item.e,t,!live||!!item.ghost,item.ghost);
     }
+    if(camp)CampScene.over(g,lens,t);
     if(live&&b){drawTrails(g,t,'#f2b3a0');drawCuts(g,t);}
     if(live&&b){
       for(const shot of b.shots||[])drawShot(g,shot,b,t);
@@ -1524,7 +1534,7 @@ const Battle = (() => {
   // Where a tap lands, in the coordinates the figures were last drawn in.
   function tapPoint(canvas,ev){
     const r=canvas.getBoundingClientRect(),px=ev.clientX-r.left,py=ev.clientY-r.top;
-    if(S.day?.stage==='night'&&NightScene.tall(r.width,r.height)){const l=NightScene.lens(r.width,r.height),[x,y]=l.field(px,py);return {l,x,y};}
+    if(raised(r.width,r.height)){const l=NightScene.lens(r.width,r.height),[x,y]=l.field(px,py);return {l,x,y};}
     const v=view(r.width,r.height);return {l:FLAT,x:v.x+px/v.sx,y:v.y+py/v.sy};
   }
   // Hand talisman: tap a foe on the field. Three charges, one back every 1.4 seconds.
@@ -1557,7 +1567,8 @@ const Battle = (() => {
     for(let i=0;i<9;i++){
       const p=cell(i),u=S.units.find(u=>u.slot===i);
       const dx=x-p.x,dy=y-l.gy(p.y);
-      const onFloor=Math.abs(dx)<=37&&dy>=-16*k&&dy<=17*k;
+      // An empty mat in the dusk camp takes the whole space a soldier would fill.
+      const room=l.tall&&!u&&S.phase==='prep'?30:16,onFloor=Math.abs(dx)<=37&&dy>=-room*k&&dy<=17*k;
       const onHero=u&&Math.abs(dx)<=17*k&&dy<0&&dy>=-61*k;
       if(onFloor||onHero){const d=Math.hypot(dx,dy+(onHero?26*k:0));if(d<score){score=d;best=i;}}
     }

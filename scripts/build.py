@@ -10,6 +10,7 @@ Source directives:
     @@text(src/x.js)@@       include another source file
     @@json(src/x.json)@@     compact JSON
     @@base64(src/x.bin)@@    raw base64, always inline
+    @@svg(src/x.svg)@@       data: URI of a small drawing kept as text, which compresses far better than base64
     @@asset(src/x.webp)@@    a URL: assets/x.<hash>.webp on the web, a data: URI in the single file
     @@actors(src/x.json)@@   sprite catalogue as {id: URL}
 """
@@ -26,7 +27,7 @@ ASSETS = SOURCE / "assets"
 DIST = ROOT / "dist"
 OUTPUT = DIST / "index.html"
 WORKER = SOURCE / "sw.js"
-DIRECTIVE = re.compile(r"@@(text|base64|json|actors|asset)\((src/[a-z0-9./-]+)\)@@")
+DIRECTIVE = re.compile(r"@@(text|base64|json|actors|asset|svg)\((src/[a-z0-9./-]+)\)@@")
 MIME = {".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
         ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav"}
 # Whole lines only, so a "//" or "/*" inside a string or after code is never touched.
@@ -37,6 +38,12 @@ LICENCE = re.compile(r"OFL|licen[cs]e|copyright", re.I)
 def without_notes(text):
     """Drop comment lines, except one that carries a licence notice."""
     return NOTE.sub(lambda note: note[0] if LICENCE.search(note[0]) else "", text)
+
+
+def drawing(text):
+    """An SVG as a data: URI that may stand inside double quotes in HTML, CSS or JavaScript."""
+    text = re.sub(r"\s+", " ", re.sub(r">\s+<", "><", text.strip())).replace('"', "'")
+    return "data:image/svg+xml," + re.sub(r"[%#<>&\\]", lambda sign: f"%{ord(sign[0]):02X}", text)
 
 
 class Bundle:
@@ -70,6 +77,8 @@ class Bundle:
                 return without_notes(text) if child.suffix in (".js", ".css") else text
             if kind == "base64":
                 return base64.b64encode(child.read_bytes()).decode("ascii")
+            if kind == "svg":
+                return drawing(child.read_text(encoding="utf-8"))
             if kind == "asset":
                 return self.asset(child)
             data = json.loads(child.read_text(encoding="utf-8"))

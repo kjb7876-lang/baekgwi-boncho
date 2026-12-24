@@ -4,10 +4,11 @@ window.CAMPAIGN_LANDSCAPES={
   fortress:"@@asset(src/assets/fortress-outpost.webp)@@",
   baekdu:"@@asset(src/assets/baekdu-outpost.webp)@@"
 };
-window.SPIRIT_ART="data:image/svg+xml;base64,@@base64(src/assets/spirit-art.svg)@@";
-window.COLD_ART="data:image/svg+xml;base64,@@base64(src/assets/cold-art.svg)@@";
-window.FIRE_ART="data:image/svg+xml;base64,@@base64(src/assets/fire-art.svg)@@";
-window.CREST_ART="data:image/svg+xml;base64,@@base64(src/assets/crest-art.svg)@@";
+window.SPIRIT_ART="@@svg(src/assets/spirit-art.svg)@@";
+window.COLD_ART="@@svg(src/assets/cold-art.svg)@@";
+window.FIRE_ART="@@svg(src/assets/fire-art.svg)@@";
+// The seal in the masthead is the tab icon, already in the page.
+window.CREST_ART=document.querySelector('link[rel="icon"]')?.href;
 
 window.FIELD_LANDSCAPES={
   "soljae-2":"@@asset(src/assets/fields/soljae-2.webp)@@",

@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 """안드로이드 앱 아이콘(app/android/.../mipmap-*)을 게임의 홈 화면 아이콘에서 만든다.
 
-원본은 src/shell.html 의 apple-touch-icon(180px PNG, 약탕기 낙관)이다. 별도 원본 파일이 없어 그대로 키운다.
+원본은 홈 화면 아이콘인 src/assets/app-icon.png(180px, 약탕기 낙관)이다. 더 큰 원본이 없어 그대로 키운다.
 스토어 등록용 512px 아이콘은 이보다 큰 원본이 있어야 선명하다(지금은 만들지 않는다).
 사용: python3 scripts/build_app_icons.py   (Pillow 필요: pip install pillow)
 """
-import base64, io, os, re
+import os
 from PIL import Image, ImageDraw
 
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
@@ -14,11 +14,7 @@ BG = (0x17, 0x2A, 0x24)  # 아이콘 바탕색. values/ic_launcher_background.xm
 
 
 def source():
-    html = open(os.path.join(ROOT, 'src/shell.html'), encoding='utf-8').read()
-    m = re.search(r'rel="apple-touch-icon" href="data:image/png;base64,([^"]+)"', html)
-    if not m:
-        raise SystemExit('apple-touch-icon not found in src/shell.html')
-    im = Image.open(io.BytesIO(base64.b64decode(m.group(1)))).convert('RGB')
+    im = Image.open(os.path.join(ROOT, 'src/assets/app-icon.png')).convert('RGB')
     corner = im.getpixel((1, 1))
     if max(abs(a - b) for a, b in zip(corner, BG)) > 4:
         raise SystemExit('icon background changed: %r; update BG and ic_launcher_background.xml' % (corner,))

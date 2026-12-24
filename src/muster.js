@@ -72,7 +72,9 @@ const Muster=(()=>{
     const list=tier==='merc'?MERC_TYPES:pool();
     return list[Math.floor(rng()*list.length)];
   }
-  function sound(k){if(typeof sfx==='function')sfx(k);}
+  // On the phone's camp screen the cards turn over one by one and bring their own sound.
+  const dealt=()=>typeof DayStage!=='undefined'&&DayStage.wanted()==='camp';
+  function sound(k){if(typeof sfx==='function'&&!dealt())sfx(k);}
   /* 한 사람을 확률대로 뽑아 들인다. 자리가 없으면 절반 값을 엽전으로 돌려준다. */
   function enlist(o,where){
     const tier=pickTier(o),type=pickType(tier),spec=TIERS[tier];
@@ -126,7 +128,7 @@ const Muster=(()=>{
     S.day.muster={score:l.score,yut:l.yut,bingo:l.bingo,field:l.field,draws,merged};
     const best=draws.map(d=>d.tier).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))[0];
     sound(best==='legend'||best==='elite'?'relic':'recruit');
-    if(typeof toast==='function')toast('저녁 징집 · '+draws.map(d=>TIERS[d.tier].name+' '+Roster.heroes[d.type].name).join(' · ')+(merged?' · 합성 '+merged+'회':''));
+    if(typeof toast==='function'&&!dealt())toast('저녁 징집 · '+draws.map(d=>TIERS[d.tier].name+' '+Roster.heroes[d.type].name).join(' · ')+(merged?' · 합성 '+merged+'회':''));
     return S.day.muster;
   }
   /* 저녁에 엽전을 내고 같은 확률로 한 번 더 부른다. 쓸수록 값이 오르고 하루 네 번까지. */
@@ -141,7 +143,7 @@ const Muster=(()=>{
     const m=S.day.muster,got=enlist(odds(m.score),'camp');
     m.extra=extraUsed()+1;m.draws.push(got);m.merged=(m.merged||0)+autoFuse();arrange();
     sound(got.tier==='legend'||got.tier==='elite'?'relic':'recruit');
-    toast('한 번 더 징집 · '+TIERS[got.tier].name+' '+Roster.heroes[got.type].name);
+    if(!dealt())toast('한 번 더 징집 · '+TIERS[got.tier].name+' '+Roster.heroes[got.type].name);
     if(typeof refresh==='function')refresh();if(typeof saveGame==='function')saveGame();
     return got;
   }
