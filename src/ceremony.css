@@ -221,3 +221,35 @@
 .cm.rush *,.cm.still *{animation-duration:.01ms!important;animation-delay:0s!important;transition-duration:.01ms!important}
 .cm.thrift .cmRays{animation:none}
 .cm.thrift .cmGo:after{animation:none;opacity:0}
+
+/* 귀향: 되찾은 고을을 거꾸로 지나는 두루마리(src/homeward.js). 글은 서막과 같은 글씨로 그림 아래에 선다 */
+.cm-home{--hw-top:calc(62px + env(safe-area-inset-top,0px));--hw-h:min(53vh,118vw,520px);background:radial-gradient(130% 62% at 50% 30%,#43210f,#1d0e09 58%,#0d0706)}
+.cm-home .cmFlash{display:none}
+.hwRoll{position:absolute;z-index:2;left:50%;top:var(--hw-top);width:min(100vw,calc(var(--hw-h)*2.7));height:var(--hw-h);transform:translateX(-50%)}
+.hwRoll:before{content:"";position:absolute;inset:-6px 6px;box-shadow:0 12px 26px 8px #000a;opacity:0;transition:opacity .5s .9s}.open .hwRoll:before{opacity:1}
+.hwRoll.thud{animation:hwThud .3s ease-out}
+.hwView{position:absolute;inset:-15px 0;padding:15px 0;background:linear-gradient(#e9c677,#e9c677) 0 11px/100% 2px no-repeat,linear-gradient(#e9c677,#e9c677) 0 calc(100% - 11px)/100% 2px no-repeat,repeating-linear-gradient(60deg,#6d2015 0 7px,#7f2c1c 7px 14px);clip-path:inset(0 50%);transition:clip-path 1.25s cubic-bezier(.4,.1,.2,1)}
+.open .hwView{clip-path:inset(0 0)}
+#hwScroll{display:block;width:100%;height:100%;background:#d9c49a}
+.hwRoll .rod{position:absolute;z-index:2;top:-27px;bottom:-27px;left:50%;width:17px;margin-left:-8px;border-radius:5px;background:linear-gradient(90deg,#241006,#8a4a22 28%,#d19a5a 44%,#7a3d1a 68%,#200e05);box-shadow:0 5px 14px #000b;transition:left 1.25s cubic-bezier(.4,.1,.2,1)}
+.hwRoll .rod:before,.hwRoll .rod:after{content:"";position:absolute;left:-2px;right:-2px;height:9px;border-radius:4px;background:linear-gradient(90deg,#5d3413,#f0cd7c 42%,#7d4d1c)}
+.hwRoll .rod:before{top:-5px}.hwRoll .rod:after{bottom:-5px}
+.open .rod.l{left:0}.open .rod.r{left:100%}
+.cm-home .cmBody{pointer-events:none}.cm-home .cmBody button{pointer-events:auto}
+.cm-home .cmBody header{position:absolute;left:0;right:0;top:calc(var(--hw-top) + var(--hw-h)*.085)}
+.cm-home .cmTitle{font-size:min(19vw,calc(var(--hw-h)*.23),96px);gap:.06em}
+.cm-home .cmKicker{margin-bottom:7px}
+.hwWords{position:absolute;left:20px;right:20px;top:calc(var(--hw-top) + var(--hw-h) + 28px);bottom:calc(28px + env(safe-area-inset-bottom,0px));min-height:0;align-content:center;transition:opacity .4s}
+.hwWords span{max-width:21em;text-wrap:balance}
+.told .hwWords{opacity:0}
+.hwSkip{position:absolute;z-index:3;transition:opacity .3s}.told .hwSkip{opacity:0;pointer-events:none!important}
+.cm-home .cmBody footer{position:absolute;left:16px;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));margin:0 auto;width:auto;gap:13px}
+.hwCrew{opacity:0}.s3 .hwCrew{animation:cmRise .4s ease-out both}
+.hwCrew small{display:inline-block;margin-bottom:8px;padding:4px 14px;border-block:1px solid #cfa86199;font:600 12.5px/1 var(--sans);color:#e3c98d}
+.hwCrew p{display:flex;flex-wrap:wrap;justify-content:center;gap:5px 14px;font:800 16px/1.2 var(--serif);color:#fdf0d2;letter-spacing:-.02em}
+.hwCrew s{margin-left:3px;text-decoration:none;font-size:11px;letter-spacing:-.05em;color:#ffcf5a}
+.cm-home:not(.s6) .cmGo{pointer-events:none!important}
+@keyframes hwThud{25%{transform:translate(-50%,4px)}60%{transform:translate(-50%,-2px)}}
+@media(max-height:640px){.cm-home{--hw-top:calc(46px + env(safe-area-inset-top,0px));--hw-h:43vh}.hwWords{top:calc(var(--hw-top) + var(--hw-h) + 22px)}.hwWords span{font-size:19px}.hwSkip{top:calc(4px + env(safe-area-inset-top,0px));min-height:32px;padding:0 13px;font-size:12.5px}.hwCrew p{font-size:14px;gap:3px 11px}.hwCrew small{margin-bottom:5px}.cm-home .cmBody footer{gap:9px;bottom:12px}}
+@media(min-aspect-ratio:1/1){.cm-home{--hw-top:max(26px,5vh);--hw-h:min(56vh,560px,36vw)}.hwSkip{top:auto;bottom:14px}.hwWords{top:calc(var(--hw-top) + var(--hw-h) + 24px)}}
+@media(min-aspect-ratio:1/1) and (max-height:480px){.cm-home{--hw-top:22px;--hw-h:50vh}.hwWords{top:calc(var(--hw-top) + var(--hw-h) + 20px);gap:1px}.hwWords small{margin-bottom:3px}.hwWords span{max-width:none;font-size:18px;line-height:1.35}.hwCrew{display:none}.cm-home .cmBody footer{left:50%;right:auto;width:min(700px,calc(100vw - 48px));max-width:none;margin:0;grid-area:auto;place-self:auto;transform:translateX(-50%);grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:20px;align-items:center}.cm-home .cmTitle{font-size:46px}}

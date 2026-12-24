@@ -37,6 +37,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 피격·사망·보스 등장 연출, 화면 흔들림 | `src/combat-fx.js` (저장·난수와 무관한 표시 전용) |
 | 폰 세로 화면의 무대: 타이틀, 새벽 책상, 날씨 마당, 밭, 저녁 야영, 밤 전장 | `src/title.js`, `dawn-desk.js`와 `desk-scene.js`, `yut-scene.js`, `harvest-stage.js`와 `harvest-board.js`, `camp-scene.js`, `night-stage.js`와 `night-scene.js`. 낮 화면의 뼈대는 `day-stage.js` |
 | 수확 정산·승리·함락·유물 상자 장면과 장막 전환 | `src/ceremony.js`, `src/ceremony.css` |
+| 결전 뒤의 귀향 두루마리(지나는 길과 그림, 걸음, 재) | `src/homeward.js`. 글은 `chapters.js`의 `ending`과 고을마다의 `success`를 읽는다 |
 | 약재·유물·메뉴 그림(코드로 그린 SVG) | `src/herb-art.js`, `src/relic-art.js`, `day-stage.js`의 `TILE` |
 | 운영 창(서랍)의 겉모습 | `src/sheet-skin.css`. 창 안 새 카드는 여기의 `--paper`, `--lacquer`, `--gild`를 쓴다 |
 | 효과음·배경음 합성, 상황 따라 두꺼워지는 음악 | `src/audio.js` (`heat()`가 긴박함을 0~1로 읽는다) |

@@ -1,4 +1,4 @@
-/* 하루의 마디마다 서는 화면: 해 질 녘 수확 정산, 밤을 지킨 새벽, 사흘마다 열리는 유물함, 무너진 밤, 서른 밤의 끝, 그리고 때가 바뀌는 먹 장막.
+/* 하루의 마디마다 서는 화면: 해 질 녘 수확 정산, 밤을 지킨 새벽, 사흘마다 열리는 유물함, 무너진 밤, 서른 밤의 끝, 결전 뒤의 귀향, 그리고 때가 바뀌는 먹 장막.
    상금·징집·패배는 이미 정해진 뒤이고 여기서는 그 결과를 보여 주기만 한다. 저장 값과 난수에는 손대지 않는다.
    캔버스를 쓸 수 없는 환경에서는 켜지지 않으며, 그때는 예전의 짧은 알림이 그대로 나온다. */
 const Ceremony=(()=>{
@@ -49,11 +49,14 @@ const Ceremony=(()=>{
     root.addEventListener('click',e=>{if(!e.target.closest('button'))rush();});
     document.body.dataset.ceremony=k;
     document.getElementById('toast')?.classList.remove('show');
-    steps=o.steps.slice();
-    for(const step of steps)timers.push(setTimeout(()=>act(step),still()?Math.min(60,step[0]):step[0]));
+    run(o.steps);
     clearTimeout(autoTimer);if(S.mode==='auto'&&o.auto)autoTimer=setTimeout(()=>close(),(still()?1400:steps[steps.length-1][0]+o.auto)/(S.speed===2?1.4:1));
     raf=requestAnimationFrame(loop);
     return true;
+  }
+  function run(list){
+    steps=list.slice();
+    for(const step of steps)timers.push(setTimeout(()=>act(step),still()?Math.min(60,step[0]):step[0]));
   }
   function act(step){const i=steps.indexOf(step);if(i<0||!root)return;steps.splice(i,1);step[1]();if(!steps.length)settle();}
   function settle(){done=true;root?.classList.add('ready');el('cmGo')?.focus?.({preventScroll:true});}
@@ -61,6 +64,7 @@ const Ceremony=(()=>{
   // who was still throwing charms a moment ago must not tap the dawn away.
   function rush(){
     if(!root||done||performance.now()-born<650)return false;
+    if(kind==='home'&&Homeward.hurry())return true;
     root.classList.add('rush');for(const t of timers.splice(0))clearTimeout(t);
     for(const step of steps.slice())act(step);
     for(const c of counts)c.t0=-1e9;
@@ -68,7 +72,7 @@ const Ceremony=(()=>{
   }
   function drop(){
     for(const t of timers.splice(0))clearTimeout(t);
-    clearTimeout(autoTimer);cancelAnimationFrame(raf);root?.remove();root=null;kind='';steps=[];counts=[];motes=[];delete document.body.dataset.ceremony;
+    clearTimeout(autoTimer);cancelAnimationFrame(raf);if(kind==='home')Homeward.stop();root?.remove();root=null;kind='';steps=[];counts=[];motes=[];delete document.body.dataset.ceremony;
   }
   function close(after){
     if(!root||root.classList.contains('bye'))return false;
@@ -88,7 +92,7 @@ const Ceremony=(()=>{
       if(s!==c.seen){c.seen=s;c.node.textContent=s;}
       if(k>=1){counts.splice(i,1);c.node.closest('div')?.classList.add('hit');}
     }
-    if(!still())air(t);
+    if(kind==='home')Homeward.draw(t);else if(!still())air(t);
   }
   const TINT={night:['#ffe9a8','#ffd36e','#fff6d8'],harvest:['#ffd98a','#c7e07a','#ff9d5a'],loss:['#ff7a3a','#ffb068','#7b6a66'],victory:['#e4493d','#ffd35c','#3f97f0','#fffbe8','#3fae72']};
   let airAt=0;
@@ -112,21 +116,22 @@ const Ceremony=(()=>{
   }
 
   /* ── 밤을 지킨 새벽 ── */
-  function night(n,flawless){
+  function night(n,flawless,finale=false){
+    if(finale&&able())Homeward.fetch();
     const credits=CombatFX.credits(),total=credits.reduce((a,c)=>a+c.sum,0),rank=u=>credits.find(c=>c.uid===u.uid)?.sum||0;
     const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>rank(b)-rank(a)||b.star-a.star),best=total>0&&team.length>1?team[0]:null;
     const share=n.damage/Math.max(1,S.maxWall),boss=CombatFX.felled(),last=n.number===30&&!S.endless,teaser=Pacing.teaser(n.number),relic=S.phase==='relic';
     const marks=1+(share<=.1?1:0)+(n.damage?0:1);
     return raise('night',{shot:true,label:'제'+n.number+'일 밤 방어 성공',back:dawnScene,auto:1300,
-      body:'<header><small class="cmKicker">'+Daybook.dayName(n.number)+' 밤'+(boss?' · 우두머리 '+esc(boss.name)+' 퇴치':'')+'</small>'+title(last?'서른 밤':'방어 성공')+
+      body:'<header><small class="cmKicker">'+Daybook.dayName(n.number)+' 밤'+(boss?' · 우두머리 '+esc(boss.name)+' 퇴치':'')+'</small>'+title(finale?'백두산 봉인':last?'서른 밤':'방어 성공')+
         '<div class="cmSeals">'+seal('守','밤 지킴',true,0)+seal('堅','성벽 보전',marks>1,1)+seal('完','무피해',marks>2,2)+'</div></header>'+
         (boss&&sprite(boss.key)?'<div class="cmTrophy" aria-hidden="true"><i style="'+url(sprite(boss.key))+'"></i><b>封</b></div>':'')+troop(team,!!best)+
         '<footer>'+(best?'<p class="cmBest">오늘의 수훈 <b>'+esc(Roster.heroes[best.type].name)+' '+'★'.repeat(best.star||1)+'</b><span>입힌 피해 '+won(rank(best))+'</span></p>':'')+
         '<div class="cmCard">'+cellOf('퇴치','cmKills','마리')+'<div class="'+(n.damage?'hurt':'clean')+'"><small>성벽</small><p><b>'+(n.damage?'−'+n.damage:'온전')+'</b></p></div>'+cellOf(flawless?'무피해 보상':'보상','cmGold','냥','gold')+'</div>'+
-        (teaser?'<p class="cmNews">'+esc(teaser)+'</p>':'')+go(relic?'유물 고르기':'새 날 맞이하기')+'</footer>',
+        (teaser?'<p class="cmNews">'+esc(teaser)+'</p>':'')+go(relic?'유물 고르기':finale?'약방으로 돌아가기':'새 날 맞이하기')+'</footer>',
       steps:[[90,()=>{show('s1')();play('stamp');}],[560,show('s2')],[920,()=>{show('s3')();play('star',0);}],[1110,()=>{if(marks>1)play('star',1);}],[1300,()=>{if(marks>2)play('star',2);}],
         [1420,()=>{show('s4')();count('cmKills',n.kills);count('cmGold',n.reward,620,v=>'+'+won(v));play('chink',2);}],[1980,()=>{show('s5')();if(best)play('sword');}],[2320,show('s6')]],
-      leave:relic?()=>treasure():()=>curtain('dawn')});
+      leave:relic?()=>treasure():()=>{if(!showCampaignEnding())curtain('dawn');}});
   }
 
   /* ── 사흘마다 열리는 유물함: 석 점이 튀어나와 뒤집히고, 하나를 골라 가진다 ── */
@@ -219,6 +224,26 @@ const Ceremony=(()=>{
       steps:[[90,()=>{show('s1')();play('stamp');}],[420,show('s2')],[900,show('s3')],[1500,()=>{show('s4')();count('cmNights',S.cleared);count('cmKills',S.kills,900);count('cmChain',S.chainBest||0);}],[2400,show('s6')]]});
   }
 
+  /* ── 귀향: 두루마리가 다 지나간 자리에 제목과 명단이 선다. 그림과 걸음은 homeward.js가 그린다 ── */
+  function home(again=false){
+    if(!able())return false;
+    const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>b.star-a.star),towns=S.meta.campaign?.record?.length||0;
+    const names=team.map(u=>'<span>'+esc(Roster.heroes[u.type].name)+'<s>'+'★'.repeat(u.star||1)+'</s></span>').join('')+'<span>목사</span>';
+    const up=raise('home',{label:'귀향',back:'<div class="hwRoll" id="hwRoll"><div class="hwView"><canvas id="hwScroll" aria-hidden="true"></canvas></div><i class="rod l"></i><i class="rod r"></i></div>',
+      body:'<header><small class="cmKicker">1823년, 다시 약방으로</small>'+title('귀향')+'</header><div class="tsWords hwWords" id="hwWords" aria-live="polite"></div>'+
+        '<footer><div class="hwCrew"><small>함께 돌아온 사람들</small><p>'+names+'</p></div><div class="cmCard">'+cellOf('되찾은 고을','cmTowns','곳')+cellOf('지킨 밤','cmNights','일')+cellOf('퇴치','cmKills','마리')+'</div>'+
+        go(again?'순행첩으로 돌아가기':'약방 문 열기',again?'':'쌓은 것을 모두 들고 계속 지킵니다')+'</footer><button type="button" class="tsSkip hwSkip" onclick="Homeward.finish()">건너뛰기</button>',
+      steps:[],leave:again?null:()=>curtain('dawn')});
+    if(up)Homeward.begin(el('hwScroll'),{team,open:show('open'),thud(){const r=el('hwRoll');r?.classList.remove('thud');void r?.offsetWidth;r?.classList.add('thud');},
+      say(who,text){el('hwWords').innerHTML=text?'<small>'+esc(who)+'</small>'+text.match(/[^.]+\./g).map((line,i)=>'<span style="--i:'+i+'">'+esc(line.trim()).replace(/처마 밑에|하나 더/g,w=>w.replace(' ','\u00a0'))+'</span>').join(''):'';},
+      done(){
+        root.classList.add('told');play('victory');
+        run([[60,()=>{show('s1')();play('stamp');}],[900,show('s3')],[1500,()=>{show('s4')();count('cmTowns',towns);count('cmNights',S.cleared);count('cmKills',S.kills,900);}],[2400,show('s6')]]);
+        if(S.mode==='auto')autoTimer=setTimeout(()=>close(),9000);
+      }});
+    return up;
+  }
+
   /* ── 단추 ── */
   function pick(what){
     if(!root||!done)return rush();
@@ -242,7 +267,7 @@ const Ceremony=(()=>{
     return boss?'오늘 밤 우두머리가 옵니다':w%5===0?'오늘 밤 심판 군세가 옵니다':w%3===0?'오늘 밤을 지키면 유물 하나':'새 날이 밝았습니다';
   }
   function curtain(k,sub){
-    if(!able()||still()||S.mode==='auto'&&k!=='night')return false;
+    if(!able()||root||still()||S.mode==='auto'&&k!=='night')return false;
     clearTimeout(veilTimer);veil?.remove();
     veil=document.createElement('div');veil.id='cmVeil';veil.className='cmVeil '+k;veil.setAttribute('aria-hidden','true');
     veil.innerHTML='<i></i>'.repeat(7)+'<p><s></s><u style="'+url(TitleScreen.art.mist)+'"></u><small>'+Daybook.dayName(S.wave)+'</small><b>'+SHEET[k]+'</b><em>'+esc(sub||omen(k))+'</em></p>';
@@ -251,5 +276,5 @@ const Ceremony=(()=>{
     play(k==='night'?'drum':'whoosh');
     return true;
   }
-  return {night,harvest,relic:treasure,choose,loss,victory,curtain,go:pick,rush,open:()=>!!root,kind:()=>kind,ready:()=>done};
+  return {night,harvest,relic:treasure,choose,loss,victory,home,curtain,able,go:pick,rush,open:()=>!!root,covers:()=>kind==='home'&&!root.classList.contains('bye'),kind:()=>kind,ready:()=>done};
 })();

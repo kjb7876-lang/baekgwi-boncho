@@ -130,13 +130,15 @@ function endWave(){
  S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall)};
  sfx('clear');haptic('success');Pacing.afterNight(w);if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices()}else nextWave();
  // The dawn screen carries the whole report. Without a canvas the old seal and line do.
- if(!Ceremony.night(S.lastNight,flawless)){nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 7냥 포함':''));if(S.phase==='relic')offerRelic();}
- if(campaignEnded){S.meta.campaign.epiloguePending=true;if(S.phase==='prep')showCampaignEnding();}saveGame()
+ if(!Ceremony.night(S.lastNight,flawless,campaignEnded)){nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 7냥 포함':''));if(S.phase==='relic')offerRelic();}
+ // The dawn screen's own button leads on to the ending; without that screen it opens at once.
+ if(campaignEnded){S.meta.campaign.epiloguePending=true;if(!Ceremony.open())showCampaignEnding();}saveGame()
 }
 function showCampaignEnding(){
- if(!S.meta.campaign?.epiloguePending||S.phase!=='prep')return;
+ if(!S.meta.campaign?.epiloguePending||S.phase!=='prep')return false;
  delete S.meta.campaign.epiloguePending;
- openPanel('atlas');CampaignAtlas.tab('lore');
+ if(!Ceremony.home()){openPanel('atlas');CampaignAtlas.tab('lore');}
+ return true;
 }
 function nextWave(){S.wave=S.cleared+1;S.phase='prep';S.prepLeft=8;S.prepExtensionUsed=0;S.battle=Battle.fresh();Daybook.reset();Journey.init();Tactics.enterWave(S.wave);S.volleyBoost=0;closePanel(true);refresh();showCampaignEnding()}
 // Every third dawn a chest is opened; where it cannot be drawn, the same three stand in the sheet.
@@ -245,7 +247,7 @@ function tick(dt){
 
 }
 function frame(ms){if(!lastTick)lastTick=ms;const dt=Math.max(0,Math.min(.10,(ms-lastTick)/1000));lastTick=ms;if(!document.hidden){
- tick(dt*CombatFX.pace(dt));if(!paused())scenicClock+=dt;if(!TitleScreen.open()){MobilePlay.draw(ms);FieldBoard.draw(performance.now());HarvestStage.draw(ms);DayStage.draw(ms);}uiClock+=dt;saveClock+=dt;
+ tick(dt*CombatFX.pace(dt));if(!paused())scenicClock+=dt;if(!TitleScreen.open()&&!Ceremony.covers()){MobilePlay.draw(ms);FieldBoard.draw(performance.now());HarvestStage.draw(ms);DayStage.draw(ms);}uiClock+=dt;saveClock+=dt;
  if(uiClock>=.24){uiClock=0;hud();if(activePanel==='brew')Rx.updatePanel();if(activePanel==='soldier'||activePanel==='formation')Roster.live();if(activePanel)Economy.live()}
  if(saveClock>5){saveClock=0;if(!paused())saveGame()}}
  requestAnimationFrame(frame)}

@@ -255,7 +255,7 @@ const Sound=(()=>{
   }
   function wanted(){
     if(typeof S==='undefined'||!S||!S.day||!musicOn())return null;
-    if(typeof TitleScreen!=='undefined'&&TitleScreen.open())return 'title';
+    if(typeof TitleScreen!=='undefined'&&TitleScreen.open()||typeof Ceremony!=='undefined'&&Ceremony.kind()==='home')return 'title';
     if(S.phase==='loss')return null;
     if(S.phase==='combat')return (S.battle?.enemies||[]).some(e=>e.boss&&e.hp>0&&!e.gone)?'boss':'night';
     if(S.phase==='prep')return S.day.stage==='harvest'?'harvest':S.day.stage==='camp'?'dusk':'day';

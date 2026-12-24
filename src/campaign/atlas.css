@@ -151,3 +151,4 @@
 #terrainBrief[data-cue=wait]>small{background:#cebb99}
 @keyframes atCue{0%,100%{transform:scale(1)}50%{transform:scale(1.28)}}
 @media(prefers-reduced-motion:reduce){#atlasDoor[data-cue=go]::after{animation:none}}
+.at-atlas .at-replay{display:block;width:100%;margin:2px 0 14px;min-height:46px;border:1px solid #6d2f1f;border-radius:5px;background:linear-gradient(#a2432d,#7d2a1b);color:#fff0d2;font-size:14px;font-weight:700}
