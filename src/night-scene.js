@@ -71,6 +71,8 @@ const NightScene=(()=>{
 
   /* ── Camera: a slow, readable operator. It only ever moves the picture. ── */
   let scene={night:-1,start:0};
+  // The hindmost soldier, who must not slip under the command drums on the left.
+  const rear=()=>Math.min(...S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).map(u=>Battle.cell(u.slot).x),392);
   function direct(l,t,b,live){
     const f=l.f,dt=Number.isFinite(camera.at)?clamp(t-camera.at,0,.1):0;camera.at=t;
     let x=f.cx,y=f.cy,z=1,ease=2.6;
@@ -88,7 +90,9 @@ const NightScene=(()=>{
       const foes=(b.enemies||[]).filter(e=>e.hp>0&&!e.gone),boss=foes.find(e=>e.boss);
       const age=t-scene.start;
       if(age<1.5)ease=2.1;
-      if(boss&&(boss.age||0)<2.1){x=f.cx+clamp((boss.x-f.cx)*.42,0,120);y=mix(f.cy,l.gy(boss.y)-34,.4);z=1.1;ease=3.4;}
+      // First the boss alone, then a step back that keeps both it and the line in sight until it has walked in.
+      if(boss&&(boss.age||0)<2.1){x=f.cx+clamp(boss.x-f.cx-168,0,230);y=mix(f.cy,l.gy(boss.y)-34,.4);z=1.1;ease=3.4;}
+      else if(boss&&boss.x>575){x=f.cx+clamp(rear()+173-f.cx,66,112);z=.94;}
       else if(boss&&boss.channel>0){x=f.cx+clamp((boss.x-f.cx)*.2,-30,60);z=1.045;}
       else{
         const lead=foes.reduce((a,e)=>!a||e.x<a.x?e:a,null);
@@ -221,7 +225,7 @@ const NightScene=(()=>{
   }
   // Open ground: the painting's own soil, laid in overlapping bands that grow toward the viewer.
   function buildNear(f,pic,key,weather,q,dusk){
-    const x0=f.left-46,x1=f.left+f.span+300,y0=ROW-(f.first-f.horizon)/f.s-10,y1=ROW+(f.h-f.first)/f.s+18;
+    const x0=f.left-46,x1=f.left+f.span+300,y0=ROW-(f.first-f.horizon)/f.s-10,y1=ROW+(f.h-f.first)/f.s+32;
     const W=x1-x0,H=y1-y0,c=canvasOf(W*f.s*q,H*f.s*q),g=c?.getContext('2d');if(!g)return null;
     const u=f.s*q;g.imageSmoothingEnabled=true;g.imageSmoothingQuality='high';
     g.setTransform(u,0,0,u,-x0*u,-y0*u);

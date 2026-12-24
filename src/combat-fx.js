@@ -146,7 +146,8 @@ const CombatFX=(()=>{
   function paintBanner(g,v){
     const b=banner,age=b.max-b.life,arrive=clamp(age/.24,0,1),leave=clamp(b.life/.36,0,1),env=Math.min(arrive,leave);
     const s=v.scale||1,size=v.tall?clamp(v.w*.092,42,62):clamp(24/s,36,54),small=size*(v.tall?.34:.4),band=size*1.86;
-    const cy=v.y+Math.max(band*.6,v.h*(v.tall?.34:.27)),x1=v.x+v.w+40,x0=x1-(v.w+80)*ease(arrive);
+    // On the tall screen the band hangs clear of the boss's gauge, however short the phone.
+    const cy=v.y+Math.max(v.tall?(NightScene.inset().top+74)/s+band*.5:band*.6,v.h*(v.tall?.34:.27)),x1=v.x+v.w+40,x0=x1-(v.w+80)*ease(arrive);
     g.save();
     g.fillStyle='rgba(8,12,10,'+(.3*env).toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);
     g.globalAlpha=leave;

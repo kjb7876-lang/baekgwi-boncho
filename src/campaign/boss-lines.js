@@ -34,6 +34,8 @@ const BossLines=(()=>{
     if(typeof document==='undefined')return;
     const host=document.getElementById('fieldVfx');
     if(!host||typeof host.append!=='function')return;
+    // One voice at a time: a new form's name band must not be read through the last form's words.
+    for(const old of host.querySelectorAll?.('.bossLine')||[])old.remove();
     const el=document.createElement('div');
     el.className='bossLine '+kind;
     if(color&&el.style?.setProperty)el.style.setProperty('--boss',color);

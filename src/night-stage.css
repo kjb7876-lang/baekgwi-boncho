@@ -46,7 +46,7 @@ body[data-nightstage] #nightHud{display:block;position:absolute;inset:0;z-index:
 #nsLeft{flex:none;font:700 13px/1 var(--sans);color:#f6e7c1;text-shadow:0 1px 3px #000;font-variant-numeric:tabular-nums}
 .nsBoss{display:flex;align-items:center;gap:8px;max-width:520px;margin:9px auto 0;padding:5px 12px 6px 6px;border-radius:9px;border:1px solid var(--boss);background:linear-gradient(100deg,#120d0df0,#201512d9);box-shadow:0 3px 14px #000a,inset 0 0 18px #0009}
 .nsBossFace{flex:none;width:46px;height:46px;border-radius:7px;border:1px solid var(--boss);background:#241814 center 22%/150% no-repeat}
-.nsBoss>div{flex:1;min-width:0;display:grid;gap:5px}
+.nsBoss>div{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,1fr);gap:5px}
 .nsBossName{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
 .nsBossName b{font:800 17px/1.1 var(--serif);letter-spacing:-.04em;color:#ffe9c6;white-space:nowrap}
 .nsBossName small{font-size:11.5px;color:#e4c9a5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -194,19 +194,21 @@ body[data-nightstage] #firstDayGuideNight{position:absolute;left:10px;right:10px
 body[data-nightstage] .fdCard{max-width:420px;margin-inline:auto;padding:8px 10px 9px;border-radius:9px;box-shadow:0 6px 20px #000a}
 body[data-nightstage] .fdCard :is(.fdWhy,.fdDots){display:none}
 body[data-nightstage] .fdCard .fdOff{pointer-events:auto}
-body[data-nightstage] #toast{top:23%;bottom:auto;z-index:15}
+/* Up in the sky the names and lines of the boss are read, so notices keep to the grass above the roof tiles. */
+body[data-nightstage] #toast{top:auto;bottom:calc(var(--deck,240px) + 10px);z-index:15}
 
 @media(max-height:700px){
   body[data-nightstage] #nightDeck{padding-top:16px;padding-bottom:calc(6px + var(--ns-foot))}
   .nsHeroes,.nsActs{margin-top:7px}
   .nsHero{height:50px}.nsAct{height:61px}.nsArt{width:30px;height:29px}.nsArt svg{width:30px;height:30px}
   .nsWave{margin-top:7px}
+  body[data-nightstage] .bossLine{top:calc(142px + var(--ns-top));gap:1px 9px;padding:7px 10px 8px 8px}body[data-nightstage] .bossLine .blFace{width:46px;height:46px}body[data-nightstage] .bossLine b{font-size:13.5px}body[data-nightstage] .bossLine q{font-size:14px;line-height:1.34}
 }
 @media(max-height:600px){
   .nsHero{height:42px}.nsFace{top:-5px}.nsAct{height:54px}.nsArt{width:25px;height:24px}.nsArt svg{width:25px;height:25px}
   .nsBtn{width:38px;height:38px}
 }
-@media(max-width:345px){.nsPurse{padding-right:9px}.nsPurse b{font-size:15px}.nsTitle b{font-size:17px}.nsActs{gap:5px}.nsAct small{font-size:11px}}
+@media(max-width:345px){.nsBossName small{font-size:10.5px;letter-spacing:-.03em}.nsPurse{padding-right:9px}.nsPurse b{font-size:15px}.nsTitle b{font-size:17px}.nsActs{gap:5px}.nsAct small{font-size:11px}}
 
 @keyframes nsGot{40%{transform:scale(1.14);border-color:#fff0b8;box-shadow:0 0 16px #ffd36ec0}}
 @keyframes nsShort{20%,60%{transform:translateX(-4px)}40%,80%{transform:translateX(4px)}}
