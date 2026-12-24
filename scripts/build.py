@@ -4,6 +4,8 @@
     python3 scripts/build.py --check               verify the committed web release
     python3 scripts/build.py --single FILE.html    write everything into one file that runs from disk
 
+Comments that fill whole lines of a script or stylesheet stay in src/; the player does not download them.
+
 Source directives:
     @@text(src/x.js)@@       include another source file
     @@json(src/x.json)@@     compact JSON
@@ -27,6 +29,14 @@ WORKER = SOURCE / "sw.js"
 DIRECTIVE = re.compile(r"@@(text|base64|json|actors|asset)\((src/[a-z0-9./-]+)\)@@")
 MIME = {".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
         ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav"}
+# Whole lines only, so a "//" or "/*" inside a string or after code is never touched.
+NOTE = re.compile(r"^[ \t]*(?://[^\n]*|/\*(?:(?!\*/)[\s\S])*\*/[ \t]*)\n", re.M)
+LICENCE = re.compile(r"OFL|licen[cs]e|copyright", re.I)
+
+
+def without_notes(text):
+    """Drop comment lines, except one that carries a licence notice."""
+    return NOTE.sub(lambda note: note[0] if LICENCE.search(note[0]) else "", text)
 
 
 class Bundle:
@@ -56,7 +66,8 @@ class Bundle:
             if SOURCE not in child.parents:
                 raise ValueError(f"Include must stay in src: {name}")
             if kind == "text":
-                return self.render(child, (*parents, path))
+                text = self.render(child, (*parents, path))
+                return without_notes(text) if child.suffix in (".js", ".css") else text
             if kind == "base64":
                 return base64.b64encode(child.read_bytes()).decode("ascii")
             if kind == "asset":

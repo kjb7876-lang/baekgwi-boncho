@@ -22,6 +22,8 @@ const Weather = (() => {
     flood:{name:'홍수',rate:1.10,mark:'mud',count:7,note:'잠긴 이랑은 수확량이 절반. 특수 약재를 발동하면 물이 빠집니다.'},
     bumper:{name:'풍년',rate:.91,mark:'',count:0,note:'일반 매치에도 15% 확률로 줄 수확 약재가 자랍니다.'}
   };
+  // One short line for the field itself, where nobody stops to read a paragraph.
+  const tips={clear:'이웃한 약재를 밀어 셋을 맞추기',rain:'이슬 칸은 두 배',frost:'서리 칸은 옆에서 녹이기',snow:'눈 칸은 옆에서 녹이기',drought:'넷 이상 맞추면 물꼬 트임',flood:'특수 약재로 물 빼기',bumper:'줄 약재가 저절로 자람'};
   const fallbackYield={clear:1.08,rain:1.2,frost:.95,snow:.88,drought:.8,flood:.9,bumper:1.4};
   const prepSeconds = 3, startCueSeconds = .65, rollSeconds = .9;
   const terrainNames={dew:'이슬',ice:'서리',dry:'마른 흙',mud:'침수'};
@@ -118,7 +120,7 @@ const Weather = (() => {
     d.harvest.turned=false;
     if(typeof Puzzle!=='undefined')Puzzle.newBoard();
     if(typeof DayClimate!=='undefined')DayClimate.activate(id);
-    notify();return true;
+    notify();Ceremony.curtain('field',specs[id].name+' · '+tips[id]);return true;
   }
   function preparing() {
     return day()?.stage === 'harvest' && day().harvest?.readyLeft > 0;
@@ -288,5 +290,5 @@ const Weather = (() => {
     }
   }
   return {initDay,spin,rethrow,skip,canRethrow,rethrowOdds,oddsToday,tiers,beginHarvest,rotateField,canRotate,skill,tick,panel,harvestPanel,live,summary,remaining,preparing,stepCountdown,
-    terrain,terrainNames,resolveStage,onMove,record,rules,speed,dayspec,specs,odds,outcome};
+    terrain,terrainNames,resolveStage,onMove,record,rules,speed,dayspec,tip:id=>tips[id]||'',specs,odds,outcome};
 })();

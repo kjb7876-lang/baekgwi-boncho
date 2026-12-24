@@ -1,0 +1,218 @@
+/* 하루의 마디마다 서는 화면: 해 질 녘 수확 정산, 밤을 지킨 새벽, 무너진 밤, 서른 밤의 끝, 그리고 때가 바뀌는 먹 장막.
+   상금·징집·패배는 이미 정해진 뒤이고 여기서는 그 결과를 보여 주기만 한다. 저장 값과 난수에는 손대지 않는다.
+   캔버스를 쓸 수 없는 환경에서는 켜지지 않으며, 그때는 예전의 짧은 알림이 그대로 나온다. */
+const Ceremony=(()=>{
+  let root=null,kind='',steps=[],timers=[],autoTimer=0,done=false,leave=null,raf=0,counts=[],motes=[],born=0,veil=null,veilTimer=0;
+  const R=Math.random,el=id=>document.getElementById(id);
+  const still=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const thrifty=()=>typeof CombatFX!=='undefined'&&CombatFX.thrifty();
+  const play=(key,n)=>{if(typeof sfx==='function')sfx(key,n);};
+  const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const won=n=>Math.round(n).toLocaleString('ko-KR');
+  const able=()=>typeof window!=='undefined'&&typeof window.CanvasRenderingContext2D==='function'&&!!document.body?.append&&!TitleScreen.open();
+  const url=(src,more='')=>src?'background-image:url('+src+')'+more:'';
+  const sprite=type=>window.ACTOR_SPRITES?.[type]||'';
+
+  /* ── 조각들 ── */
+  // Each letter falls on its own; the dark copy behind it is the outline.
+  const title=text=>'<h2 class="cmTitle" style="--len:'+(text.replace(/ /g,'').length+(text.split(' ').length-1)*.34+.3).toFixed(2)+'">'+[...text].map((c,i)=>c===' '?'<i class="gap"></i>':'<span data-c="'+esc(c)+'" style="--i:'+i+'">'+esc(c)+'</span>').join('')+'</h2>';
+  const seal=(glyph,name,on,i)=>'<i class="cmSeal'+(on?' on':'')+'" style="--i:'+i+'"><b>'+glyph+'</b><small>'+name+'</small></i>';
+  const cellOf=(name,id,unit,cls='')=>'<div class="'+cls+'"><small>'+name+'</small><p><b id="'+id+'">0</b><em>'+unit+'</em></p></div>';
+  const go=(label,sub='')=>'<button type="button" class="cmGo" id="cmGo" onclick="Ceremony.go()"><b>'+label+'</b>'+(sub?'<small>'+sub+'</small>':'')+'</button>';
+  // The company stands in the dawn: the one who did most in front, the rest falling back on both sides.
+  function troop(list,first){
+    const n=Math.min(9,list.length),gap=Math.min(24,82/Math.max(1,n-1)),shift=n%2?0:-gap/2;
+    return '<div class="cmTroop" aria-hidden="true">'+list.slice(0,n).map((u,i)=>{
+      const k=Math.ceil(i/2),side=i%2?1:-1,x=50+shift+side*k*gap;
+      return '<i class="cmMan'+(i===0&&first?' first':'')+'" style="--x:'+x.toFixed(1)+'%;--back:'+k+';--i:'+i+';z-index:'+(20-k)+';'+url(sprite(u.type),',radial-gradient(closest-side,#0b170d99,#0b170d00)')+'"></i>';
+    }).join('')+'</div>';
+  }
+  const dawnScene='<div class="cmDawn"><i class="cmSky"></i><i class="cmRays"></i><i class="cmSun"></i><i class="cmHills" style="'+url(HarvestStage.pictures[0])+'"></i><i class="cmGround"></i></div>';
+
+  /* ── 무대를 올리고 내리기 ── */
+  // The battle's last frame becomes the backdrop, so the screen does not jump.
+  function shot(){
+    const from=el('battle'),to=root.querySelector('.cmShot');if(!to)return;
+    try{
+      const k=Math.min(1,900/from.width);to.width=Math.max(1,Math.round(from.width*k));to.height=Math.max(1,Math.round(from.height*k));
+      to.getContext('2d').drawImage(from,0,0,to.width,to.height);
+    }catch{to.remove();}
+  }
+  function raise(k,o){
+    if(!able())return false;
+    if(root)drop();
+    kind=k;leave=o.leave||null;done=false;counts=[];motes=[];born=performance.now();
+    root=document.createElement('section');root.id='ceremony';root.className='cm cm-'+k+(still()?' still':'')+(thrifty()?' thrift':'');
+    root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label',o.label);
+    root.innerHTML=(o.shot?'<canvas class="cmShot" aria-hidden="true"></canvas>':'')+o.back+'<canvas class="cmAir" id="cmAir" aria-hidden="true"></canvas><div class="cmBody">'+o.body+'</div><i class="cmFlash" aria-hidden="true"></i>';
+    document.body.append(root);if(o.shot)shot();
+    root.addEventListener('click',e=>{if(!e.target.closest('button'))rush();});
+    document.body.dataset.ceremony=k;
+    document.getElementById('toast')?.classList.remove('show');
+    steps=o.steps.slice();
+    for(const step of steps)timers.push(setTimeout(()=>act(step),still()?Math.min(60,step[0]):step[0]));
+    clearTimeout(autoTimer);if(S.mode==='auto'&&o.auto)autoTimer=setTimeout(()=>close(),(still()?1400:steps[steps.length-1][0]+o.auto)/(S.speed===2?1.4:1));
+    raf=requestAnimationFrame(loop);
+    return true;
+  }
+  function act(step){const i=steps.indexOf(step);if(i<0||!root)return;steps.splice(i,1);step[1]();if(!steps.length)settle();}
+  function settle(){done=true;root?.classList.add('ready');el('cmGo')?.focus?.({preventScroll:true});}
+  // A tap anywhere brings the whole result forward. Leaving takes the button, because a player
+  // who was still throwing charms a moment ago must not tap the dawn away.
+  function rush(){
+    if(!root||done||performance.now()-born<650)return false;
+    root.classList.add('rush');for(const t of timers.splice(0))clearTimeout(t);
+    for(const step of steps.slice())act(step);
+    for(const c of counts)c.t0=-1e9;
+    return true;
+  }
+  function drop(){
+    for(const t of timers.splice(0))clearTimeout(t);
+    clearTimeout(autoTimer);cancelAnimationFrame(raf);root?.remove();root=null;kind='';steps=[];counts=[];motes=[];delete document.body.dataset.ceremony;
+  }
+  function close(after){
+    if(!root||root.classList.contains('bye'))return false;
+    const then=after||leave,node=root;node.classList.add('bye');
+    for(const t of timers.splice(0))clearTimeout(t);
+    timers.push(setTimeout(()=>{if(root!==node)return;drop();lastTick=0;then?.();refresh();saveGame();},still()?30:260));
+    return true;
+  }
+  const show=cls=>()=>root?.classList.add(cls);
+
+  /* ── 숫자 올리기와 흩날리는 것들 ── */
+  function count(id,to,ms=620,text=won){const node=el(id);if(node)counts.push({node,to,ms:still()?1:ms,text,t0:performance.now(),seen:-1});}
+  function loop(){
+    if(!root)return;raf=requestAnimationFrame(loop);const t=performance.now();
+    for(let i=counts.length-1;i>=0;i--){
+      const c=counts[i],k=Math.min(1,(t-c.t0)/c.ms),v=c.to*(1-(1-k)*(1-k)),s=c.text(k>=1?c.to:Math.floor(v));
+      if(s!==c.seen){c.seen=s;c.node.textContent=s;}
+      if(k>=1){counts.splice(i,1);c.node.closest('div')?.classList.add('hit');}
+    }
+    if(!still())air(t);
+  }
+  const TINT={night:['#ffe9a8','#ffd36e','#fff6d8'],harvest:['#ffd98a','#c7e07a','#ff9d5a'],loss:['#ff7a3a','#ffb068','#7b6a66'],victory:['#e4493d','#ffd35c','#3f97f0','#fffbe8','#3fae72']};
+  let airAt=0;
+  function air(t){
+    const c=el('cmAir');if(!c)return;const w=innerWidth,h=innerHeight,k=Math.min(1.5,window.devicePixelRatio||1);
+    if(t-airAt<(thrifty()?60:15))return;
+    if(c.width!==Math.round(w*k)||c.height!==Math.round(h*k)){c.width=Math.round(w*k);c.height=Math.round(h*k);}
+    const dt=Math.min(.05,(t-airAt)/1000||0),g=c.getContext('2d'),tint=TINT[kind]||TINT.night,ash=kind==='loss',paper=kind==='victory',want=Math.round((paper?90:46)*(thrifty()?.35:1));airAt=t;
+    while(motes.length<want)motes.push({x:R()*w,y:R()*h,s:R(),a:R()*6.3,v:.5+R(),c:tint[Math.floor(R()*tint.length)]});
+    g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,w,h);
+    const alpha=Math.min(1,(t-born-500)/900);if(alpha<=0)return;
+    for(const p of motes){
+      p.a+=dt*(1+p.v*1.6);
+      if(paper){p.y+=dt*(60+90*p.v);p.x+=Math.sin(p.a)*26*dt;}else{p.y-=dt*(ash?26:15)*(.6+p.v);p.x+=Math.sin(p.a)*10*dt+(ash?14:5)*dt;}
+      if(p.y<-12){p.y=h+10;p.x=R()*w;}if(p.y>h+14){p.y=-10;p.x=R()*w;}if(p.x>w+12)p.x=-8;if(p.x<-12)p.x=w+8;
+      if(paper){g.globalAlpha=alpha*.95;g.fillStyle=p.c;g.save();g.translate(p.x,p.y);g.rotate(p.a*.7);g.scale(1,Math.cos(p.a*1.7));g.fillRect(-4-p.s*2,-3,8+p.s*4,6);g.restore();continue;}
+      const r=(1+p.s*2.1);g.globalAlpha=alpha*(.35+.55*Math.abs(Math.sin(p.a)));g.fillStyle=p.c;g.beginPath();g.arc(p.x,p.y,r,0,6.3);g.fill();
+      if(!ash&&!thrifty()){g.globalAlpha*=.22;g.beginPath();g.arc(p.x,p.y,r*3.4,0,6.3);g.fill();}
+    }
+    g.globalAlpha=1;
+  }
+
+  /* ── 밤을 지킨 새벽 ── */
+  function night(n,flawless){
+    const credits=CombatFX.credits(),total=credits.reduce((a,c)=>a+c.sum,0),rank=u=>credits.find(c=>c.uid===u.uid)?.sum||0;
+    const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>rank(b)-rank(a)||b.star-a.star),best=total>0&&team.length>1?team[0]:null;
+    const share=n.damage/Math.max(1,S.maxWall),boss=CombatFX.felled(),last=n.number===30&&!S.endless,teaser=Pacing.teaser(n.number),relic=S.phase==='relic';
+    const marks=1+(share<=.1?1:0)+(n.damage?0:1);
+    return raise('night',{shot:true,label:'제'+n.number+'일 밤 방어 성공',back:dawnScene,auto:1300,
+      body:'<header><small class="cmKicker">'+Daybook.dayName(n.number)+' 밤'+(boss?' · 우두머리 '+esc(boss.name)+' 퇴치':'')+'</small>'+title(last?'서른 밤':'방어 성공')+
+        '<div class="cmSeals">'+seal('守','밤 지킴',true,0)+seal('堅','성벽 보전',marks>1,1)+seal('完','무피해',marks>2,2)+'</div></header>'+
+        (boss&&sprite(boss.key)?'<div class="cmTrophy" aria-hidden="true"><i style="'+url(sprite(boss.key))+'"></i><b>封</b></div>':'')+troop(team,!!best)+
+        '<footer>'+(best?'<p class="cmBest">오늘의 수훈 <b>'+esc(Roster.heroes[best.type].name)+' '+'★'.repeat(best.star||1)+'</b><span>입힌 피해 '+won(rank(best))+'</span></p>':'')+
+        '<div class="cmCard">'+cellOf('퇴치','cmKills','마리')+'<div class="'+(n.damage?'hurt':'clean')+'"><small>성벽</small><p><b>'+(n.damage?'−'+n.damage:'온전')+'</b></p></div>'+cellOf(flawless?'무피해 보상':'보상','cmGold','냥','gold')+'</div>'+
+        (teaser?'<p class="cmNews">'+esc(teaser)+'</p>':'')+go(relic?'유물 고르기':'새 날 맞이하기')+'</footer>',
+      steps:[[90,()=>{show('s1')();play('stamp');}],[560,show('s2')],[920,()=>{show('s3')();play('star',0);}],[1110,()=>{if(marks>1)play('star',1);}],[1300,()=>{if(marks>2)play('star',2);}],
+        [1420,()=>{show('s4')();count('cmKills',n.kills);count('cmGold',n.reward,620,v=>'+'+won(v));play('chink',2);}],[1980,()=>{show('s5')();if(best)play('sword');}],[2320,show('s6')]],
+      leave:relic?null:()=>curtain('dawn')});
+  }
+
+  /* ── 해 질 녘 정산: 광주리에 담긴 약재와 저녁에 찾아온 장정 ── */
+  const basket='<svg class="cmBasket" viewBox="0 0 200 120" aria-hidden="true"><g stroke="#2a1608" stroke-linejoin="round" stroke-linecap="round"><path d="M14 30q86 26 172 0l-20 72q-66 22-132 0z" fill="#a9713a" stroke-width="5"/><path d="M22 52q78 24 156 0M27 71q73 23 146 0M32 90q68 21 136 0" fill="none" stroke="#6d411c" stroke-width="4"/><path d="M40 40l12 62M64 45l9 64M88 48l4 66M112 48l-4 66M136 45l-9 64M160 40l-12 62" fill="none" stroke="#d6a262" stroke-width="5"/><path d="M8 24q92 30 184 0v13q-92 30-184 0z" fill="#c98d4c" stroke-width="5"/><path d="M14 27q86 27 172 0" fill="none" stroke="#f0c788" stroke-width="3"/></g></svg>';
+  // Where each herb comes to rest: a wide row in the rim, then a narrower one on top.
+  const HEAP=[[50,2],[27,0],[73,0],[39,5],[62,5],[15,4],[85,4],[50,19],[31,17],[69,17],[42,31],[59,31],[22,17],[78,17],[50,43]];
+  function harvest(){
+    const h=S.day?.harvest,m=S.day?.muster;if(!h)return false;
+    const picked=Object.entries(h.byHerb||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),total=picked.reduce((a,[,v])=>a+Math.floor(v),0);
+    const need=Math.max(1,S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length),doses=Math.min(need,Dosing.ready()),coins=S.day.purse?.in?.field||0,lines=h.bingo||0;
+    const pile=[];for(let i=0;pile.length<Math.min(15,total)&&i<60;i++){const p=picked[i%picked.length];if(p&&(i<picked.length||p[1]>i))pile.push(p[0]);}
+    const came=(m?.draws||[]).slice(0,2).map((d,i)=>{const t=Muster.TIERS[d.tier],name=Roster.heroes[d.type].name;
+      return '<div class="cmComer '+t.tone+'" style="--i:'+i+'"><i style="'+url(sprite(d.type))+'"></i><b>'+t.name+' '+esc(name)+'</b><small>'+(d.refund?'자리 없음 · +'+d.refund+'냥':'★'.repeat(t.star))+'</small></div>';}).join('');
+    return raise('harvest',{label:Daybook.dayName(S.wave)+' 수확 정산',back:'<div class="cmDusk"><i class="cmSky"></i><i class="cmSun"></i><i class="cmHills" style="'+url(HarvestStage.pictures[0])+'"></i><i class="cmGround"></i></div>',auto:1100,
+      body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘</small>'+title('오늘의 수확')+'</header>'+
+        '<div class="cmHaul"><div class="cmPile" aria-hidden="true">'+pile.map((id,i)=>'<i style="--i:'+i+';--x:'+HEAP[i][0]+'%;--y:'+HEAP[i][1]+'%;--r:'+(((i*53)%70)-35)+'deg">'+HerbArt.svg(id)+'</i>').join('')+'</div>'+basket+'<p class="cmTotal"><b id="cmHerbs">0</b><em>개</em></p></div>'+
+        (came?'<div class="cmCame"><h3>저녁 징집'+(m.merged?' · 합성 '+m.merged+'회':'')+'</h3><div>'+came+'</div></div>':'')+
+        '<footer><div class="cmCard">'+cellOf('밭 엽전','cmCoins','냥','gold')+'<div class="'+(doses>=need?'clean':'')+'"><small>약첩</small><p><b>'+doses+'/'+need+'</b><em>명분</em></p></div>'+cellOf('밭 빙고','cmLines','줄')+'</div>'+go('밤 준비하기')+'</footer>',
+      steps:[[80,()=>{show('s1')();play('whoosh');}],[300,()=>{show('s2')();count('cmHerbs',total,900);play('match',2);}],[620,()=>play('match',4)],[940,()=>play('match',6)],
+        [1180,()=>{show('s3')();count('cmCoins',coins,480,v=>'+'+won(v));count('cmLines',lines,480);play('chink',3);}],...(came?[[1560,()=>{show('s4')();play('drum');}],[1880,()=>play((m?.draws||[]).some(d=>d.tier==='elite'||d.tier==='legend')?'fusion':'recruit')]]:[]),[2150,show('s6')]]});
+  }
+
+  /* ── 무너진 밤 ── */
+  function loss(){
+    const art=TitleScreen.art,record=S.cleared>0&&S.cleared>=(S.meta.best||0);
+    return raise('loss',{shot:true,label:'약방 함락',back:'<i class="cmCrack" aria-hidden="true">'+cracks()+'</i><div class="cmRuin"><i class="sky" style="'+url(art.sky)+'"></i><i class="ghost" style="'+url(art.ghost)+'"></i><i class="gate" style="'+url(art.gate)+'"></i></div>',
+      body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 밤, 성문이 무너졌습니다</small>'+title('약방 함락')+'</header>'+
+        '<footer><div class="cmCard">'+cellOf('지킨 밤','cmNights','일')+cellOf('퇴치','cmKills','마리')+cellOf('최고 연쇄','cmChain','연쇄')+'</div>'+
+        '<p class="cmNews">'+(record?'<b>가장 멀리 간 기록입니다.</b> ':'최고 기록 '+(S.meta.best||0)+'일 밤. ')+'시설·연구·수련과 도감은 그대로 남습니다.</p>'+
+        '<button type="button" class="cmGo" id="cmGo" onclick="Ceremony.go(\'fresh\')"><b>다시 일어서기</b><small>새 날씨와 새 적으로 첫날부터</small></button>'+
+        '<div class="cmPair"><button type="button" onclick="Ceremony.go(\'same\')">같은 판 재도전</button><button type="button" onclick="Ceremony.go(\'book\')">장정 돌아보기</button></div></footer>',
+      steps:[[20,()=>{show('s1')();play('crumble');}],[820,show('s2')],[1250,()=>{show('s3')();play('stamp');}],[2050,()=>{show('s4')();count('cmNights',S.cleared);count('cmKills',S.kills,800);count('cmChain',S.chainBest||0);}],[2650,show('s6')]]});
+  }
+  // Cracks run out from the broken gate; the same hand draws them every time.
+  function cracks(){
+    const w=innerWidth,h=innerHeight,u=Math.min(w,h)/100;let out='';
+    const line=(x,y,a,n,seed,wide)=>{
+      let d='M'+x.toFixed(1)+' '+y.toFixed(1);const twigs=[];
+      for(let q=0;q<n;q++){
+        a+=Math.sin(seed*7.1+q*3.3)*.5;const l=u*(7+((seed*13+q*7)%10));x+=Math.cos(a)*l;y+=Math.sin(a)*l;d+='L'+x.toFixed(1)+' '+y.toFixed(1);
+        if(n>5&&q%2)twigs.push([x,y,a+(q%4===1?.9:-.9)]);
+      }
+      out+='<path d="'+d+'" pathLength="1" stroke-width="'+wide+'"/>';
+      twigs.forEach((t,i)=>line(t[0],t[1],t[2],3,seed+i*2.7+4,wide*.55));
+    };
+    for(let j=0;j<8;j++)line(w*.2,h*.56,j*Math.PI/4+.3,9,j+1,5.5);
+    return '<svg viewBox="0 0 '+w+' '+h+'">'+out+'</svg>';
+  }
+
+  /* ── 서른 밤의 끝 ── */
+  function victory(){
+    const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>b.star-a.star);
+    return raise('victory',{label:'서른 밤을 지켰습니다',back:dawnScene,
+      body:'<header><small class="cmKicker">서른 번째 새벽</small>'+title('고을을 지켰다')+'</header>'+troop(team,true)+
+        '<footer><div class="cmCard">'+cellOf('지킨 밤','cmNights','일')+cellOf('퇴치','cmKills','마리')+cellOf('최고 연쇄','cmChain','연쇄')+'</div>'+
+        '<button type="button" class="cmGo" id="cmGo" onclick="Ceremony.go(\'endless\')"><b>무한 방어 시작</b><small>쌓은 것을 모두 들고 계속 지킵니다</small></button>'+
+        '<div class="cmPair"><button type="button" onclick="Ceremony.go(\'book\')">장정 돌아보기</button></div></footer>',
+      steps:[[90,()=>{show('s1')();play('stamp');}],[420,show('s2')],[900,show('s3')],[1500,()=>{show('s4')();count('cmNights',S.cleared);count('cmKills',S.kills,900);count('cmChain',S.chainBest||0);}],[2400,show('s6')]]});
+  }
+
+  /* ── 단추 ── */
+  function pick(what){
+    if(!root||!done)return rush();
+    if(what==='fresh')return close(()=>RunBook.retry(false));
+    if(what==='same')return close(()=>RunBook.retry(true));
+    if(what==='endless')return close(()=>enterEndless());
+    if(what==='book')return close(()=>openPanel('result'));
+    return close();
+  }
+
+  /* ── 먹 장막: 때가 바뀔 때 한 번 쓸고 지나간다. 누르기를 막지 않는다 ── */
+  const SHEET={field:'수확',night:'밤',dawn:'아침'};
+  function omen(k){
+    const w=S.wave,boss=w%10===0;
+    if(k==='night')return boss?'우두머리가 옵니다':'질병귀 '+(S.battle?.total||0)+'무리가 옵니다';
+    return boss?'오늘 밤 우두머리가 옵니다':w%5===0?'오늘 밤 심판 군세가 옵니다':w%3===0?'오늘 밤을 지키면 유물 하나':'새 날이 밝았습니다';
+  }
+  function curtain(k,sub){
+    if(!able()||still()||S.mode==='auto'&&k!=='night')return false;
+    clearTimeout(veilTimer);veil?.remove();
+    veil=document.createElement('div');veil.id='cmVeil';veil.className='cmVeil '+k;veil.setAttribute('aria-hidden','true');
+    veil.innerHTML='<i></i>'.repeat(7)+'<p><s></s><u style="'+url(TitleScreen.art.mist)+'"></u><small>'+Daybook.dayName(S.wave)+'</small><b>'+SHEET[k]+'</b><em>'+esc(sub||omen(k))+'</em></p>';
+    document.body.append(veil);const node=veil;
+    veilTimer=setTimeout(()=>{node.remove();if(veil===node)veil=null;},1200);
+    play(k==='night'?'drum':'whoosh');
+    return true;
+  }
+  return {night,harvest,loss,victory,curtain,go:pick,rush,open:()=>!!root,kind:()=>kind,ready:()=>done};
+})();

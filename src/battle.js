@@ -927,22 +927,22 @@ const Battle = (() => {
     return dealt;
   }
   function area(x,y,r,raw,e0,pierce){
-    S.battle.enemies.forEach(e=>{if(e!==e0&&dist(e,{x,y})<=r&&e.hp>0)damage(e,raw,pierce);});
+    let sum=0;S.battle.enemies.forEach(e=>{if(e!==e0&&dist(e,{x,y})<=r&&e.hp>0)sum+=damage(e,raw,pierce);});return sum;
   }
   function hitShot(p,e){
-    const dealt=damage(e,p.raw,p.pierce);
+    const dealt=damage(e,p.raw,p.pierce);CombatFX.credit(p.from,dealt);
     if(p.heavy)CombatFX.number(e.x,e.y-58,dealt,p.color);else CombatFX.tally(e.x,e.y-52,dealt);
     if(e.hp>0&&e.channel>0&&p.counterName===e.castRx){
       e.breakHits=(e.breakHits||0)+1;if(e.breakHits>=2)breakRite(e);
     }
     if(p.aoe>0) {
-      area(e.x,e.y,p.aoe,p.raw*(p.areaFactor||1)*.73,e,p.pierce);
+      CombatFX.credit(p.from,area(e.x,e.y,p.aoe,p.raw*(p.areaFactor||1)*.73,e,p.pierce));
       fx(e.x,e.y-24,'explosion',p.color,p.aoe/73);
       if(p.aoe>=60)CombatFX.shake(p.heavy?.3:.16);
     }else fx(e.x,e.y-28,'impact',p.color,Math.min(1.55,.85+p.star*.15));
     if(p.pierceCount>0){
       const others=S.battle.enemies.filter(o=>o!==e&&o.hp>0&&o.x>=e.x-5&&o.x<=e.x+190&&Math.abs(o.y-e.y)<24).sort((a,b)=>a.x-b.x).slice(0,p.pierceCount);
-      for(const other of others){damage(other,p.raw*.78,p.pierce);fx(e.x,e.y-28,'ray',p.color,.8,other.x,other.y-28);}
+      for(const other of others){CombatFX.credit(p.from,damage(other,p.raw*.78,p.pierce));fx(e.x,e.y-28,'ray',p.color,.8,other.x,other.y-28);}
     }
   }
   function attack(u,targets,p,stats){
@@ -961,7 +961,7 @@ const Battle = (() => {
     const color=ex.color||(empowered?'#a6eed3':boosted?'#ffd679':u.type==='exorcist'?'#d9c689':u.type==='healer'?'#b6d59c':u.type==='cannon'?'#edb371':'#f5d39b');
     const speed=u.type==='cannon'?420:780;
     const innateAOE=u.type==='cannon'?66+(skill-1)*18+(empowered?28:0):u.type==='swordsman'?48+(skill-1)*13+(empowered?24:0):0;
-    const shot={raw,counterName:u.rxBuff?.name&&holdsCounter(u,u.rxBuff.name)?u.rxBuff.name:null,pierce:Math.max(ex.pierce||0,u.type==='marksman'?.12*skill:u.type==='gunner'?.12*(skill-1):0),aoe:innateAOE+(ex.splash||0),areaFactor:stats.areaDamage||1,color,star:skill,heavy:empowered,pierceCount:(ex.pierceTargets||0)+(u.type==='marksman'?(skill-1)+(empowered?1:0):0)};
+    const shot={raw,from:u.uid,counterName:u.rxBuff?.name&&holdsCounter(u,u.rxBuff.name)?u.rxBuff.name:null,pierce:Math.max(ex.pierce||0,u.type==='marksman'?.12*skill:u.type==='gunner'?.12*(skill-1):0),aoe:innateAOE+(ex.splash||0),areaFactor:stats.areaDamage||1,color,star:skill,heavy:empowered,pierceCount:(ex.pierceTargets||0)+(u.type==='marksman'?(skill-1)+(empowered?1:0):0)};
     u._fire=.32;
     if(closeTypes.includes(u.type)){
       hitShot(shot,e);fx(p.x+5,p.y-24,'slash',color,skill,e.x,e.y-28);tagFx(u);

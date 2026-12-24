@@ -33,9 +33,20 @@ window.__bot=(()=>{
     if(S.cleared>lastNight){lastNight=S.cleared;res.night=nightRecord();}
     res.cleared=S.cleared;
     const done=o=>Object.assign(res,o);
+    // the screens between the parts of a day; the last button leads on, a tap elsewhere only hurries them
+    if(typeof Ceremony!=='undefined'&&Ceremony.open()){
+      if(!Ceremony.ready()||S.mode==='auto'&&!/loss|victory/.test(Ceremony.kind()))return done({kind:'wait',wait:500});
+      if(Ceremony.kind()==='loss'){
+        if(retried)return done({kind:'done',why:'loss@'+S.wave});
+        retried=true;res.event='LOSS night '+S.cleared+' wave '+S.wave+' — retry same board tested';
+        return done({why:'loss@'+S.wave,...tap(btns('#ceremony .cmPair button').find(b=>/같은 판/.test(b.textContent)),'retry')});
+      }
+      if(Ceremony.kind()==='victory'){res.event='VICTORY at cleared '+S.cleared;endless=S.cleared;}
+      return done(tap(document.getElementById('cmGo'),'ceremony:'+Ceremony.kind(),600));
+    }
     // terminal
     if(S.phase==='loss'){
-      if(!retried&&activePanel==='result'){const b=btns('#sheetContent button').find(b=>/같은 시드/.test(b.textContent));if(b){retried=true;res.event='LOSS night '+S.cleared+' wave '+S.wave+' — retry same seed tested';return done({kind:'done',why:'loss@'+S.wave,...tap(b,'retry')});}}
+      if(!retried&&activePanel==='result'){const b=btns('#sheetContent button').find(b=>/같은 판/.test(b.textContent));if(b){retried=true;res.event='LOSS night '+S.cleared+' wave '+S.wave+' — retry same board tested';return done({kind:'done',why:'loss@'+S.wave,...tap(b,'retry')});}}
       if(activePanel!=='result'){const t=document.getElementById('thumbAction');return done(tap(t,'thumb:result'));}
       return done({kind:'done',why:'loss@'+S.wave});
     }
@@ -107,7 +118,7 @@ window.__bot=(()=>{
     return done(tap(t,'thumb:'+(document.getElementById('thumbLabel').textContent.replace(/[·\d냥]+.*$/,'').trim())));
   }
   function forceClick(){target&&target.click();}
-  function key(){return S.wave+'|'+S.phase+'|'+S.day?.stage+'|'+activePanel+'|'+Math.floor((S.battle?.elapsed||0)/60)+'|'+(S.day?.harvest?.moves||0)+'|'+(Pacing.isOpen&&Pacing.isOpen());}
+  function key(){return S.wave+'|'+S.phase+'|'+S.day?.stage+'|'+activePanel+'|'+Math.floor((S.battle?.elapsed||0)/60)+'|'+(S.day?.harvest?.moves||0)+'|'+(Pacing.isOpen&&Pacing.isOpen())+'|'+(typeof Ceremony!=='undefined'&&Ceremony.kind());}
   function info(){return {wave:S.wave,cleared:S.cleared,phase:S.phase,stage:S.day?.stage,panel:activePanel,gold:Math.round(S.gold),wall:Math.round(S.wall),mode:S.mode,diff:S.difficulty,thumb:document.getElementById('thumbLabel').textContent,thumbDisabled:document.getElementById('thumbAction').disabled,units:S.units.length,endless:!!S.endless,paused:typeof paused==='function'&&paused(),elapsed:S.battle?.elapsed,foes:S.battle?.foes?.length};}
   function unstick(){if(activePanel)closePanel(true);}
   return {setup,decide,forceClick,key,info,unstick};

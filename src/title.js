@@ -186,5 +186,5 @@ const TitleScreen=(()=>{
   }
   // For automated play and layout checks: straight to the game.
   function skip(){if(root){const old=root;finish(true);old.remove();}document.getElementById('splash')?.remove();}
-  return {show,go,next,tale,finish,skip,sound,open:()=>live,pictures:Object.values(ART)};
+  return {show,go,next,tale,finish,skip,sound,open:()=>live,art:ART,pictures:Object.values(ART)};
 })();

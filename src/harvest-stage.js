@@ -144,7 +144,7 @@ const HarvestStage=(()=>{
     if(!on||!S.day?.harvest)return;
     const spec=Weather.dayspec(S.day.harvest?.weather);
     layout();chips();clock();meters();purse();rest();
-    text('hvNote',spec.name+' · '+({clear:'이웃한 약재를 밀어 셋을 맞추기',rain:'이슬 칸은 두 배',frost:'서리 칸은 옆에서 녹이기',snow:'눈 칸은 옆에서 녹이기',drought:'넷 이상 맞추면 물꼬 트임',flood:'특수 약재로 물 빼기',bumper:'줄 약재가 저절로 자람'}[S.day.harvest?.weather]||''));
+    text('hvNote',spec.name+' · '+Weather.tip(S.day.harvest.weather));
   }
   function hudTick(){
     const next=wanted();
