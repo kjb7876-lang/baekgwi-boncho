@@ -53,18 +53,19 @@ const HarvestStage=(()=>{
     }
     if(typeof MobilePlay!=='undefined')MobilePlay.relayout();
   }
-  // Board first: it takes the full width and up to 1.32 times that in height; the sky gets what is left above.
-  // On short phones the sun climbs into the title row and the board takes its place.
+  // Board first: it takes the full width and up to 1.32 times that in height; the sky gets what is left above,
+  // at least the 66px the sun needs to cross under the title. Where that would squeeze the board,
+  // the sun climbs into the title row and the board takes its place.
   function layout(){
     const W=window.innerWidth,H=window.innerHeight,key=W+'x'+H+'|'+deck.offsetHeight;
     if(key===size)return;
-    const low=H/W<1.92;document.body.classList.toggle('hvLow',low);
     const row=hud.querySelector('.hvTop').getBoundingClientRect(),top=row.bottom,chips=el('hvNeeds').offsetHeight,foot=deck.offsetHeight,w=Math.min(W-14,560);
-    const h=Math.floor(Math.min(w*1.32,H-foot-top-chips-(low?8:46)-18)),y=Math.floor(H-foot-h-9),st=document.body.style,set=(k,v)=>st.setProperty('--hv-'+k,v+'px');
+    const room=H-foot-top-chips-18,low=room-66<w*1.16;document.body.classList.toggle('hvLow',low);
+    const h=Math.floor(Math.min(w*1.32,room-(low?8:66))),y=Math.floor(H-foot-h-9),st=document.body.style,set=(k,v)=>st.setProperty('--hv-'+k,v+'px');
     set('w',w);set('h',h);set('y',y);set('chips',y-chips-10);set('sky',y-chips*.45);
     // The sun's low and high points: just over the chips, and just under the title row.
-    const sink=low?row.top+row.height/2+3:y-chips-10-36,rise=low?sink-3:Math.min(sink-3,top+26);set('low',sink);set('amp',sink-rise);
-    if(low){const a=el('hvTitle').parentElement.getBoundingClientRect(),b=el('hvPurse').getBoundingClientRect(),x=Math.min(b.left-26,Math.max(a.left+el('hvTitle').offsetWidth+30,W*.5));set('from',x);set('to',Math.max(x,b.left-26));}
+    const sink=low?row.top+row.height/2+1:y-chips-10-36,rise=low?sink-3:Math.min(sink-3,top+30);set('low',sink);set('amp',sink-rise);
+    if(low){const a=el('hvTitle').parentElement.getBoundingClientRect(),end=el('hvPurse').getBoundingClientRect().left-34,x=Math.min(end,Math.max(a.left+el('hvTitle').offsetWidth+30,W*.5));set('from',x);set('to',end);}
     FieldBoard.measure();FieldBoard.redraw();
     size=W+'x'+H+'|'+deck.offsetHeight;
   }

@@ -192,7 +192,7 @@ const Ceremony=(()=>{
     return raise('loss',{shot:true,label:'약방 함락',back:'<i class="cmCrack" aria-hidden="true">'+cracks()+'</i><div class="cmRuin"><i class="sky" style="'+url(art.sky)+'"></i><i class="ghost" style="'+url(art.ghost)+'"></i><i class="gate" style="'+url(art.gate)+'"></i></div>',
       body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 밤, 성문이 무너졌습니다</small>'+title('약방 함락')+'</header>'+
         '<footer><div class="cmCard">'+cellOf('지킨 밤','cmNights','일')+cellOf('퇴치','cmKills','마리')+cellOf('최고 연쇄','cmChain','연쇄')+'</div>'+
-        '<p class="cmNews">'+(record?'<b>가장 멀리 간 기록입니다.</b> ':'최고 기록 '+(S.meta.best||0)+'일 밤. ')+'시설·연구·수련과 도감은 그대로 남습니다.</p>'+
+        '<p class="cmNews">'+(record?'<b>가장 멀리 간 기록입니다.</b>':'최고 기록 '+(S.meta.best||0)+'일 밤')+'<br>시설·연구·수련과 도감은 그대로 남습니다.</p>'+
         '<button type="button" class="cmGo" id="cmGo" onclick="Ceremony.go(\'fresh\')"><b>다시 일어서기</b><small>새 날씨와 새 적으로 첫날부터</small></button>'+
         '<div class="cmPair"><button type="button" onclick="Ceremony.go(\'same\')">같은 판 재도전</button><button type="button" onclick="Ceremony.go(\'book\')">장정 돌아보기</button></div></footer>',
       steps:[[20,()=>{show('s1')();play('crumble');}],[820,show('s2')],[1250,()=>{show('s3')();play('stamp');}],[2050,()=>{show('s4')();count('cmNights',S.cleared);count('cmKills',S.kills,800);count('cmChain',S.chainBest||0);}],[2650,show('s6')]]});
