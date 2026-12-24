@@ -4,7 +4,7 @@
 const Sound=(()=>{
   let ctx=null,master=null,sfxBus=null,musicBus=null,grain=null,timer=null,seen=null;
   let scene=null,sceneOut=null,barAt=0,barNo=0,lastPlay=0,lastClear=-9;
-  const recent={};
+  const recent={},clip=(n,a,b)=>Math.max(a,Math.min(b,n));
   const meta=()=>(typeof S!=='undefined'&&S&&S.meta)||{};
   const sfxOn=()=>!meta().mute&&meta().sound!==false;
   const musicOn=()=>!meta().mute&&meta().music!==false;
@@ -80,9 +80,24 @@ const Sound=(()=>{
   const FX={
     tap:[.05,(o,t)=>{hiss(o,t,{gain:.12,decay:.025,cut:3200,q:2});tone(o,'sine',880,t,{gain:.05,decay:.035})}],
     move:[.05,(o,t)=>{tone(o,'sine',620,t,{from:760,glide:.03,gain:.14,decay:.08});hiss(o,t,{gain:.1,decay:.03,cut:1500,q:2})}],
-    match:[.06,(o,t)=>{const step=Math.min(5,(typeof S!=='undefined'&&S.chain)||0);pluck(o,BRIGHT[5+step],t,.17,.5);if(step>1)pluck(o,BRIGHT[7+step],t+.06,.09,.4)}],
+    // n is the step of the cascade: each one answers a note higher, and from the third the drum joins in.
+    match:[.05,(o,t,n)=>{const step=clip((n??(typeof S!=='undefined'&&S.chain)??0),0,7);pluck(o,BRIGHT[5+step],t,.17,.5);if(step>1)pluck(o,BRIGHT[Math.min(12,7+step)],t+.06,.1,.4);if(step>2)kung(o,t,.14+.02*step);if(step>4)bell(o,BRIGHT[Math.min(12,5+step)]*2,t+.09,.045)}],
+    beam:[.12,(o,t,n)=>{hiss(o,t,{attack:.03,gain:.11,decay:.26,cut:700,sweep:4200,q:1.5});run(o,[5,7,8,10,12].slice(0,3+clip(n||0,0,2)).map(i=>BRIGHT[i]),t+.02,.035,.1,.35);tone(o,'sine',70,t+.03,{from:180,glide:.12,gain:.18,decay:.2})}],
+    fever:[1,(o,t)=>{kung(o,t,.3);kung(o,t+.14,.3);deok(o,t+.14,.12);run(o,[7,8,10,12].map(i=>BRIGHT[i]),t+.02,.06,.15,.6);clang(o,t+.28,.04)}],
     brew:[.12,(o,t)=>{[0,.07,.15].forEach((d,i)=>tone(o,'sine',[300,380,520][i],t+d,{from:[210,260,330][i],glide:.05,gain:.12,decay:.08}));hiss(o,t,{attack:.05,gain:.05,decay:.3,filter:'highpass',cut:4200})}],
     coin:[.08,(o,t)=>{bell(o,2093,t,.07);bell(o,2637,t+.07,.06)}],
+    chink:[.045,(o,t,n)=>bell(o,[2093,2349,2637,3136,3520][clip(n||0,0,4)],t,.04)],
+    tick:[.035,(o,t)=>{hiss(o,t,{gain:.17,decay:.018,cut:3200,q:2});tone(o,'triangle',1250,t,{gain:.028,decay:.02})}],
+    stamp:[.12,(o,t)=>{tone(o,'sine',46,t,{from:150,glide:.07,gain:.34,decay:.22});hiss(o,t,{gain:.2,decay:.06,filter:'lowpass',cut:1500,sweep:260});hiss(o,t+.03,{gain:.05,decay:.12,cut:2600,q:.8})}],
+    star:[.09,(o,t,n)=>{bell(o,BRIGHT[clip(7+(n||0)*2,0,12)]*2,t,.11);tone(o,'sine',90,t,{from:200,glide:.06,gain:.16,decay:.1})}],
+    whoosh:[.2,(o,t)=>{hiss(o,t,{attack:.12,gain:.3,decay:.36,cut:420,sweep:2300,q:.8})}],
+    streak:[.3,(o,t,n)=>{const k=clip(n||0,0,2);run(o,[5,7,8,10,12].slice(k,k+3).map(i=>BRIGHT[i]),t,.055,.13,.45);deok(o,t+.11,.1);if(k>1)clang(o,t+.13,.04)}],
+    talisman:[.12,(o,t)=>{hiss(o,t,{attack:.02,gain:.11,decay:.12,cut:1400,sweep:5200,q:1.4});bell(o,1567.98,t+.05,.055)}],
+    drum:[.15,(o,t)=>{kung(o,t,.34);kung(o,t+.13,.24);deok(o,t+.13,.1)}],
+    sword:[.13,(o,t)=>{hiss(o,t,{attack:.012,gain:.13,decay:.08,cut:5200,sweep:1700,q:1.1});tone(o,'triangle',1450,t+.03,{from:2100,glide:.05,gain:.034,decay:.09})}],
+    shot:[.1,(o,t)=>{hiss(o,t,{gain:.075,decay:.055,filter:'lowpass',cut:3200,sweep:500});tone(o,'sine',95,t,{from:260,glide:.05,gain:.09,decay:.07})}],
+    crumble:[1,(o,t)=>{[0,.11,.19,.34,.52,.61,.8].forEach((d,i)=>{tone(o,'sine',42+i*3,t+d,{from:130-i*6,glide:.1,gain:.26-.025*i,decay:.24});hiss(o,t+d,{gain:.17-.015*i,decay:.2,filter:'lowpass',cut:1100,sweep:180})});hiss(o,t,{attack:.2,gain:.07,decay:1.5,filter:'lowpass',cut:700,sweep:120})}],
+    enter:[1,(o,t)=>{gong(o,t,.22,98);kung(o,t,.3);run(o,[5,7,8,10,12].map(i=>BRIGHT[i]),t+.12,.09,.13,1.1)}],
     recruit:[.1,(o,t)=>{kung(o,t,.22);run(o,[BRIGHT[5],BRIGHT[8]],t+.03,.1,.14,.6)}],
     fusion:[.2,(o,t)=>{run(o,[5,6,8,10].map(i=>BRIGHT[i]),t,.075,.14,.7);bell(o,BRIGHT[10]*2,t+.3,.06)}],
     relic:[.15,(o,t)=>{bell(o,1318.5,t,.1);bell(o,1975.5,t+.12,.07)}],
@@ -98,19 +113,23 @@ const Sound=(()=>{
     victory:[3,(o,t)=>{gong(o,t,.2,98);[5,7,8,10,8,10,12].forEach((n,i)=>{pluck(o,BRIGHT[n],t+.2+i*.15,.16,1);if(i%2===0)kung(o,t+.2+i*.15,.2)});flute(o,BRIGHT[12],t+1.3,1.1,.07)}],
     loss:[3,(o,t)=>{gong(o,t,.24,73.4);[8,7,6,5].forEach((n,i)=>flute(o,DARK[n],t+.3+i*.55,.42,.06));drone(o,82.4,t+.2,2.4,.06)}]
   };
-  const ALIAS={shot:'cannon',fire:'cannon',gun:'cannon'};
+  const ALIAS={fire:'cannon',gun:'cannon'};
 
-  function play(key){
+  function play(key,n){
     key=ALIAS[key]||key;const fx=FX[key];
     if(!fx||!ctx||ctx.state!=='running'||!sfxOn()||document.hidden)return false;
     const t=ctx.currentTime;if(t-(recent[key]??-9)<fx[0])return false;
     recent[key]=t;lastPlay=t;if(key==='clear')lastClear=t;
-    try{fx[1](sfxBus,t+.005)}catch{}
+    try{fx[1](sfxBus,t+.005,n)}catch{}
     return true;
   }
 
   // Background music. A bar is twelve pulses; each tune is a short list of bars of [pulse, scale step, length].
   const TUNES={
+    // 첫 화면: 징 하나를 길게 울리고 대금이 가야금과 묻고 답한다.
+    title:{pulse:.31,scale:DARK,open:1,drum:[[0,1,.5],[6,1,.2],[9,0,.12]],bass:[0,2],
+      lead:[[[0,5,3],[3,7,3],[6,8,5]],[[0,9,2],[2,8,1],[3,7,3],[6,5,5]],[[0,7,3],[3,8,2],[5,9,1],[6,10,5]],[[0,9,2],[2,8,1],[3,7,2],[5,6,1],[6,5,6]]],
+      air:[[[3,10,7]],[[0,8,4],[6,7,5]],[[3,12,7]],[[0,10,3],[4,9,2],[7,8,4]]]},
     day:{pulse:.27,scale:BRIGHT,drum:[[0,1,.5],[2,0,.3],[4,1,.3],[5,0,.2],[6,1,.4],[8,0,.3],[10,1,.3],[11,0,.2]],bass:[0,3],
       lead:[[[0,5,3],[3,6,2],[5,5,1],[6,4,3],[9,3,3]],[[0,4,2],[2,5,1],[3,6,3],[6,7,2],[8,6,1],[9,5,3]],[[0,5,3],[3,6,2],[5,8,1],[6,7,3],[9,6,3]],[[0,6,2],[2,5,1],[3,4,3],[6,3,2],[8,4,1],[9,5,3]]],
       air:[[[0,8,5],[6,7,5]],[[0,9,5],[6,8,5]],[[0,10,5],[6,9,5]],[[0,8,5],[6,5,5]]]},
@@ -141,15 +160,17 @@ const Sound=(()=>{
       return;
     }
     tune.bass.forEach((s,i)=>pluck(out,sc[s]/2,at(i*6),.1,1.4));
+    if(tune.open){if(part===0)gong(out,t,.1,sc[0]/2);drone(out,sc[0]/2,t,p*10,.035);}
     tune.lead[part].forEach(([k,s,len],i)=>{
       // Every other pass, the phrase is answered a step higher on its last note, so the loop does not sound mechanical.
       const lift=pass%2&&part===1&&i===tune.lead[part].length-1?1:0;
       pluck(out,sc[s+lift],at(k),.15,Math.max(.6,len*p*1.5));
     });
-    if(pass%2)tune.air[part].forEach(([k,s,len])=>flute(out,sc[s],at(k),len*p,.05));
+    if(pass%2||tune.open)tune.air[part].forEach(([k,s,len])=>flute(out,sc[s],at(k),len*p,.05));
   }
   function wanted(){
     if(typeof S==='undefined'||!S||!S.day||!musicOn())return null;
+    if(typeof TitleScreen!=='undefined'&&TitleScreen.open())return 'title';
     if(S.phase==='loss')return null;
     if(S.phase==='combat')return (S.battle?.enemies||[]).some(e=>e.boss&&e.hp>0&&!e.gone)?'boss':'night';
     if(S.phase==='prep')return S.day.stage==='harvest'?'harvest':S.day.stage==='camp'?'dusk':'day';
@@ -170,6 +191,7 @@ const Sound=(()=>{
   // Events the game does not announce through sfx() are read from the state, so game logic stays untouched.
   function watch(){
     if(typeof S==='undefined'||!S||!S.day)return;
+    if(typeof TitleScreen!=='undefined'&&TitleScreen.open()){seen=null;return;}
     const boss=S.phase==='combat'&&(S.battle?.enemies||[]).some(e=>e.boss&&e.hp>0&&!e.gone);
     const now={wave:S.wave,phase:S.phase,stage:S.day.stage,kills:S.kills,wall:S.wall,gold:S.gold,boss},was=seen;seen=now;
     if(!was||now.kills<was.kills||now.wave<was.wave)return;

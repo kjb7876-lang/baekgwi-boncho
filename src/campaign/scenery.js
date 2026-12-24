@@ -12,7 +12,8 @@ const CampaignScenery = (() => {
     const fallback=region==='rural'?window.BATTLE_LANDSCAPE:window.CAMPAIGN_LANDSCAPES?.[region];
     return {key,label:f?.name||labels[key],source:window.FIELD_LANDSCAPES?.[key]||(key==='rural'?window.BATTLE_LANDSCAPE:window.CAMPAIGN_LANDSCAPES?.[key])||fallback};
   }
-  function background(g,id,fallback){
+  // The decoded painting of the current field, or null while it loads. Asking for it starts the load.
+  function load(id){
     const p=profile(id);let item=pictures.get(p.key);
     if(item){pictures.delete(p.key);pictures.set(p.key,item);}
     if(!item&&p.source&&typeof Image!=='undefined'){
@@ -22,7 +23,11 @@ const CampaignScenery = (() => {
       item.image.onerror=()=>{item.failed=true;repaint();};item.image.src=p.source;
       while(pictures.size>4){const oldest=pictures.keys().next().value,old=pictures.get(oldest);old.image.onload=old.image.onerror=null;pictures.delete(oldest);}
     }
-    if(item&&!item.failed&&item.image.complete&&item.image.naturalWidth){g.drawImage(item.image,0,0,900,350);return true;}
+    return {key:p.key,image:item&&!item.failed&&item.image.complete&&item.image.naturalWidth?item.image:null};
+  }
+  function background(g,id,fallback){
+    const {image}=load(id);
+    if(image){g.drawImage(image,0,0,900,350);return true;}
     fallback(g);return false;
   }
   function atmosphere(g,id,t,economy,reducedMotion){
@@ -84,5 +89,5 @@ const CampaignScenery = (() => {
     }
     g.restore();
   }
-  return {paint,profile,background,atmosphere,cacheSize:()=>pictures.size};
+  return {paint,profile,picture:load,background,atmosphere,cacheSize:()=>pictures.size};
 })();

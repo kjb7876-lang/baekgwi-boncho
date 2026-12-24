@@ -28,7 +28,7 @@ function paused(){return userPaused||document.hidden||MobilePlay.utilityPaused()
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
 // A notice about the previous step must not linger over the next stage's controls.
 function dismissToast(){clearTimeout(toastTimer);$('toast').classList.remove('show')}
-function sfx(key){return Sound.play(key)}
+function sfx(key,n){return Sound.play(key,n)}
 function enableAudio(){Sound.unlock()}
 function base(seed,meta={}){
  const wall=100+15*(meta.facilities?.wall||0);
@@ -214,7 +214,7 @@ function hud(){
  setHTML('rxIngredients',visibleIngredients.map(it=>'<span class="'+(it.owned<it.need?'need':'')+'">'+it.name+' '+it.owned+'/'+it.need+'</span>').join('')+(z.ingredients.length>5?'<button class="rx-all-ingredients" type="button" onclick="openPanel(&quot;brew&quot;)">전체 '+z.ingredients.length+'종</button>':''));
  setText('rxAct',z.action);$('rxAct').disabled=!z.canAct||['loss','victory'].includes(a);$('rxProgress').style.width=z.progress*100+'%';
  setHTML('comboTag','<span>연쇄</span><b>×'+(S.chain||0)+'</b>');setText('modeFoot',modes[S.mode]+' 운용');setText('stageFoot',Economy.stage());setText('footerRecord',S.meta.best?'최고 기록 제'+S.meta.best+'일 밤':'최고 기록 없음');
- setHTML('pauseBtn',icon(userPaused?'play':'pause'));$('pauseBtn').setAttribute('aria-label',userPaused?'게임 재개':'일시정지');$('pauseVeil').hidden=!userPaused;squad();Tactics.hud();MobilePlay.hud();CampaignAtlas.hud();
+ setHTML('pauseBtn',icon(userPaused?'play':'pause'));$('pauseBtn').setAttribute('aria-label',userPaused?'게임 재개':'일시정지');$('pauseVeil').hidden=!userPaused;NightStage.hud();squad();Tactics.hud();MobilePlay.hud();CampaignAtlas.hud();
  const mute=$('muteBtn');if(mute.dataset.off!==String(Sound.muted())){mute.dataset.off=String(Sound.muted());mute.innerHTML=icon(Sound.muted()?'mute':'speaker');mute.setAttribute('aria-label',Sound.muted()?'소리 켜기':'소리 끄기');mute.title=Sound.muted()?'소리 켜기':'소리 끄기'}
 }
 function refresh(){if(!ready)return;Daybook.board(true);hud();renderPanel(false);Puzzle.render()}

@@ -174,7 +174,7 @@ const Tactics = (() => {
     }).join('');
     return '<div class="tacDrum"><span class="tacDrumText"><strong>지휘 북</strong><small>'+caption+'</small></span><div class="tacLanes">'+lanes+'</div></div>';
   }
-  function signal(lane){const ok=Battle.commandLane(lane);if(ok)render();return ok;}
+  function signal(lane){const ok=Battle.commandLane(lane);if(ok){playSound('drum');render();}return ok;}
   function reserves(t,night){
     if(!t.reserve.length)return '';
     return '<div class="tacReserve"><b>군령고</b>'+t.reserve.map((r,i)=>{

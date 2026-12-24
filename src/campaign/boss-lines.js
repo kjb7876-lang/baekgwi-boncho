@@ -30,7 +30,7 @@ const BossLines=(()=>{
     const rx=e.rx?'대응 약첩 '+e.rx:'';
     return [e.trait,rx].filter(Boolean).join(' · ');
   }
-  function show(kind,name,text,note,color){
+  function show(kind,name,text,note,color,art){
     if(typeof document==='undefined')return;
     const host=document.getElementById('fieldVfx');
     if(!host||typeof host.append!=='function')return;
@@ -38,15 +38,15 @@ const BossLines=(()=>{
     el.className='bossLine '+kind;
     if(color&&el.style?.setProperty)el.style.setProperty('--boss',color);
     const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-    el.innerHTML='<b>'+esc(name)+'</b><q>'+esc(text)+'</q>'+(note?'<small>'+esc(note)+'</small>':'');
+    el.innerHTML=(art?'<i class="blFace" style="background-image:url('+esc(art)+')"></i>':'')+'<b>'+esc(name)+'</b><q>'+esc(text)+'</q>'+(note?'<small>'+esc(note)+'</small>':'');
     host.append(el);
-    setTimeout(()=>{el.classList.add('leaving');setTimeout(()=>el.remove(),520);},kind==='fall'?3600:4600);
+    setTimeout(()=>{el.classList.add('leaving');setTimeout(()=>el.remove(),520);},kind==='fall'?3600:typeof NightStage!=='undefined'&&NightStage.active()?6600:4600);
   }
   function say(b,kind,e,text,note){
     if(!b||!text)return false;
     // The night log keeps the latest line so it can be read after the banner leaves the field.
     b.said={kind,name:e.name,text};
-    show(kind,e.name,text,note,e.color);
+    show(kind,e.name,text,note,e.color,typeof CombatSprites!=='undefined'?window.ACTOR_SPRITES?.[CombatSprites.enemyKey(e)]:'');
     return true;
   }
   // Regions without a commander: on the first night there, the first ghost of the region's own kind speaks for it.

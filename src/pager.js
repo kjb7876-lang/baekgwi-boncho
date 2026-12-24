@@ -9,6 +9,8 @@ const Pager=(()=>{
   function wanted(){
     if(typeof MobilePlay==='undefined'||!MobilePlay.compact())return false;
     if(typeof window==='undefined'||!(window.innerHeight>window.innerWidth))return false;
+    // The night has a full screen of its own, with nothing to turn to.
+    if(typeof NightStage!=='undefined'&&NightStage.active())return false;
     return !!grid?.getBoundingClientRect;
   }
   function visible(el){return el.getClientRects?.().length>0;}

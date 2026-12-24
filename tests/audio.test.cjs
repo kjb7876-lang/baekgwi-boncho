@@ -42,5 +42,5 @@ test('배경음과 효과음은 녹음 파일 없이 합성으로만 들어 있�
   const source = fs.readFileSync(path.resolve('src/audio.js'), 'utf8');
   assert.doesNotMatch(source, /\.(mp3|ogg|wav|m4a)\b|new Audio\(|data:audio/);
   const game = openGame();
-  assert.deepEqual(game.read('Sound.tunes'), ['day', 'harvest', 'dusk', 'night', 'boss']);
+  assert.deepEqual(game.read('Sound.tunes'), ['title', 'day', 'harvest', 'dusk', 'night', 'boss']);
 });
