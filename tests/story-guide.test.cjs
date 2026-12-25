@@ -12,7 +12,7 @@ test('첫날 길잡이는 단계마다 다음에 누를 곳을 알려 주고 둘
   assert.match(game.run('FirstDay.step().todo'),/처방 후보/);
   game.run("S.day.draft={base:'당귀수산'}");
   assert.match(game.run('FirstDay.step().todo'),/이 처방으로 결정/);
-  const stages={weather:/윷 던지기/,harvest:/같은 약재 셋/,camp:/오늘 밤 약첩/,night:/질병귀를 눌러/};
+  const stages={weather:/윷 던지기/,harvest:/같은 약재 셋/,camp:/오늘 밤 약첩/,night:/주술귀를 눌러/};
   for(const [stage,want] of Object.entries(stages)){
     game.run("S.day.stage='"+stage+"'");
     assert.match(game.run('FirstDay.step().todo'),want,stage);
@@ -40,7 +40,7 @@ test('열한 지역의 우두머리와 열흘 보스는 모두 등장 대사와 
     const line=game.read('BossLines.lines['+JSON.stringify(name)+']');
     assert.ok(line?.enter&&line?.fall,name+' 대사');
   }
-  assert.deepEqual(Object.keys(game.read("BossLines.lines['귀약당주'].phase")),['2','3']);
+  assert.deepEqual(Object.keys(game.read("BossLines.lines['백귀무당'].phase")),['2','3']);
 });
 
 test('솔재현의 첫 밤에는 귀약수가 한 번 말하고 쓰러지면 수비 일지에 기록이 남는다',()=>{

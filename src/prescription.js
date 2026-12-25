@@ -54,7 +54,7 @@ const Rx = (() => {
   const builds={
     pierce:{job:'포수',count:4,title:'관통 사격'}, vigor:{job:'군관',count:4,title:'지속 방어'},
     flame:{job:'믿음',count:4,title:'광역 정화'},earth:{job:'화포',count:2,title:'확산탄'},
-    qi:{job:'약방',count:2,title:'장기전 지원'}
+    qi:{job:'의술',count:2,title:'장기전 지원'}
   };
   const isField=u=>u&&u.slot>=0&&u.slot<9;
   const group=()=>S.units.filter(isField);
@@ -416,7 +416,7 @@ const Rx = (() => {
     return '<div class="rx-intel"><div class="rx-reports">'+placeCards+'</div><div class="rx-reads"><span>직접 확인 '+exact+'건 · 파발 신뢰 '+report.clarity+'%'+(report.modifier?' · '+report.weather+' '+(report.modifier>0?'+':'')+report.modifier+'%p':'')+'</span></div>'+
       '<div class="rx-rankhead"><b>'+head+'</b>'+(rank.length?'<small>전투 조응 범위</small>':'')+'</div>'+body+extra+
       '<div class="rx-pickrow"><div class="rxc-pick"><b>고른 처방</b><button type="button" id="rxBaseChoice" aria-label="원방 검색하여 선택" onclick="RxLibrary.open(&quot;base&quot;)">'+(chosen||'처방 직접 찾기')+'</button></div><div><b>'+(pred?forecastLabel(pred):'미선택')+'</b><small>'+(chosen?stances[draft.guide||chosen]+' 진형':'첩보를 보고 직접 결정')+'</small></div></div>'+detail+
-      '<button class="rx-commit" '+(chosen?'':'disabled')+' onclick="Rx.lockFormula()">이 처방으로 결정 ▸</button><small class="rx-fiction">보고는 문헌의 증후를 각색한 가상 사례입니다. 조응은 질병귀 전투 점수입니다.</small></div>';
+      '<button class="rx-commit" '+(chosen?'':'disabled')+' onclick="Rx.lockFormula()">이 처방으로 결정 ▸</button><small class="rx-fiction">보고는 문헌의 증후를 각색한 가상 사례입니다. 조응은 주술귀 전투 점수입니다.</small></div>';
   }
   function codex(name){
     const all=S.meta.rxCodex;
@@ -488,7 +488,7 @@ const Rx = (() => {
     storeDose(name,recipeFor(name));codex(name).brewed++;
     return true;
   }
-  function strength(){return 1+Roster.bonus('약방');}
+  function strength(){return 1+Roster.bonus('의술');}
   function effectDefaults(){return {damage:1,rate:1,defense:1,pierce:0,pierceTargets:0,splash:0,resist:0,regen:0,color:null,purge:false,kind:'',matched:false};}
   function effects(u,enemy){
     const out=effectDefaults();
@@ -677,13 +677,13 @@ const Rx = (() => {
     const timing=(fuel>0?'오연쇄 초벌 땔감 '+fuel.toFixed(1)+'초 · ':'')+(multiplier!==1?'날씨에 따른 조제 속도 '+Math.round(multiplier*100)+'%':'');
     const currentBuild=builds[d.kind],buildNote=currentBuild?'<p class="rx-caption">'+currentBuild.job+' '+(Roster.synergies()[currentBuild.job]||0)+' / '+currentBuild.count+'종 · '+currentBuild.title+' — '+comboDescriptions[d.kind]+'</p>':'';
     const q=r.jobs.length?r.jobs.map(j=>'<div><div class="rx-headrow"><strong>'+j.name+'</strong><span>'+Math.max(0,j.left).toFixed(1)+'초</span></div><div class="rx-progress"><i style="width:'+Math.round(sat(1-j.left/j.total,0,1)*100)+'%"></i></div></div>').join(''):'<span class="rx-muted">빈 조제 자리</span>';
-    const reason=!canBrew()?'약밭 수확을 마치면 새 약첩을 만들 수 있습니다.':!planned(n)?'오늘 봉인한 원방은 '+S.day.formula.base+'입니다. 이전에 완성한 '+n+'은 '+v.use+'하거나 강화할 수 있습니다.':!unlocked(n)?'본초서고를 강화하거나 해당 질병귀와 조우하면 해금됩니다.':!has(n)?'약밭 수확과 교역소 구매로 부족한 약재를 채울 수 있습니다.':'작업을 시작하면 자원이 한 번 차감됩니다.';
+    const reason=!canBrew()?'약밭 수확을 마치면 새 약첩을 만들 수 있습니다.':!planned(n)?'오늘 봉인한 원방은 '+S.day.formula.base+'입니다. 이전에 완성한 '+n+'은 '+v.use+'하거나 강화할 수 있습니다.':!unlocked(n)?'본초서고를 강화하거나 해당 주술귀와 조우하면 해금됩니다.':!has(n)?'약밭 수확과 교역소 구매로 부족한 약재를 채울 수 있습니다.':'작업을 시작하면 자원이 한 번 차감됩니다.';
     const supplyLabel=d.barter?'약첩 조달에 낼 교환 물자':v.make+'에 드는 게임 자원';
     const supplyNote=d.barter?'아래 약재는 서고에 맡기는 교환 물자입니다. 서고가 이 원방의 약첩을 조달합니다.':'선택한 자료의 재료를 약재별 게임 단위로 소모합니다. 기록의 용량은 처방 총람에서 확인하세요.';
     return '<div class="rx-headrow"><strong>'+supplyLabel+'</strong><button '+(current()?'':'disabled')+' onclick="Rx.act(\'recommend\')">선택한 원방 보기</button></div><p class="rx-caption">'+supplyNote+'</p>'+buttons('brew',n)+
       '<section class="rx-entry"><div class="rx-headrow"><div><span class="rx-caption">'+d.ghost+' 대응</span><h3>'+n+'</h3></div>'+(v.route==='oral'?kettle(r.jobs.some(j=>j.name===n)):'<span class="daySeal">'+(v.route==='external'?'敷':v.route==='aromatic'?'香':'印')+'</span>')+'</div><p><span class="rx-caption">창작 전투 효과 · 실제 약효·복용 정보 아님</span><br><strong>'+d.effect+'</strong> · '+descriptions[d.kind]+'</p>'+buildNote+'<div class="rx-quantities">'+portions+'</div><p class="rx-caption">'+ArchivePlay.escape(materialLabel(n))+' · 게임 재료 '+Object.keys(materialCost(n)).length+'종</p><p class="rx-caption">'+reason+' '+timing+'</p><p class="rx-batchnote">'+v.make+' 예정 · '+brewForecast+'</p>'+
       selection(n)+'<div class="rx-actionzone"><span class="rx-caption">완성 약첩 <b>'+(r.stock[n]||0)+'</b></span><div class="rx-actions"><button '+(canGive()&&r.stock[n]>0&&targetUnit?'':'disabled')+' onclick="Rx.act(\'give\')">'+v.use+'하기</button><button class="rx-prime" '+(brewOkay?'':'disabled')+' onclick="Rx.act(\'start\')">'+v.make+' 시작</button></div></div>'+ (r.stock[n]>0?'<p class="rx-caption">먼저 쓸 약첩 · '+stockForecast+'</p><button '+(canRefine(n)?'':'disabled')+' onclick="Rx.refine()">'+v.refine+' · 감초 1, 8냥</button><p class="rx-caption">한 첩에 한 번 · 전투 조응 +12점(최대 100점), 약효 +3초</p>':'')+'</section>'+
-      '<div class="rx-headrow"><strong>조제 자리 '+r.jobs.length+' / '+slotsNow+'</strong><span class="rx-caption">약첩 한 장 · 한 명 적용</span></div><div class="rx-queue">'+q+'</div><p class="rx-caption">약효 시간은 야간 전투에서 흐릅니다. 영웅마다 마지막에 적용한 약첩 하나가 적용됩니다. 대응 질병귀에게 추가 피해를 주며, 전투 조응 40점 미만은 역류합니다.</p>';
+      '<div class="rx-headrow"><strong>조제 자리 '+r.jobs.length+' / '+slotsNow+'</strong><span class="rx-caption">약첩 한 장 · 한 명 적용</span></div><div class="rx-queue">'+q+'</div><p class="rx-caption">약효 시간은 야간 전투에서 흐릅니다. 영웅마다 마지막에 적용한 약첩 하나가 적용됩니다. 대응 주술귀에게 추가 피해를 주며, 전투 조응 40점 미만은 역류합니다.</p>';
   }
   function campPanel(){
     const n=current(),r=S.rx,f=S.day?.formula,amount=r.stock[n]||0,j=r.jobs.find(x=>x.name===n);
@@ -710,9 +710,9 @@ const Rx = (() => {
       rows.push('<tr>'+cells+(i+1===x.ingredients.length?'<td></td><td></td>':'')+'</tr>');
     }
     const seen=Object.values(S.meta.rxCodex).filter(e=>e.seen).length, brewed=Object.values(S.meta.rxCodex).filter(e=>e.brewed>0).length;
-    return '<div class="rx-headrow"><strong>본초도감</strong><span class="rx-caption">질병귀 조우 '+seen+' / '+names.length+' · 전탕 '+brewed+' / '+names.length+'</span></div><p class="rx-caption">밤에 만난 질병귀와 달여 본 처방이 쌓이는 기록입니다. 약재 한 가지씩의 설명은 <button type="button" class="rx-linkish" onclick="StudyUI.open()">배움첩의 본초 칸</button>에서 봅니다.</p>'+buttons('codex',n)+'<section class="rx-entry"><span class="rx-caption">'+x.status+(x.number?' · 제'+x.number+'번':'')+'</span><h3>'+n+'</h3><p class="rx-muted">'+x.classic+(x.heading?' · 고시 표제 '+x.heading:'')+'</p><strong>문헌 구성</strong><table aria-label="문헌 구성 약재와 원문 용량"><tbody>'+rows.join('')+'</tbody></table>'+
+    return '<div class="rx-headrow"><strong>본초도감</strong><span class="rx-caption">주술귀 조우 '+seen+' / '+names.length+' · 전탕 '+brewed+' / '+names.length+'</span></div><p class="rx-caption">밤에 만난 주술귀와 달여 본 처방이 쌓이는 기록입니다. 약재 한 가지씩의 설명은 <button type="button" class="rx-linkish" onclick="StudyUI.open()">배움첩의 본초 칸</button>에서 봅니다.</p>'+buttons('codex',n)+'<section class="rx-entry"><span class="rx-caption">'+x.status+(x.number?' · 제'+x.number+'번':'')+'</span><h3>'+n+'</h3><p class="rx-muted">'+x.classic+(x.heading?' · 고시 표제 '+x.heading:'')+'</p><strong>문헌 구성</strong><table aria-label="문헌 구성 약재와 원문 용량"><tbody>'+rows.join('')+'</tbody></table>'+
       (x.added?'<p class="rx-caption">'+x.added+'</p>':'')+'<strong>문헌 적응증 요약</strong><p>'+x.indication+'</p><p class="rx-source">'+src.title+' <a target="_blank" rel="noopener noreferrer" href="'+src.url+'">원문 열기 ↗</a></p></section>'+
-      historical+modern+'<div class="rx-entry"><span class="rx-caption">게임 속 약첩 · 창작 전투 효과</span><p><b>맞서는 질병귀</b> '+d.ghost+(foeTrait(n)?' ('+foeTrait(n)+')':'')+'</p><p><b>약첩의 전투 효과</b> '+d.effect+'</p><p>'+d.lore+'</p><p class="rx-caption">전탕 '+(c.brewed||0)+'회 · 영웅 복용 '+(c.fed||0)+'회</p></div><p class="rx-caption">도감은 문헌 기록을 제공합니다. 전투 효과와 퍼즐 수량은 창작 게임 규칙이며 실제 진료·조제와 무관합니다.</p>';
+      historical+modern+'<div class="rx-entry"><span class="rx-caption">게임 속 약첩 · 창작 전투 효과</span><p><b>맞서는 주술귀</b> '+d.ghost+(foeTrait(n)?' ('+foeTrait(n)+')':'')+'</p><p><b>약첩의 전투 효과</b> '+d.effect+'</p><p>'+d.lore+'</p><p class="rx-caption">전탕 '+(c.brewed||0)+'회 · 영웅 복용 '+(c.fed||0)+'회</p></div><p class="rx-caption">도감은 문헌 기록을 제공합니다. 전투 효과와 퍼즐 수량은 창작 게임 규칙이며 실제 진료·조제와 무관합니다.</p>';
   }
   function panel(which='brew'){
     const section=which==='codex'?'codex':'brew';

@@ -228,7 +228,7 @@ const Ceremony=(()=>{
   function home(again=false){
     if(!able())return false;
     const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>b.star-a.star),towns=S.meta.campaign?.record?.length||0;
-    const names=team.map(u=>'<span>'+esc(Roster.heroes[u.type].name)+'<s>'+'★'.repeat(u.star||1)+'</s></span>').join('')+'<span>목사</span>';
+    const names=team.map(u=>'<span>'+esc(Roster.heroes[u.type].name)+'<s>'+'★'.repeat(u.star||1)+'</s></span>').join('')+'<span>목사</span><span>선교사</span>';
     const up=raise('home',{label:'귀향',back:'<div class="hwRoll" id="hwRoll"><div class="hwView"><canvas id="hwScroll" aria-hidden="true"></canvas></div><i class="rod l"></i><i class="rod r"></i></div>',
       body:'<header><small class="cmKicker">1823년, 다시 약방으로</small>'+title('귀향')+'</header><div class="tsWords hwWords" id="hwWords" aria-live="polite"></div>'+
         '<footer><div class="hwCrew"><small>함께 돌아온 사람들</small><p>'+names+'</p></div><div class="cmCard">'+cellOf('되찾은 고을','cmTowns','곳')+cellOf('지킨 밤','cmNights','일')+cellOf('퇴치','cmKills','마리')+'</div>'+
@@ -263,7 +263,7 @@ const Ceremony=(()=>{
   const SHEET={field:'수확',night:'밤',dawn:'새벽'};
   function omen(k){
     const w=S.wave,boss=w%10===0;
-    if(k==='night')return boss?'우두머리가 옵니다':'질병귀 '+(S.battle?.total||0)+'무리가 옵니다';
+    if(k==='night')return boss?'우두머리가 옵니다':'주술귀 '+(S.battle?.total||0)+'무리가 옵니다';
     return boss?'오늘 밤 우두머리가 옵니다':w%5===0?'오늘 밤 심판 군세가 옵니다':w%3===0?'오늘 밤을 지키면 유물 하나':'새 날이 밝았습니다';
   }
   function curtain(k,sub){

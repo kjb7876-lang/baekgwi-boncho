@@ -7,8 +7,8 @@ const Roster = (() => {
     hunter:    {name:'산포수',    tags:['포수','수렵','화포'], atk:10, hp:102, def:3, range:375, period:1.15, ability:'산짐승 사냥',   desc:'여러 목표를 나누어 사격한다.', color:'#8c7952', hat:'fur', price:14},
     guard:     {name:'별무사',    tags:['군관','믿음'],       atk:13, hp:172, def:8, range:110, period:0.93, ability:'철벽 저지',    desc:'접근한 적을 막아 사격 시간을 번다.', color:'#647e8c', hat:'helm', price:13},
     swordsman: {name:'환도무사',  tags:['군관','수렵','믿음'], atk:15, hp:132, def:5, range:105, period:0.82, ability:'환도 베기',    desc:'가까이 모인 적들을 한꺼번에 벤다.', color:'#8d5554', hat:'head', price:15},
-    healer:    {name:'약방 조제관',tags:['약방','믿음'],       atk:9,  hp:92, def:2, range:440, period:1.28, ability:'약향 치유',    desc:'부상당한 아군을 회복시킨다.', color:'#71835a', hat:'wrap', price:14},
-    exorcist:  {name:'말씀군관',  tags:['믿음','약방','군관'], atk:17, hp:116, def:4, range:535, period:1.32, ability:'말씀 선포',    desc:'말씀의 빛으로 질병귀를 타격한다.', color:'#957349', hat:'official', price:18}
+    healer:    {name:'의원',     tags:['의술','믿음'],       atk:9,  hp:92, def:2, range:440, period:1.28, ability:'약향 치유',    desc:'진맥하고 약을 달여 다친 아군을 회복시킨다.', color:'#71835a', hat:'wrap', price:14},
+    exorcist:  {name:'말씀군관',  tags:['믿음','의술','군관'], atk:17, hp:116, def:4, range:535, period:1.32, ability:'말씀 선포',    desc:'말씀의 빛으로 주술귀를 타격한다.', color:'#957349', hat:'official', price:18}
   };
   const skills={
     gunner:{role:'중거리 사수',name:'속사',cost:76,start:28,gain:13,taken:5,regen:2,power:10,kind:'damage',desc:'주 탄환에 기술위력만큼 피해를 더한다.'},
@@ -23,7 +23,7 @@ const Roster = (() => {
   const IDS = Object.keys(H);
   const JOBS = {
     '포수': {effect:'공격력', values:[.10,.25,.45]}, '군관':{effect:'방어력',values:[.10,.25,.45]},
-    '믿음': {effect:'질병귀 피해',values:[.15,.35,.60]}, '약방':{effect:'처방 효과',values:[.10,.25,.45]},
+    '믿음': {effect:'주술귀 피해',values:[.15,.35,.60]}, '의술':{effect:'처방 효과',values:[.10,.25,.45]},
     '수렵': {effect:'공격 속도',values:[.10,.25,.45]}, '화포':{effect:'범위 피해',values:[.15,.35,.60]}
   };
   const R = {

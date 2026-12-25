@@ -143,7 +143,7 @@ const NightStage=(()=>{
       if(!same)kick(box,'enter',700);
     }
     text('nsBossName',e.name);
-    text('nsBossNote',e.channel>0?'성문 역병 '+Math.ceil(e.channel)+'초 · 기도로 끊기 '+(e.breakHits||0)+'/2':e.campaignFinal&&e.phase===2&&e.seals>0?'계약 '+e.seals+'겹':'대응 '+e.rx);
+    text('nsBossNote',e.channel>0?'성문 저주 '+Math.ceil(e.channel)+'초 · 기도로 끊기 '+(e.breakHits||0)+'/2':e.campaignFinal&&e.phase===2&&e.seals>0?'계약 '+e.seals+'겹':'대응 '+e.rx);
     flag(box,'channel',e.channel>0);
     const k=e.hp/e.maxHp;width('nsBossHp',k);width('nsBossLag',k);width('nsBossSh',(e.shield||0)/e.maxHp);
   }
@@ -234,7 +234,7 @@ const NightStage=(()=>{
     const n=el('nsIntro'),boss=S.wave%10===0||CampaignEnemies.leadBoss();
     if((b.elapsed||0)>.8||boss)return;
     const judge=S.wave%10===5,beats=(b.plan||[]).filter(p=>p.first).length;
-    n.innerHTML='<b>'+Daybook.dayName(S.wave).replace(/날$/,'밤')+'</b><span>'+Battlefields.current().name+'</span><small>'+(judge?'심판의 밤 · 11초 안에 선봉장을 쓰러뜨리세요':beats+'차례 습격 · 질병귀 '+b.total+'마리')+'</small>';
+    n.innerHTML='<b>'+Daybook.dayName(S.wave).replace(/날$/,'밤')+'</b><span>'+Battlefields.current().name+'</span><small>'+(judge?'심판의 밤 · 11초 안에 선봉장을 쓰러뜨리세요':beats+'차례 습격 · 주술귀 '+b.total+'마리')+'</small>';
     clearTimeout(introTimer);n.className='nsIntro';void n.offsetWidth;n.className='nsIntro show';
     introTimer=setTimeout(()=>{n.className='nsIntro';},2500);
   }

@@ -32,7 +32,7 @@ test('지역 배경은 로딩·실패 중 대체 그림을 그리고 해독한 �
   assert.equal(binary.toString('ascii',8,12),'WEBP');
 });
 
-test('귀약당주 단계 설명보다 실제 성문 역병와 차단 직후 결과가 먼저 표시된다',()=>{
+test('백귀무당 단계 설명보다 실제 성문 저주와 차단 직후 결과가 먼저 표시된다',()=>{
   const game=openGame();
   game.run(`Object.assign(S.meta.campaign,{record:CampaignBook.nodes.filter(n=>n.id!=='baekdu').map(n=>n.id),node:'baekdu',progress:{baekdu:{wins:1,purified:2,supply:1}}});Campaign.init(true);S.meta.campaign.fields.baekdu=3;Campaign.act('advance')`);
   beginNight(game);
@@ -40,16 +40,16 @@ test('귀약당주 단계 설명보다 실제 성문 역병와 차단 직후 결
   game.run(`window.finalEnemy=S.battle.enemies.find(e=>e.campaignFinal);
     CampaignEnemies.phase(finalEnemy,2);finalEnemy.channel=2.7;finalEnemy.castRx='사물탕';finalEnemy.breakHits=1;`);
   const warning=game.read('Battle.status()');
-  assert.equal(warning.label,'성문 역병');
+  assert.equal(warning.label,'성문 저주');
   assert.equal(warning.seconds,2.7);
   assert.match(warning.detail,/사물탕 명중 1\/2/);
   assert.match(warning.detail,/축귀/);
   assert.ok(game.run('Battle.exorcise()'));
   assert.equal(game.run('finalEnemy.channel'),0);
-  assert.notEqual(game.run('Battle.status().label'),'성문 역병');
-  assert.match(game.run('Battle.status().label'),/계약에 금|역병 차단/);
+  assert.notEqual(game.run('Battle.status().label'),'성문 저주');
+  assert.match(game.run('Battle.status().label'),/계약에 금|주술 차단/);
   game.run('finalEnemy.channel=1;finalEnemy.gone=true');
-  assert.notEqual(game.run('Battle.status().label'),'성문 역병');
+  assert.notEqual(game.run('Battle.status().label'),'성문 저주');
 });
 
 test('지도에서 미개척 백두산 풍경을 살펴봐도 실제 전장과 날씨는 바뀌지 않는다',()=>{

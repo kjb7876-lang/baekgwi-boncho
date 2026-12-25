@@ -1,5 +1,5 @@
 /* 귀향: 백두산 결전을 이긴 뒤 한 번 펼쳐지는 두루마리.
-   당주가 재가 되는 백두산 기도터에서 시작해, 되찾은 고을들을 거꾸로 지나 솔재현 약방 앞에서 멈춘다.
+   무당이 재가 되는 백두산 기도터에서 시작해, 되찾은 고을들을 거꾸로 지나 솔재현 약방 앞에서 멈춘다.
    그림은 이미 있는 전장 그림과 인물 그림이고 글은 chapters.js의 것만 쓴다. 보여 주기만 하므로 저장 값과 난수에는 손대지 않는다. */
 const Homeward=(()=>{
   const TAU=Math.PI*2,R=Math.random,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),mix=(a,b,k)=>a+(b-a)*k,soft=k=>k*k*(3-2*k);
@@ -34,7 +34,7 @@ const Homeward=(()=>{
   function begin(canvas,options){
     stop();on=true;cv=canvas;g=cv.getContext('2d');hook=options;
     phase='wait';age=0;last=0;d=0;D=0;v=0;next=2;gait=0;rush=false;bed=seal=-9;
-    const names=options.team.map(u=>u.type);names.splice(Math.min(1,names.length),0,'pastor');
+    const names=options.team.map(u=>u.type);names.splice(Math.min(1,names.length),0,'pastor','missionary');
     crew=names.map((key,i)=>({key,i,beat:R()*TAU,x:0,y:0,face:1}));
     witch={img:null,c:null,cells:null,ash:[],t:0};
     const src=window.ACTOR_SPRITES?.['mudang-3'];if(src){const im=new Image();im.onload=()=>{if(witch)witch.img=im;};im.src=src;}

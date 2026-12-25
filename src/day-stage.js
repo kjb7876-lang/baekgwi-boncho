@@ -124,7 +124,7 @@ const DayStage=(()=>{
     const first=FirstDay.visible(),alert=Battle.status();
     root.dataset.sky='dawn';root.dataset.step='';text('dsPlace',Battlefields.current().name+' · 오늘의 전갈');
     const v=DawnDesk.paint(el('dsMain'),first?'<div class="dsCoach">'+advice()+'</div>':alert.label==='잠행 첩보'?'<div class="dsRibbon boss"><i>探</i><div><b>'+alert.label+'</b><small>'+alert.detail+'</small></div></div>':'');
-    setHTML('dsRow',first&&S.wave===1?'':doors());setHTML('dsSide','<p class="dsHint">문헌의 증후를 각색한 가상 사례입니다. 점수는 질병귀 전투용입니다.</p>');
+    setHTML('dsRow',first&&S.wave===1?'':doors());setHTML('dsSide','<p class="dsHint">문헌의 증후를 각색한 가상 사례입니다. 점수는 주술귀 전투용입니다.</p>');
     const [label,note]=DawnDesk.gold(v);text('dsGoLabel',label);goNote(note);flag(el('dsGo'),'calm',false);
     const go=!v.asked&&!v.chosen&&CampaignAtlas.cue()?.kind==='go';skip(go?'출정':'',()=>openPanel('atlas'));
   }

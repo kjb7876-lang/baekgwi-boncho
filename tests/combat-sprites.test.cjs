@@ -4,7 +4,7 @@ const assert=require('node:assert/strict');
 const {openGame}=require('./game-runtime.cjs');
 const {beginNight}=require('./support.cjs');
 
-test('처방 장부·순행·보스 단계·아군의 실제 데이터가 서로 다른 원화 46장에 연결된다',()=>{
+test('처방 장부·순행·보스 단계·아군의 실제 데이터가 서로 다른 원화 47장에 연결된다',()=>{
   const game=openGame();
   const keys=game.read(`(()=>{
     const ordinary=Battle.foes.slice(0,18).map(CombatSprites.enemyKey);
@@ -23,7 +23,7 @@ test('처방 장부·순행·보스 단계·아군의 실제 데이터가 서로
     const final={campaignFinal:true,horn:25,age:4};
     const phases=[1,2,3].map(p=>{CampaignEnemies.phase(final,p);return CombatSprites.enemyKey(final);});
     return {ordinary,seals:Object.fromEntries(seals),ghosts:ghosts.map(CombatSprites.enemyKey),
-      bosses:Battle.bosses.map(CombatSprites.enemyKey),phases,units:Object.keys(Roster.heroes).concat('pastor')};
+      bosses:Battle.bosses.map(CombatSprites.enemyKey),phases,units:Object.keys(Roster.heroes).concat('pastor','missionary')};
   })()`);
   assert.deepEqual(keys.ordinary.map(k=>k.slice(0,3)),Array.from({length:18},(_,i)=>'h'+String(i+1).padStart(2,'0')));
   assert.deepEqual(keys.seals,{'청풍 서귀':'seo-cheongpung','호벽 서귀':'seo-hobyeok','천랑 서귀':'seo-cheonrang',
@@ -32,7 +32,7 @@ test('처방 장부·순행·보스 단계·아군의 실제 데이터가 서로
   assert.deepEqual(keys.phases,['mudang-1','mudang-2','mudang-3']);
   assert.deepEqual(keys.bosses.map(k=>k.slice(0,3)),['h20','h21','h22','h23','h24']);
   const expected=[...keys.ordinary,...Object.values(keys.seals),...keys.ghosts,...keys.bosses,...keys.phases,...keys.units].sort();
-  assert.equal(new Set(expected).size,46);
+  assert.equal(new Set(expected).size,47);
   assert.deepEqual(game.read('Object.keys(window.ACTOR_SPRITES).sort()'),expected);
   const extra=game.read(`(()=>{
     const entry=MateriaCatalogue.entries.find(e=>!e.official&&!Battle.foes.some(f=>f.rx===e.key));
@@ -40,7 +40,7 @@ test('처방 장부·순행·보스 단계·아군의 실제 데이터가 서로
     return [foe.name,CombatSprites.enemyKey(foe)];
   })()`);
   assert.equal(extra[1],keys.seals[extra[0]],'extended books can commission a seal outside the original 100');
-  assert.equal(game.run("CombatSprites.enemyKey({...Battle.foes[2],name:'당주의 시근귀',campaignFamily:'시근귀'})"),'sigeun-gwi');
+  assert.equal(game.run("CombatSprites.enemyKey({...Battle.foes[2],name:'무당의 시근귀',campaignFamily:'시근귀'})"),'sigeun-gwi');
 });
 
 test('지연 해독·캐시 퇴거·손상된 그림·저사양의 대체 렌더링이 난수를 소비하지 않는다',()=>{
@@ -69,7 +69,7 @@ test('지연 해독·캐시 퇴거·손상된 그림·저사양의 대체 렌더
   assert.equal(game.run('S.rngState'),seed);
 });
 
-test('실제 전투 Canvas에서 아군·목사·질병귀를 그리고 그림 위에서 체력·피격·계약 봉인을 갱신한다',()=>{
+test('실제 전투 Canvas에서 아군·목사·주술귀를 그리고 그림 위에서 체력·피격·계약 봉인을 갱신한다',()=>{
   const game=openGame();
   beginNight(game);
   game.run(`window.Image=class {constructor(){this.complete=true;this.naturalWidth=192;}};

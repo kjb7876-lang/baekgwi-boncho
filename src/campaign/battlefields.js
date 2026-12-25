@@ -10,17 +10,17 @@ const Battlefields=(()=>{
     seal:{name:'기도 자리',tip:'표시된 행의 말씀군관 공격력 +20%',ink:'#c7a8c1'},
     bridge:{name:'좁은 진입로',tip:'첫 공세가 표시된 길로 집중 · 그 길의 적 이동속도 −10%',ink:'#bca980'}
   };
-  const traitNames={fast:'빠른 선발대',armor:'갑주 질병귀',ranged:'원거리 질병귀',ward:'보호막 질병귀',regen:'재생 질병귀',siege:'성문 추격귀',split:'분열 질병귀',aura:'군세 강화귀'};
+  const traitNames={fast:'빠른 선발대',armor:'갑주 주술귀',ranged:'원거리 주술귀',ward:'보호막 주술귀',regen:'재생 주술귀',siege:'성문 추격귀',split:'분열 주술귀',aura:'군세 강화귀'};
   const approachNames={march:'세 갈래 순차 진입',pincer:'위·아래 협공',ambush:'중간 공세 근거리 매복',bridge:'한 길에 선봉 집중'};
   // name / terrain / affected lane / reinforcement trait / approach / vignette
   const rows={
     soljae:[['약방 앞길','wall',1,'fast','march','약방의 등불을 보고 피란민들이 모인다. 첫 파수를 세운다.'],['약초밭 둑','levee',2,'regen','bridge','약초꾼들이 밭둑을 높여 빙의된 뿌리의 길을 늦춘다.'],['버려진 장터','mist',0,'ranged','ambush','닫힌 좌판 사이에서 약포를 끄는 소리가 난다.'],['관아 담장','wall',0,'armor','pincer','빈 관아의 인장을 되찾고 고을의 공동 파수를 세운다.']],
     ferry:[['세 마을 선착장','bridge',1,'fast','bridge','귀약이 실렸던 나룻배를 붙잡는다.'],['대숲 마을','ridge',0,'ranged','pincer','대숲 위 언덕에 포수를 올리고 마을 뒤편을 지킨다.'],['끊긴 부교','bridge',2,'siege','ambush','끊어진 부교의 낮은 쪽으로 시근귀가 기어오른다.'],['나루 곡물창','wall',2,'armor','pincer','구휼선의 곡물창을 지켜 세 마을의 뱃길을 연다.']],
-    pyeongyang:[['대동강 피란터','garden',1,'regen','march','강가 천막에 구휼약을 전하고 피란 행렬을 지킨다.'],['버드나무 둑길','levee',0,'fast','bridge','버드나무 뿌리에 걸린 귀약 상자를 수습한다.'],['성밖 약전거리','mist',2,'ranged','ambush','의원들의 장부가 흩어진 골목에 독침을 쏘는 질병귀가 숨어 있다.'],['평양 성문','ridge',1,'armor','pincer','성문 아래 네 약방의 공동 방어선을 완성한다.']],
+    pyeongyang:[['대동강 피란터','garden',1,'regen','march','강가 천막에 구휼약을 전하고 피란 행렬을 지킨다.'],['버드나무 둑길','levee',0,'fast','bridge','버드나무 뿌리에 걸린 귀약 상자를 수습한다.'],['성밖 약전거리','mist',2,'ranged','ambush','의원들의 장부가 흩어진 골목에 주술귀가 숨어 있다.'],['평양 성문','ridge',1,'armor','pincer','성문 아래 네 약방의 공동 방어선을 완성한다.']],
     hwanghae:[['해주 소금길','stones',2,'fast','march','염부의 수레를 따라 붉은 실이 묶인 약포가 움직인다.'],['갈대 습지','levee',1,'split','pincer','갈대 사이에 얽힌 뿌리가 갈라져 다른 길을 노린다.'],['붉은 실 역참','mist',0,'aura','ambush','버려진 역참의 붉은 실 매듭에서 귀약당의 표식을 찾는다.'],['감영 돌담','wall',1,'ward','bridge','감영의 인수표를 지켜 한양으로 보낼 증거를 확보한다.']],
     hanyang:[['서대문 밖','ridge',2,'siege','bridge','서대문 밖 파수대가 흩어진 구휼꾼을 모은다.'],['활인서 구휼마당','garden',0,'regen','march','빈 침상에서 이름을 부르는 목소리를 잠재운다.'],['폐쇄된 약령시','mist',1,'ranged','pincer','문 닫힌 약령시의 좁은 골목을 나누어 지킨다.'],['약방 연합전각','seal',1,'aura','ambush','공동 인장에 손도장을 찍는 동안 연합전각을 방어한다.']],
     peninsula:[['고갯마루 역참','ridge',0,'ranged','march','산길 역마편을 붙잡아 고을 사이의 연락을 회복한다.'],['곡창 둑길','levee',2,'siege','bridge','구휼 곡창으로 향하는 둑길에 병사를 배치한다.'],['서해 봉수대','stones',0,'fast','ambush','꺼진 봉수에 불을 붙여 해안의 수송선을 부른다.'],['팔도 관도','wall',2,'armor','march','팔도의 약재 수레가 만나는 길을 지켜 해외 장부를 얻는다.']],
-    qing:[['운하 약재창','bridge',0,'siege','bridge','운하를 따라 들어온 약포를 창고 앞에서 검사한다.'],['북경 약시','stones',1,'ward','pincer','약재상들이 내어 준 장부를 들고 북경 약시를 지난다.'],['사천 잔도','ridge',2,'ranged','ambush','벼랑 잔도에서 내려오는 질병귀의 사격을 끊는다.'],['귀약 밀매창','seal',0,'split','march','약창을 감싼 뿌리를 끊고 동방 항로의 증표를 회수한다.']],
+    qing:[['운하 약재창','bridge',0,'siege','bridge','운하를 따라 들어온 약포를 창고 앞에서 검사한다.'],['북경 약시','stones',1,'ward','pincer','약재상들이 내어 준 장부를 들고 북경 약시를 지난다.'],['사천 잔도','ridge',2,'ranged','ambush','벼랑 잔도에서 내려오는 주술귀의 사격을 끊는다.'],['귀약 밀매창','seal',0,'split','march','약창을 감싼 뿌리를 끊고 동방 항로의 증표를 회수한다.']],
     japan:[['에도 수로','bridge',2,'fast','bridge','에도 수로의 상자에서 조선과 같은 귀약 인장이 나온다.'],['삼나무 고개','mist',0,'ranged','pincer','삼나무 그늘에 숨은 적을 가까이 끌어들여 막는다.'],['교토 의가 골목','wall',1,'armor','ambush','의가가 보관한 의서를 지키며 인장 문양을 대조한다.'],['의가 약초정원','garden',2,'regen','march','오염된 약원을 정화하고 류큐로 가는 소개장을 받는다.']],
     ryukyu:[['산호빛 선착장','bridge',1,'siege','bridge','산호빛 바다에서 돌아온 선원들이 검은 약포를 내려놓는다.'],['류큐 돌담 마을','wall',0,'armor','march','돌담 사이의 길을 나누어 피란민을 지킨다.'],['반얀나무 길','mist',2,'split','ambush','큰 나무의 기근과 귀약 뿌리를 가려 길을 연다.'],['해상 약방','ridge',1,'ranged','pincer','바닷길의 마지막 약방을 지키고 항로의 증표를 받는다.']],
     vietnam:[['회안 포구','stones',0,'fast','pincer','회안 포구의 하역장에 여러 나라 약포가 쌓여 있다.'],['등불 골목','wall',2,'aura','ambush','꺼지는 등불 뒤에서 군세를 부추기는 귀물이 나타난다.'],['남방 약초원','garden',1,'regen','pincer','남방 약초원의 정화된 약재를 구휼대에 넘긴다.'],['석회암 협곡','ridge',0,'ward','bridge','협곡을 지킨 뒤 네 증표가 가리키는 백두산의 길을 얻는다.']],

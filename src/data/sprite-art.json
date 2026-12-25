@@ -239,21 +239,21 @@
   },
   {
     "id": "mudang-1",
-    "label": "귀약당주 1단계 · 색동옷의 당주",
+    "label": "백귀무당 1단계 · 색동의 무당",
     "group": "final",
     "path": "src/assets/sprites/boss/mudang-1.webp",
     "size": 288
   },
   {
     "id": "mudang-2",
-    "label": "귀약당주 2단계 · 악령의 계약",
+    "label": "백귀무당 2단계 · 악령의 계약",
     "group": "final",
     "path": "src/assets/sprites/boss/mudang-2.webp",
     "size": 288
   },
   {
     "id": "mudang-3",
-    "label": "귀약당주 3단계 · 재가 되는 노파",
+    "label": "백귀무당 3단계 · 재가 되는 노파",
     "group": "final",
     "path": "src/assets/sprites/boss/mudang-3.webp",
     "size": 288
@@ -302,7 +302,7 @@
   },
   {
     "id": "healer",
-    "label": "약방 조제관",
+    "label": "의원",
     "group": "ally",
     "path": "src/assets/sprites/units/healer.webp",
     "size": 192
@@ -319,6 +319,13 @@
     "label": "목사 (NPC)",
     "group": "ally",
     "path": "src/assets/sprites/units/pastor.webp",
+    "size": 192
+  },
+  {
+    "id": "missionary",
+    "label": "서양인 선교사 (NPC)",
+    "group": "ally",
+    "path": "src/assets/sprites/units/missionary.webp",
     "size": 192
   },
   {

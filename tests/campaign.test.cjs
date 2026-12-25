@@ -127,7 +127,7 @@ test('백두산의 세 단계·축귀·계약 해제는 별도 조건이며 보�
   const boss=()=>game.read(currentBoss);
   const advance=()=>game.run('for(let i=0;i<24;i++)tick(.05)');
   assert.equal(boss().phase,1);
-  assert.equal(boss().name,'귀약당주');
+  assert.equal(boss().name,'백귀무당');
   advance();game.run('Battle.barrage(100000);tick(.05)');
   assert.equal(boss().phase,2);
   assert.equal(boss().seals,2);

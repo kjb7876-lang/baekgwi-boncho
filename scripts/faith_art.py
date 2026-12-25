@@ -1,12 +1,13 @@
-"""Repaint the sorcery props on the 1024px masters: the officer's paper charm becomes a small Bible,
-the final boss's fan becomes the ledger of names she sold and her bells become wooden name tags.
+"""Repaint the 1024px masters so the two sides read at a glance: the defenders carry the Bible, the cross and
+a doctor's bag, and the ghosts wear the paper charms of the sorceress who raised them.
 
     python3 scripts/faith_art.py <folder with the original masters>
-    for i in exorcist mudang-1 mudang-2 mudang-3; do python3 scripts/prepare_sprite_art.py --only $i; done
+    python3 scripts/prepare_sprite_art.py --only <each id printed>
 
-The originals are the masters as of commit d34cffa (git show d34cffa:art-source/sprites/...).
+The originals are the masters as of commit d34cffa (git show d34cffa:art-source/sprites/...), all in one folder.
 Coordinates are read off those files, so run it on them and never on its own output.
 """
+import json
 import sys
 from pathlib import Path
 
@@ -82,85 +83,134 @@ def bible(image):
                            (259, 564), (268, 580), (240, 600), (200, 600)])
 
 
-def ledger(image, dx, dy, grey):
-    original, b = image.copy(), Brush(image)
-    at = lambda *ps: [(x + dx, y + dy) for x, y in ps]
-    paper, shade = ((196, 190, 182), (156, 151, 144)) if grey else ((234, 222, 200), (196, 180, 155))
-    cover = (72, 72, 68) if grey else (104, 44, 42)
-    script = (92, 92, 88) if grey else (74, 62, 54)
-    strike = (120, 134, 118) if grey else (190, 62, 54)
-    b.shape(at((520, 474), (550, 474), (552, 506), (517, 506)), (38, 35, 38), 0)   # the fan's handle
-    b.shape(at((460, 312), (548, 326), (650, 304), (660, 408), (542, 453), (458, 427)), cover)
-    lt, st, rt = (468, 309), (549, 322), (643, 300)
-    lb, sb, rb = (466, 416), (542, 443), (651, 399)
-    b.shape(at(lt, mix(lt, st, .5), st, sb, mix(lb, sb, .5), lb), paper, 4)
-    b.shape(at(st, mix(st, rt, .5), rt, rb, mix(sb, rb, .5), sb), paper, 4)
-    for t in (.045, .09):
-        b.line(at(mix(st, lt, t), mix(sb, lb, t)), shade, 3)
-        b.line(at(mix(st, rt, t), mix(sb, rb, t)), shade, 3)
-    # Columns of names, some of them struck out.
-    for (t0, t1, b0, b1), n in (((st, lt, sb, lb), 4), ((st, rt, sb, rb), 5)):
-        for i in range(n):
-            t = .22 + .68 * i / (n - 1)
-            head, foot = mix(t0, t1, t), mix(b0, b1, t)
-            v = .12
-            while v < .8:
-                step = .07 + .05 * RNG.random()
-                b.line(at(mix(head, foot, v), mix(head, foot, v + step)), script, 4.6)
-                v += step + .075
-            if i % 2:
-                b.line(at(mix(head, foot, .1), mix(head, foot, .86)), strike, 3)
-    b.done()
-    keep(image, original, at((515, 460), (520, 449), (538, 438), (556, 444), (562, 456), (561, 470), (569, 488), (560, 494),
-                             (545, 484), (520, 482)))
-
-
-def tag(image, x, y, tilt, grey):
-    b = Brush(image)
+def cross(b, x, y, r, color, tilt=0, width=None):
     c, s = np.cos(tilt), np.sin(tilt)
     at = lambda *ps: [(x + px * c - py * s, y + px * s + py * c) for px, py in ps]
-    wood, dark = ((150, 147, 140), (104, 102, 97)) if grey else ((184, 146, 98), (134, 98, 62))
-    b.shape(at((-13, -27), (13, -27), (20, -19), (20, 32), (-20, 32), (-20, -19)), wood, 5)
-    b.line(at((14, -16), (14, 26)), dark, 4)
-    b.line(at((-3, -18), (3, -18)), INK, 5)
-    for y0, x0, x1 in ((-7, -9, 6), (1, -5, 7), (9, -9, 3), (17, -7, 6), (24, -9, 1)):   # a name, brushed small
-        b.line(at((x0, y0), (x1, y0 + 1)), INK, 3.6)
-    b.done()
+    w = width or r * .36
+    b.line(at((0, -r), (0, r)), color, w)
+    b.line(at((-r * .68, -r * .28), (r * .68, -r * .28)), color, w)
 
 
-def lock(image, x, y, tilt):
-    """The contract chain keeps its locks; the charm script on them becomes a keyhole."""
+def badge(image, x, y, r, tilt=0):
+    """A round of white cloth with a plain cross: the mark of the shop's own people."""
     b = Brush(image)
-    c, s = np.cos(tilt), np.sin(tilt)
-    at = lambda *ps: [(x + px * c - py * s, y + px * s + py * c) for px, py in ps]
-    b.shape(at((-17, -18), (17, -18), (17, 18), (-17, 18)), (150, 78, 158), 0)
-    b.line(at((0, -5), (0, -4.5)), (250, 214, 252), 13)
-    b.line(at((0, -4), (0, 11)), (250, 214, 252), 6)
+    ring = [(x + r * np.cos(a), y + r * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 28, endpoint=False)]
+    b.shape(ring, (240, 232, 212), 5.5)
+    cross(b, x, y + r * .06, r * .62, (52, 92, 84), tilt)
     b.done()
 
 
-BELLS = {
-    "mudang-1": [(520, 214), (553, 200), (388, 538), (310, 618), (491, 611), (546, 714), (643, 665)],
-    "mudang-2": [(517, 214), (551, 200), (384, 538), (306, 617), (487, 612), (543, 714), (642, 666)],
-    "mudang-3": [(420, 248), (459, 228), (364, 584), (309, 684), (479, 667), (537, 764), (622, 693)],
+def shield_cross(image, x, y, r, tilt):
+    b = Brush(image)
+    cross(b, x, y, r + 4, (52, 38, 28), tilt, r * .36 + 9)
+    cross(b, x, y, r, (236, 222, 186), tilt)
+    b.done()
+
+
+def charm(image, x, y, tilt, scale=1):
+    """A sorcerer's yellow paper with red brush marks that are no real letters, pinned to the ghost."""
+    b = Brush(image)
+    c, s = np.cos(tilt) * scale, np.sin(tilt) * scale
+    at = lambda *ps: [(x + px * c - py * s, y + px * s + py * c) for px, py in ps]
+    red = (178, 44, 34)
+    b.shape(at((-37, -80), (37, -80), (38, 62), (20, 78), (4, 66), (-14, 80), (-37, 70)), (236, 200, 104), 6 * scale)
+    b.line(at((-29, -70), (-29, 60)), (206, 164, 74), 4 * scale)
+    b.line(at((-20, -58), (21, -58)), red, 9 * scale)
+    b.line(at((0, -58), (0, -28), (-19, -14), (19, -4), (-17, 12), (0, 20), (0, 48)), red, 9 * scale)
+    b.line(at((-20, 34), (20, 38)), red, 8 * scale)
+    b.done()
+
+
+def missionary(image):
+    """The Western missionary doctor, painted over the pastor: tan coat, sandy beard, a lamp and a doctor's bag."""
+    a = np.asarray(image).astype(np.float32)
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    # The shining cross above the hand goes; the hand itself stays.
+    hand = Image.new("L", image.size)
+    ImageDraw.Draw(hand).polygon([(700, 346), (720, 330), (731, 292), (746, 260), (760, 252), (775, 254), (779, 264),
+                                  (777, 288), (768, 326), (786, 314), (802, 314), (814, 326), (808, 346)], fill=255)
+    a[..., 3][(xx > 690) & (yy < 346) & (np.asarray(hand) == 0)] = 0
+    rgb = a[..., :3]
+    light = rgb.mean(-1)
+    spread = rgb.max(-1) - rgb.min(-1)
+    fade = lambda lo, hi: np.clip((light - lo) / (hi - lo), 0, 1)
+    hair = (xx > 285) & (xx < 600) & (yy > 215) & (yy < 400) & (spread > 20) & (light < 135)
+    cloth = (spread <= 30) & ~hair & ~((xx > 455) & (xx < 515) & (yy > 385) & (yy < 430))
+    hat = cloth & (yy < 385) & ~((xx > 480) & (yy > 330)) & (xx < 690)
+    coat = cloth & ~hat
+    for mask, dark, pale, top in ((hair, (46, 28, 18), (226, 160, 88), 130), (hat, (38, 30, 26), (150, 122, 92), 125),
+                                  (coat, (44, 33, 26), (188, 150, 104), 135)):
+        t = np.clip(light / top, 0, 1.12)[..., None]
+        painted = np.array(dark) + (np.array(pale) - np.array(dark)) * t
+        w = (mask * fade(26, 52) * (1 if mask is hair else 1 - fade(165, 190)))[..., None]
+        rgb[:] = rgb * (1 - w) + painted * w
+    image = Image.fromarray(np.clip(a, 0, 255).astype(np.uint8), "RGBA")
+
+    halo = Image.new("RGBA", image.size)
+    d = ImageDraw.Draw(halo)
+    d.ellipse((696, 352, 916, 582), fill=(255, 214, 120, 120))
+    under = halo.filter(ImageFilter.GaussianBlur(24))
+    under.alpha_composite(image)
+    image, original = under, under.copy()
+    b = Brush(image)
+    b.line([(782, 330), (788, 362), (806, 384), (820, 360), (812, 322), (796, 304), (782, 330)], INK, 7)
+    b.shape([(772, 404), (840, 404), (824, 382), (788, 382)], (116, 88, 52))
+    b.shape([(770, 404), (842, 404), (848, 512), (764, 512)], (255, 226, 140))
+    b.line([(806, 440), (800, 474), (806, 488), (813, 474), (806, 440)], (255, 250, 226), 12)
+    b.line([(794, 406), (791, 510)], (92, 68, 42), 5)
+    b.line([(818, 406), (821, 510)], (92, 68, 42), 5)
+    b.shape([(758, 512), (854, 512), (848, 532), (764, 532)], (116, 88, 52))
+    b.done()
+    keep(image, original, [(690, 300), (735, 250), (779, 250), (772, 322), (800, 312), (816, 328), (800, 350), (770, 376), (690, 420)])
+
+    b = Brush(image)
+    b.line([(300, 640), (352, 520), (398, 436)], INK, 25)
+    b.line([(300, 640), (352, 520), (398, 436)], (112, 66, 38), 14)
+    b.shape([(236, 640), (398, 652), (408, 776), (228, 764)], (134, 80, 46))
+    b.shape([(236, 640), (398, 652), (396, 694), (318, 712), (234, 682)], (158, 98, 58))
+    b.done()
+    badge(image, 318, 716, 37, .06)
+    b = Brush(image)
+    cross(b, 446, 500, 21, (222, 178, 88), -.12)
+    b.done()
+    return image
+
+
+CHARMS = {   # id: x, y, tilt (and size) of the paper on each ghost
+    # h24 goes without: the title picture is cut from it.
+    "h01-eohyeol": (400, 640, .08), "h02-heoro": (580, 700, -.1), "h03-punghan": (440, 505, -.35), "h04-giheo": (560, 690, .1),
+    "h05-hyeolheo": (640, 470, .12), "h06-dameum": (650, 600, -.1), "h07-seupche": (600, 500, .16), "h08-hwayeol": (470, 610, .1),
+    "h09-bulmyeon": (490, 520, -.06), "h10-hanri": (450, 610, .08), "h11-angae-dorong": (590, 560, -.14), "h12-deungjan-dokkaebi": (400, 710, .1),
+    "h13-gyeoptal": (400, 690, .06), "h14-maedeup": (600, 510, .14), "h15-binseom": (430, 570, .12), "h16-munteok": (370, 560, .03),
+    "h17-gitbal": (430, 690, .08), "h18-wolsik": (470, 620, .06),
+    "gwiyaksu-danggwi": (490, 610, .1), "gwiyaksu-hwangryeon": (540, 600, .1), "gwiyaksu-insam": (560, 660, .06),
+    "sigeun-gwi": (520, 500, -.2), "yunghap-gwi": (480, 620, .06),
+    "h20-geomeun-sangyeo": (640, 590, .05), "h21-hyeolgoe-daejang": (330, 545, .08), "h22-hanbing-goewang": (350, 640, .06),
+    "h23-gudam-gwimo": (440, 560, .12),
 }
+BADGES = {"cannon": (330, 560, 36, .05), "gunner": (222, 690, 34, 0), "hunter": (350, 640, 36, .1), "marksman": (250, 640, 32, .1),
+          "swordsman": (385, 440, 34, .1), "healer": (356, 722, 44, .06)}
 
 
 def main():
     source = Path(sys.argv[1])
-    load = lambda name: Image.open(source / name).convert("RGBA")
-    officer = load("exorcist.png")
-    bible(officer)
-    officer.save(OUT / "ally/exorcist.png", compress_level=8)
-    for name, (dx, dy) in (("mudang-1", (0, 0)), ("mudang-2", (-4, 0)), ("mudang-3", (-80, 21))):
-        image, grey = load(name + ".png"), name == "mudang-3"
-        ledger(image, dx, dy, grey)
-        for i, (x, y) in enumerate(BELLS[name]):
-            tag(image, x, y + 3, (.16, -.12, .2, .22, -.05, -.14, .1)[i], grey)
-        if name == "mudang-2":
-            for x, y, tilt in ((482, 514, .3), (362, 608, -.13)):
-                lock(image, x, y, tilt)
-        image.save(OUT / "final" / (name + ".png"), compress_level=8)
+    group = {e["id"]: e["group"] for e in json.loads((ROOT / "src/data/sprite-art.json").read_text(encoding="utf-8"))}
+    load = lambda name: Image.open(source / (name + ".png")).convert("RGBA")
+    done = {}
+    done["exorcist"] = load("exorcist")
+    bible(done["exorcist"])
+    done["guard"] = load("guard")
+    shield_cross(done["guard"], 604, 540, 66, .07)
+    done["missionary"] = missionary(load("pastor"))
+    for name, at in BADGES.items():
+        done[name] = load(name)
+        badge(done[name], *at)
+    for name, at in CHARMS.items():
+        done[name] = load(name)
+        charm(done[name], *at)
+    for name, image in done.items():
+        image.save(OUT / group[name] / (name + ".png"), compress_level=8)
+        print(name)
 
 
 if __name__ == "__main__":

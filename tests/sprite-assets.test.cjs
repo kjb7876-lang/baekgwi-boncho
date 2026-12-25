@@ -7,13 +7,13 @@ const {openGame} = require('./game-runtime.cjs');
 const {artBytes} = require('./support.cjs');
 const catalog = require('../src/data/sprite-art.json');
 
-test('PR 4 지정 경로의 원화와 게임 이미지 47개가 규격에 맞는다', () => {
+test('PR 4 지정 경로의 원화와 게임 이미지 48개가 규격에 맞는다', () => {
   const prompts = fs.readFileSync('docs/art-prompts-2026-12-07.md','utf8');
   const required = [...prompts.matchAll(/파일: `(src\/assets\/sprites\/[^\x60]+)\x60 · 내보내기 (\d+)×(\d+)/g)];
   const actors = catalog.filter(entry=>entry.group!=='herb');
-  assert.equal(required.length, 46);
-  assert.equal(catalog.length, 47);
-  assert.equal(new Set(catalog.map(entry=>entry.id)).size, 47);
+  assert.equal(required.length, 47);
+  assert.equal(catalog.length, 48);
+  assert.equal(new Set(catalog.map(entry=>entry.id)).size, 48);
   assert.deepEqual(actors.map(entry=>[entry.path,entry.size]), required.map(match=>[match[1],Number(match[2])]));
   for (const entry of catalog) {
     const master=fs.readFileSync(path.join('art-source','sprites',entry.group,entry.id+'.png'));
