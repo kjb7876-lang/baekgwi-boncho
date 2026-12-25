@@ -6,8 +6,9 @@ const DawnDesk=(()=>{
   const still=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
   const play=(key,n)=>{if(typeof sfx==='function')sfx(key,n);},buzz=kind=>{if(typeof haptic==='function')haptic(kind);};
   const esc=s=>ArchivePlay.escape(s);
-  let day='',arrived=false,fresh='',page=0,shown='',pickedAt=0,chosenWas='',open='';
+  let day='',arrived=false,fresh='',page=0,shown='',pickedAt=0,chosenWas='',open='',hands='';
 
+  const root=main=>main.closest?.('#dayStage')||main;
   /* ── 읽어 온 것 ── */
   function look(){
     const report=Rx.scoutReport(),rank=Rx.rankCandidates(report);
@@ -16,6 +17,15 @@ const DawnDesk=(()=>{
     return {report,order,sure:Rx.supported(rank,report),chosen:Rx.hasDraft()?S.day.draft.base:'',asked:Object.keys(S.day.scoutNotes||{}).length};
   }
   const best=v=>v.order[0]||null;
+  // Most days the formula is left to the pharmacy's doctor in one press; the letters and the formula
+  // cards stay one tap away for anyone who wants to read the symptoms and choose by hand.
+  const today=()=>S.seed+'|'+S.wave;
+  const manual=v=>hands===today()||!!v.asked||!!v.chosen||!!v.report.ordered;
+  function quick(){
+    return '<div class="dsQuick"><span class="dsQuickSeal" aria-hidden="true">方</span><div><small>새벽 서찰 두 통</small><b>오늘 밤 주술귀의 증후가 도착했습니다</b>'+
+      '<p>큰 버튼을 누르면 약방 의원이 증후를 읽고 가장 유력한 처방을 골라 봉인합니다.</p>'+
+      '<button type="button" onclick="DawnDesk.hands()">서찰을 직접 읽고 고르기 ›</button></div></div>';
+  }
   const span=e=>e.low===e.high?String(e.low):e.low+'–'+e.high;
   // Archive nights quote a source or an ingredient; the word before the dot says which.
   function sign(id){const m=/^(증후 범주|증후|출전|구성) · (.*)$/.exec(id);return m?[m[1].startsWith('증후')?'':m[1],m[2]]:['',id];}
@@ -101,6 +111,8 @@ const DawnDesk=(()=>{
       day=today;shown='';chosenWas='';DeskScene.sunrise(0,true);
     }
     const v=look();
+    root(main).dataset.desk=manual(v)?'hands':'quick';
+    if(!manual(v)){setHTML('dsMail',quick());setHTML('dsAdvice',coach);spread({order:[],chosen:''});setHTML('dsRxFoot','');DeskScene.sunrise(0);if(open)sheet();return v;}
     if(!arrived&&!veiled()){arrived=true;main.classList.add('arrive');play('paper');setTimeout(()=>play('paper'),240);setTimeout(()=>main.classList.remove('arrive'),1100);}
     main.classList.toggle('wait',!arrived);
     setHTML('dsMail',mail(v));setHTML('dsAdvice',coach);spread(v);setHTML('dsRxFoot',foot(v));
@@ -109,6 +121,7 @@ const DawnDesk=(()=>{
     return v;
   }
   function gold(v){
+    if(!manual(v))return ['처방 맡기고 밭으로','의원이 골라 봉인합니다'];
     if(v.chosen)return ['이 처방으로 결정',v.chosen+' · '+Rx.forecastLabel(Rx.estimate(v.chosen,S.day.draft?.guide||v.chosen,v.report))];
     const first=Object.keys(v.report.visit)[0];
     if(!v.asked&&first&&!v.report.fee)return [v.report.archive?'기록 확인하기':(first==='neighbor'?'고을에':'나루에')+' 묻기','첫 질문은 무료'];
@@ -118,6 +131,7 @@ const DawnDesk=(()=>{
   function press(){
     const v=look(),now=performance.now();
     if(open){read('');return true;}
+    if(!manual(v)){if(Rx.entrust()){play('stamp');buzz('success');}return true;}
     if(v.chosen)return now-pickedAt<420;
     const first=Object.keys(v.report.visit)[0];
     if(!v.asked&&first&&!v.report.fee){ask(first);return true;}
@@ -164,5 +178,5 @@ const DawnDesk=(()=>{
     v.onclick=()=>v.remove();root.append(v);play('whoosh');
     setTimeout(()=>{if(v.isConnected){play('stamp');buzz('success');}},330);setTimeout(()=>{if(v.isConnected)play('stage');},1040);setTimeout(()=>v.remove(),1620);
   }
-  return {paint,gold,press,ask,choose,turn,read,seal,close(){open='';const o=el('dsOpen');if(o)o.hidden=true;}};
+  return {paint,gold,press,ask,choose,turn,read,seal,manual:()=>manual(look()),hands(){hands=today();play('paper');DayStage.hud();},close(){open='';const o=el('dsOpen');if(o)o.hidden=true;}};
 })();

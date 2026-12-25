@@ -104,14 +104,14 @@ body[data-harveststage] #harvestDeck{display:block;position:absolute;inset:auto 
 .hvLink i{width:12px;height:17px;border-radius:12px 1px 12px 1px;background:#4c4429;border:1px solid #7e6d40;transform:rotate(14deg)}
 .hvLink i.on{background:linear-gradient(135deg,#d6ff9a,#54b23e);border-color:#f2ffd0;box-shadow:0 0 8px #a4f07a}
 .hvMeters .got{animation:hvGot .3s ease-out}
-.hvTools{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:9px}
+.hvTools{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-top:9px}
 .hvTools button{--c1:#8a7748;--c2:#33260f;position:relative;height:62px;padding:3px 2px 0;display:flex;flex-direction:column;align-items:center;gap:1px;border-radius:12px;border:1.5px solid #e2b96c;color:#fff4d6;background:radial-gradient(90% 72% at 50% 16%,var(--c1),var(--c2) 90%);box-shadow:0 3px 0 #1b0f05,0 5px 9px #0009,inset 0 0 0 2px #1a0f06,inset 0 8px 10px -6px #ffffff66;transition:transform .08s}
 .hvTools button:hover{filter:none}
 .hvTools button:active{transform:translateY(3px) scale(.97);box-shadow:0 0 0 #1b0f05,inset 0 0 0 2px #1a0f06}
 .hvTools button span,.hvTools svg{display:block;width:35px;height:35px}
 .hvTools svg{filter:drop-shadow(0 2px 2px #0009)}
 .hvTools button b{font:800 13.5px/1.15 var(--serif);letter-spacing:-.04em;text-shadow:0 1px 2px #000;white-space:nowrap}
-#hvHint{--c1:#d39a2f;--c2:#5b3208}#hvHelp{--c1:#c25a34;--c2:#46170c}#hvTurn{--c1:#4d9a48;--c2:#15371b}#hvBook{--c1:#3f7f8f;--c2:#10303a}
+#hvHint{--c1:#d39a2f;--c2:#5b3208}#hvHelp{--c1:#c25a34;--c2:#46170c}#hvTurn{--c1:#4d9a48;--c2:#15371b}
 .hvTools button:disabled{filter:saturate(.25) brightness(.68);opacity:1}
 .hvTools .hot{border-color:#fff3c4;animation:hvHot 1s ease-in-out infinite alternate}
 .hvTools .fired:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle,#fffbe2,#ffd67a88 45%,#0000 72%);animation:nsFlash .6s ease-out forwards;pointer-events:none}

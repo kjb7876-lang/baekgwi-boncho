@@ -35,7 +35,7 @@ const Chronicle = (() => {
 
   function panel(replay = false) {
     return `<article class="chroniclePage" aria-label="신사년 솔재현 읍지 서문">
-      <div class="chronicleScroll"><header class="chronicleHeader"><div><div class="chronicleSeries">백귀본초 외전</div><h2>솔재현 읍지</h2></div><span class="chronicleFolio" aria-hidden="true">辛巳<br>邑誌</span></header>
+      <div class="chronicleScroll"><header class="chronicleHeader"><div><div class="chronicleSeries">백귀본초</div><h2>솔재현 읍지</h2></div><span class="chronicleFolio" aria-hidden="true">辛巳<br>邑誌</span></header>
       <div class="chronicleLandscape">${townWoodcut()}</div>
       <section class="chronicleRecord"><div class="chronicleDate">실록 <i></i> 순조 21년 음력 8월 22일</div>
       <p>서쪽 변방에서 시작된 괴질이 도성에 번지고 여러 도에 퍼졌다고 실록은 전한다.</p>

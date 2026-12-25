@@ -1,4 +1,4 @@
-/* 한약BANG! 2 · 약재 퍼즐. Stable state and animation frames are kept separate. */
+/* 한약BANG! · 약재 퍼즐. Stable state and animation frames are kept separate. */
 globalThis.Puzzle = (() => {
   'use strict';
   const N = 7, SIZE = N*N, LIMIT = 16;

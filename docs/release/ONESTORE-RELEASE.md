@@ -1,4 +1,4 @@
-# 한약BANG! 2 원스토어 한국 테스트 출시 준비 (2026-12-11)
+# 한약BANG! 원스토어 한국 테스트 출시 준비 (2026-12-11)
 
 순서: 원스토어(베타게임존, 한국·안드로이드 전용) → 스토브(PC 윈도우판, 나중) → D-U-N-S 발급 뒤 구글플레이 전 세계(무료 + 광고, 광고 제거 결제).
 지금 판은 광고도 결제도 없다.
@@ -25,7 +25,7 @@ GitHub → 이 저장소 Settings → Secrets and variables → Actions 에 4개
 - 스토어 그림: 512×512 아이콘이 필요하다. 지금 원본은 180px 뿐이라 더 큰 원본이 있어야 선명하다.
 
 ## 4. 남은 일
-- [ ] 스토어 제목 확정(앱 이름은 지금 `한약BANG! 2`, `app/android/app/src/main/res/values-ko/strings.xml`).
+- [ ] 스토어 제목 확정(앱 이름은 지금 `한약BANG!`, `app/android/app/src/main/res/values-ko/strings.xml`).
 - [x] 실제 약 이름: 앱판에서는 제품명·제조사를 뺀다(`scripts/app_www.cjs`). 웹판에만 남는다.
 - [ ] 320px 폭에서 수확판 마지막 줄 겹침 이력: 실제 화면으로 다시 확인.
 - [x] 개인정보처리방침 공개 주소: `https://kjb7876-lang.github.io/baekgwi-boncho/privacy.html` (원본 `src/privacy.html`). 게임 안에는 설정 → 게임 정보 · 개인정보. 광고를 넣는 판을 내기 전에 광고 회사가 받는 정보를 먼저 적는다.

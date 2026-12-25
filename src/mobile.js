@@ -30,7 +30,17 @@ const MobilePlay=(()=>{
     if(slowSeen>=3000&&slowMs>40&&autoThrift(true)){slowMs=16;slowSeen=0;if(typeof saveGame==='function')saveGame();}
   }
   function compact(){return phone?.matches??false;}
-  function panelMarkup(){const soon=Unlocks.upcoming();return '<div class="mobileOpsGrid">'+catalog.filter(([k])=>Unlocks.open(k)).map(([k,n])=>'<button type="button" class="op-'+k+'" onclick="openPanel(&quot;'+k+'&quot;)"><i>'+picture(k)+'</i><span>'+n+'</span></button>').join('')+'</div>'+(soon?'<p class="opsSoon">'+soon+'</p>':'');}
+  // Rooms for reading rather than playing: herb cabinet, brewing room, books, formula index and study book.
+  // They stay one tap away on a folded shelf so the menu shows the field-and-gate game first.
+  const shelf=new Set(['store','brew','books','catalogue','learning']);
+  let shelfOpen=false;
+  function panelMarkup(){
+    const soon=Unlocks.upcoming(),open=catalog.filter(([k])=>Unlocks.open(k));
+    const door=([k,n])=>'<button type="button" class="op-'+k+'" onclick="openPanel(&quot;'+k+'&quot;)"><i>'+picture(k)+'</i><span>'+n+'</span></button>';
+    const main=open.filter(([k])=>!shelf.has(k)),more=open.filter(([k])=>shelf.has(k));
+    return '<div class="mobileOpsGrid">'+main.map(door).join('')+'</div>'+(soon?'<p class="opsSoon">'+soon+'</p>':'')+
+      (more.length?'<details class="opsShelf"'+(shelfOpen?' open':'')+' ontoggle="MobilePlay.shelf(this.open)"><summary><b>약방 서재</b><small>'+more.map(([,n])=>n).join(' · ')+' · 자세히 보고 싶을 때</small></summary><div class="mobileOpsGrid">'+more.map(door).join('')+'</div></details>':'');
+  }
   // Before the first answer the thumb asks the free question, so the coach and the big button agree.
   function freeAsk(){
     if(Object.keys(S.day.scoutNotes||{}).length)return null;
@@ -44,6 +54,7 @@ const MobilePlay=(()=>{
     switch(S.day.stage){
       case 'intel':{
         if(Rx.hasDraft())return ['이 처방으로 결정','research',false];
+        if(!Object.keys(S.day.scoutNotes||{}).length)return ['처방 맡기고 밭으로','research',false];
         const ask=freeAsk();if(ask)return [ask.textContent.replace(/\s*·.*$/,''),'research',false];
         return [document.querySelector('#dayWorkbench .rx-compare')?'후보에서 처방 고르기':'처방 고르기','research',false];
       }
@@ -149,6 +160,7 @@ const MobilePlay=(()=>{
     switch(S.day.stage){
       case 'intel':{
         if(Rx.hasDraft()){Rx.lockFormula();break;}
+        if(!Object.keys(S.day.scoutNotes||{}).length){Rx.entrust();break;}
         const ask=freeAsk();if(ask){ask.click();break;}
         const pick=document.querySelector('#dayWorkbench .rx-comparisons');
         if(pick){if(!reveal(pick))pick.scrollIntoView({block:'center',behavior:'smooth'});pick.classList.remove('pulse');void pick.offsetWidth;pick.classList.add('pulse');break;}
@@ -268,7 +280,7 @@ const MobilePlay=(()=>{
     S.meta.graphics='auto';delete S.meta.graphicsAuto;paintInvalid=true;
   }
   function reset(){lastStage='';paintInvalid=true;lastPress=-Infinity;slowMs=16;slowSeen=0;lastDraw=0;if(weakDevice())autoThrift(false);}
-  return {init,draw,compact,reveal,hud,primary,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,picture,campNudge,utilityPaused:()=>utility.has(activePanel)};
+  return {init,draw,compact,reveal,hud,primary,press,opening,closed,returnPanel,focusPanel,reset,freshSession,hideTimers,relayout,setGraphics,panelMarkup,shelf:v=>{shelfOpen=!!v;},picture,campNudge,utilityPaused:()=>utility.has(activePanel)};
 })();
 function haptic(kind='tap'){
   if(!S?.meta?.haptics||document.hidden||typeof navigator.vibrate!=='function')return;

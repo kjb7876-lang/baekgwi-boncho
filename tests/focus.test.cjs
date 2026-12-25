@@ -1,0 +1,53 @@
+'use strict';
+// The everyday screens show the field and the gate; reading rooms wait on a folded shelf.
+const test=require('node:test');
+const assert=require('node:assert/strict');
+const fs=require('node:fs');
+const path=require('node:path');
+const {openGame}=require('./game-runtime.cjs');
+
+test('처방 맡기기 한 번이면 무료로 묻고 유력한 처방을 봉인해 날씨로 넘어간다',()=>{
+  const game=openGame();
+  const gold=game.run('S.gold');
+  assert.equal(game.run('Rx.entrust()'),true);
+  assert.equal(game.run('S.day.stage'),'weather');
+  assert.ok(game.run('!!S.day.formula&&!!Rx.data[S.day.formula.base]'));
+  assert.equal(game.run('S.gold'),gold,'첫 질문은 무료');
+  assert.equal(game.run('Rx.entrust()'),false,'봉인한 뒤에는 다시 하지 않는다');
+});
+
+test('직접 고른 처방이 있으면 맡기기는 그 처방을 그대로 봉인한다',()=>{
+  const game=openGame();
+  const pick=game.run("Object.keys(Rx.data).find(n=>!Rx.data[n].referenceOnly)");
+  game.run("Rx.writeDraft('base','"+pick+"')");
+  assert.equal(game.run('Rx.entrust()'),true);
+  assert.equal(game.run('S.day.formula.base'),pick);
+});
+
+test('운영 메뉴는 놀이 방을 먼저 보이고 약장·전탕실·의서·총람·배움첩은 접힌 서재에 둔다',()=>{
+  const game=openGame();
+  game.run('S.meta.stepUnlock=false');
+  const html=game.run('MobilePlay.panelMarkup()');
+  const [main,shelf]=html.split('<details');
+  assert.ok(shelf,'서재가 있다');
+  for(const k of ['atlas','heroes','fusion','market','research'])assert.match(main,new RegExp('op-'+k),k);
+  for(const k of ['store','brew','books','catalogue','learning']){assert.doesNotMatch(main,new RegExp('op-'+k),k);assert.match(shelf,new RegExp('op-'+k),k);}
+});
+
+test('서재 방이 열리는 날에는 새로 열림 카드와 내일 열림 예고를 띄우지 않는다',()=>{
+  const game=openGame();
+  for(const k of ['store','books','catalogue'])assert.equal(game.run("Unlocks.quiet('"+k+"')"),true,k);
+  game.run('S.wave=5');
+  assert.doesNotMatch(game.run('Unlocks.upcoming()'),/약장|의서/);
+  assert.equal(game.run("Unlocks.open('books')"),false);
+  game.run('S.wave=6');
+  assert.equal(game.run("Unlocks.open('books')"),true,'날이 되면 문은 그대로 열린다');
+});
+
+test('게임 이름은 원작 한약BANG!이고 속편 숫자가 붙지 않는다',()=>{
+  const read=f=>fs.readFileSync(path.resolve(f),'utf8');
+  for(const f of ['src/shell.html','src/title.js','src/about.js','src/privacy.html','app/capacitor.config.json','app/android/app/src/main/res/values-ko/strings.xml','README.md']){
+    assert.doesNotMatch(read(f),/BANG!(<\/span>)? ?2|외전/,f);
+  }
+  assert.match(read('dist/index.html'),/<title>[^<]*한약BANG![^<2]*<\/title>/);
+});
