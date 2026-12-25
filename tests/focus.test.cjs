@@ -51,3 +51,25 @@ test('게임 이름은 원작 한약BANG!이고 속편 숫자가 붙지 않는�
   }
   assert.match(read('dist/index.html'),/<title>[^<]*한약BANG![^<2]*<\/title>/);
 });
+
+test('넓은 화면의 새벽도 맡기기 단추가 먼저이고 서찰은 접혀 있다가 한 번 물으면 펼쳐진다',()=>{
+  const game=openGame();
+  game.run('Daybook.board(true)');
+  const bench=()=>game.run("document.getElementById('dayWorkbench').innerHTML");
+  assert.match(bench(),/Rx\.entrust\(\)[\s\S]*<details class="rx-byhand">/);
+  assert.doesNotMatch(bench(),/배움첩/);
+  assert.match(game.run('FirstDay.step().todo'),/처방 맡기고 밭으로/);
+  assert.match(game.run("document.getElementById('navButtons').innerHTML"),/data-menu="operations"[\s\S]*약방 서재/);
+  game.run('Rx.reconfirm()');game.run('Daybook.board(true)');
+  assert.doesNotMatch(bench(),/rx-byhand/);
+});
+
+test('맡기기는 스무 판 열닷새 동안 막히지 않고 엽전을 쓰지 않으며 대부분 65점을 넘긴다',()=>{
+  const game=openGame();
+  const r=JSON.parse(game.run(`(()=>{let n=0,sealed=0,paid=0,good=0;
+    for(let s=1;s<=20;s++)for(let w=1;w<=15;w++){n++;S.seed=s*7919;S.wave=w;S.phase='prep';S.gold=500;Daybook.reset();
+      if(Rx.entrust()&&S.day.formula){sealed++;if(S.day.formula.score>=65)good++;}if(S.gold<500)paid++;}
+    return JSON.stringify({n,sealed,paid,good});})()`));
+  assert.equal(r.sealed,r.n);assert.equal(r.paid,0);
+  assert.ok(r.good/r.n>.85,'65점 이상 '+r.good+'/'+r.n);
+});

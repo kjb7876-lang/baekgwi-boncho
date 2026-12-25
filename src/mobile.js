@@ -54,7 +54,7 @@ const MobilePlay=(()=>{
     switch(S.day.stage){
       case 'intel':{
         if(Rx.hasDraft())return ['이 처방으로 결정','research',false];
-        if(!Object.keys(S.day.scoutNotes||{}).length)return ['처방 맡기고 밭으로','research',false];
+        if(Rx.untouched())return ['처방 맡기고 밭으로','research',false];
         const ask=freeAsk();if(ask)return [ask.textContent.replace(/\s*·.*$/,''),'research',false];
         return [document.querySelector('#dayWorkbench .rx-compare')?'후보에서 처방 고르기':'처방 고르기','research',false];
       }
@@ -160,7 +160,7 @@ const MobilePlay=(()=>{
     switch(S.day.stage){
       case 'intel':{
         if(Rx.hasDraft()){Rx.lockFormula();break;}
-        if(!Object.keys(S.day.scoutNotes||{}).length){Rx.entrust();break;}
+        if(Rx.untouched()){Rx.entrust();break;}
         const ask=freeAsk();if(ask){ask.click();break;}
         const pick=document.querySelector('#dayWorkbench .rx-comparisons');
         if(pick){if(!reveal(pick))pick.scrollIntoView({block:'center',behavior:'smooth'});pick.classList.remove('pulse');void pick.offsetWidth;pick.classList.add('pulse');break;}

@@ -358,6 +358,7 @@ const Rx = (() => {
   }
   // The one-press dawn: ask the free question, take the best-supported candidate and seal it.
   // Players who want to read the letters and compare formulas still do it by hand on the desk.
+  const untouched=()=>S.day?.stage==='intel'&&!S.day.formula&&!hasDraft()&&!Object.keys(S.day.scoutNotes||{}).length&&!S.day.catalogueCommission;
   function entrust(){
     if(S.day?.stage!=='intel'||S.phase!=='prep'||S.day.formula)return false;
     if(!hasDraft()){
@@ -763,5 +764,5 @@ const Rx = (() => {
     }
     refresh();
   }
-  return {data,sources,verbs,materialRef,materialCost,pickMaterials,materialLabel,openCodex,canCommission,commission,entrust,bookDefs,bookPanel,ownsBook,acquireBook,buyBook,estimate,rankCandidates,supported,clinicalDebrief,forecastLabel,init,step,start,give,quick,onCombo,hud,panel,updatePanel,act,effects,current,hasDraft,unlocked,has,kettle,autoTarget,scoutReport,intelPanel,campPanel,writeDraft,reconfirm,followClue,lockFormula,scoreFormula,qualityNote,batchLabel,nextDose,refine,canRefine,validCounter,canBrew,canGive,instant,isField};
+  return {data,sources,verbs,materialRef,materialCost,pickMaterials,materialLabel,openCodex,canCommission,commission,entrust,untouched,bookDefs,bookPanel,ownsBook,acquireBook,buyBook,estimate,rankCandidates,supported,clinicalDebrief,forecastLabel,init,step,start,give,quick,onCombo,hud,panel,updatePanel,act,effects,current,hasDraft,unlocked,has,kettle,autoTarget,scoutReport,intelPanel,campPanel,writeDraft,reconfirm,followClue,lockFormula,scoreFormula,qualityNote,batchLabel,nextDose,refine,canRefine,validCounter,canBrew,canGive,instant,isField};
 })();
