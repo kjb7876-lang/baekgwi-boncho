@@ -400,7 +400,7 @@ const Battle = (() => {
     {name:'빈섬귀',rx:'삼령백출산',trait:'빈 곡식섬 · 재생',key:'regen',color:'#b6a166',horn:15},
     {name:'문턱귀',rx:'소건중탕',trait:'문짝 갑옷 · 높은 방어',key:'armor',color:'#ad8257',horn:16},
     {name:'깃발귀',rx:'육군자탕',trait:'출진 깃발 · 성벽 돌격',key:'siege',color:'#739f97',horn:17},
-    {name:'월식귀',rx:'황련아교탕',trait:'반월 결계 · 방어막',key:'ward',color:'#9a8cb3',horn:18}
+    {name:'월식귀',rx:'황련아교탕',trait:'반월 장막 · 방어막',key:'ward',color:'#9a8cb3',horn:18}
   ];
   const familiarKeys=new Set(FOES.map(f=>f.rx));
   for(const name of ArchivePlay.officialKeys)if(!familiarKeys.has(name))FOES.push(ArchivePlay.foe(name));
@@ -532,9 +532,8 @@ const Battle = (() => {
       path(g,'M-7 -31l-7 4 -7 -4 -3 2 6 8 9 -1 4 -5Z','#464b40','#262e29',1.2);
       path(g,'M-20 -30l-3 -5 -1 5 -3 -3 1 6 5 1Z','#b7b69f','#28322c',.8);
       path(g,'M3 -32q7 11 14 10l6 -4 -3 6 -7 3 -12 -8Z','#454b40','#252e29',1.2);
-      // Torn paper talismans and cloth folds.
-      path(g,'M3 -30l4 -2 4 10 -4 3Z','#c0aa7c','#5a5646',.9);
-      line(g,[[6,-30],[7,-26],[9,-27],[8,-24]],'#9e5241',.7);
+      // Cloth folds.
+      path(g,'M3 -30l4 -2 4 10 -4 3Z','#7d7a63','#5a5646',.9);
       path(g,'M-12 -41q-4 -7 0 -13q4 -9 13 -8q11 0 14 10q2 7 -5 13l-8 3Z','#303936','#242c29',1.4);
       if([1,4,8,21,24].includes(h)){
         path(g,'M-9 -52q-10 -3 -10 -14q6 8 14 7Z','#c5b89a','#353b32',1);
@@ -584,19 +583,19 @@ const Battle = (() => {
     const r=b.shadowRaid;if(!r||r.done||b.elapsed<r.open)return;
     const onDuty=S.units.some(u=>u.slot>=0&&u.slot<9&&Math.floor(u.slot/3)===r.lane&&u.hp>0&&holdsCounter(u,r.rx));
     if(activeLane(b)===r.lane||onDuty){
-      r.done='broken';fx(161,206+r.lane*47,'seal','#f5d69e',1.8);
+      r.done='broken';fx(161,206+r.lane*47,'grace','#f5d69e',1.8);
       notify(b,'잠행 차단',laneName[r.lane]+(onDuty?' · 대응 처방 복용 수비병':' · 지휘 북으로 매복 격퇴'));return;
     }
     if(b.elapsed<r.end)return;
     r.done='breach';const before=S.wall;
     strikeWall(r.power);fx(150,206+r.lane*47,'explosion','#c38c93',1.4);
-    notify(b,'잠행 습격',before===S.wall?'수호 결계가 성문을 지켰습니다.':laneName[r.lane]+' · 성문 내구 −'+Math.ceil(before-S.wall));
+    notify(b,'잠행 습격',before===S.wall?'믿음의 방패가 성문을 지켰습니다.':laneName[r.lane]+' · 성문 내구 −'+Math.ceil(before-S.wall));
   }
   function commandLane(lane){
     const b=S.battle;
     if(S.phase!=='combat'||!b||!(Number.isInteger(lane)&&lane>=0&&lane<3)||(typeof paused==='function'&&paused())||b.elapsed<(b.drumReady||0))return false;
     b.focusLane=lane;b.focusUntil=b.elapsed+4;b.drumReady=b.elapsed+8;
-    fx(165,205+lane*47,'seal','#e6c17a',1.4);
+    fx(165,205+lane*47,'surge','#e6c17a',1.4);
     if(typeof fieldMessage==='function')fieldMessage(laneName[lane]+' 집중 공격');
     if(typeof sfx==='function')sfx('cannon');
     if(typeof saveGame==='function')saveGame();
@@ -734,7 +733,7 @@ const Battle = (() => {
     const next=CampaignEnemies.nextPhase(e);if(!next)return;
     const name=CampaignEnemies.phase(e,next);
     if(next===2)S.battle.riteAt=Math.min(S.battle.riteAt||0,S.battle.elapsed+.4);
-    fx(e.x,e.y-35,'seal',e.color,2.2);CombatFX.phaseShift(e);CombatFX.announce(name,e.name+' '+next+'단계',e.color,1.9);
+    fx(e.x,e.y-35,'surge',e.color,2.2);CombatFX.phaseShift(e);CombatFX.announce(name,e.name+' '+next+'단계',e.color,1.9);
     BossLines.phase(S.battle,e,next);
     notify(S.battle,name,next===2?'계약 두 겹 · 목사의 축귀를 사용하세요.':'계약이 깨졌습니다. 재에 휩싸인 노파를 저지하세요.');
   }
@@ -750,9 +749,9 @@ const Battle = (() => {
     if(e.boss&&e.channel>0)breakRite(e);
     CombatFX.number(e.x,e.y-62,damage(e,(11+Math.min(threatWave(),200)*.8)*(supported?1.6:1),.85),'#f1e2b0');
     if(e.campaignFinal)advanceMudang(e);
-    fx(155,202,'ray','#e6d5aa',2.5,e.x,e.y-36);fx(e.x,e.y-34,'seal','#dce2ba',1.45);
-    if(altar&&e.phase===2)notify(b,'계약에 금이 가다','남은 계약 '+e.seals+'겹 · '+(supported?'대응 약첩으로 기도 지속':'약방 수비대가 남은 저주를 버팁니다.'));
-    if(!automatic){sfx('relic');if(typeof saveGame==='function')saveGame();}
+    fx(155,202,'ray','#e6d5aa',2.5,e.x,e.y-36);fx(e.x,e.y-34,'grace','#fff0bd',1.7);
+    if(altar&&e.phase===2)notify(b,'계약에 금이 가다','남은 계약 '+e.seals+'겹 · '+(supported?'대응 약첩으로 기도 지속':'약방 수비대가 남은 계약을 버팁니다.'));
+    if(!automatic){sfx('amen');if(typeof saveGame==='function')saveGame();}
     return true;
   }
   function status(){
@@ -762,23 +761,23 @@ const Battle = (() => {
       if(CampaignEnemies.leadBoss())return make('백두산 결전','시근귀 소환 → 축귀로 계약 두 겹 해제 → 재의 한기. 대응 약첩을 지닌 영웅이 기도를 돕습니다.');
       if(lane>=0)return make('잠행 첩보',laneName[lane]+' · 담 바깥에서 발자국을 발견했습니다. 해당 길에 수비병을 두거나 밤에 북을 울리세요.');
       if(k==='judgment')return make('심판 예고','11초 안에 선봉장을 처치해 총돌격을 막으세요.');
-      if(k==='boss')return make('보스 예고','대응 처방으로 주술을 끊거나 수호패를 준비하세요.');
+      if(k==='boss')return make('보스 예고','대응 처방으로 역병을 끊거나 수호패를 준비하세요.');
       return make('행군 예고',S.wave===1?'세 차례 습격 · 출전 전에 전술패를 준비하세요.':'두 번째 습격은 진형 가까이에서 나타납니다.');
     }
     const raid=raidStatus();
     const enemies=(b.enemies||[]).filter(e=>e.hp>0&&!e.gone),boss=enemies.find(e=>e.boss);
     const chanting=enemies.filter(e=>e.boss&&e.channel>0).sort((a,c)=>a.channel-c.channel)[0];
-    if(chanting)return make('성문 저주',chanting.castRx+' 명중 '+chanting.breakHits+'/2 · '+(b.pastor?'축귀로 차단 · ':'')+'수호패로 방어',chanting.channel,true);
+    if(chanting)return make('성문 역병',chanting.castRx+' 명중 '+chanting.breakHits+'/2 · '+(b.pastor?'축귀로 차단 · ':'')+'수호패로 방어',chanting.channel,true);
     if(raid?.open)return make('성문 잠행',laneName[raid.lane]+' 지휘 북 · 제한시간에 차단',raid.seconds,true);
     if(b.message&&b.messageUntil>b.elapsed)return make(b.message,b.messageDetail||'',null,true);
     if(k==='judgment'&&b.verdict==='pending')return make('심판 · 선봉장','선봉장을 처치하면 총돌격 해제',Math.max(0,11-b.elapsed),11-b.elapsed<=4);
     const incoming=(b.plan||[]).slice(b.spawned).find(ev=>ev.first);
     if(incoming&&incoming.at-b.elapsed<=3)return make(incoming.near?'매복 출현':'증원 도착',laneName[incoming.lane]+(incoming.near?' · 전방 안개':' · 질병귀 집결'),Math.max(0,incoming.at-b.elapsed),true);
     if(boss?.campaignFinal&&boss.phase===2&&(boss.seals||0)>0)return make('악령의 계약 '+boss.seals+'겹','축귀로 계약 해제 · 사물탕 지원 영웅이 있으면 두 겹 해제',null,true);
-    if(boss?.campaignFinal)return make('백귀무당 '+boss.phase+'단계 · '+CampaignEnemies.phases[boss.phase].label,boss.trait+' · 대응 약첩 '+boss.rx,null,true);
+    if(boss?.campaignFinal)return make('귀약당주 '+boss.phase+'단계 · '+CampaignEnemies.phases[boss.phase].label,boss.trait+' · 대응 약첩 '+boss.rx,null,true);
     const nearest=enemies.reduce((a,e)=>!a||e.x<a.x?e:a,null);
     if(nearest&&nearest.x<337)return make('방어선 접근',nearest.name+' · '+laneName[clamp(Math.round((nearest.y-210)/47),0,2)],null,true);
-    if(boss&&boss.castAt>boss.age)return make('보스 주술 예고',boss.rx+' 준비',boss.castAt-boss.age);
+    if(boss&&boss.castAt>boss.age)return make('보스 역병 예고',boss.rx+' 준비',boss.castAt-boss.age);
     if(!enemies.length&&!incoming)return make('방어 성공','');
     if(incoming)return make(incoming.near?'다음 매복':'다음 공세',laneName[incoming.lane]+' · '+(incoming.near?'진형 앞에서 출현':'후속 병력 도착'),Math.max(0,incoming.at-b.elapsed));
     return make(k==='judgment'?'심판 잔당':'잔여 병력',enemies.length+'마리를 저지하세요.');
@@ -791,7 +790,7 @@ const Battle = (() => {
     const b=S.battle,damage=Math.max(1,Math.round(amount*curve().impact));
     const absorbed=(b.wardTime||0)>0?Math.min(b.wardHP||0,damage):0;
     b.wardHP=Math.max(0,(b.wardHP||0)-absorbed);
-    if(absorbed){b.blocked=(b.blocked||0)+absorbed;fx(150,227,'seal','#a9deb0',1.5);}
+    if(absorbed){b.blocked=(b.blocked||0)+absorbed;fx(150,227,'grace','#a9deb0',1.5);}
     if(damage>absorbed){hurtWall(damage-absorbed);CombatFX.wall(damage-absorbed);}
   }
   function support(type,lines=1){
@@ -803,15 +802,15 @@ const Battle = (() => {
         if(u.slot<0||u.slot>8||u.hp<=0)continue;
         const p=cell(u.slot);
         u.hp=Math.min(Roster.stats(u).hp,u.hp+3+2*n);
-        fx(p.x,p.y-26,'seal','#b9d9a2',1.15);
+        fx(p.x,p.y-26,'grace','#b9d9a2',1.15);
       }
     }else if(type==='ward'){
       b.wardTime=8;b.wardHP=Math.min(36,(b.wardHP||0)+10+4*n);
-      fx(153,226,'seal','#c2e8a9',1.7);
+      fx(153,226,'grace','#c2e8a9',1.7);
     }else{
       b.gunTime=6;b.gunStock=Math.min(8,(b.gunStock||0)+2+n);
       b.gunPower=Math.max(n,b.gunPower||0);b.gunClock=0;
-      fx(169,266,'seal','#f0c47d',1.6);
+      fx(169,266,'surge','#f0c47d',1.6);
     }
     return true;
   }
@@ -834,7 +833,7 @@ const Battle = (() => {
     e.channel=0;e.castAt=e.age+8;e.breakHits=0;e.stun=Math.max(e.stun,.9);
     fx(e.x,e.y-32,'explosion','#9ec89a',1.3);CombatFX.shake(.45);CombatFX.spatter(e.x,e.y-40,'#9ec89a',7,1.2);
     const b=S.battle;b.interrupts=(b.interrupts||0)+1;
-    notify(b,'주술 차단',e.castRx+' 명중 · 성문 피해 방지');
+    notify(b,'역병 차단',e.castRx+' 명중 · 성문 피해 방지');
   }
   function channelTurn(e,b,dt){
     if(!Number.isFinite(e.castAt))e.castAt=e.age+4.6;
@@ -844,7 +843,7 @@ const Battle = (() => {
         e.castAt=e.age+7.8;const power=tune.curseBase+Math.min(tune.curseCap,Math.ceil(threatWave()/3));
         const before=S.wall;strikeWall(power);
         fx(e.x,e.y-38,'ray','#e1987b',4,146,219);
-        notify(b,'성문 저주 발동',before===S.wall?'결계가 피해를 흡수했습니다.':'성문 내구 −'+Math.ceil(before-S.wall));
+        notify(b,'성문 역병 발동',before===S.wall?'믿음의 방패가 피해를 흡수했습니다.':'성문 내구 −'+Math.ceil(before-S.wall));
       }
       return true;
     }
@@ -862,7 +861,7 @@ const Battle = (() => {
   function tagFx(u){const f=S.battle?.fx,last=f?.[f.length-1];if(last&&!last.from)last.from=u.uid;}
   function fx(x,y,kind,color,size=1,x2=x,y2=y){
     const f=S.battle?.fx;if(!f||f.length>=MAX_FX)return;
-    const life=kind==='ash'?1.5:kind==='slash'?.24:kind==='explosion'?.55:kind==='seal'?.55:kind==='slow'?.75:.34;
+    const life=kind==='ash'?1.5:kind==='slash'?.24:kind==='explosion'||kind==='grace'||kind==='surge'?.55:kind==='prayer'?.62:kind==='slow'?.75:.34;
     f.push({x,y,x2,y2,kind,color,size,life,max:life});
   }
   function outcomes(u,e) {return Rx.effects(u,e);}
@@ -896,7 +895,7 @@ const Battle = (() => {
   }
   function invoke(u,tech){
     u.energy=Math.max(0,energyOf(u,tech)-tech.cost);u.skillCasts=(u.skillCasts||0)+1;u._skillGlow=.8;
-    const c=cell(u.slot);fx(c.x,c.y-40,'seal','#9ce5cd',1.15);
+    const c=cell(u.slot);fx(c.x,c.y-40,'grace','#9ce5cd',1.15);
   }
   function aid(u,p,tech,stats){
     if(energyOf(u,tech)<tech.cost)return false;
@@ -905,7 +904,7 @@ const Battle = (() => {
     if(!injured.length)return false;
     const ally=lowest(injured),q=cell(ally.slot);
     ally.hp=Math.min(Roster.stats(ally).hp,ally.hp+stats.skillPower);
-    invoke(u,tech);fx(p.x,p.y-29,'ray','#a9dfaa',1,q.x,q.y-28);fx(q.x,q.y-28,'seal','#b5e8b8',1.25);
+    invoke(u,tech);fx(p.x,p.y-29,'ray','#a9dfaa',1,q.x,q.y-28);fx(q.x,q.y-28,'grace','#b5e8b8',1.25);
     return true;
   }
   function dist(p,q){return Math.hypot(p.x-q.x,(p.y-q.y)*1.02);}
@@ -1030,7 +1029,7 @@ const Battle = (() => {
       e.rx=next.rx;e.rxs=[next.rx,...e.rxs.filter(s=>s!==next.rx)];e.trait=next.trait+' · 2단계';e.secondaryKey=next.key;e.cool=.2;
       if(next.key==='ward')e.shield+=e.maxHp*.15;
       if(next.key==='armor')e.armor+=3;
-      fx(e.x,e.y-30,'seal',e.color,2);CombatFX.phaseShift(e);CombatFX.announce(e.name,e.trait,e.color,1.8);
+      fx(e.x,e.y-30,'surge',e.color,2);CombatFX.phaseShift(e);CombatFX.announce(e.name,e.trait,e.color,1.8);
       if(typeof toast==='function')toast(e.name+' 2단계 · '+e.rx);
     }
     if(has(e,'regen'))e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.012*dt);
@@ -1041,16 +1040,16 @@ const Battle = (() => {
       if(has(e,'aura'))for(const o of S.battle.enemies){if(o!==e&&dist(o,e)<125)o.tempo=3.1;}
       if(e.campaignFinal){
         if(e.phase===1){
-          spawn({...FOES[2],name:'무당의 시근귀',key:'fast',campaignFamily:'시근귀'},e.x+24,e.y+7,true);
-          fx(e.x,e.y-38,'seal',e.color,1.3);
+          spawn({...FOES[2],name:'당주의 시근귀',key:'fast',campaignFamily:'시근귀'},e.x+24,e.y+7,true);
+          fx(e.x,e.y-38,'surge',e.color,1.3);
         }else if(e.phase===2){
           for(const o of S.battle.enemies)if(o!==e&&dist(o,e)<150)o.tempo=2.4;
-          fx(e.x,e.y-27,'seal','#cbafca',1.4);
+          fx(e.x,e.y-27,'surge','#cbafca',1.4);
         }else{
           for(const row of nearby.slice(0,2))if(dist(row.p,e)<485){row.u._slow=Math.max(row.u._slow||0,2.7*(1-(outcomes(row.u,e).resist||0)));fx(row.p.x,row.p.y-30,'slow','#b4c5b4',.9);}
         }
       }
-      if(e.key==='summon'){spawn({...FOES[0],name:'상여 시귀'},e.x+34,e.y+10,true);fx(e.x,e.y-30,'seal',e.color,1);}
+      if(e.key==='summon'){spawn({...FOES[0],name:'상여 시귀'},e.x+34,e.y+10,true);fx(e.x,e.y-30,'surge',e.color,1);}
       if(e.key==='ooze'&&S.battle.fields.length<12){S.battle.fields.push({x:e.x-90,y:e.y,r:72,life:6});spawn(FOES[6],e.x+18,e.y-7,true);}
       if(e.key==='iceking'||e.key==='plague'){
         nearby.filter(x=>dist(x.p,e)<440).forEach(x=>{x.u._slow=3.2*(1-(outcomes(x.u,e).resist||0));fx(x.p.x,x.p.y-30,'slow','#a4d2ca',.72);});
@@ -1164,10 +1163,10 @@ const Battle = (() => {
     g.restore();
   }
   const light=(g,x,y,r,color,a,ry)=>{if(!CombatFX.thrifty())NightScene.glow(g,x,y,r,color,a,ry);};
-  // A paper talisman: the slip itself, its red brush marks and a hot edge.
-  function slip(g,size,color='#f3d27a'){
-    path(g,'M-4 -7.5L4 -7.5 4 7.5 -4 7.5Z','#f4e3b2','#7a5324',.7/Math.max(.5,size));
-    line(g,[[-2,-5],[2,-5],[0,-5],[0,-1],[-2.2,1],[2.2,1]],'#b2392b',1);line(g,[[0,1],[0,5.4]],'#b2392b',1);line(g,[[-1.8,3],[1.8,3.6]],'#b2392b',.9);
+  // A spark of light with a longer foot, so it reads as a small cross while it flies.
+  function gleam(g,color='#ffe9a8'){
+    path(g,'M0 -8.5Q.9 -2.9 6 -2.2 .9 -1.5 0 11 -.9 -1.5 -6 -2.2 -.9 -2.9 0 -8.5Z',color);
+    path(g,'M0 -5.5Q.5 -2.6 3.4 -2.2 .5 -1.8 0 6.5 -.5 -1.8 -3.4 -2.2 -.5 -2.6 0 -5.5Z','#fffdf0');
   }
   // x,y and x2,y2 arrive in drawing coordinates; a flash is ink shapes with light added on top.
   function drawFX(g,f,x,y,x2,y2){
@@ -1210,22 +1209,24 @@ const Battle = (() => {
       g.lineCap='round';
       line(g,[[0,0],[dx,dy]],NightScene.fade(f.color,.22),7*s);line(g,[[0,0],[dx,dy]],NightScene.fade(f.color,.6),2.8*s);line(g,[[0,0],[dx,dy]],'#fffbe6',1.05*s);
       light(g,dx,dy,24*s,f.color,.9*out);light(g,0,0,16*s,f.color,.6*out);
-    }else if(f.kind==='talisman'){
-      // Thrown from the viewer's hand; the blow lands as the slip bursts into its seal.
+    }else if(f.kind==='prayer'){
+      // A light rises from the viewer's hand; where it lands, a shaft opens overhead and a cross shines out.
       const fly=clamp(t/.3,0,1),e=1-(1-fly)*(1-fly);
       if(fly<1){
         g.globalAlpha=1;const px=dx*e,py=dy*e-Math.sin(Math.PI*e)*26*k;
         for(let i=1;i<4;i++){const b=Math.max(0,e-i*.08);light(g,dx*b,dy*b-Math.sin(Math.PI*b)*26*k,(13-i*2)*k,'#ffcf6a',.5-.1*i);}
-        g.translate(px,py);g.rotate(e*9+f.x);const z=(1.9-.7*e)*k;g.scale(z,z);slip(g,z);
+        g.translate(px,py);const z=(1.9-.7*e)*k;g.scale(z,z);gleam(g);
       }else{
         const q=(t-.3)/.7,o=1-q;g.translate(dx,dy);
         light(g,0,0,(46+22*q)*s,'#ffc65c',1.1*o*o);
-        g.globalAlpha=o;seal(g,(15+17*q)*s,q*2.4,'#ffdf8e',o);
-        for(let i=0;i<8;i++){const a=i*TAU/8+.2,r=(10+34*q)*s;line(g,[[Math.cos(a)*r*.7,Math.sin(a)*r*.7],[Math.cos(a)*r,Math.sin(a)*r]],i%2?'#fff3c9':'#ff9d5c',2*o+.4);}
-        for(let i=0;i<5;i++){const a=i*2.4;g.save();g.translate(Math.cos(a)*30*q*s,(Math.sin(a)*22*q+20*q*q)*s);g.rotate(a+q*6);g.fillStyle='#f4e3b2';g.fillRect(-2*s,-1.4*s,4*s,2.8*s);g.restore();}
+        shaft(g,(12+5*q)*s,(26+8*q)*s,-150*s,22*s,o);
+        radiance(g,(17+15*q)*s,q*.5,'#ffe08f',Math.min(1,1.5*o));
+        for(let i=0;i<5;i++){const a=i*2.4,r=(2.2-1.2*q)*s;light(g,Math.cos(a)*(8+22*q)*s,(12+Math.sin(a)*8-34*q)*s,r*3,'#fff1c0',o);}
       }
-    }else if(f.kind==='seal'){
-      light(g,0,0,(24+22*t)*s,f.color,.7*out);seal(g,(9+17*t)*s,t*1.9,f.color,out);
+    }else if(f.kind==='grace'){
+      light(g,0,0,(24+22*t)*s,f.color,.7*out);radiance(g,(11+13*t)*s,t*.5,f.color,out);
+    }else if(f.kind==='surge'){
+      light(g,0,0,(24+22*t)*s,f.color,.7*out);ripple(g,(9+17*t)*s,t*1.9,f.color,out);
       for(let i=0;i<4;i++)line(g,[[(i*7-10)*s,(3-i*2)*s],[(i*7-10)*s,(3-i*2-16*t)*s]],f.color,1.2);
     }else if(f.kind==='ash'){
       for(let i=0;i<6;i++){
@@ -1243,14 +1244,32 @@ const Battle = (() => {
     }
     g.restore();
   }
-  // Two rings, an eight-sided star and eight ticks, turning against each other.
-  function seal(g,r,turn,color,alpha){
+  // An upright plain cross with twelve short rays around it. Every grace the defenders receive wears it.
+  function radiance(g,r,turn,color,alpha){
+    const w=r*.15,arm=r*.46,bar=-r*.24;
+    g.save();g.globalAlpha=alpha;g.lineCap='round';
+    line(g,[[0,-r*.72],[0,r*.78]],color,w*2.1);line(g,[[-arm,bar],[arm,bar]],color,w*2.1);
+    line(g,[[0,-r*.7],[0,r*.76]],'#fffbe8',w);line(g,[[-arm*.97,bar],[arm*.97,bar]],'#fffbe8',w);
+    g.translate(0,bar*.4);g.rotate(turn);
+    for(let i=0;i<12;i++){const a=(i+.5)*TAU/12,far=i%2?1.12:1.3;line(g,[[Math.cos(a)*r*.92,Math.sin(a)*r*.92],[Math.cos(a)*r*far,Math.sin(a)*r*far]],color,Math.max(.7,r*.06));}
+    g.restore();
+  }
+  // A shaft of light from above: a soft cone with a bright core.
+  function shaft(g,top,foot,up,down,alpha){
+    if(CombatFX.thrifty()||typeof g.createLinearGradient!=='function')return;
+    g.save();g.globalAlpha=1;
+    for(const [k,a] of [[1,.34],[.45,.5]]){
+      const w=g.createLinearGradient(0,up,0,down);w.addColorStop(0,'rgba(255,236,178,0)');w.addColorStop(.45,'rgba(255,236,178,'+a*alpha*.7+')');w.addColorStop(.86,'rgba(255,244,208,'+a*alpha+')');w.addColorStop(1,'rgba(255,244,208,0)');
+      g.fillStyle=w;g.beginPath();g.moveTo(-top*k,up);g.lineTo(top*k,up);g.lineTo(foot*k,down);g.lineTo(-foot*k,down);g.closePath();g.fill();
+    }
+    g.restore();
+  }
+  // Two rings and eight ticks: a drum order, or a foe drawing breath.
+  function ripple(g,r,turn,color,alpha){
     g.save();g.globalAlpha=alpha;g.strokeStyle=color;g.lineWidth=Math.max(.8,r*.07);
-    g.beginPath();g.arc(0,0,r,0,TAU);g.stroke();g.lineWidth*=.6;g.beginPath();g.arc(0,0,r*.76,0,TAU);g.stroke();
-    g.rotate(turn);g.beginPath();
-    for(let i=0;i<8;i++){const a=i*3*TAU/8,px=Math.cos(a)*r*.74,py=Math.sin(a)*r*.74;i?g.lineTo(px,py):g.moveTo(px,py);}
-    g.closePath();g.stroke();g.rotate(-turn*2);
-    for(let i=0;i<8;i++){const a=i*TAU/8;g.beginPath();g.moveTo(Math.cos(a)*r*.82,Math.sin(a)*r*.82);g.lineTo(Math.cos(a)*r*.95,Math.sin(a)*r*.95);g.stroke();}
+    g.beginPath();g.arc(0,0,r,0,TAU);g.stroke();g.lineWidth*=.6;g.beginPath();g.arc(0,0,r*.72,0,TAU);g.stroke();
+    g.rotate(-turn);
+    for(let i=0;i<8;i++){const a=i*TAU/8;g.beginPath();g.moveTo(Math.cos(a)*r*.8,Math.sin(a)*r*.8);g.lineTo(Math.cos(a)*r*.94,Math.sin(a)*r*.94);g.stroke();}
     g.restore();
   }
   function drawSignals(g,b,t){
@@ -1293,7 +1312,7 @@ const Battle = (() => {
       const mid=(y0+y1)/2,bow=26*k;
       g.beginPath();g.moveTo(x(y0)-4,y0);g.quadraticCurveTo(x(mid)-4+bow,mid,x(y1)-4,y1);g.quadraticCurveTo(x(mid)+bow+15*k,mid,x(y0)-4,y0);g.closePath();
       g.fillStyle='rgba(158,232,180,.34)';g.fill();g.strokeStyle='#d6f7cf';g.lineWidth=1.8;g.stroke();
-      for(let i=0;i<3;i++){const y=lens.gy(216+i*32),cx=x(y)+bow*.62;g.save();g.translate(cx,y);seal(g,(lens.tall?11:7)*k,t*(i%2?-1:1),'#dcf5c0',.9*fadeOut);g.restore();}
+      for(let i=0;i<3;i++){const y=lens.gy(216+i*32),cx=x(y)+bow*.62;g.save();g.translate(cx,y);radiance(g,(lens.tall?12:8)*k,t*(i%2?-.4:.4),'#dcf5c0',.9*fadeOut);g.restore();}
       g.globalAlpha=1;
     }
     if(b.gunTime>0&&b.gunStock>0){
@@ -1454,7 +1473,7 @@ const Battle = (() => {
       g.globalAlpha=1;light(g,x,y,20*k*big,shot.color,.85);ellipse(g,x,y,5*k*big,4.6*k*big,'#20281f');ellipse(g,x-1.4*k,y-1.5*k,1.6*k,1.3*k,'#c9b48a');
     }else if(shot.kind==='sigil'){
       for(let i=1;i<5;i++){const [px,py]=back(i*9);light(g,px,py,(11-1.6*i)*k,shot.color,.55-.1*i);}
-      light(g,x,y,21*k*big,shot.color,.85);g.translate(x,y);g.rotate(t*13+(shot.from||0));g.scale(k*big*.95,k*big*.95);slip(g,k);
+      light(g,x,y,21*k*big,shot.color,.85);g.translate(x,y);g.scale(k*big*1.05,k*big*1.05);gleam(g,shot.color);
     }else{
       const tail=back((shot.heavy?66:46)),mid=back(shot.heavy?34:22);
       line(g,[tail,[x,y]],NightScene.fade(shot.color,.26),5.2*k*big);line(g,[mid,[x,y]],NightScene.fade(shot.color,.75),2.8*k*big);line(g,[back(13),[x,y]],'#fffbe4',1.7*k*big);
@@ -1537,7 +1556,7 @@ const Battle = (() => {
     if(raised(r.width,r.height)){const l=NightScene.lens(r.width,r.height),[x,y]=l.field(px,py);return {l,x,y};}
     const v=view(r.width,r.height);return {l:FLAT,x:v.x+px/v.sx,y:v.y+py/v.sy};
   }
-  // Hand talisman: tap a foe on the field. Three charges, one back every 1.4 seconds.
+  // Prayer: tap a foe on the field and light falls on it. Three charges, one back every 1.4 seconds.
   const CHARM_MAX=3,CHARM_TIME=1.4;
   function charms(){const b=S.battle;return {n:S.phase==='combat'&&b?(b.charms??CHARM_MAX):CHARM_MAX,max:CHARM_MAX,next:b?.charmClock?b.charmClock/CHARM_TIME:0};}
   function strike(canvas,ev){
@@ -1555,9 +1574,9 @@ const Battle = (() => {
     const raw=(12+Math.min(threatWave(),150)*1.4)*(1+.08*Math.min(10,S.level-1));
     const dealt=damage(best,raw,.5);best.stun=Math.max(best.stun||0,.3);
     if(best.hp>0&&best.channel>0){best.breakHits=(best.breakHits||0)+1;if(best.breakHits>=2)breakRite(best);}
-    fx(160,226,'talisman','#f3d27a',1.25,best.x,best.y-26);const thrown=b.fx[b.fx.length-1];if(thrown?.kind==='talisman')thrown.hand=1;
+    fx(160,226,'prayer','#f3d27a',1.25,best.x,best.y-26);const thrown=b.fx[b.fx.length-1];if(thrown?.kind==='prayer')thrown.hand=1;
     CombatFX.number(best.x,best.y-58,dealt,'#ffdf8a',1.25);CombatFX.shake(.16);
-    if(typeof sfx==='function')sfx('talisman');if(typeof haptic==='function')haptic('match');
+    if(typeof sfx==='function')sfx('prayer');if(typeof haptic==='function')haptic('match');
     b.charmHits=(b.charmHits||0)+1;
     return true;
   }

@@ -83,7 +83,7 @@ test('상인이 열리기 전에는 엽전 고용이 막히고 셋째 날부터 
   assert.equal(game.run(`Roster.recruit(${JSON.stringify(offer)})`),true);
 });
 
-test('밤에는 엽전으로 수호 방패와 긴급 징집을 부르고 쓸수록 값이 오른다',()=>{
+test('밤에는 엽전으로 믿음의 방패와 긴급 징집을 부르고 쓸수록 값이 오른다',()=>{
   const game=openGame();beginNight(game);
   game.run('S.gold=300');
   const ward=game.run('Muster.wardCost()');

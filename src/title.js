@@ -75,7 +75,7 @@ const TitleScreen=(()=>{
     if(cut){void stage.offsetWidth;stage.style.transition='';}
   }
 
-  /* ── 불티와 도깨비불 ── */
+  /* ── 불티와 떠도는 불빛 ── */
   function sparks(){
     const canvas=el('tsSparks'),g=canvas.getContext?.('2d');if(!g)return null;
     let w=0,h=0,last=0;const list=[],bursts=[];
@@ -118,11 +118,11 @@ const TitleScreen=(()=>{
   const lean=(x,y)=>{tilt.tx=Math.max(-1,Math.min(1,x));tilt.ty=Math.max(-1,Math.min(1,y));};
   const sway=e=>{if(e.gamma!=null)lean(e.gamma/24,((e.beta||0)-42)/30);};
   const hover=e=>{if(e.pointerType==='mouse')lean(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1);};
-  // Touching the picture throws a small talisman spark; it changes nothing.
+  // Touching the picture scatters small sparks; it changes nothing.
   const poke=e=>{
     if(e.target.closest?.('button'))return;
     const now=Date.now();if(now-shotAt<160||scene>=0)return;shotAt=now;
-    fx?.burst(e.clientX,e.clientY);play('talisman');root.classList.remove('hit');void root.offsetWidth;root.classList.add('hit');
+    fx?.burst(e.clientX,e.clientY);play('glint');root.classList.remove('hit');void root.offsetWidth;root.classList.add('hit');
   };
 
   /* ── 흐름 ── */

@@ -135,7 +135,7 @@ const DawnDesk=(()=>{
   function choose(name){
     if(paused())return;
     pickedAt=performance.now();if(Rx.hasDraft()&&S.day.draft.base===name)return;
-    if(Rx.writeDraft('base',name)){play('talisman');buzz('tap');DayStage.hud();}
+    if(Rx.writeDraft('base',name)){play('glint');buzz('tap');DayStage.hud();}
   }
   function turn(){page=(page+1)%Math.max(1,Math.ceil(look().order.length/3));play('paper');DayStage.hud();}
 

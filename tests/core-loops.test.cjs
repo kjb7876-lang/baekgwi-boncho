@@ -63,7 +63,7 @@ test('배움첩 문제는 처음 맞힐 때만 하루 일곱 문제까지 엽전
   assert.equal(game.run('S.gold')-g0,21);
 });
 
-test('질병귀를 누르면 부적이 날아가고 세 장을 쓰면 잠시 기다려야 한다',()=>{
+test('질병귀를 누르면 기도의 빛이 비치고 세 번을 쓰면 잠시 기다려야 한다',()=>{
   const game=openGame();enterCamp(game);game.run('startWave();tick(.05)');
   const canvas="{getBoundingClientRect:()=>({left:0,top:0,width:900,height:350})}";
   const target=game.read("(()=>{const v=Battle.view(900,350),e=S.battle.enemies[0];return {x:(e.x-v.x)*v.sx,y:(e.y-24-v.y)*v.sy,hp:e.hp,id:e.id}})()");

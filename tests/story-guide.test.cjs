@@ -40,7 +40,7 @@ test('열한 지역의 우두머리와 열흘 보스는 모두 등장 대사와 
     const line=game.read('BossLines.lines['+JSON.stringify(name)+']');
     assert.ok(line?.enter&&line?.fall,name+' 대사');
   }
-  assert.deepEqual(Object.keys(game.read("BossLines.lines['백귀무당'].phase")),['2','3']);
+  assert.deepEqual(Object.keys(game.read("BossLines.lines['귀약당주'].phase")),['2','3']);
 });
 
 test('솔재현의 첫 밤에는 귀약수가 한 번 말하고 쓰러지면 수비 일지에 기록이 남는다',()=>{

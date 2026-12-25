@@ -176,7 +176,7 @@ const RxEvidence = (() => {
   };
   return {data,sources,records};
 })();
-// Catalogue entries are real references. Supply orders and all protective seals are original game rules.
+// Catalogue entries are real references. Supply orders and all camp marks are original game rules.
 const ArchivePlay=(()=>{
   const entries=MateriaCatalogue.entries, field=['당귀','황기','홍화','감초','작약','진피','생강'];
   const stock=[...field,'갈근','반하','황련','산조인','건강','치자','곽향','후박','백출'];
@@ -362,7 +362,7 @@ const ArchivePlay=(()=>{
     for(const e of entries){
       if(data[e.key])continue;
       const f=seal(e);
-      data[e.key]={id:e.id,name:e.key,ghost:f.ghost,effect:f.effect,kind:f.kind,color:f.color,lore:'군영에서 '+f.name+' 부적을 붙인 전투용 약첩.',reference:records[e.key]=ref(e),...orders(e)};
+      data[e.key]={id:e.id,name:e.key,ghost:f.ghost,effect:f.effect,kind:f.kind,color:f.color,lore:'군영에서 '+f.name+' 표식을 붙인 전투용 약첩.',reference:records[e.key]=ref(e),...orders(e)};
       stances[e.key]=f.stance;
       RxEvidence.data[e.key]=profile(e.key);
     }

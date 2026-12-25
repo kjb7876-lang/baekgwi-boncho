@@ -51,6 +51,10 @@ const Campaign = (() => {
     c.armed=restoring && c.node==='baekdu' && !c.finished && c.armed===true;
     progress();
     Battlefields.init(restoring);
+    // A night saved before 2026-12-25 still holds the last boss under the old name.
+    for(const e of (restoring&&S.battle?.enemies)||[])if(e.campaignFinal){
+      e.name='귀약당주';if(e.speaks)e.speaks=e.name;e.trait=CampaignEnemies.phases[e.phase||1].trait;
+    }
     return c;
   }
   const state=()=>S?.meta?.campaign;
@@ -165,14 +169,14 @@ const Campaign = (() => {
   function view() {
     const c=state()||init(),id=nodeId(),n=nodeById.get(id),goals=requirements();
     const met=goals.every(g=>g.have>=g.need),canAdvance=!c.finished&&!c.armed&&met&&canMove()&&!S.day.campaign?.chartered;
-    const when=c.finished?'백두산 봉인과 약방 복구를 마쳤습니다.':
-      c.armed?'오늘 밤 백귀무당을 쓰러뜨린 뒤 성문을 지키세요.':
+    const when=c.finished?'백두산 결전과 약방 복구를 마쳤습니다.':
+      c.armed?'오늘 밤 귀약당주를 쓰러뜨린 뒤 성문을 지키세요.':
       !met?'이 거점의 과업을 마치면 다음 길이 열립니다.':
       (!canMove()||S.day.campaign?.chartered)?'다음 새벽, 정찰을 보내기 전에 출정할 수 있습니다.':'오늘 새벽 출정할 수 있습니다.';
     const stock=specimens.filter(k=>count(c.raw[k])>0).map(sample);
     const supply=supplyQuote(),routes=ports.map(key=>({id:key,name:nodeById.get(key).name,open:eligibility(key)&&canMove(),active:id===key,complete:c.record.includes(key)}));
     return {index:n.scale,id,nodeId:id,stageId:stageId(),finished:c.finished,settled:c.finished,
-      requirements:goals,canAdvance,advanceLabel:id==='baekdu'?'백귀무당 결전 선포':ports.includes(id)?'이 항로 복구 확정':'거점 복구 · 다음 지역 진출',
+      requirements:goals,canAdvance,advanceLabel:id==='baekdu'?'귀약당주 결전 선포':ports.includes(id)?'이 항로 복구 확정':'거점 복구 · 다음 지역 진출',
       when,stock,supply,canWork:canWork(),canPurify:canWork()&&stock.some(row=>row.room>0),canSupply:supply.can,armed:c.armed,
       wards:c.record.length,seals:ports.filter(k=>c.record.includes(k)).length,bonusGold:income(),visitorBonus:visitorBonus(),shipment:nextDelivery(),
       record:[...c.record],regionStep:c.record.length,regionName:n.name,routes,ending:c.ending||null};
@@ -208,7 +212,7 @@ const Campaign = (() => {
     if(action!=='advance'||!canMove()||S.day.campaign?.chartered||c.finished||c.armed||!requirements().every(g=>g.have>=g.need))return false;
     if(current==='baekdu') {
       c.armed=true;
-      return feedback('백두산 결전 선포 · 오늘 밤 백귀무당의 계약을 끊으세요.',true);
+      return feedback('백두산 결전 선포 · 오늘 밤 귀약당주의 계약을 끊으세요.',true);
     }
     if(c.record.includes(current))return false;
     c.record.push(current);

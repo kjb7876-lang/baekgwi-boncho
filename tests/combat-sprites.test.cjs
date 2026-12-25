@@ -40,7 +40,7 @@ test('처방 장부·순행·보스 단계·아군의 실제 데이터가 서로
     return [foe.name,CombatSprites.enemyKey(foe)];
   })()`);
   assert.equal(extra[1],keys.seals[extra[0]],'extended books can commission a seal outside the original 100');
-  assert.equal(game.run("CombatSprites.enemyKey({...Battle.foes[2],name:'무당의 시근귀',campaignFamily:'시근귀'})"),'sigeun-gwi');
+  assert.equal(game.run("CombatSprites.enemyKey({...Battle.foes[2],name:'당주의 시근귀',campaignFamily:'시근귀'})"),'sigeun-gwi');
 });
 
 test('지연 해독·캐시 퇴거·손상된 그림·저사양의 대체 렌더링이 난수를 소비하지 않는다',()=>{

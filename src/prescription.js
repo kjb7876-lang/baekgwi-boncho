@@ -53,7 +53,7 @@ const Rx = (() => {
 
   const builds={
     pierce:{job:'포수',count:4,title:'관통 사격'}, vigor:{job:'군관',count:4,title:'지속 방어'},
-    flame:{job:'퇴마',count:4,title:'광역 정화'},earth:{job:'화포',count:2,title:'확산탄'},
+    flame:{job:'믿음',count:4,title:'광역 정화'},earth:{job:'화포',count:2,title:'확산탄'},
     qi:{job:'약방',count:2,title:'장기전 지원'}
   };
   const isField=u=>u&&u.slot>=0&&u.slot<9;
@@ -412,7 +412,7 @@ const Rx = (() => {
     const sourceInfo=entry?entry.sources.map(id=>RxEvidence.sources[id]).map(src=>'<a href="'+src.url+'" target="_blank" rel="noopener noreferrer">'+src.title+' ↗</a>').join(' · '):'';
     const missed=entry?report.visible.filter(c=>!c.possible&&!entry.features.includes(c.id)).map(c=>c.id):[];
     const reserve=!!(chosen&&!knownClinical.has(chosen));
-    const detail=reserve?'<details class="rx-readkey"><summary>예비 군수 약첩 · 서고 기록</summary><p>이 원방은 오늘 증후의 감별 점수와 별도로 예비 약첩을 꾸립니다. 군영 부적의 기본 조응은 65점입니다.</p><button class="rx-scoutbutton" onclick="Rx.openCodex(&quot;'+chosen+'&quot;)">본초도감 보기</button>'+compareControl+'</details>':entry?'<details class="rx-readkey"><summary>선택한 처방의 근거 · 대조방</summary><p><b>'+chosen+' · '+entry.pattern+'</b><br>'+entry.key+'<br>'+label(chosen)+'</p><p>'+sourceInfo+'</p><p>직접 일치 '+(pred.matched.join(' · ')||'없음')+' / 계통만 겹침 '+(pred.partial.join(' · ')||'없음')+' / 다른 관찰 '+(missed.join(' · ')||'없음')+'</p><button class="rx-scoutbutton" onclick="Rx.openCodex(&quot;'+chosen+'&quot;)">본초도감에서 원문 보기 ›</button>'+compareControl+'<p>예상 조응은 아직 읽지 못한 관찰까지 고려한 전투 점수 구간입니다. 40점 미만은 전투에서 역류합니다.</p></details>':'';
+    const detail=reserve?'<details class="rx-readkey"><summary>예비 군수 약첩 · 서고 기록</summary><p>이 원방은 오늘 증후의 감별 점수와 별도로 예비 약첩을 꾸립니다. 군영 표식의 기본 조응은 65점입니다.</p><button class="rx-scoutbutton" onclick="Rx.openCodex(&quot;'+chosen+'&quot;)">본초도감 보기</button>'+compareControl+'</details>':entry?'<details class="rx-readkey"><summary>선택한 처방의 근거 · 대조방</summary><p><b>'+chosen+' · '+entry.pattern+'</b><br>'+entry.key+'<br>'+label(chosen)+'</p><p>'+sourceInfo+'</p><p>직접 일치 '+(pred.matched.join(' · ')||'없음')+' / 계통만 겹침 '+(pred.partial.join(' · ')||'없음')+' / 다른 관찰 '+(missed.join(' · ')||'없음')+'</p><button class="rx-scoutbutton" onclick="Rx.openCodex(&quot;'+chosen+'&quot;)">본초도감에서 원문 보기 ›</button>'+compareControl+'<p>예상 조응은 아직 읽지 못한 관찰까지 고려한 전투 점수 구간입니다. 40점 미만은 전투에서 역류합니다.</p></details>':'';
     return '<div class="rx-intel"><div class="rx-reports">'+placeCards+'</div><div class="rx-reads"><span>직접 확인 '+exact+'건 · 파발 신뢰 '+report.clarity+'%'+(report.modifier?' · '+report.weather+' '+(report.modifier>0?'+':'')+report.modifier+'%p':'')+'</span></div>'+
       '<div class="rx-rankhead"><b>'+head+'</b>'+(rank.length?'<small>전투 조응 범위</small>':'')+'</div>'+body+extra+
       '<div class="rx-pickrow"><div class="rxc-pick"><b>고른 처방</b><button type="button" id="rxBaseChoice" aria-label="원방 검색하여 선택" onclick="RxLibrary.open(&quot;base&quot;)">'+(chosen||'처방 직접 찾기')+'</button></div><div><b>'+(pred?forecastLabel(pred):'미선택')+'</b><small>'+(chosen?stances[draft.guide||chosen]+' 진형':'첩보를 보고 직접 결정')+'</small></div></div>'+detail+

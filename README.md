@@ -4,7 +4,7 @@
 ## 플레이
 `dist/` 폴더의 `index.html`을 브라우저에서 열면 인터넷 없이 실행된다(원화는 옆의 `assets/` 폴더에서 읽는다). 게시 주소로 한 번 열어 두면 휴대폰에서도 연결 없이 다시 열 수 있고, 파일 하나로 들고 다니려면 게시 주소 뒤에 `offline.html`을 붙여 내려받는다. 처음에는 화면 위 **지도**에서 솔재현 목표를 읽는다. 약방 앞길·약초밭 둑·버려진 장터·관아 담장의 네 밤을 지키고, 지도에서 격리 표본을 감별·정화하면 나루로 출발할 수 있다. 거점 이동은 새벽 정찰 전, 구휼 납품과 정화는 새벽이나 야영 중에 한다. 다음 지역은 청과 일본에서 갈라지며, 류큐와 베트남까지 네 항로를 복구해야 백두산에 진입한다.
 
-11개 지역에 네 전장씩 총 **44개 전장**이 연결된다. 각 전장은 독립 원화, 지형 효과, 증원 유형과 진입 계획을 갖는다. 지도에서 미개척 전장도 미리 볼 수 있지만, 실제 방어전은 순서대로 열린다. 백두산은 세 전장을 지나 결전을 준비하고 마지막 봉인단에서 백귀무당을 쓰러뜨려야 완주한다.
+11개 지역에 네 전장씩 총 **44개 전장**이 연결된다. 각 전장은 독립 원화, 지형 효과, 증원 유형과 진입 계획을 갖는다. 지도에서 미개척 전장도 미리 볼 수 있지만, 실제 방어전은 순서대로 열린다. 백두산은 세 전장을 지나 결전을 준비하고 마지막 기도터에서 귀약당주를 쓰러뜨려야 완주한다.
 
 ## 배포
 `main`에 푸시하면 `.github/workflows/pages.yml`이 `dist/`를 GitHub Pages에 게시한다. 저장소 Settings → Pages의 Source를 **GitHub Actions**로 한 번 설정해야 한다. 게시 주소는 `https://kjb7876-lang.github.io/baekgwi-boncho/`이며 누구나 열 수 있다. 게시할 때 원화까지 한 파일에 담은 `offline.html`도 함께 만들어 올린다.
@@ -24,7 +24,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | --- | --- |
 | 지역, 선행 거점, 인물, 실록 출처와 창작 읍지 | `src/campaign/chapters.js` |
 | 임무, 지역 수입, 구휼 비용과 표본 정화, 저장 이전 | `src/campaign/campaign.js` |
-| 지역별 군세와 백귀무당의 계약 단계, 수복 전장 기반 위협도 | `src/campaign/enemies.js`와 `src/battle.js` |
+| 지역별 군세와 귀약당주의 계약 단계, 수복 전장 기반 위협도 | `src/campaign/enemies.js`와 `src/battle.js` |
 | 44개 전장의 지형·진입·돌파 기록 | `src/campaign/battlefields.js` |
 | 순행 지도, 지역 풍경 | `src/campaign/atlas.js`, `atlas.css`, `scenery.js` |
 | 순행 지도의 해안선·산줄기·물길·지명 그림 | `scripts/build_atlas_maps.py`가 `src/campaign/atlas-maps.js`를 만든다. 이름표 자리는 `atlas.js`의 `sheets` |

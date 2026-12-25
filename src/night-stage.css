@@ -130,8 +130,8 @@ body[data-nightstage=after] #nightDeck>div{visibility:hidden}
 .nsGate.hit{animation:nsShake .36s linear}
 .nsCharms{flex:none;display:flex;align-items:center;gap:4px;padding-left:3px}
 .nsCharms small{font:700 12px/1 var(--serif);color:#e9d7a8;margin-right:1px}
-.nsCharms i{--fill:0%;position:relative;width:16px;height:25px;border-radius:2px;background:linear-gradient(0deg,#d9b264 var(--fill),#2a2a22 0);border:1px solid #6d5d38;overflow:hidden;opacity:.75}
-.nsCharms i:after{content:"";position:absolute;left:4px;right:4px;top:4px;bottom:4px;background:linear-gradient(#a5341f,#a5341f) 50% 0/2px 100% no-repeat,linear-gradient(#a5341f,#a5341f) 0 25%/100% 2px no-repeat,linear-gradient(#a5341f,#a5341f) 0 62%/100% 2px no-repeat;opacity:.45}
+.nsCharms i{--fill:0%;position:relative;width:17px;height:25px;border-radius:9px 9px 2px 2px;background:linear-gradient(0deg,#d9b264 var(--fill),#2a2a22 0);border:1px solid #6d5d38;overflow:hidden;opacity:.75}
+.nsCharms i:after{content:"";position:absolute;left:3px;right:3px;top:4px;bottom:3px;background:linear-gradient(#8a5a20,#8a5a20) 50% 0/2px 100% no-repeat,linear-gradient(#8a5a20,#8a5a20) 0 31%/100% 2px no-repeat;opacity:.45}
 .nsCharms i.on{opacity:1;background:linear-gradient(#ffeeb4,#e3b657);border-color:#fff0c0;box-shadow:0 0 9px #ffcf6a8c}
 .nsCharms i.on:after{opacity:1}
 

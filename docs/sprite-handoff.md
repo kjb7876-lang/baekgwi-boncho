@@ -8,7 +8,7 @@
 | 서귀 | 6 | 처방 장부 의뢰와 지역 간부 |
 | 순행 전용 적 | 5 | 귀약수 3종, 시근귀, 뿌리 융합귀 |
 | 중간 보스 | 5 | 보스 전투 |
-| 백귀무당 | 3 | 색동의 무당 → 악령의 계약 → 재가 된 노파 |
+| 귀약당주 | 3 | 색동의 당주 → 악령의 계약 → 재가 된 노파 |
 | 아군 | 9 | 병종 8종의 전투·능력치 화면, 목사의 축귀 |
 | 약재 | 1 | 생강 수확 칸, 채집 효과, 약장 |
 
@@ -27,17 +27,19 @@ node --test tests/*.test.cjs
 
 새로 생성한 PNG의 크기나 여백이 다르면 `python3 scripts/prepare_sprite_art.py --import-from ./incoming --only gunner`로 시작한다. 이 경우 `incoming/gunner.png`를 읽어 편집용 원본, WebP, 발의 가로 기준점을 갱신한다. 일반 캐릭터는 192px, 보스는 288px, 생강은 96px로 내보낸다. 변경한 원본, WebP, 발 위치 JSON, 빌드 결과를 같은 커밋에 넣는다.
 
+말씀군관의 성경, 귀약당주의 명부·이름패·자물쇠는 `scripts/faith_art.py`가 처음 원화(커밋 d34cffa) 위에 덧그린 것이다. 그림 이름 `exorcist`, `mudang-1~3`은 저장과 파일 경로를 위해 그대로 둔다.
+
 ## 클로드가 이어서 볼 코드
 
 - `src/data/sprite-art.json`에서 이름·종류·경로·게임용 해상도를 확인한다. `scripts/build.py`가 전투 원화 46종을 단일 HTML에 내장한다.
-- `src/combat-sprites.js`가 적의 처방, 귀약수의 약재, 백귀무당의 단계를 읽어 그림을 고른다. `src/battle.js`와 `src/campaign/enemies.js`가 전장과 목사를 그린다. 캔버스에서 해독 중이거나 실패한 그림에는 기존 먹선 렌더러가 동작한다.
+- `src/combat-sprites.js`가 적의 처방, 귀약수의 약재, 귀약당주의 단계를 읽어 그림을 고른다. `src/battle.js`와 `src/campaign/enemies.js`가 전장과 목사를 그린다. 캔버스에서 해독 중이거나 실패한 그림에는 기존 먹선 렌더러가 동작한다.
 - `src/roster.js`의 능력치 화면에는 전투와 같은 아군 원화가 나온다. `src/game.css`, `src/puzzle.js`, `src/ingredient-view.js`에서 생강 아이콘을 공유한다. 건강·생강즙·포제품은 각각 기존 이름과 구분을 유지한다.
 - `tests/combat-sprites.test.cjs`는 실제 장부와 적 데이터를 통해 그림 선택, 캐시, 캔버스 동작을 검사한다. `tests/sprite-assets.test.cjs`는 원본 크기, 투명 채널, 게임용 파일, 단일 HTML 내장을 검사한다.
-- 인물은 정지 원화다. 이동, 피격, 성급·봉인·보호막 이펙트는 게임 코드가 그린다. 병종의 성급 수치와 저장 형식은 기존 게임 로직을 따른다.
+- 인물은 정지 원화다. 이동, 피격, 성급·기도·보호막 이펙트는 게임 코드가 그린다. 병종의 성급 수치와 저장 형식은 기존 게임 로직을 따른다.
 
 ## 다음 작업을 시작할 때
 
-먼저 [PR 4](https://github.com/kjb7876-lang/baekgwi-boncho/pull/4)의 문서와 이 원화 변경을 함께 포함하는 브랜치에서 시작한다. 병합 전에는 `git switch codex/pr4-sprite-integration`로 체크아웃할 수 있다. 새 작업은 그 커밋에서 분기한다. 모바일 검수에서는 첫날의 조총수·별무사·명포수와 일반 적, 순행의 귀약수, 마지막 봉인 전후의 백귀무당을 각각 확인한다.
+먼저 [PR 4](https://github.com/kjb7876-lang/baekgwi-boncho/pull/4)의 문서와 이 원화 변경을 함께 포함하는 브랜치에서 시작한다. 병합 전에는 `git switch codex/pr4-sprite-integration`로 체크아웃할 수 있다. 새 작업은 그 커밋에서 분기한다. 모바일 검수에서는 첫날의 조총수·별무사·명포수와 일반 적, 순행의 귀약수, 마지막 단계 전후의 귀약당주을 각각 확인한다.
 
 약재 프롬프트의 선택 예시 16개 중 생강을 그렸다. 삽화의 기준은 식약처 식품의약품안전평가원이 설명한 생강의 신선한 뿌리줄기다. 임상용 감별 사진으로 사용하지 않는다. [식약처 생강 자료](https://nifds.go.kr/nhmi/download.do?flgrpNo=684&sn=1)
 

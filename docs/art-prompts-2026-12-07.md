@@ -18,11 +18,11 @@
 | 1 | 서귀(처방 의뢰 적) | 6 | `src/assets/sprites/foes/seo-*.webp` | 192×192 |
 | 1 | 순행 전용 적 | 5 | `src/assets/sprites/campaign/*.webp` | 192×192 |
 | 1 | 보스 | 5 | `src/assets/sprites/foes/h20…h24-*.webp` | 288×288 |
-| 1 | 백귀무당 3단계 | 3 | `src/assets/sprites/boss/mudang-1~3.webp` | 288×288 |
+| 1 | 귀약당주 3단계 | 3 | `src/assets/sprites/boss/mudang-1~3.webp` | 288×288 |
 | 2 | 아군 병종 + 목사 | 9 | `src/assets/sprites/units/*.webp` | 192×192 |
 | 3 | 약재 아이콘(선택) | 16 | `src/assets/herbs/*.webp` | 96×96 |
 
-몹만 따지면 **37장**, 전부 합치면 62장입니다. 하루에 다 만들 필요는 없고 1순위 중에서도 **일반 질병귀 18종 → 보스 5종 → 백귀무당** 순서를 권합니다. 화면에 가장 자주, 가장 오래 보이는 순서입니다.
+몹만 따지면 **37장**, 전부 합치면 62장입니다. 하루에 다 만들 필요는 없고 1순위 중에서도 **일반 질병귀 18종 → 보스 5종 → 귀약당주** 순서를 권합니다. 화면에 가장 자주, 가장 오래 보이는 순서입니다.
 
 ## 만드는 방법 (공통 규칙)
 
@@ -426,41 +426,41 @@ Subject: great plague ghost: towering mutated figure, left half smoldering with 
 Style: Korean ink-wash (sumukhwa) game sprite, Joseon-era dark folk fantasy around 1821. Hand-painted brush linework with a thick dark ink outline (#1f2724) around the whole silhouette, soft watercolor washes, faint hanji paper grain inside the figure only, muted earthy palette (grey-green, ink black, bone white) plus ONE strong accent color: #c88573. Readability: bold simple silhouette that is still recognizable at 40 pixels tall, oversized head or mask, few large shapes, no tiny details. Pose: full body, single character, side view facing LEFT (walking toward the left edge), feet at the bottom center, floating slightly or standing on nothing. Canvas: square 1024x1024, character fills about 85% of the height, at least 8% empty margin on every side. Background: transparent PNG with alpha. If transparency is not possible, use a perfectly flat solid #FF00FF magenta background with no gradient, no shadow and no texture. Do not draw: text, letters, hanja, signature, watermark, frame, ground, cast shadow, scenery, UI, health bar. Original creature design, not based on any existing game, anime or film character.
 ```
 
-### 1-5. 최종 보스 백귀무당 3단계
+### 1-5. 최종 보스 귀약당주 3단계
 
 같은 인물이 3단계로 변하므로 **1단계를 먼저 만들고, 2·3단계는 1단계 이미지를 첨부한 상태에서 편집 요청**하세요. 따로 생성하면 얼굴·옷이 달라질 가능성이 높습니다.
 
-#### 백귀무당 1단계 · 색동의 무당
+#### 귀약당주 1단계 · 색동의 당주
 
 - 파일: `src/assets/sprites/boss/mudang-1.webp` · 내보내기 288×288 WebP
 
 ```text
-Subject: original ghost-shaman woman, final boss: wide dark plum chima skirt, short jeogori jacket with saekdong rainbow-striped sleeves (teal, mustard, red), many small brass bells hanging, holding a folded ritual fan, long black hair, pale face with unsettling calm smile, summoning gesture.
+Subject: original corrupted apothecary mistress, final boss: wide dark plum chima skirt, short jeogori jacket with saekdong rainbow-striped sleeves (teal, mustard, red), small wooden name tags hanging from cords, holding an open ledger of names, long black hair, pale face with unsettling calm smile, one hand reaching out.
 
 Style: Korean ink-wash (sumukhwa) game sprite, Joseon-era dark folk fantasy around 1821. Hand-painted brush linework with a thick dark ink outline (#1f2724) around the whole silhouette, soft watercolor washes, faint hanji paper grain inside the figure only, muted earthy palette (grey-green, ink black, bone white) plus ONE strong accent color: #cb7672. Readability: bold simple silhouette that is still recognizable at 40 pixels tall, oversized head or mask, few large shapes, no tiny details. Pose: full body, single character, side view facing LEFT (walking toward the left edge), feet at the bottom center, floating slightly or standing on nothing. Canvas: square 1024x1024, character fills about 85% of the height, at least 8% empty margin on every side. Background: transparent PNG with alpha. If transparency is not possible, use a perfectly flat solid #FF00FF magenta background with no gradient, no shadow and no texture. Do not draw: text, letters, hanja, signature, watermark, frame, ground, cast shadow, scenery, UI, health bar. Original creature design, not based on any existing game, anime or film character.
 ```
 
-#### 백귀무당 2단계 · 악령의 계약
+#### 귀약당주 2단계 · 악령의 계약
 
 - 파일: `src/assets/sprites/boss/mudang-2.webp` · 내보내기 288×288 WebP
 
 ```text
-Subject: same ghost-shaman woman (keep identical outfit, face and pose as the reference image), now bound by two glowing violet seal-chain bands crossing her body like a contract, dark violet aura, eyes glowing.
+Subject: same apothecary mistress (keep identical outfit, face and pose as the reference image), now bound by two glowing violet lock-and-chain bands with keyholes crossing her body like a contract, dark violet aura, eyes glowing.
 
 Style: Korean ink-wash (sumukhwa) game sprite, Joseon-era dark folk fantasy around 1821. Hand-painted brush linework with a thick dark ink outline (#1f2724) around the whole silhouette, soft watercolor washes, faint hanji paper grain inside the figure only, muted earthy palette (grey-green, ink black, bone white) plus ONE strong accent color: #bc91b2. Readability: bold simple silhouette that is still recognizable at 40 pixels tall, oversized head or mask, few large shapes, no tiny details. Pose: full body, single character, side view facing LEFT (walking toward the left edge), feet at the bottom center, floating slightly or standing on nothing. Canvas: square 1024x1024, character fills about 85% of the height, at least 8% empty margin on every side. Background: transparent PNG with alpha. If transparency is not possible, use a perfectly flat solid #FF00FF magenta background with no gradient, no shadow and no texture. Do not draw: text, letters, hanja, signature, watermark, frame, ground, cast shadow, scenery, UI, health bar. Original creature design, not based on any existing game, anime or film character.
 ```
 
-#### 백귀무당 3단계 · 재가 되는 노파
+#### 귀약당주 3단계 · 재가 되는 노파
 
 - 파일: `src/assets/sprites/boss/mudang-3.webp` · 내보내기 288×288 WebP
 
 ```text
-Subject: same ghost-shaman woman (keep identical outfit and pose as the reference image) but aged into a hunched old woman turning to ash, all colors drained to grey, clothes crumbling into black ash flakes blowing away, leaning on a cane.
+Subject: same apothecary mistress (keep identical outfit and pose as the reference image) but aged into a hunched old woman turning to ash, all colors drained to grey, clothes crumbling into black ash flakes blowing away, leaning on a cane.
 
 Style: Korean ink-wash (sumukhwa) game sprite, Joseon-era dark folk fantasy around 1821. Hand-painted brush linework with a thick dark ink outline (#1f2724) around the whole silhouette, soft watercolor washes, faint hanji paper grain inside the figure only, muted earthy palette (grey-green, ink black, bone white) plus ONE strong accent color: #a8b8a9. Readability: bold simple silhouette that is still recognizable at 40 pixels tall, oversized head or mask, few large shapes, no tiny details. Pose: full body, single character, side view facing LEFT (walking toward the left edge), feet at the bottom center, floating slightly or standing on nothing. Canvas: square 1024x1024, character fills about 85% of the height, at least 8% empty margin on every side. Background: transparent PNG with alpha. If transparency is not possible, use a perfectly flat solid #FF00FF magenta background with no gradient, no shadow and no texture. Do not draw: text, letters, hanja, signature, watermark, frame, ground, cast shadow, scenery, UI, health bar. Original creature design, not based on any existing game, anime or film character.
 ```
 
-소환 잡몹 `상여 시귀`(어혈귀 재사용), `작은 습체귀`(습체귀 0.65배), `무당의 시근귀`(시근귀 재사용)는 새 그림이 필요 없습니다.
+소환 잡몹 `상여 시귀`(어혈귀 재사용), `작은 습체귀`(습체귀 0.65배), `당주의 시근귀`(시근귀 재사용)는 새 그림이 필요 없습니다.
 
 ## 2. 아군 병종 8종 + 목사 — 두 번째 우선
 
@@ -536,12 +536,12 @@ Subject: pharmacy apothecary: wrapped cloth headwrap, beige robe, a medicine bag
 Style: Korean ink-wash (sumukhwa) game sprite, Joseon-era dark folk fantasy around 1821. Hand-painted brush linework with a thick dark ink outline (#1f2724) around the whole silhouette, soft watercolor washes, faint hanji paper grain inside the figure only, muted earthy palette (grey-green, ink black, bone white) plus ONE strong accent color: #a39874. Readability: bold simple silhouette that is still recognizable at 40 pixels tall, oversized head and hat, few large shapes, no tiny details. Pose: full body, single character, side view facing RIGHT (3/4 profile, weapon pointing to the right), feet at the bottom center, floating slightly or standing on nothing. Canvas: square 1024x1024, character fills about 80% of the height, at least 8% empty margin on every side. Background: transparent PNG with alpha. If transparency is not possible, use a perfectly flat solid #FF00FF magenta background with no gradient, no shadow and no texture. Do not draw: text, letters, hanja, signature, watermark, frame, ground, cast shadow, scenery, UI, health bar. Original character design, not based on any existing game, anime or film character.
 ```
 
-#### 퇴마군관
+#### 말씀군관
 
 - 파일: `src/assets/sprites/units/exorcist.webp` · 내보내기 192×192 WebP
 
 ```text
-Subject: exorcist military officer: official's black hat (samo-like), deep red coat, holding a short golden-yellow sword and a paper talisman with a red seal mark (no readable writing).
+Subject: devout military officer: official's black hat (samo-like), deep red coat, holding a short golden-yellow sword and a small black leather Bible with a plain gold cross on the cover (no writing).
 
 Style: Korean ink-wash (sumukhwa) game sprite, Joseon-era dark folk fantasy around 1821. Hand-painted brush linework with a thick dark ink outline (#1f2724) around the whole silhouette, soft watercolor washes, faint hanji paper grain inside the figure only, muted earthy palette (grey-green, ink black, bone white) plus ONE strong accent color: #96604f. Readability: bold simple silhouette that is still recognizable at 40 pixels tall, oversized head and hat, few large shapes, no tiny details. Pose: full body, single character, side view facing RIGHT (3/4 profile, weapon pointing to the right), feet at the bottom center, floating slightly or standing on nothing. Canvas: square 1024x1024, character fills about 80% of the height, at least 8% empty margin on every side. Background: transparent PNG with alpha. If transparency is not possible, use a perfectly flat solid #FF00FF magenta background with no gradient, no shadow and no texture. Do not draw: text, letters, hanja, signature, watermark, frame, ground, cast shadow, scenery, UI, health bar. Original character design, not based on any existing game, anime or film character.
 ```

@@ -61,7 +61,7 @@ const Ceremony=(()=>{
   function act(step){const i=steps.indexOf(step);if(i<0||!root)return;steps.splice(i,1);step[1]();if(!steps.length)settle();}
   function settle(){done=true;root?.classList.add('ready');el('cmGo')?.focus?.({preventScroll:true});}
   // A tap anywhere brings the whole result forward. Leaving takes the button, because a player
-  // who was still throwing charms a moment ago must not tap the dawn away.
+  // who was still sending prayers a moment ago must not tap the dawn away.
   function rush(){
     if(!root||done||performance.now()-born<650)return false;
     if(kind==='home'&&Homeward.hurry())return true;
@@ -123,7 +123,7 @@ const Ceremony=(()=>{
     const share=n.damage/Math.max(1,S.maxWall),boss=CombatFX.felled(),last=n.number===30&&!S.endless,teaser=Pacing.teaser(n.number),relic=S.phase==='relic';
     const marks=1+(share<=.1?1:0)+(n.damage?0:1);
     return raise('night',{shot:true,label:'제'+n.number+'일 밤 방어 성공',back:dawnScene,auto:1300,
-      body:'<header><small class="cmKicker">'+Daybook.dayName(n.number)+' 밤'+(boss?' · 우두머리 '+esc(boss.name)+' 퇴치':'')+'</small>'+title(finale?'백두산 봉인':last?'서른 밤':'방어 성공')+
+      body:'<header><small class="cmKicker">'+Daybook.dayName(n.number)+' 밤'+(boss?' · 우두머리 '+esc(boss.name)+' 퇴치':'')+'</small>'+title(finale?'백두산 해방':last?'서른 밤':'방어 성공')+
         '<div class="cmSeals">'+seal('守','밤 지킴',true,0)+seal('堅','성벽 보전',marks>1,1)+seal('完','무피해',marks>2,2)+'</div></header>'+
         (boss&&sprite(boss.key)?'<div class="cmTrophy" aria-hidden="true"><i style="'+url(sprite(boss.key))+'"></i><b>封</b></div>':'')+troop(team,!!best)+
         '<footer>'+(best?'<p class="cmBest">오늘의 수훈 <b>'+esc(Roster.heroes[best.type].name)+' '+'★'.repeat(best.star||1)+'</b><span>입힌 피해 '+won(rank(best))+'</span></p>':'')+

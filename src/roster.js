@@ -2,13 +2,13 @@ const Roster = (() => {
   'use strict';
   const H = {
     gunner:    {name:'조총수',    tags:['포수','군관'],       atk:14, hp:102, def:3, range:530, period:1.13, ability:'화승 일격',    desc:'한 목표를 꾸준히 조준 사격한다.', color:'#50756d', hat:'brim', price:12},
-    marksman:  {name:'명포수',    tags:['포수','수렵','퇴마'], atk:21, hp:82, def:2, range:670, period:1.62, ability:'천보 장사격',   desc:'긴 사거리로 먼 적까지 공격한다.', color:'#68768b', hat:'brim', price:16},
+    marksman:  {name:'명포수',    tags:['포수','수렵','믿음'], atk:21, hp:82, def:2, range:670, period:1.62, ability:'천보 장사격',   desc:'긴 사거리로 먼 적까지 공격한다.', color:'#68768b', hat:'brim', price:16},
     cannon:    {name:'화포장',    tags:['화포','포수','군관'], atk:20, hp:110, def:4, range:480, period:1.96, ability:'화포 일제격',   desc:'탄착 지점에 광역 피해를 준다.', color:'#98634d', hat:'helm', price:16},
     hunter:    {name:'산포수',    tags:['포수','수렵','화포'], atk:10, hp:102, def:3, range:375, period:1.15, ability:'산짐승 사냥',   desc:'여러 목표를 나누어 사격한다.', color:'#8c7952', hat:'fur', price:14},
-    guard:     {name:'별무사',    tags:['군관','퇴마'],       atk:13, hp:172, def:8, range:110, period:0.93, ability:'철벽 저지',    desc:'접근한 적을 막아 사격 시간을 번다.', color:'#647e8c', hat:'helm', price:13},
-    swordsman: {name:'환도무사',  tags:['군관','수렵','퇴마'], atk:15, hp:132, def:5, range:105, period:0.82, ability:'환도 베기',    desc:'가까이 모인 적들을 한꺼번에 벤다.', color:'#8d5554', hat:'head', price:15},
-    healer:    {name:'약방 조제관',tags:['약방','퇴마'],       atk:9,  hp:92, def:2, range:440, period:1.28, ability:'약향 치유',    desc:'부상당한 아군을 회복시킨다.', color:'#71835a', hat:'wrap', price:14},
-    exorcist:  {name:'퇴마군관',  tags:['퇴마','약방','군관'], atk:17, hp:116, def:4, range:535, period:1.32, ability:'부적 정화',    desc:'정화탄으로 질병귀를 타격한다.', color:'#957349', hat:'official', price:18}
+    guard:     {name:'별무사',    tags:['군관','믿음'],       atk:13, hp:172, def:8, range:110, period:0.93, ability:'철벽 저지',    desc:'접근한 적을 막아 사격 시간을 번다.', color:'#647e8c', hat:'helm', price:13},
+    swordsman: {name:'환도무사',  tags:['군관','수렵','믿음'], atk:15, hp:132, def:5, range:105, period:0.82, ability:'환도 베기',    desc:'가까이 모인 적들을 한꺼번에 벤다.', color:'#8d5554', hat:'head', price:15},
+    healer:    {name:'약방 조제관',tags:['약방','믿음'],       atk:9,  hp:92, def:2, range:440, period:1.28, ability:'약향 치유',    desc:'부상당한 아군을 회복시킨다.', color:'#71835a', hat:'wrap', price:14},
+    exorcist:  {name:'말씀군관',  tags:['믿음','약방','군관'], atk:17, hp:116, def:4, range:535, period:1.32, ability:'말씀 선포',    desc:'말씀의 빛으로 질병귀를 타격한다.', color:'#957349', hat:'official', price:18}
   };
   const skills={
     gunner:{role:'중거리 사수',name:'속사',cost:76,start:28,gain:13,taken:5,regen:2,power:10,kind:'damage',desc:'주 탄환에 기술위력만큼 피해를 더한다.'},
@@ -18,37 +18,37 @@ const Roster = (() => {
     guard:{role:'전열 저지',name:'호신진',cost:80,start:32,gain:8,taken:11,regen:2,power:18,kind:'shield',desc:'교전할 때 자신에게 기술위력만큼 보호막을 두른다. 남은 보호막과 겹치지 않는다.'},
     swordsman:{role:'전열 광역',name:'회전 베기',cost:80,start:22,gain:10,taken:8,regen:2,power:13,kind:'damage',desc:'기술위력을 더한 넓은 베기로 가까운 적들을 함께 벤다.'},
     healer:{role:'후열 치유',name:'회생 약향',cost:64,start:32,gain:10,taken:6,regen:3,power:23,kind:'heal',desc:'범위 안에서 체력 비율이 가장 낮은 아군 한 명을 기술위력만큼 회복시킨다.'},
-    exorcist:{role:'중열 정화',name:'파사 부적',cost:82,start:32,gain:13,taken:6,regen:2,power:15,kind:'damage',desc:'기술위력만큼 추가 피해를 주고 적의 보호막을 그만큼 더 걷어낸다.'}
+    exorcist:{role:'중열 정화',name:'말씀의 검',cost:82,start:32,gain:13,taken:6,regen:2,power:15,kind:'damage',desc:'기술위력만큼 추가 피해를 주고 적의 보호막을 그만큼 더 걷어낸다.'}
   };
   const IDS = Object.keys(H);
   const JOBS = {
     '포수': {effect:'공격력', values:[.10,.25,.45]}, '군관':{effect:'방어력',values:[.10,.25,.45]},
-    '퇴마': {effect:'질병귀 피해',values:[.15,.35,.60]}, '약방':{effect:'처방 효과',values:[.10,.25,.45]},
+    '믿음': {effect:'질병귀 피해',values:[.15,.35,.60]}, '약방':{effect:'처방 효과',values:[.10,.25,.45]},
     '수렵': {effect:'공격 속도',values:[.10,.25,.45]}, '화포':{effect:'범위 피해',values:[.15,.35,.60]}
   };
   const R = {
     hoe:['신농의 호미','본초','약재 채집량 +18%','harvest',.18], kettle:['황금 약탕기','전탕','전탕 속도 +20%','brewSpeed',.20],
     dongui:['동의보감','전탕','처방 지속시간 +25%','buffTime',.25], firearms:['군기시의 비전','화력','포수 공격력 +18%','gunPower',.18],
-    scope:['천보총의 정수','화력','사거리 +15%','range',.15], triple:['삼합의 부적','수련','합성 때 해당 영웅 수련 경험치 +16','fusionXP',16],
+    scope:['천보총의 정수','화력','사거리 +15%','range',.15], triple:['세 겹줄 매듭','수련','합성 때 해당 영웅 수련 경험치 +16','fusionXP',16],
     manifold:['만약귀종','연쇄','특수 약재 발동 시 채집 보너스 +35%','specialYield',.35], seeds:['풍년의 종자','품종','전문 재배 가중치 보너스 +30%','farmBias',.3],
     gloves:['명포수의 장갑','화력','공격 속도 +12%','attackSpeed',.12], cabinet:['약왕의 약장','본초','각 약재 저장량 +24','storage',24],
-    relief:['구휼의 인장','방비','밤 방어 성공 시 약방 내구 +6','repair',6], elite:['백귀퇴마록','화력','정예·보스 피해 +25%','eliteDamage',.25],
+    relief:['구휼의 인장','방비','밤 방어 성공 시 약방 내구 +6','repair',6], elite:['시편 필사본','화력','정예·보스 피해 +25%','eliteDamage',.25],
     shrapnel:['연화포 인장','화력','화포·근접 범위 피해 +22%','areaDamage',.22],
     warsash:['무관의 홍대','수련','2성 이상 영웅 공격력 +20%','starPower',.20],
     summons:['군영의 호패','모집','배치 한도 +1칸 (최대 9칸)','slots',1],
     commission:['보부상의 장부','엽전','밤 방어 성공 시 엽전 +8','income',8],
-    pendant:['호신옥','방비','배치한 영웅 최대 체력 +20%','hp',.2], lacquer:['옻칠 갑찰','방비','영웅 방어력 +35%','armor',.35],
+    pendant:['나무 십자가','방비','배치한 영웅 최대 체력 +20%','hp',.2], lacquer:['옻칠 갑찰','방비','영웅 방어력 +35%','armor',.35],
     glass:['만상의 약경','품종','약방에 보유한 약재별로 밤마다 수련 경험치 1 획득 (최대 12)','catalogXP',1],
     bamboo:['대나무 모집패','모집','새 모집 명단 첫 고용의 비용 5엽전 할인','hireDiscount',5],
     folio:['삼군의 교본','수련','밤 방어 성공 시 배치 영웅별 수련 경험치 +8','waveXP',8],
     mentor:['노장군의 인끈','수련','3성 영웅의 수련 능력치 보너스 +50%','mastery',.5],
     roll:['별군의 교지','모집','준비 때마다 무작위 무료 영웅 1명 (대기석 여유 시)','freeHire',1],
-    cash:['복전 주머니','엽전','활성 직업 시너지마다 승리 시 엽전 +3','jobIncome',3],
+    cash:['나눔 주머니','엽전','활성 직업 시너지마다 승리 시 엽전 +3','jobIncome',3],
     badge:['포도청 동패','모집','영웅 합성 시 엽전 +9','fusionGold',9],
     stock:['비축 약첩','전탕','승리 시 가장 적게 비축한 약재 4개 획득','waveHerb',4],
     twins:['쌍룡 진기','화력','서로 다른 영웅 5종 이상 배치 시 공격력 +22%','diverse',.22],
-    bunch:['칠성 약초끈','연쇄','3연쇄에서 추가 엽전 +6','comboGold',6],
-    stars:['삼태성 묵패','연쇄','일반 매치에서 줄 채집 블록 생성 확률 +16% (최대 65%)','bonusSpecialChance',.16],
+    bunch:['무지개 약초끈','연쇄','3연쇄에서 추가 엽전 +6','comboGold',6],
+    stars:['새벽별 목패','연쇄','일반 매치에서 줄 채집 블록 생성 확률 +16% (최대 65%)','bonusSpecialChance',.16],
     powder:['폭죽 약봉','연쇄','광역 채집 반경 +1칸 (최대 +2칸)','specialRadius',1]
   };
   const collections={
@@ -191,7 +191,7 @@ const Roster = (() => {
     const goods=typeof Economy!=='undefined'&&Economy.warSupply?Economy.warSupply():null;
     const training=1+.035*Math.sqrt(lv)*(1+(u.star===3?mod('mastery'):0));
     const diversity=new Set((S.units||[]).filter(a=>a.slot>=0&&a.slot<9).map(a=>a.type)).size>=5?mod('diverse'):0;
-    const atk=d.atk*st*training*(1+tagged('포수'))*(1+tagged('퇴마'))*(1+(d.tags.includes('포수')?mod('gunPower'):0))*(1+(u.star>=2?mod('starPower'):0)+diversity);
+    const atk=d.atk*st*training*(1+tagged('포수'))*(1+tagged('믿음'))*(1+(d.tags.includes('포수')?mod('gunPower'):0))*(1+(u.star>=2?mod('starPower'):0)+diversity);
     const hp=Math.round(d.hp*st*training*(1+mod('hp')));
     const gunLevel=covered(u)?familyCount('gun'):0;
     const skillBonus=(gunLevel>=4?.35:0)+(normalDose(u)&&familyCount('brew')>=4?.25:0);

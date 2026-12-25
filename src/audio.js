@@ -1,6 +1,6 @@
 // Every effect and all background music is synthesised at run time with WebAudio.
 // No recording or sample is shipped: the tunes below are original and written for this game,
-// over traditional rhythm cycles (굿거리, 자진모리) that are common heritage.
+// over traditional rhythm cycles (중중모리, 자진모리) that are common heritage.
 const Sound=(()=>{
   let ctx=null,master=null,sfxBus=null,musicBus=null,grain=null,timer=null,seen=null;
   let scene=null,sceneOut=null,barAt=0,barNo=0,lastPlay=0,lastClear=-9,warmth=0;
@@ -132,6 +132,7 @@ const Sound=(()=>{
   const gong=(out,t,v=.2,f=98)=>[[1,3.4],[2.01,2.5],[2.76,1.7],[3.93,1.1],[5.2,.7]].forEach(([m,d],i)=>tone(out,'sine',f*m,t,{from:f*m*.985,glide:.5,gain:v/(1+i*.7),decay:d,attack:.012})); // 징
   const clang=(out,t,v=.08)=>{[1180,1765,2540,3410].forEach((f,i)=>tone(out,'square',f,t,{gain:v/(1+i),decay:.11,filter:'highpass',cut:900}));hiss(out,t,{gain:v*.6,decay:.03,filter:'highpass',cut:5000});}; // small hand gong (kkwaenggwari)
   const bell=(out,f,t,v=.1)=>[[1,1.1],[2.76,.55],[5.4,.28]].forEach(([m,d],i)=>tone(out,'sine',f*m,t,{gain:v/(1+i*1.4),decay:d}));
+  const organ=(out,f,t,dur,v=.04)=>[[1,1],[2,.5],[3,.18],[4,.12]].forEach(([m,g])=>tone(out,'sine',f*m,t,{attack:.05,hold:dur,decay:.28,gain:v*g})); // 풍금
   const run=(out,notes,t,gap,v,len)=>notes.forEach((f,i)=>pluck(out,f,t+i*gap,v,len));
 
   // Sound effects. The second value is the shortest gap, in seconds, before the same effect may repeat.
@@ -157,7 +158,11 @@ const Sound=(()=>{
     paper:[.12,(o,t)=>{hiss(o,t,{attack:.02,gain:.13,decay:.09,filter:'highpass',cut:2600});hiss(o,t+.07,{attack:.03,gain:.1,decay:.13,cut:3400,sweep:1500,q:.9})}],
     whoosh:[.2,(o,t)=>{hiss(o,t,{attack:.12,gain:.3,decay:.36,cut:420,sweep:2300,q:.8})}],
     streak:[.3,(o,t,n)=>{const k=clip(n||0,0,2);run(o,[5,7,8,10,12].slice(k,k+3).map(i=>BRIGHT[i]),t,.055,.13,.45);deok(o,t+.11,.1);if(k>1)clang(o,t+.13,.04)}],
-    talisman:[.12,(o,t)=>{hiss(o,t,{attack:.02,gain:.11,decay:.12,cut:1400,sweep:5200,q:1.4});bell(o,1567.98,t+.05,.055)}],
+    glint:[.12,(o,t)=>{hiss(o,t,{attack:.02,gain:.11,decay:.12,cut:1400,sweep:5200,q:1.4});bell(o,1567.98,t+.05,.055)}],
+    // 기도의 빛: 오르간 두 음과 작은 종. 여러 번 눌러도 귀에 거슬리지 않게 짧고 여리다.
+    prayer:[.12,(o,t)=>{organ(o,587.33,t,.1,.03);organ(o,880,t+.03,.14,.03);bell(o,1760,t+.09,.05)}],
+    // 목사의 축귀: 찬송이 끝나는 아멘 마침꼴(버금딸림화음에서 으뜸화음으로).
+    amen:[1,(o,t)=>{[196,293.66,392,493.88].forEach(f=>organ(o,f,t,.42,.028));[146.83,293.66,369.99,440].forEach(f=>organ(o,f,t+.55,.9,.028));bell(o,1174.66,t+.58,.05)}],
     drum:[.15,(o,t)=>{kung(o,t,.34);kung(o,t+.13,.24);deok(o,t+.13,.1)}],
     sword:[.13,(o,t)=>{hiss(o,t,{attack:.012,gain:.13,decay:.08,cut:5200,sweep:1700,q:1.1});tone(o,'triangle',1450,t+.03,{from:2100,glide:.05,gain:.034,decay:.09})}],
     shot:[.1,(o,t)=>{hiss(o,t,{gain:.075,decay:.055,filter:'lowpass',cut:3200,sweep:500});tone(o,'sine',95,t,{from:260,glide:.05,gain:.09,decay:.07})}],

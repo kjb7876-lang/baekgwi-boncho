@@ -29,7 +29,8 @@
 .cl-night{margin:8px 0;display:grid;gap:7px}
 .cl-charms{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:12px;color:#e7d9bc}
 .cl-charms span{display:inline-flex;gap:4px}
-.cl-charms i{width:14px;height:20px;border-radius:2px;border:1px solid #8c7a4c;background:#37241c}
+.cl-charms i{position:relative;width:14px;height:20px;border-radius:7px 7px 2px 2px;border:1px solid #8c7a4c;background:#37241c}
+.cl-charms i:after{content:"";position:absolute;inset:3px 2px;background:linear-gradient(#8a5a20,#8a5a20) 50% 0/2px 100% no-repeat,linear-gradient(#8a5a20,#8a5a20) 50% 32%/8px 2px no-repeat}
 .cl-charms i.on{background:linear-gradient(#f6dc93,#d7ac58);border-color:#f2d58f;box-shadow:0 0 6px rgba(243,210,122,.55)}
 .cl-charms small{flex-basis:100%;color:#c1b096;font-size:11px}
 .cl-buy{display:flex;gap:6px}

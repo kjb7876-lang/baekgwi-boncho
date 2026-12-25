@@ -239,21 +239,21 @@
   },
   {
     "id": "mudang-1",
-    "label": "백귀무당 1단계 · 색동의 무당",
+    "label": "귀약당주 1단계 · 색동옷의 당주",
     "group": "final",
     "path": "src/assets/sprites/boss/mudang-1.webp",
     "size": 288
   },
   {
     "id": "mudang-2",
-    "label": "백귀무당 2단계 · 악령의 계약",
+    "label": "귀약당주 2단계 · 악령의 계약",
     "group": "final",
     "path": "src/assets/sprites/boss/mudang-2.webp",
     "size": 288
   },
   {
     "id": "mudang-3",
-    "label": "백귀무당 3단계 · 재가 되는 노파",
+    "label": "귀약당주 3단계 · 재가 되는 노파",
     "group": "final",
     "path": "src/assets/sprites/boss/mudang-3.webp",
     "size": 288
@@ -309,7 +309,7 @@
   },
   {
     "id": "exorcist",
-    "label": "퇴마군관",
+    "label": "말씀군관",
     "group": "ally",
     "path": "src/assets/sprites/units/exorcist.webp",
     "size": 192
