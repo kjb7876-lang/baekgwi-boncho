@@ -9528,13 +9528,13 @@ const lane=shadowLane();
 if(CampaignEnemies.leadBoss())return make('백두산 결전','시근귀 소환 → 축귀로 계약 두 겹 해제 → 재의 한기. 대응 약첩을 지닌 영웅이 기도를 돕습니다.');
 if(lane>=0)return make('잠행 첩보',laneName[lane]+' · 담 바깥에서 발자국을 발견했습니다. 해당 길에 수비병을 두거나 밤에 북을 울리세요.');
 if(k==='judgment')return make('심판 예고','11초 안에 선봉장을 처치해 총돌격을 막으세요.');
-if(k==='boss')return make('보스 예고','대응 처방으로 역병을 끊거나 수호패를 준비하세요.');
+if(k==='boss')return make('보스 예고','대응 처방으로 역병을 끊거나 방패를 준비하세요.');
 return make('행군 예고',S.wave===1?'세 차례 습격 · 출전 전에 전술패를 준비하세요.':'두 번째 습격은 진형 가까이에서 나타납니다.');
 }
 const raid=raidStatus();
 const enemies=(b.enemies||[]).filter(e=>e.hp>0&&!e.gone),boss=enemies.find(e=>e.boss);
 const chanting=enemies.filter(e=>e.boss&&e.channel>0).sort((a,c)=>a.channel-c.channel)[0];
-if(chanting)return make('성문 역병',chanting.castRx+' 명중 '+chanting.breakHits+'/2 · '+(b.pastor?'축귀로 차단 · ':'')+'수호패로 방어',chanting.channel,true);
+if(chanting)return make('성문 역병',chanting.castRx+' 명중 '+chanting.breakHits+'/2 · '+(b.pastor?'축귀로 차단 · ':'')+'방패로 방어',chanting.channel,true);
 if(raid?.open)return make('성문 잠행',laneName[raid.lane]+' 지휘 북 · 제한시간에 차단',raid.seconds,true);
 if(b.message&&b.messageUntil>b.elapsed)return make(b.message,b.messageDetail||'',null,true);
 if(k==='judgment'&&b.verdict==='pending')return make('심판 · 선봉장','선봉장을 처치하면 총돌격 해제',Math.max(0,11-b.elapsed),11-b.elapsed<=4);
