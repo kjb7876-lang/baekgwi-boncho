@@ -67,6 +67,12 @@ const Daybook=(()=>{
     const rows=Object.entries(S.day.harvest?.byHerb||{}).filter(([,n])=>n>0).sort((a,b)=>b[1]-a[1]);
     return rows.length?rows.map(([id,n])=>'<span>'+id+' <b>'+n+'</b></span>').join(''):'<small>오늘 약초밭에서 거둔 약재가 없습니다.</small>';
   }
+  // Untouched mornings offer one button; the letters and formula tables wait under a fold for those who read them.
+  function desk(){
+    if(!Rx.untouched())return Rx.intelPanel();
+    return '<div class="rx-quick"><button type="button" class="dayPrimary rx-entrust" onclick="Rx.entrust()"><b>처방 맡기고 밭으로</b><small>약방 의원이 증후를 읽고 유력한 처방을 골라 봉인합니다</small></button>'+
+      '<details class="rx-byhand"><summary>서찰을 직접 읽고 고르기</summary>'+Rx.intelPanel()+'</details></div>';
+  }
   function camp(){
     return intro('저녁 장시와 군영','營','해질녘')+'<div class="workBody"><div class="yieldLine"><span>오늘 거둔 약재 <b>'+total()+'개</b></span><div>'+yieldList()+'</div></div><div id="journeyBrief" class="rbRouteSpot"></div><div id="clDose"></div><div id="campMedicine"></div>'+(typeof Muster!=='undefined'?Muster.campCard():'')+'<div class="campActions">'+
       menuButton('market','약재 사고팔기',Economy.tradeSummary())+menuButton('heroes','상인에게 고용','엽전으로 병종을 골라 고용 · 용병 계약')+menuButton('formation','진형 손보기','자동 진형을 직접 바꾸고 싶을 때')+(typeof Masonry!=='undefined'?Masonry.campButton():'')+'</div><div class="nightOrders"><span id="campRxBrief"></span><button class="dayPrimary" onclick="startWave()">성문을 닫고 밤 맞기 <b>→</b></button></div></div>';
@@ -90,7 +96,7 @@ const Daybook=(()=>{
     if(st==='intel'){
       const alert=Battle.status();
       const raid=alert.label==='잠행 첩보'?'<div class="raidDispatch"><b>잠행 첩보</b> '+alert.detail+'</div>':'';
-      setHTML('dayWorkbench','<div class="dispatchTitle">'+intro('정보원의 새벽 첩보','探','새벽')+'<button class="bookShortcut" onclick="openPanel(&quot;books&quot;)">'+icon('research')+'의서 '+Object.keys(Rx.bookDefs).filter(Rx.ownsBook).length+'권</button><button class="bookShortcut studyDoor" type="button" onclick="StudyUI.open()">배움첩</button></div>'+recent()+raid+Journey.panel()+Rx.intelPanel());
+      setHTML('dayWorkbench','<div class="dispatchTitle">'+intro('정보원의 새벽 첩보','探','새벽')+'</div>'+recent()+raid+Journey.panel()+desk());
     }
     else if(st==='weather')setHTML('dayWorkbench',intro('날씨 윷을 던지다','天','아침')+(S.day.formula?'<div class="sealedNote">봉인한 원방 <b>'+S.day.formula.base+'</b> · '+S.day.formula.stance+' · '+Rx.forecastLabel(S.day.formula)+'</div>':'')+Weather.panel());
     else if(st==='harvest')setHTML('harvestStatus',Weather.harvestPanel());
@@ -109,9 +115,7 @@ const Daybook=(()=>{
       const n=S.day.formula?.base||Rx.current(),needs=Object.entries(Rx.materialCost(n));
       const items=IngredientView.fieldList(needs);
       $('harvestHintBtn').disabled=Weather.preparing();
-      const herb=S.day.harvest?.lastHerb;
-      const studyLink='<button type="button" class="harvest-study" onclick="StudyBridge.harvest()">'+(Object.hasOwn(StudyHerbs,herb)?herb+' 본초 보기':IngredientStock.known(herb)?IngredientStock.shortName(herb)+' 보기':'본초 보기')+'</button>';
-      setHTML('harvestOrder',studyLink+'<b>'+n+'</b>'+items+(typeof Muster!=='undefined'?Muster.fieldLine():''));
+      setHTML('harvestOrder','<b>'+n+'</b>'+items+(typeof Muster!=='undefined'?Muster.fieldLine():''));
     }
     if(st==='camp'){
       setHTML('campMedicine',Rx.campPanel());

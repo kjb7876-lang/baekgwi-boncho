@@ -115,6 +115,7 @@ function waveAction(){
  if(S.phase==='prep'){
    if(S.day.stage==='camp')startWave();
    else if(S.day.stage==='harvest')showHint();
+   else if(Rx.untouched())Rx.entrust();
    else if(!MobilePlay.reveal($('dailyWorkspace')))$('dailyWorkspace').scrollIntoView?.({block:'center',behavior:'smooth'});
  }else if(S.phase==='relic')offerRelic();else if(['victory','loss'].includes(S.phase))openPanel('result');
 }
@@ -209,7 +210,7 @@ function hud(){
  $('fieldArt').dataset.alarm=a==='combat'&&Number.isFinite(b.lastBreach)&&b.elapsed-b.lastBreach<.65?'hit':status.alert?'warn':'quiet';
  const phaseLabel=a==='combat'&&status.kind==='judgment'?'심판 군세':p;
  setHTML('phaseTag','<i></i>'+phaseLabel);$('phaseTag').classList.toggle('active',a==='combat');
- const daytimeAction={intel:'첩보 읽기 ↓',weather:'날씨 살피기 ↓',harvest:Weather.preparing()?'수확 준비':'수확 힌트',camp:'야간 방어 시작 ▸'};
+ const daytimeAction={intel:Rx.untouched()?'처방 맡기고 밭으로 ▸':'첩보 읽기 ↓',weather:'날씨 살피기 ↓',harvest:Weather.preparing()?'수확 준비':'수확 힌트',camp:'야간 방어 시작 ▸'};
  const txt=a==='prep'?daytimeAction[S.day.stage]:a==='combat'?(b.spawned<b.total?'출현 '+b.spawned+' / '+b.total:'잔여 '+b.enemies.length+'마리'):a==='relic'?'유물 선택 ▸':'결과 보기 ▸';
  setText('waveBtn',txt);$('waveBtn').disabled=a==='combat'||Weather.preparing();$('waveBtn').classList.toggle('inCombat',a==='combat');
  const mkt=Economy.forecast(),herb=mkt.demand||'당귀',q=Economy.quote(herb),delta=q.price-(S.econ.prev[herb]??q.price);setText('marketWeather',mkt.weather);setText('marketQuote',herb+' '+q.price+'냥 · '+(delta>0?'▲ '+delta+'냥':delta<0?'▼ '+(-delta)+'냥':'보합'));setText('rxSymptom',z.trait);const artKey=['갈근탕','이중탕'].includes(z.name)?'COLD_ART':z.name==='황련해독탕'?'FIRE_ART':'SPIRIT_ART';const pic=$('rxPic');if(pic.dataset.art!==artKey){pic.dataset.art=artKey;pic.style.backgroundImage='url("'+window[artKey]+'")'}$('rxAssign').disabled=!Rx.canGive();setText('rxAssign',S.rx.assigned===z.name?'배정 취소':'자동 배정');setText('rxName',z.name);setText('rxGhost',z.ghost);setText('rxTrait',z.effect);$('rxGhost').title=z.trait;
@@ -251,7 +252,7 @@ function showTitle(story=false){return TitleScreen.show({story,done:()=>{lastTic
 // Back to the first screen from inside the game; the story flag goes straight on to the prologue of a new game.
 function toTitle(story=false){userPaused=S.userPaused=false;saveGame();closePanel(true);return showTitle(story)}
 function boot(){
- MobilePlay.init();Pager.init();paintIcons();$('navButtons').innerHTML=ops.map(k=>'<button class="navItem" data-menu="'+k+'" onclick="openPanel(\''+k+'\')">'+icon(k)+'<span>'+menus[k]+'</span></button>').join('');
+ MobilePlay.init();Pager.init();paintIcons();$('navButtons').innerHTML=ops.map(k=>'<button class="navItem" data-menu="'+k+'" onclick="openPanel(\''+k+'\')">'+icon(k)+'<span>'+menus[k]+'</span></button>').join('')+'<button class="navItem" data-menu="operations" onclick="MobilePlay.shelf(true);openPanel(\'operations\')">'+icon('research')+'<span>약방 서재</span></button>';
  $('rxPic').style.backgroundImage='url("'+window.SPIRIT_ART+'")';if(window.CREST_ART){document.querySelector('.brandSeal').innerHTML='<img alt="" src="'+window.CREST_ART+'">';document.querySelector('.brandSeal').classList.add('illustrated')}
  const saved=readSave(AUTO_KEY);initState(saved,saved?.seed??freshSeed());MobilePlay.freshSession();refresh();showTitle();
  $('battle').addEventListener('pointerup',e=>{if(paused()||DayStage.drop(e))return;
