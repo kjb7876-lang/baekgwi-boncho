@@ -44,12 +44,37 @@ class Brush:
         for x, y in p:
             self.d.ellipse((x - w / 2, y - w / 2, x + w / 2, y + w / 2), fill=color + (255,))
 
-    def done(self):
+    def done(self, settle=False, burn=0.0, opacity=1.0):
+        """settle: the prop takes the figure's light and shade and casts a soft shadow on it, so it reads as
+        something worn rather than a sticker. burn: browns the paper towards its edges, like old paper."""
         layer = np.asarray(self.layer.resize(self.image.size, Image.Resampling.LANCZOS)).astype(np.float32)
         noise = Image.fromarray((RNG.random(layer.shape[:2]) * 255).astype(np.uint8))
         fine = np.asarray(noise.filter(ImageFilter.GaussianBlur(.8))).astype(np.float32) / 127.5 - 1
         wash = np.asarray(noise.filter(ImageFilter.GaussianBlur(9))).astype(np.float32) / 127.5 - 1
         layer[..., :3] *= (1 + .22 * fine + 1.6 * wash)[..., None]
+        alpha = layer[..., 3] / 255
+        if burn:
+            inner = Image.fromarray((alpha * 255).astype(np.uint8)).filter(ImageFilter.MinFilter(9)).filter(ImageFilter.GaussianBlur(7))
+            edge = np.clip(alpha - np.asarray(inner, np.float32) / 255, 0, 1) * burn
+            layer[..., :3] = layer[..., :3] * (1 - edge[..., None]) + np.array([118, 74, 38], np.float32) * edge[..., None]
+        if settle:
+            base = np.asarray(self.image).astype(np.float32)
+            body = base[..., 3] / 255
+            light = base[..., :3].mean(-1) * body
+            # Broad light and shade of the figure under the prop, relative to its own average there.
+            soft = lambda a, r: np.asarray(Image.fromarray(np.clip(a, 0, 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(r))).astype(np.float32)
+            area = alpha > .05
+            mean = light[area].mean() if area.any() else 128
+            shade = soft(light, 16) / max(mean, 1)
+            layer[..., :3] *= np.clip(.74 + .3 * shade, .62, 1.08)[..., None]
+            # The figure's colour of light tints the prop a little.
+            tint = base[..., :3][area & (body > .5)].mean(0) if (area & (body > .5)).any() else np.array([128, 128, 128])
+            layer[..., :3] = layer[..., :3] * .88 + layer[..., :3] * (tint / max(tint.mean(), 1)) * .12
+            # Contact shadow on the figure, down and to the right.
+            cast = np.roll(np.roll(soft(alpha * 255, 5) / 255, 7, 0), 4, 1) * (1 - alpha) * body
+            base[..., :3] *= (1 - .38 * cast)[..., None]
+            self.image.paste(Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGBA"))
+        layer[..., 3] *= opacity
         self.image.alpha_composite(Image.fromarray(np.clip(layer, 0, 255).astype(np.uint8), "RGBA"))
 
 
@@ -78,7 +103,7 @@ def bible(image):
     b.line([mix(top, foot, .17), mix(top, foot, .66)], (222, 178, 88), 10)
     left, right = mix(tl, bl, .335), mix(tr, br, .335)
     b.line([mix(left, right, .31), mix(left, right, .81)], (222, 178, 88), 10)
-    b.done()
+    b.done(settle=True)
     keep(image, original, [(194, 576), (203, 557), (213, 541), (226, 534), (250, 534), (262, 541), (264, 556),
                            (259, 564), (268, 580), (240, 600), (200, 600)])
 
@@ -95,30 +120,36 @@ def badge(image, x, y, r, tilt=0):
     """A round of white cloth with a plain cross: the mark of the shop's own people."""
     b = Brush(image)
     ring = [(x + r * np.cos(a), y + r * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 28, endpoint=False)]
-    b.shape(ring, (240, 232, 212), 5.5)
+    b.shape(ring, (226, 214, 186), 4.5)
     cross(b, x, y + r * .06, r * .62, (52, 92, 84), tilt)
-    b.done()
+    b.done(settle=True, burn=.25)
 
 
 def shield_cross(image, x, y, r, tilt):
     b = Brush(image)
     cross(b, x, y, r + 4, (52, 38, 28), tilt, r * .36 + 9)
-    cross(b, x, y, r, (236, 222, 186), tilt)
-    b.done()
+    cross(b, x, y, r, (224, 206, 164), tilt)
+    b.done(settle=True)
 
 
-def charm(image, x, y, tilt, scale=1):
-    """A sorcerer's yellow paper with red brush marks that are no real letters, pinned to the ghost."""
+def charm(image, x, y, tilt, scale=.8, opacity=1.0):
+    """A sorcerer's paper with red brush marks that are no real letters, tied on with a cord. Old, curled at the
+    foot, browned at the edges and lit like the cloth under it, so it sits on the ghost instead of floating."""
     b = Brush(image)
     c, s = np.cos(tilt) * scale, np.sin(tilt) * scale
     at = lambda *ps: [(x + px * c - py * s, y + px * s + py * c) for px, py in ps]
-    red = (178, 44, 34)
-    b.shape(at((-37, -80), (37, -80), (38, 62), (20, 78), (4, 66), (-14, 80), (-37, 70)), (236, 200, 104), 6 * scale)
-    b.line(at((-29, -70), (-29, 60)), (206, 164, 74), 4 * scale)
-    b.line(at((-20, -58), (21, -58)), red, 9 * scale)
-    b.line(at((0, -58), (0, -28), (-19, -14), (19, -4), (-17, 12), (0, 20), (0, 48)), red, 9 * scale)
-    b.line(at((-20, 34), (20, 38)), red, 8 * scale)
-    b.done()
+    red = (150, 42, 32)
+    # The cord it hangs from, then the paper with a torn, curling foot.
+    b.line(at((-6, -80), (-2, -104), (8, -116)), INK, 5 * scale)
+    b.line(at((-6, -80), (-2, -104), (8, -116)), (120, 86, 52), 2.4 * scale)
+    b.shape(at((-34, -80), (34, -80), (36, 50), (28, 64), (16, 58), (6, 72), (-8, 62), (-20, 74), (-35, 60)),
+            (220, 190, 120), 5 * scale)
+    b.line(at((24, -78), (26, 52)), (186, 150, 86), 5 * scale)
+    b.line(at((-26, -68), (-26, 52)), (200, 166, 98), 3 * scale)
+    b.line(at((-19, -58), (19, -60)), red, 8 * scale)
+    b.line(at((0, -58), (1, -30), (-17, -15), (17, -5), (-15, 10), (0, 18), (1, 44)), red, 7.5 * scale)
+    b.line(at((-18, 32), (18, 36)), red, 7 * scale)
+    b.done(settle=True, burn=.5, opacity=opacity)
 
 
 def missionary(image):
@@ -168,11 +199,11 @@ def missionary(image):
     b.line([(300, 640), (352, 520), (398, 436)], (112, 66, 38), 14)
     b.shape([(236, 640), (398, 652), (408, 776), (228, 764)], (134, 80, 46))
     b.shape([(236, 640), (398, 652), (396, 694), (318, 712), (234, 682)], (158, 98, 58))
-    b.done()
+    b.done(settle=True, burn=.2)
     badge(image, 318, 716, 37, .06)
     b = Brush(image)
     cross(b, 446, 500, 21, (222, 178, 88), -.12)
-    b.done()
+    b.done(settle=True)
     return image
 
 
@@ -188,6 +219,8 @@ CHARMS = {   # id: x, y, tilt (and size) of the paper on each ghost
     "h20-geomeun-sangyeo": (640, 590, .05), "h21-hyeolgoe-daejang": (330, 545, .08), "h22-hanbing-goewang": (350, 640, .06),
     "h23-gudam-gwimo": (440, 560, .12),
 }
+# Ghosts with see-through bodies: the paper shows the body through it a little.
+GLASSY = {"h05-hyeolheo": .82, "h22-hanbing-goewang": .9}
 BADGES = {"cannon": (330, 560, 36, .05), "gunner": (222, 690, 34, 0), "hunter": (350, 640, 36, .1), "marksman": (250, 640, 32, .1),
           "swordsman": (385, 440, 34, .1), "healer": (356, 722, 44, .06)}
 
@@ -207,7 +240,7 @@ def main():
         badge(done[name], *at)
     for name, at in CHARMS.items():
         done[name] = load(name)
-        charm(done[name], *at)
+        charm(done[name], *at[:3], opacity=GLASSY.get(name, 1.0))
     for name, image in done.items():
         image.save(OUT / group[name] / (name + ".png"), compress_level=8)
         print(name)

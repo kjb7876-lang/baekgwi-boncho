@@ -231,7 +231,7 @@ def troop(cast, h):
 
 
 def logo(font_path):
-    """한약 BANG! 2, cut like a gilded signboard over one stroke of red ink."""
+    """한약 BANG!, cut like a gilded signboard over one stroke of red ink. The game is the original, so no number."""
     w, h = 1040, 600
     canvas = np.zeros((h, w, 4), np.float32)
     # Ink stroke with dry-brush edges.
@@ -276,9 +276,8 @@ def logo(font_path):
         metal += lightup[..., None] * .30 - shadow[..., None] * np.array([.30, .30, .22], np.float32)
         over(canvas, np.dstack([np.clip(metal, 0, 1), solid]), 0, 0)
 
-    gild(letters("한약", 318, 420, 168, 0, 1.04), (1.0, .93, .72), (.86, .56, .22), (.11, .055, .035))
-    gild(letters("BANG!", 186, 430, 440, .20, 1.06), (1.0, .98, .90), (.98, .80, .47), (.15, .035, .025), 7)
-    gild(letters("2", 400, 872, 300, .06, 1.0), (1.0, .70, .42), (.74, .16, .09), (.10, .03, .025))
+    gild(letters("한약", 340, 520, 172, 0, 1.04), (1.0, .93, .72), (.86, .56, .22), (.11, .055, .035))
+    gild(letters("BANG!", 210, 530, 446, .20, 1.06), (1.0, .98, .90), (.98, .80, .47), (.15, .035, .025), 7)
     return canvas
 
 

@@ -137,3 +137,5 @@
 .pc-wrap.thrift .pc-rays{animation:none}
 @media(prefers-reduced-motion:reduce){.pc-wrap,.pc-wrap *{animation:none!important}}
 .nightSeal em{display:block;margin-top:3px;font:700 11px var(--sans);font-style:normal;color:#ffd98a}
+/* 새벽 결과 장면의 병사들은 등 뒤에서 뜨는 해의 따뜻한 빛을 받는다. 밤 색 그대로 두면 회색으로 떠 보인다. */
+.cm-victory .cmMan,.cm-night .cmMan{filter:sepia(.2) saturate(1.25) brightness(1.05)}
