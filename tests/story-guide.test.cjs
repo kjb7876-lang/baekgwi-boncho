@@ -7,7 +7,7 @@ const {beginNight,advanceNight}=require('./support.cjs');
 test('첫날 길잡이는 단계마다 다음에 누를 곳을 알려 주고 둘째 날 새벽에 끝난다',()=>{
   const game=openGame();
   assert.equal(game.run('FirstDay.visible()'),true);
-  assert.match(game.run('FirstDay.step().todo'),/묻기/);
+  assert.match(game.run('FirstDay.step().todo'),/처방 맡기고 밭으로/);
   game.run("S.day.scoutNotes={neighbor:'복통'}");
   assert.match(game.run('FirstDay.step().todo'),/처방 후보/);
   game.run("S.day.draft={base:'당귀수산'}");

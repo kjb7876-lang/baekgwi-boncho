@@ -1,4 +1,4 @@
-# 한약BANG! 2 를 안드로이드 시험용 APK로 만든다(Capacitor). 디버그 키 서명이라 스토어 제출용이 아니다.
+# 한약BANG! 를 안드로이드 시험용 APK로 만든다(Capacitor). 디버그 키 서명이라 스토어 제출용이 아니다.
 # 실행: Actions 탭에서 'Android APK' → Run workflow, 또는 앱·게임 빌드가 바뀐 푸시.
 name: Android APK
 on:

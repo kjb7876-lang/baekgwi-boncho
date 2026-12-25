@@ -14,7 +14,6 @@ const HarvestStage=(()=>{
     hint:svg('<path d="M20 3.500c7 0 12 5 12 11.5 0 5-3 7.6-5 10.5-.8 1.2-1 2.5-1 3.500H14c0-1-.2-2.3-1-3.5-2-2.9-5-5.5-5-10.500C8 8.5 13 3.5 20 3.500z" fill="#ffd95e"/><path d="M13 13c.4-3.2 3-5.3 6-5.5" stroke="#fff8d8" stroke-width="2.6" fill="none"/><path d="M16.5 28v-7.500l-3-3.500M23.5 28v-7.500l3-3.5" fill="none" stroke="#b56a12" stroke-width="1.6"/><path d="M14 29.500h12v3H14zM15.5 33h9l-1.5 4h-6z" fill="#a9b6ae"/>'),
     help:svg('<path d="M6 36L25 12" stroke-width="5.6"/><path d="M6 36L25 12" stroke="#c98f4e" stroke-width="2.6"/><path d="M19 6l15 9.500c-1.5 4.5-6 6.5-9.5 5L15 13.500C14.5 10 16 7 19 6z" fill="#9fb0ac"/><path d="M20 8.500l11.5 7.3" stroke="#eef6f2" stroke-width="1.8"/><circle cx="9" cy="10" r="5" fill="#ffce4a"/><path d="M9 7.500v5M6.5 10h5" stroke="#7d3d08" stroke-width="1.8"/>'),
     turn:svg('<path d="M3 34q17-7 34 0" fill="none" stroke-width="5"/><path d="M3 34q17-7 34 0" fill="none" stroke="#9b663a" stroke-width="2.6"/><path d="M20 30V15" stroke-width="4.2"/><path d="M20 30V15" stroke="#6fb04a" stroke-width="2"/><path d="M20 18C11 19 7 13 7 7c8-.5 13 3 13 11zM20 16c0-8 5-12 13-12 0 7-4 12-13 12z" fill="#8fd05c"/><path d="M29 22c3 1 5 3 5 6M36 25l-1.8 3.6-3.6-1.6" fill="none" stroke="#fff0b8" stroke-width="2.2"/>'),
-    book:svg('<path d="M7 6h22q4 0 4 4v24H11q-4 0-4-4z" fill="#2f6b57"/><path d="M11 30h22v4H11q-3-2 0-4z" fill="#f4e6bf"/><path d="M12 6v24" stroke="#f0cf86" stroke-width="1.5"/><path d="M16 11h12v12H16z" fill="#f7e6b8"/><path d="M22 21v-6M22 17c-3 0-4-2-4-3.5 2.5 0 4 1 4 3.500zM22 16c0-2 1.5-3.5 4-3.5 0 2-1.5 3.5-4 3.500z" fill="#5fa04a" stroke="#2c5a2a" stroke-width="1.1"/>')
   };
 
   /* ── 뼈대 ── */
@@ -31,7 +30,7 @@ const HarvestStage=(()=>{
     deck.innerHTML='<div class="hvMeters"><div class="hvDoses" id="hvDoses"><small>약첩</small><span id="hvPacks"></span><b id="hvDoseNum"></b></div>'+
       '<div class="hvLink" id="hvLink"><small>속수확</small><i></i><i></i><i></i></div><div class="hvBingo" id="hvBingo"><small>밭 빙고</small><b id="hvBingoNum">0</b><small>줄</small></div></div>'+
       '<div class="hvTools"><button type="button" id="hvHint" onclick="HarvestStage.hint()"><span>'+art.hint+'</span><b>힌트</b></button><button type="button" id="hvHelp" onclick="HarvestStage.help()"><span>'+art.help+'</span><b>두레 +4초</b></button>'+
-      '<button type="button" id="hvTurn" onclick="HarvestStage.turn()"><span>'+art.turn+'</span><b>다음 이랑</b></button><button type="button" id="hvBook" onclick="StudyBridge.harvest()"><span>'+art.book+'</span><b>본초</b></button></div>'+
+      '<button type="button" id="hvTurn" onclick="HarvestStage.turn()"><span>'+art.turn+'</span><b>다음 이랑</b></button></div>'+
       '<div class="nsRest" id="hvRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="hvRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속 거두기</button><div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div></div></div>';
     call=document.createElement('div');call.className='hvCall';call.id='hvCall';call.setAttribute('aria-hidden','true');call.innerHTML='<b></b><span></span>';
     const ribbon=document.createElement('div');ribbon.className='hvRibbon';ribbon.id='hvRibbon';ribbon.setAttribute('aria-hidden','true');
