@@ -6,6 +6,8 @@ const Unlocks=(()=>{
   const at={formation:2,heroes:3,journey:3,fusion:4,farm:4,masonry:5,store:6,books:6,market:7,research:9,catalogue:11,auto:13};
   const names={heroes:'상인 고용',formation:'편성',market:'약재 장터',fusion:'합성',journey:'장정·유물',store:'약장',farm:'약밭',books:'의서 서고',catalogue:'처방 총람',masonry:'성벽 쌓기',research:'시설·연구',auto:'자동화'};
   const days=['','첫째','둘째','셋째','넷째','다섯째','여섯째','일곱째','여덟째','아홉째','열째','열하루째','열이틀째','열사흘째'];
+  // Reading rooms on the menu's folded study shelf open on their day without a card or a teaser.
+  const quiet=new Set(['store','books','catalogue']);
   let announced=0;
   function enabled(){return S?.meta?.stepUnlock!==false;}
   function open(k){return !enabled()||!(k in at)||(S?.wave||1)>=at[k];}
@@ -19,12 +21,12 @@ const Unlocks=(()=>{
     return false;
   }
   function door(k){if(guard(k)&&typeof openPanel==='function')openPanel(k);}
-  function fresh(){return Object.keys(at).filter(k=>at[k]===(S?.wave||1)&&enabled()&&(S?.wave||1)>1);}
+  function fresh(){return Object.keys(at).filter(k=>!quiet.has(k)&&at[k]===(S?.wave||1)&&enabled()&&(S?.wave||1)>1);}
   function upcoming(){
     if(!enabled())return '';
-    const w=S?.wave||1,next=Object.values(at).filter(d=>d>w).sort((a,b)=>a-b)[0];
+    const w=S?.wave||1,loud=Object.keys(at).filter(k=>!quiet.has(k)),next=loud.map(k=>at[k]).filter(d=>d>w).sort((a,b)=>a-b)[0];
     if(!next)return '';
-    return dayName(next)+'에 열림 · '+Object.keys(at).filter(k=>at[k]===next).map(k=>names[k]).join(' · ');
+    return dayName(next)+'에 열림 · '+loud.filter(k=>at[k]===next).map(k=>names[k]).join(' · ');
   }
   function hud(){
     const w=S?.wave||1;
@@ -41,5 +43,5 @@ const Unlocks=(()=>{
   function settingsRow(){
     return '<div class="settingsRow"><b>메뉴 차례로 열기</b><button onclick="Unlocks.toggle()">'+(enabled()?'켜짐 · 날마다 하나씩':'꺼짐 · 모두 열림')+'</button></div>';
   }
-  return {at,name:k=>names[k]||k,open,guard,door,note,upcoming,hud,seen,toggle,settingsRow,enabled};
+  return {at,quiet:k=>quiet.has(k),name:k=>names[k]||k,open,guard,door,note,upcoming,hud,seen,toggle,settingsRow,enabled};
 })();

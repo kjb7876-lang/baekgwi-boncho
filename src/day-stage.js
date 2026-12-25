@@ -112,11 +112,10 @@ const DayStage=(()=>{
 
   /* ── 정찰: 동트는 창가의 서안. 서찰과 카드는 dawn-desk.js, 배경은 desk-scene.js가 맡는다 ── */
   function doors(){
-    const list=[],cue=CampaignAtlas.cue(),trip=Journey.options().find(o=>o.on),quiz=Purse.quizLeft();
+    const list=[],cue=CampaignAtlas.cue(),trip=Journey.options().find(o=>o.on);
     list.push(tile('map','지도',cue?cue.kind==='go'?'출정 가능':cue.kind==='wait'?'내일 출정':cue.text.replace(' ›',''):'순행',"openPanel('atlas')",{hot:cue&&cue.kind!=='wait',full:'순행 지도'}));
     if(trip)list.push(tile('trip','장정',trip.name,"DawnDesk.read('journey')",{hot:trip.id==='home',full:'사흘 장정 고르기'}));
-    if(Unlocks.open('books'))list.push(tile('books','의서',Object.keys(Rx.bookDefs).filter(Rx.ownsBook).length+'권',"openPanel('books')",{full:'의서 서고'}));
-    list.push(tile('study','배움첩',quiz?'문제 '+quiz:'마침','StudyUI.open()',{hot:quiz>0&&S.gold<60,idle:!quiz,full:'약방 배움첩'}));
+    // The library, the study book and the formula index live in the menu's study shelf, not on the morning desk.
     list.push(tile('menu','운영','모두 보기',"openPanel('operations')",{full:'약방 운영'}));
     return '<div class="dsTiles">'+list.join('')+'</div>';
   }
@@ -124,7 +123,7 @@ const DayStage=(()=>{
     const first=FirstDay.visible(),alert=Battle.status();
     root.dataset.sky='dawn';root.dataset.step='';text('dsPlace',Battlefields.current().name+' · 오늘의 전갈');
     const v=DawnDesk.paint(el('dsMain'),first?'<div class="dsCoach">'+advice()+'</div>':alert.label==='잠행 첩보'?'<div class="dsRibbon boss"><i>探</i><div><b>'+alert.label+'</b><small>'+alert.detail+'</small></div></div>':'');
-    setHTML('dsRow',first&&S.wave===1?'':doors());setHTML('dsSide','<p class="dsHint">문헌의 증후를 각색한 가상 사례입니다. 점수는 주술귀 전투용입니다.</p>');
+    setHTML('dsRow',first&&S.wave===1?'':doors());setHTML('dsSide',DawnDesk.manual()?'<p class="dsHint">문헌의 증후를 각색한 가상 사례입니다. 점수는 주술귀 전투용입니다.</p>':'');
     const [label,note]=DawnDesk.gold(v);text('dsGoLabel',label);goNote(note);flag(el('dsGo'),'calm',false);
     const go=!v.asked&&!v.chosen&&CampaignAtlas.cue()?.kind==='go';skip(go?'출정':'',()=>openPanel('atlas'));
   }

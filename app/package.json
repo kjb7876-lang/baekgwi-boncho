@@ -1,7 +1,7 @@
 {
   "name": "hanyakbang2-app",
   "private": true,
-  "description": "한약BANG! 2(dist/)를 안드로이드 앱으로 포장(Capacitor). www 는 ../scripts/app_www.cjs 가 dist 에서 만든다.",
+  "description": "한약BANG!(dist/)를 안드로이드 앱으로 포장(Capacitor). www 는 ../scripts/app_www.cjs 가 dist 에서 만든다.",
   "scripts": {
     "www": "node ../scripts/app_www.cjs www",
     "sync": "npm run www && npx cap sync android",

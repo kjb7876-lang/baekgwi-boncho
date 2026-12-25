@@ -35,8 +35,8 @@ const TitleScreen=(()=>{
     return '<div class="tsWide" style="background-image:url('+(window.CAMPAIGN_LANDSCAPES?.fortress||'')+')"></div>'+
       '<div class="tsStage" id="tsStage">'+layer('sky')+layer('mistA')+layer('ghost')+'<i class="tsEyes"></i>'+layer('mistB')+layer('gate')+layer('back')+layer('front')+'</div>'+
       '<canvas id="tsSparks" aria-hidden="true"></canvas><div class="tsShade"></div>'+
-      '<img class="tsLogo" id="tsLogo" alt="한약BANG! 2" src="'+ART.logo+'">'+
-      '<div class="tsMenu" id="tsMenu"><p class="tsSub"><span>백귀본초 외전</span><i></i><b>신사괴질</b></p>'+
+      '<img class="tsLogo" id="tsLogo" alt="한약BANG!" src="'+ART.logo+'">'+
+      '<div class="tsMenu" id="tsMenu"><p class="tsSub"><span>백귀본초</span><i></i><b>신사괴질</b></p>'+
       '<button type="button" class="tsGo" id="tsGo" onclick="TitleScreen.go()"><b>'+(first?'시작하기':'이어하기')+'</b><small>'+(first?'첫날 밤부터 약방을 지킵니다':where())+'</small></button>'+
       '<div class="tsRow"><button type="button" id="tsSound" onclick="TitleScreen.sound()"></button>'+(first?'':'<button type="button" onclick="TitleScreen.tale()">서막 다시 보기</button>')+'</div></div>'+
       '<div class="tsTale" id="tsTale" hidden><button type="button" class="tsSkip" onclick="TitleScreen.finish()">건너뛰기</button>'+
@@ -133,7 +133,7 @@ const TitleScreen=(()=>{
     if(live||!window.matchMedia?.('(min-width: 1px)').matches||!document.body?.append){next();return false;}
     done=next;live=true;busy=false;scene=-1;
     root=document.createElement('div');root.id='titleScreen';root.className='ts'+(still()?' still':'')+(thrifty()?' thrifty':'');
-    root.tabIndex=-1;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','한약BANG! 2 첫 화면');
+    root.tabIndex=-1;root.setAttribute('role','dialog');root.setAttribute('aria-modal','true');root.setAttribute('aria-label','한약BANG! 첫 화면');
     root.innerHTML=markup(!S.meta.readChronicle);document.body.append(root);stage=el('tsStage');mark();
     if(!still())fx=sparks();
     place();

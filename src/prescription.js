@@ -356,6 +356,21 @@ const Rx = (() => {
     if(typeof enterWeather==='function')enterWeather();
     return true;
   }
+  // The one-press dawn: ask the free question, take the best-supported candidate and seal it.
+  // Players who want to read the letters and compare formulas still do it by hand on the desk.
+  const untouched=()=>S.day?.stage==='intel'&&!S.day.formula&&!hasDraft()&&!Object.keys(S.day.scoutNotes||{}).length&&!S.day.catalogueCommission;
+  function entrust(){
+    if(S.day?.stage!=='intel'||S.phase!=='prep'||S.day.formula)return false;
+    if(!hasDraft()){
+      let report=scoutReport();
+      const first=Object.keys(report.visit)[0];
+      if(first&&!report.fee&&!Object.keys(S.day.scoutNotes||{}).length)reconfirm(first,false);
+      report=scoutReport();
+      const order=rankCandidates(report).slice().sort((a,b)=>b.support-a.support||b.mid-a.mid||b.high-a.high);
+      if(order[0])writeDraft('base',order[0].name);
+    }
+    return lockFormula(true);
+  }
   function canCommission(){
     return S.phase==='prep'&&S.day?.stage==='intel'&&S.wave%5!==0&&!CampaignEnemies.leadBoss()&&!S.day.formula&&!S.day.catalogueCommission&&!S.day.scoutConfirmed&&!Object.keys(S.day.scoutNotes||{}).length;
   }
@@ -749,5 +764,5 @@ const Rx = (() => {
     }
     refresh();
   }
-  return {data,sources,verbs,materialRef,materialCost,pickMaterials,materialLabel,openCodex,canCommission,commission,bookDefs,bookPanel,ownsBook,acquireBook,buyBook,estimate,rankCandidates,supported,clinicalDebrief,forecastLabel,init,step,start,give,quick,onCombo,hud,panel,updatePanel,act,effects,current,hasDraft,unlocked,has,kettle,autoTarget,scoutReport,intelPanel,campPanel,writeDraft,reconfirm,followClue,lockFormula,scoreFormula,qualityNote,batchLabel,nextDose,refine,canRefine,validCounter,canBrew,canGive,instant,isField};
+  return {data,sources,verbs,materialRef,materialCost,pickMaterials,materialLabel,openCodex,canCommission,commission,entrust,untouched,bookDefs,bookPanel,ownsBook,acquireBook,buyBook,estimate,rankCandidates,supported,clinicalDebrief,forecastLabel,init,step,start,give,quick,onCombo,hud,panel,updatePanel,act,effects,current,hasDraft,unlocked,has,kettle,autoTarget,scoutReport,intelPanel,campPanel,writeDraft,reconfirm,followClue,lockFormula,scoreFormula,qualityNote,batchLabel,nextDose,refine,canRefine,validCounter,canBrew,canGive,instant,isField};
 })();

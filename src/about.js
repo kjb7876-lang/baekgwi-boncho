@@ -4,7 +4,7 @@ const About=(()=>{
   const VERSION='1.0.0';
   const isApp=()=>{try{return !!(window.Capacitor&&typeof window.Capacitor.isNativePlatform==='function'&&window.Capacitor.isNativePlatform());}catch{return false;}};
   function panel(){
-    return '<h3>한약BANG! 2 · 백귀본초 — 신사괴질</h3>'+
+    return '<h3>한약BANG! · 백귀본초 — 신사괴질</h3>'+
       '<p>판 '+VERSION+(isApp()?' · 안드로이드판':' · 브라우저판')+' · 제작 몽세기록소</p>'+
       '<h3>개인정보</h3>'+
       '<p>이 게임은 이름, 연락처, 기기 식별값, 위치 같은 개인정보를 모으거나 서버로 보내지 않습니다. 진행 저장은 이 기기의 브라우저 저장소에만 남고, 저장 코드는 직접 복사할 때만 화면에 나타납니다. 게임을 지우면 저장도 함께 지워집니다.</p>'+

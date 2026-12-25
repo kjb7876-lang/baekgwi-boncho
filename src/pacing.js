@@ -31,7 +31,7 @@ const Pacing=(()=>{
   function dawn(){
     if(!live()||S.phase!=='prep')return;
     S.pacingSeen=S.pacingSeen||{};const w=S.wave;if(S.pacingSeen[w])return;S.pacingSeen[w]=true;
-    const fresh=typeof Unlocks!=='undefined'&&Unlocks.enabled()&&w>1?Object.keys(Unlocks.at).filter(k=>Unlocks.at[k]===w):[];
+    const fresh=typeof Unlocks!=='undefined'&&Unlocks.enabled()&&w>1?Object.keys(Unlocks.at).filter(k=>Unlocks.at[k]===w&&!Unlocks.quiet?.(k)):[];
     for(const k of fresh)push({glyph:'新',title:'새로 열림 · '+Unlocks.name(k),lines:[blurb[k]||''],open:k});
     const m=MILESTONES[w];if(m&&S.difficulty!=='story')push({glyph:m.glyph,title:m.title,lines:m.lines});
   }
@@ -40,7 +40,7 @@ const Pacing=(()=>{
   }
   function teaser(w){
     if(typeof Unlocks==='undefined'||!Unlocks.enabled())return '';
-    const list=Object.keys(Unlocks.at).filter(k=>Unlocks.at[k]===w+1);
+    const list=Object.keys(Unlocks.at).filter(k=>Unlocks.at[k]===w+1&&!Unlocks.quiet?.(k));
     return list.length?'내일 열림 · '+list.map(k=>Unlocks.name(k)).join(' · '):'';
   }
   function ready(){

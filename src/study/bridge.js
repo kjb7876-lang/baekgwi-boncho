@@ -17,11 +17,6 @@ const StudyBridge=(()=>{
     if(!MateriaCatalogue.get(key))return '';
     return '<button class="study-inline" type="button" data-formula="'+escape(key)+'" onclick="StudyBridge.catalogue(this.dataset.formula)">'+escape(caption)+'</button>';
   }
-  function harvest(){
-    const herb=S.day?.harvest?.lastHerb;
-    if(IngredientStock.known(herb)&&!Object.hasOwn(StudyHerbs,herb)){Economy.inspectHerb(herb);return;}
-    StudyUI.open(StudyHerbs[herb]?{tab:'herb',herb}:{tab:'herb'});
-  }
   function recap(comparison){
     if(!comparison||!MateriaCatalogue.get(comparison.reference))return '';
     const entry=MateriaCatalogue.get(comparison.reference),selected=MateriaCatalogue.get(comparison.name);
@@ -33,5 +28,5 @@ const StudyBridge=(()=>{
       actions.push('<button type="button" class="study-inline" data-base="'+escape(selected.key)+'" data-other="'+escape(entry.key)+'" onclick="StudyUI.open({tab:&quot;formula&quot;,key:this.dataset.base,pair:this.dataset.other})">내 선택과 구성 비교</button>');
     return '<section class="nightStudy"><h4>봉인할 때 알았던 단서</h4>'+clueMarkup+'<p class="study-recap-note">조응 점수는 이 전투의 규칙입니다. 원방을 열어 문헌의 주치와 대조해 보세요.</p><div class="study-recap-actions">'+actions.join('')+'</div></section>';
   }
-  return {catalogue,observations,harvest,button,recap};
+  return {catalogue,observations,button,recap};
 })();
