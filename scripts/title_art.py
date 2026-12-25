@@ -314,8 +314,8 @@ def save(name, arr, quality):
 
 BACK = [("marksman", 350, 372, 430, True, (.52, .45, .5)), ("hunter", 372, 150, 520, True, (.62, .54, .58)),
         ("gunner", 380, 930, 520, False, (.62, .54, .58))]
-FRONT = [("guard", 452, 226, 560, True, (.84, .74, .76)), ("exorcist", 456, 836, 560, False, (.84, .74, .76)),
-         ("swordsman", 440, 700, 590, False, (.88, .78, .8)), ("healer", 462, 500, 600, False, (.94, .84, .84))]
+FRONT = [("guard", 452, 226, 560, True, (.84, .74, .76)), ("exorcist", 456, 880, 560, False, (.84, .74, .76)),
+         ("missionary", 484, 690, 586, False, (.90, .80, .8)), ("healer", 452, 474, 602, False, (.94, .84, .84))]
 
 
 def main():

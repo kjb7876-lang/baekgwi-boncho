@@ -38,11 +38,11 @@ test('귀향길의 그림은 모두 있는 그림이고 지나는 곳은 모두 
   assert.equal(road.at(-1).id,'soljae');
 });
 
-test('두루마리는 봉인단에서 약방까지 쓰인 결말을 차례로 읽고 한 번만 끝난다',async()=>{
+test('두루마리는 기도터에서 약방까지 쓰인 결말을 차례로 읽고 한 번만 끝난다',async()=>{
   const {said,ended,seconds,book}=await walk();
   assert.equal(ended,1);
   assert.ok(seconds>25&&seconds<60,'걸린 시간 '+seconds+'초');
-  assert.deepEqual(said.map(s=>s[0].split(' · ')[0]),['백두산 봉인단','1823년','평양부 성밖','황해도 감영','한양 활인서','세 마을 나루','솔재현 약방','솔재현 약방']);
+  assert.deepEqual(said.map(s=>s[0].split(' · ')[0]),['백두산 기도터','1823년','평양부 성밖','황해도 감영','한양 활인서','세 마을 나루','솔재현 약방','솔재현 약방']);
   // Nothing is told that is not already written in the campaign book.
   const written=book.ending+book.nodes.map(n=>n.success).join('');
   for(const [,text] of said)for(const line of text.match(/[^.]+\./g))assert.ok(written.includes(line.trim()),line);

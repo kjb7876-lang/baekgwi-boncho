@@ -61,7 +61,7 @@ const Purse=(()=>{
     return '<div class="cl-ledger"><b>오늘 엽전</b><span class="cl-plus">+'+i+'</span><span class="cl-minus">−'+o+'</span><small>'+(parts.join(' · ')||'아직 수입 없음')+'</small></div>';
   }
   function nightPanel(){
-    return '<div class="cl-night"><div class="cl-charms"><b>퇴마 부적</b><span id="clCharms"></span><small>전장의 질병귀를 눌러 던집니다</small></div>'+
+    return '<div class="cl-night"><div class="cl-charms"><b>기도의 빛</b><span id="clCharms"></span><small>전장의 주술귀를 눌러 비춥니다</small></div>'+
       '<div class="cl-buy cl-buy4"><button type="button" id="clCannon" onclick="Purse.cannon()"></button>'+(typeof Muster!=='undefined'?Muster.nightButtons():'')+'<button type="button" id="clRepair" onclick="Purse.repair()"></button></div></div>';
   }
   function live(){

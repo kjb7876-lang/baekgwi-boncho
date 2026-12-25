@@ -7,7 +7,7 @@
 const Pacing=(()=>{
   const MILESTONES={
     8:{glyph:'市',title:'약재상 개시',lines:['오늘부터 모자란 약재는 엽전으로 삽니다.','밭에서 많이 거둘수록 엽전이 남습니다.','특수약재는 밭에서 나지 않으니 약재상에서 삽니다.']},
-    10:{glyph:'鬼',title:'첫 우두머리의 밤',lines:['오늘 밤 질병귀의 우두머리가 옵니다.','약을 먹이고, 영웅을 모집하고, 성벽을 고쳐 두세요.']}
+    10:{glyph:'鬼',title:'첫 우두머리의 밤',lines:['오늘 밤 주술귀의 우두머리가 옵니다.','약을 먹이고, 영웅을 모집하고, 성벽을 고쳐 두세요.']}
   };
   const GIFTS={
     1:{glyph:'人',title:'첫 밤을 지켰습니다',lines:['소문을 듣고 사냥꾼 한 사람이 약방에 합류했습니다.','오늘 밤부터 함께 싸웁니다.'],give(){const u=typeof Roster!=='undefined'?Roster.give('hunter'):null;return u?'사냥꾼 합류':'';}},

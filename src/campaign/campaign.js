@@ -165,7 +165,7 @@ const Campaign = (() => {
   function view() {
     const c=state()||init(),id=nodeId(),n=nodeById.get(id),goals=requirements();
     const met=goals.every(g=>g.have>=g.need),canAdvance=!c.finished&&!c.armed&&met&&canMove()&&!S.day.campaign?.chartered;
-    const when=c.finished?'백두산 봉인과 약방 복구를 마쳤습니다.':
+    const when=c.finished?'백두산 결전과 약방 복구를 마쳤습니다.':
       c.armed?'오늘 밤 백귀무당을 쓰러뜨린 뒤 성문을 지키세요.':
       !met?'이 거점의 과업을 마치면 다음 길이 열립니다.':
       (!canMove()||S.day.campaign?.chartered)?'다음 새벽, 정찰을 보내기 전에 출정할 수 있습니다.':'오늘 새벽 출정할 수 있습니다.';

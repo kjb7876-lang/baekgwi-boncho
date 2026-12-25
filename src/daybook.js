@@ -72,12 +72,12 @@ const Daybook=(()=>{
       menuButton('market','약재 사고팔기',Economy.tradeSummary())+menuButton('heroes','상인에게 고용','엽전으로 병종을 골라 고용 · 용병 계약')+menuButton('formation','진형 손보기','자동 진형을 직접 바꾸고 싶을 때')+(typeof Masonry!=='undefined'?Masonry.campButton():'')+'</div><div class="nightOrders"><span id="campRxBrief"></span><button class="dayPrimary" onclick="startWave()">성문을 닫고 밤 맞기 <b>→</b></button></div></div>';
   }
   function night(){
-    return intro('야간 수비 일지','守','밤')+'<div class="workBody"><div id="journeyBrief" class="rbRouteSpot"></div><div class="nightHero"><span id="nightMark">夜</span><div><small>'+Battlefields.current().name+' 방어선</small><h3 id="nightEnemy"></h3><p id="nightOrder"></p><p class="nightSaid" id="nightSaid"></p></div></div><div class="nightStats"><div><small>질병귀 퇴치</small><b id="nightKills"></b></div><div><small>성벽 피해</small><b id="nightDamage"></b></div><div><small>전장 기상</small><b id="nightWeather"></b></div></div><p class="nightWeatherMods" id="nightMods"></p><button class="dayPrimary" id="campaignExorcism" type="button" hidden onclick="Battle.exorcise()">목사의 축귀</button>'+menuButton('brew','남은 약첩 적용','약방에서 약첩 대상 변경')+'</div>';
+    return intro('야간 수비 일지','守','밤')+'<div class="workBody"><div id="journeyBrief" class="rbRouteSpot"></div><div class="nightHero"><span id="nightMark">夜</span><div><small>'+Battlefields.current().name+' 방어선</small><h3 id="nightEnemy"></h3><p id="nightOrder"></p><p class="nightSaid" id="nightSaid"></p></div></div><div class="nightStats"><div><small>주술귀 퇴치</small><b id="nightKills"></b></div><div><small>성벽 피해</small><b id="nightDamage"></b></div><div><small>전장 기상</small><b id="nightWeather"></b></div></div><p class="nightWeatherMods" id="nightMods"></p><button class="dayPrimary" id="campaignExorcism" type="button" hidden onclick="Battle.exorcise()">목사의 축귀</button>'+menuButton('brew','남은 약첩 적용','약방에서 약첩 대상 변경')+'</div>';
   }
   function recent(){
     const l=S.lastNight;if(!l||l.number!==S.wave-1)return '';
     const f=l.comparison;
-    const caseResult=f?'<div class="caseReview"><b>지난 첩보의 대조 결과</b><p>봉인한 원방 '+f.name+' · 예상 '+f.low+'–'+f.high+'점 · 실제 조응 '+f.score+'점</p><p>'+(f.archive?'서고의 대조 기록은 ':'질병귀의 바탕이 된 문헌 증후는 ')+f.pattern+'입니다. '+f.reference+' 항목에서 대조할 수 있습니다.</p>'+StudyBridge.recap(f)+'</div>':'';
+    const caseResult=f?'<div class="caseReview"><b>지난 첩보의 대조 결과</b><p>봉인한 원방 '+f.name+' · 예상 '+f.low+'–'+f.high+'점 · 실제 조응 '+f.score+'점</p><p>'+(f.archive?'서고의 대조 기록은 ':'주술귀의 바탕이 된 문헌 증후는 ')+f.pattern+'입니다. '+f.reference+' 항목에서 대조할 수 있습니다.</p>'+StudyBridge.recap(f)+'</div>':'';
     return '<details class="nightReturn"><summary>전날 밤 방어 기록 · '+l.kills+'마리 퇴치 · 성벽 '+(l.damage?'−'+l.damage:'무피해')+'</summary><p>'+dayName(l.number)+' 수확 '+l.harvest+'개 · 방어 보상 '+l.reward+'냥'+(l.shipment?' · '+l.shipment.name+'에서 '+l.shipment.herb+' 1개 도착':'')+' · 새벽 성벽 '+l.wall+'/'+S.maxWall+'</p>'+caseResult+'</details>';
   }
   function board(force=false){
@@ -122,7 +122,7 @@ const Daybook=(()=>{
       const b=S.battle||{},w=DayClimate.current(),z=Battle.info(),d=Battle.status();
       const riteButton=$('campaignExorcism');
       if(riteButton){const rite=Battle.riteStatus();riteButton.hidden=!rite.visible;riteButton.disabled=!rite.ready;riteButton.textContent=rite.label;}
-      setText('nightEnemy',z.name||'질병귀');setText('nightSaid',BossLines.logLine(b));setText('nightOrder',d.label+' · '+d.detail);
+      setText('nightEnemy',z.name||'주술귀');setText('nightSaid',BossLines.logLine(b));setText('nightOrder',d.label+' · '+d.detail);
       setText('nightKills',(b.killsThisWave||0)+'마리');setText('nightDamage',Math.ceil(b.wallDamage||0));setText('nightWeather',w.label);
       setText('nightMods','아군 공격속도 '+DayClimate.delta(w.ally)+'  ·  적 이동속도 '+DayClimate.delta(w.enemy));
     }

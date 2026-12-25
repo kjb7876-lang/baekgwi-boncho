@@ -177,7 +177,7 @@ test('순행첩의 연안·해외 지도와 두 주인공 기록은 시간을 �
   const markup=()=>game.run("$('sheetContent').innerHTML");
   assert.match(markup(),/솔재현 약방/);
   game.run("CampaignAtlas.showPlate('sea');CampaignAtlas.inspect('baekdu')");
-  assert.match(markup(),/백두산 봉인단/);
+  assert.match(markup(),/백두산 기도터/);
   assert.equal(game.run('Campaign.nodeId()'),'soljae');
   game.run("CampaignAtlas.tab('lore')");
   assert.match(markup(),/고려 향약 수기를 지닌 목사/);

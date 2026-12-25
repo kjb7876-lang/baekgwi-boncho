@@ -135,7 +135,7 @@ const DawnDesk=(()=>{
   function choose(name){
     if(paused())return;
     pickedAt=performance.now();if(Rx.hasDraft()&&S.day.draft.base===name)return;
-    if(Rx.writeDraft('base',name)){play('talisman');buzz('tap');DayStage.hud();}
+    if(Rx.writeDraft('base',name)){play('glint');buzz('tap');DayStage.hud();}
   }
   function turn(){page=(page+1)%Math.max(1,Math.ceil(look().order.length/3));play('paper');DayStage.hud();}
 
@@ -148,7 +148,7 @@ const DawnDesk=(()=>{
     }
     const v=look(),r=v.report,clues=r.visible.filter(c=>c.place===open);
     setHTML('dsSheet','<h2>'+MAIL[open][r.archive?1:0]+'</h2>'+(clues.map(c=>{const [kind,w]=sign(c.id);return '<p class="'+(c.possible?'vague':'')+'"><b>'+(kind?kind+' · ':'')+esc(w)+(c.possible?' ?':'')+'</b>'+esc(c.text)+'</p>';}).join('')||'<p>길이 막혀 증후를 적은 뒷장이 도착하지 않았습니다.</p>')+
-      '<small>파발 신뢰 '+r.clarity+'% · '+esc(r.weather||'')+'<br>보고는 문헌의 증후를 각색한 가상 사례입니다. 조응은 질병귀 전투 점수입니다.</small>'+
+      '<small>파발 신뢰 '+r.clarity+'% · '+esc(r.weather||'')+'<br>보고는 문헌의 증후를 각색한 가상 사례입니다. 조응은 주술귀 전투 점수입니다.</small>'+
       (r.visit[open]?'<button type="button" class="nsGo" onclick="DawnDesk.ask(\''+open+'\')">자세히 묻기 · '+(r.fee?r.fee+'냥':'무료')+'</button>':'')+'<button type="button" onclick="DawnDesk.read(\'\')">덮기</button>');
   }
   function read(what){

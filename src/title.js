@@ -25,8 +25,9 @@ const TitleScreen=(()=>{
   const SCENES=[
     {at:[720,1420],zoom:1.55,y:.40,mood:'calm',who:'실록에 남은 일',text:['순조 21년 가을,','서쪽 변방의 괴질이 도성에 번지고','여러 도로 퍼졌다.']},
     {at:[640,900],zoom:1.36,y:.36,mood:'dread',sound:'boss',who:'지어낸 이야기',text:['사또와 관원들을 묻은 밤,','무덤 쪽에서 다시','북소리가 났다.']},
-    {at:[700,1560],zoom:1.72,y:.42,mood:'home',who:'솔재현 약방',text:['“나리, 죽은 이들이','나루를 건넙니다.”','빈 관아의 인장이 약방으로 왔다.']},
-    {at:[720,1400],zoom:1,y:null,mood:'all',sound:'stamp',who:'할 일',text:['낮에는 밭에서 약재를 거두고','밤에는 약방을 지킨다.']}
+    {at:[720,1500],zoom:1.6,y:.42,mood:'home',who:'솔재현 약방',text:['열병에 쓰러진 서양인 선교사를','탕약으로 살린 뒤, 나는 조선에서','처음 믿는 의원이 되었다.']},
+    {at:[700,1560],zoom:1.72,y:.42,mood:'home',who:'1821년, 솔재현 약방',text:['“나리, 죽은 이들이','나루를 건넙니다.”','빈 관아의 인장이 약방으로 왔다.']},
+    {at:[720,1400],zoom:1,y:null,mood:'all',sound:'stamp',who:'할 일',text:['낮에는 약재를 거두고','밤에는 주술귀를 막는다.']}
   ];
 
   function markup(first){
@@ -75,7 +76,7 @@ const TitleScreen=(()=>{
     if(cut){void stage.offsetWidth;stage.style.transition='';}
   }
 
-  /* ── 불티와 도깨비불 ── */
+  /* ── 불티와 떠도는 불빛 ── */
   function sparks(){
     const canvas=el('tsSparks'),g=canvas.getContext?.('2d');if(!g)return null;
     let w=0,h=0,last=0;const list=[],bursts=[];
@@ -118,11 +119,11 @@ const TitleScreen=(()=>{
   const lean=(x,y)=>{tilt.tx=Math.max(-1,Math.min(1,x));tilt.ty=Math.max(-1,Math.min(1,y));};
   const sway=e=>{if(e.gamma!=null)lean(e.gamma/24,((e.beta||0)-42)/30);};
   const hover=e=>{if(e.pointerType==='mouse')lean(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1);};
-  // Touching the picture throws a small talisman spark; it changes nothing.
+  // Touching the picture scatters small sparks; it changes nothing.
   const poke=e=>{
     if(e.target.closest?.('button'))return;
     const now=Date.now();if(now-shotAt<160||scene>=0)return;shotAt=now;
-    fx?.burst(e.clientX,e.clientY);play('talisman');root.classList.remove('hit');void root.offsetWidth;root.classList.add('hit');
+    fx?.burst(e.clientX,e.clientY);play('glint');root.classList.remove('hit');void root.offsetWidth;root.classList.add('hit');
   };
 
   /* ── 흐름 ── */

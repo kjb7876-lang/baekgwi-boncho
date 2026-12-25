@@ -3,7 +3,7 @@ const CampaignScenery = (() => {
   // Forty-four authored backgrounds, with at most four decoded for Canvas.
   // Images do not participate in the seeded game RNG or the save payload.
   const regions={soljae:'rural',ferry:'coast',pyeongyang:'fortress',hwanghae:'rural',hanyang:'fortress',peninsula:'fortress',qing:'coast',japan:'rural',ryukyu:'coast',vietnam:'coast',baekdu:'baekdu'};
-  const labels={rural:'산자락 약방',coast:'나루 구휼소',fortress:'성곽 방어선',baekdu:'백두산 봉인단'};
+  const labels={rural:'산자락 약방',coast:'나루 구휼소',fortress:'성곽 방어선',baekdu:'백두산 기도터'};
   const pictures=new Map();
   function profile(id,fieldId){
     const fields=typeof Battlefields==='undefined'?[]:Battlefields.list(id);

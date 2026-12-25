@@ -159,9 +159,9 @@ const Muster=(()=>{
     S.battle['paid_'+k]=used(k)+1;return true;
   }
   function ward(){
-    const c=wardCost();if(!pay('ward',c,'수호 지원비'))return false;
+    const c=wardCost();if(!pay('ward',c,'방패 지원비'))return false;
     Battle.support('ward',2);
-    if(typeof fieldMessage==='function')fieldMessage('수호 지원 · 8초 성문 방패 · '+c+'냥');
+    if(typeof fieldMessage==='function')fieldMessage('믿음의 방패 · 8초 성문 수비 · '+c+'냥');
     if(typeof hud==='function')hud();if(typeof saveGame==='function')saveGame();return true;
   }
   function joinBattle(u){
@@ -219,12 +219,12 @@ const Muster=(()=>{
     const w=document.getElementById('muWard'),r=document.getElementById('muRush');
     if(!w||!r||!night())return;
     const wc=wardCost(),rc=rushCost();
-    w.textContent='수호 방패 '+wc+'냥';w.disabled=S.gold<wc;
+    w.textContent='믿음의 방패 '+wc+'냥';w.disabled=S.gold<wc;
     r.textContent='긴급 징집 '+rc+'냥';r.disabled=S.gold<rc;
   }
   function rules(){
     const o=[0,4,7,10].map(L=>'운 '+L+': '+oddsLine(odds(L))).join('<br>');
-    return '<p>해질녘마다 고을 장정 '+DRAWS+'명이 저절로 모입니다. 운 점수는 아침 윷 끗(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)에 낮 수확판 빙고 줄 수(가로·세로·대각선 일곱 칸을 모두 거둔 줄, 최대 5)를 더한 값입니다.</p><p>'+o+'</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 밤에는 엽전으로 화포·수호 방패·긴급 징집·성벽 수리를 부를 수 있습니다. 엽전으로 병종을 골라 고용하는 상인은 약재 장터와 같은 날 열립니다.</p>';
+    return '<p>해질녘마다 고을 장정 '+DRAWS+'명이 저절로 모입니다. 운 점수는 아침 윷 끗(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)에 낮 수확판 빙고 줄 수(가로·세로·대각선 일곱 칸을 모두 거둔 줄, 최대 5)를 더한 값입니다.</p><p>'+o+'</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 밤에는 엽전으로 화포·믿음의 방패·긴급 징집·성벽 수리를 부를 수 있습니다. 엽전으로 병종을 골라 고용하는 상인은 약재 장터와 같은 날 열립니다.</p>';
   }
   return {LINES,lines,TIERS,DRAWS,EXTRA_MAX,extra,extraCost,canExtra,odds,luck,bingo,stamp,stamped,muster,arrange,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
 })();

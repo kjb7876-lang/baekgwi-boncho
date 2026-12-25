@@ -56,7 +56,7 @@ test('지도에서 미개척 백두산 풍경을 살펴봐도 실제 전장과 �
   const game=openGame(),before=game.read('[Campaign.nodeId(),S.day.weather,S.rngState]');
   game.run("openPanel('atlas');CampaignAtlas.showPlate('sea');CampaignAtlas.inspect('baekdu');CampaignAtlas.field('baekdu-4')");
   const panel=game.run("$('sheetContent').innerHTML");
-  assert.match(panel,/백두산 봉인단 전장 풍경/);
+  assert.match(panel,/백두산 기도터 전장 풍경/);
   assert.match(panel,/<img src="(data:image\/webp;base64,|assets\/baekdu-outpost\.)/);
   assert.deepEqual(game.read('[Campaign.nodeId(),S.day.weather,S.rngState]'),before);
   assert.ok(game.run('paused()'));
