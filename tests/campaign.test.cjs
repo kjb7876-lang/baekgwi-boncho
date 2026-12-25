@@ -106,7 +106,7 @@ test('해외 항로 간 이동은 정보 확인 전 새벽에만 진행되고 �
   assert.ok(game.run("Rx.writeDraft('base','쌍화탕')"));
   assert.equal(game.run("Campaign.act('route','qing')"),false);
   assert.equal(game.run('Campaign.nodeId()'),'japan');
-  assert.ok(game.run('saveGame(true)'));
+  assert.ok(game.run('SaveRoom.store(0)'));
   game.run('restart()');
   assert.equal(game.run('Campaign.nodeId()'),'japan');
   assert.ok(game.run("Campaign.act('route','qing')"));

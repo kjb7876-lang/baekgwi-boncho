@@ -1,13 +1,13 @@
 /* Mobile controls share the same actions and simulation clock as the play field. */
 const MobilePlay=(()=>{
-  const catalog=[['atlas','순행 지도'],['heroes','상인 고용'],['formation','편성'],['fusion','합성'],['farm','약밭'],['store','약장'],['brew','전탕실'],['market','약재 장터'],['research','시설·연구'],['books','의서 서고'],['catalogue','처방 총람'],['learning','약방 배움첩'],['auto','자동화'],['journey','장정·유물'],['settings','게임 설정']];
-  const utility=new Set(['atlas','operations','settings','help','journey','catalogue','learning']);
+  const catalog=[['atlas','순행 지도'],['heroes','상인 고용'],['formation','편성'],['fusion','합성'],['farm','약밭'],['store','약장'],['brew','전탕실'],['market','약재 장터'],['research','시설·연구'],['books','의서 서고'],['catalogue','처방 총람'],['learning','약방 배움첩'],['auto','자동화'],['journey','장정·유물'],['saves','저장·불러오기'],['settings','게임 설정']];
+  const utility=new Set(['atlas','operations','settings','saves','help','journey','catalogue','learning']);
   // The coloured pictures from the stages stand for the same rooms in the menu and on the sheet's brass medal.
   const painted={atlas:'map',heroes:'hire',soldier:'hire',brew:'dose',books:'books',learning:'study',journey:'trip',operations:'menu'};
   function picture(k){
     if(painted[k])return DayStage.art[painted[k]];
     if(NightStage.art[{orders:'orders',masonry:'repair',result:'repair'}[k]])return NightStage.art[{orders:'orders',masonry:'repair',result:'repair'}[k]];
-    return RelicArt.svg({store:'cabinet',codex:'dongui',climate:'farm',difficulty:'elite',relics:'pendant',help:'folio',about:'folio'}[k]||k);
+    return RelicArt.svg({store:'cabinet',codex:'dongui',climate:'farm',difficulty:'elite',relics:'pendant',help:'folio',about:'folio',saves:'roll'}[k]||k);
   }
   let lastStage='',lastPress=-Infinity,origin=null,fieldVisible=true,lastPaint=-Infinity,paintInvalid=true;
   let panelPath=[],pendingBack=false,motion=null,phone=null,observer=null;

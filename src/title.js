@@ -12,15 +12,6 @@ const TitleScreen=(()=>{
   const thrifty=()=>typeof CombatFX!=='undefined'&&CombatFX.thrifty();
   const play=(key,n)=>{if(typeof sfx==='function')sfx(key,n);};
 
-  function where(){
-    const day=Daybook.dayName(S.wave);
-    if(S.phase==='loss')return day+' 밤 · 무너진 자리에서';
-    if(S.phase==='victory')return '지켜 낸 고을에서';
-    if(S.phase==='relic')return day+' 밤을 지킨 뒤 · 유물 고르기';
-    if(S.phase==='combat')return day+' 밤 · 방어 중';
-    return day+' · '+(Daybook.labels[S.day.stage]||'');
-  }
-
   /* ── 서막: 같은 무대에서 카메라만 옮긴다. at은 무대 좌표, zoom은 배율, y는 화면에서 놓일 높이 ── */
   const SCENES=[
     {at:[720,1420],zoom:1.55,y:.40,mood:'calm',who:'실록에 남은 일',text:['순조 21년 가을,','서쪽 변방의 괴질이 도성에 번지고','여러 도로 퍼졌다.']},
@@ -37,8 +28,10 @@ const TitleScreen=(()=>{
       '<canvas id="tsSparks" aria-hidden="true"></canvas><div class="tsShade"></div>'+
       '<img class="tsLogo" id="tsLogo" alt="한약BANG!" src="'+ART.logo+'">'+
       '<div class="tsMenu" id="tsMenu"><p class="tsSub"><span>백귀본초</span><i></i><b>신사괴질</b></p>'+
-      '<button type="button" class="tsGo" id="tsGo" onclick="TitleScreen.go()"><b>'+(first?'시작하기':'이어하기')+'</b><small>'+(first?'첫날 밤부터 약방을 지킵니다':where())+'</small></button>'+
+      '<button type="button" class="tsGo" id="tsGo" onclick="TitleScreen.go()"><b>'+(first?'시작하기':'이어하기')+'</b><small>'+(first?'첫날 밤부터 약방을 지킵니다':SaveRoom.where(S))+'</small></button>'+
+      '<div class="tsRow tsMain">'+(first?'':'<button type="button" onclick="SaveRoom.fresh()">처음부터 하기</button>')+'<button type="button" onclick="SaveRoom.open()">불러오기</button></div>'+
       '<div class="tsRow"><button type="button" id="tsSound" onclick="TitleScreen.sound()"></button>'+(first?'':'<button type="button" onclick="TitleScreen.tale()">서막 다시 보기</button>')+'</div></div>'+
+      '<section class="tsRoom" id="tsRoom" role="dialog" aria-labelledby="tsRoomName" hidden></section>'+
       '<div class="tsTale" id="tsTale" hidden><button type="button" class="tsSkip" onclick="TitleScreen.finish()">건너뛰기</button>'+
       '<button type="button" class="tsNext" onclick="TitleScreen.next()" aria-label="다음 장면"><span class="tsWords" id="tsWords" aria-live="polite"></span><span class="tsDots" id="tsDots"></span><em id="tsMore">화면을 누르면 넘어갑니다</em></button></div>';
   }
@@ -55,7 +48,7 @@ const TitleScreen=(()=>{
     let k,left,top;
     root.classList.toggle('wide',wide);
     if(wide){k=h/1500;left=w*.69-720*k;top=h-1935*k;}
-    else{const menu=Math.min(212,h*.285);k=Math.max(w/1440,Math.min(w/1080,(h-menu)/1540));left=w/2-720*k;top=h-menu-FEET*k;}
+    else{const menu=Math.min(266,h*.33);k=Math.max(w/1440,Math.min(w/1080,(h-menu)/1540));left=w/2-720*k;top=h-menu-FEET*k;}
     geo={w,h,k,left,top,wide};
     stage.style.left=left+'px';stage.style.top=top+'px';root.style.setProperty('--k',k+'px');
     const logo=el('tsLogo');
@@ -121,7 +114,7 @@ const TitleScreen=(()=>{
   const hover=e=>{if(e.pointerType==='mouse')lean(e.clientX/innerWidth*2-1,e.clientY/innerHeight*2-1);};
   // Touching the picture scatters small sparks; it changes nothing.
   const poke=e=>{
-    if(e.target.closest?.('button'))return;
+    if(e.target.closest?.('button,.tsRoom'))return;
     const now=Date.now();if(now-shotAt<160||scene>=0)return;shotAt=now;
     fx?.burst(e.clientX,e.clientY);play('glint');root.classList.remove('hit');void root.offsetWidth;root.classList.add('hit');
   };
@@ -145,10 +138,21 @@ const TitleScreen=(()=>{
     Promise.race([Promise.all(ready),new Promise(ok=>setTimeout(ok,4500))]).then(()=>setTimeout(()=>{
       if(!root)return;root.classList.add('on');document.getElementById('splash')?.remove();
       if(!still())raf=requestAnimationFrame(loop);
-      root.focus({preventScroll:true});
+      root.focus({preventScroll:true});if(options.story)tale();
     },Math.max(0,120-(Date.now()-began))));
     return true;
   }
+  // The room for loading and beginning again lies over the menu; called without markup it closes.
+  function room(name,html){
+    if(!root||busy)return;
+    const box=el('tsRoom'),was=!box.hidden,from=box.querySelector('.tsRoomBody')?.scrollTop||0;
+    box.hidden=!html;el('tsMenu').inert=!!html;root.classList.toggle('roomy',!!html);
+    if(!html){box.innerHTML='';root.focus({preventScroll:true});return;}
+    box.innerHTML='<header><h2 id="tsRoomName" tabindex="-1">'+name+'</h2><button type="button" onclick="SaveRoom.reset();TitleScreen.room()" aria-label="닫기">'+icon('close')+'</button></header><div class="tsRoomBody">'+html+'</div>';
+    if(was)box.querySelector('.tsRoomBody').scrollTop=from;else el('tsRoomName').focus({preventScroll:true});
+  }
+  // The phone's back button and Escape close the room first.
+  function back(){if(!root||el('tsRoom').hidden)return false;SaveRoom.reset();room();return true;}
   function go(){
     if(!root||busy)return;busy=true;
     // The first touch wakes the sound engine, so the entrance waits a moment for it.
@@ -157,7 +161,7 @@ const TitleScreen=(()=>{
   }
   function tale(){
     // While the picture sinks away the screen is still live but its root is gone; a second tap must not start the tale twice.
-    if(!root||root.classList.contains('story'))return;busy=true;
+    if(!root||root.classList.contains('story'))return;room();busy=true;
     root.classList.add('story');el('tsMenu').inert=true;el('tsTale').hidden=false;scene=-1;
     el('tsDots').innerHTML=SCENES.map(()=>'<i></i>').join('');
     setTimeout(next,still()?0:380);
@@ -188,5 +192,5 @@ const TitleScreen=(()=>{
   }
   // For automated play and layout checks: straight to the game.
   function skip(){if(root){const old=root;finish(true);old.remove();}document.getElementById('splash')?.remove();}
-  return {show,go,next,tale,finish,skip,sound,open:()=>live,art:ART,pictures:Object.values(ART)};
+  return {show,room,back,go,next,tale,finish,skip,sound,open:()=>live,art:ART,pictures:Object.values(ART)};
 })();

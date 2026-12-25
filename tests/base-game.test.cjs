@@ -18,10 +18,10 @@ test('기존 12판 실제 수확 저장을 이어서 읽고 남은 준비 시간
   assert.equal(game.run('S.gold'),old.gold);
   game.run('tick(1);togglePause();tick(1);togglePause()');
   assert.equal(game.run('S.day.harvest.readyLeft'),1);
-  assert.ok(game.run('saveGame(true)'));
+  assert.ok(game.run('SaveRoom.store(0)'));
   game.run('tick(1)');
   assert.equal(game.run('Weather.preparing()'),false);
-  assert.ok(game.run('loadManual()'));
+  assert.ok(game.run('SaveRoom.load(0)'));
   assert.equal(game.run('S.day.harvest.readyLeft'),1);
 });
 test('수확 준비 3초는 2배속에서도 보존되고 유효한 교환만 약장과 수확량을 늘린다',()=>{

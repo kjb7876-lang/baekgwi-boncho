@@ -52,7 +52,7 @@ const DayStage=(()=>{
       '<div class="dsBench" id="dsBench" hidden></div>'+
       '<div class="dsDeck" id="dsDeck"><div class="dsSlot"><div class="dsRow" id="dsRow"></div><div class="dsSide" id="dsSide"></div></div><div class="dsGoRow"><button type="button" class="dsSkip" id="dsSkip" onclick="DayStage.aside()" hidden></button><button type="button" class="dsGo" id="dsGo" onclick="DayStage.press()"><b id="dsGoLabel"></b><small id="dsGoNote" hidden></small></button></div></div>'+
       '<div class="nsRest" id="dsOpen" onclick="if(event.target===this)DawnDesk.read(\'\')" hidden><article class="dsSheet" id="dsSheet"></article></div>'+
-      '<div class="nsRest" id="dsRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="dsRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속하기</button><div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div></div></div>';
+      '<div class="nsRest" id="dsRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="dsRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속하기</button><div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div>'+SaveRoom.rest()+'</div></div>';
     const back=document.createElement('button');back.type='button';back.id='dsReturn';back.innerHTML='<i>‹</i> 그림 화면';back.setAttribute('onclick','DayStage.ledger(false)');
     shell.append(root,back);
     el('dsHills').style.backgroundImage='url('+HarvestStage.pictures[0]+')';
