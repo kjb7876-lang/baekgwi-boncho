@@ -70,7 +70,7 @@ const NightStage=(()=>{
       '<div class="nsLanes" id="nsLanes">'+['윗길','가운뎃길','아랫길'].map((n,i)=>'<button type="button" id="nsLane'+i+'" onclick="NightStage.drum('+i+')" aria-label="'+n+' 집중 공격 북"><span>'+art.drum+'</span></button>').join('')+'</div>'+
       '<div class="nsRest" id="nsRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="nsRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속 지키기</button>'+
       '<div class="nsRestRow"><button type="button" id="nsSnd" onclick="NightStage.sound(\'sound\')"></button><button type="button" id="nsMus" onclick="NightStage.sound(\'music\')"></button></div>'+
-      '<div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div></div></div>';
+      '<div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div>'+SaveRoom.rest()+'</div></div>';
     deckEl=document.createElement('div');deckEl.id='nightDeck';
     deckEl.innerHTML='<div class="nsGateRow"><span class="nsGateIcon">'+icon('gate')+'</span><div class="nsGate" id="nsGate"><i class="lag" id="nsWallLag"></i><i class="hp" id="nsWallHp"></i><i class="ward" id="nsWallWard"></i><b id="nsWallNum"></b></div>'+
       '<div class="nsCharms" id="nsCharms" aria-label="기도의 빛"><small>기도</small><i></i><i></i><i></i></div></div>'+
@@ -224,7 +224,7 @@ const NightStage=(()=>{
     text('nsGold',goldShown.toLocaleString('ko-KR'));
   }
   function rest(){
-    const r=el('nsRest'),show=userPaused&&S.phase==='combat';if(r.hidden===show)r.hidden=!show;
+    const r=el('nsRest'),show=userPaused&&S.phase==='combat';if(r.hidden===show){r.hidden=!show;hudEl.classList.toggle('resting',show);}
     if(!show)return;
     const b=S.battle;text('nsRestInfo',Daybook.dayName(S.wave).replace(/날$/,'밤')+' · 남은 적 '+(Math.max(0,b.total-b.spawned)+living(b).length)+' · 성벽 '+Math.ceil(S.wall)+' / '+S.maxWall);
     text('nsSnd',S.meta.mute||S.meta.sound===false?'효과음 꺼짐':'효과음 켜짐');text('nsMus',S.meta.mute||S.meta.music===false?'음악 꺼짐':'음악 켜짐');

@@ -73,7 +73,7 @@ test('운영 메뉴는 날마다 차례로 열리고 설정에서 한 번에 열
   const doors=()=>game.read("MobilePlay.panelMarkup().match(/openPanel\\(&quot;(\\w+)/g).map(s=>s.split(';')[1])");
   const day1=doors();
   for(const k of ['heroes','market','fusion','research','auto','store','farm'])assert.ok(!day1.includes(k),k+' 첫날에는 닫힘');
-  for(const k of ['atlas','brew','learning','settings'])assert.ok(day1.includes(k),k+' 첫날부터 열림');
+  for(const k of ['atlas','brew','learning','saves','settings'])assert.ok(day1.includes(k),k+' 첫날부터 열림');
   assert.match(game.run('MobilePlay.panelMarkup()'),/둘째 날에 열림/);
   game.run('S.wave=2');
   assert.ok(doors().includes('formation')&&!doors().includes('market'),'약재 거래는 일곱째 날');
@@ -84,7 +84,7 @@ test('운영 메뉴는 날마다 차례로 열리고 설정에서 한 번에 열
   assert.equal(game.run('Unlocks.open("auto")'),false);
   game.run('Unlocks.toggle()');
   assert.equal(game.run('Unlocks.open("auto")'),true);
-  assert.equal(doors().length,15);
+  assert.equal(doors().length,16);
   // The day's own flow still reaches the formula shelf on the first day.
   game.run('S.wave=1;Unlocks.toggle();RxLibrary.open("base")');
   assert.equal(game.run('activePanel'),'catalogue');
