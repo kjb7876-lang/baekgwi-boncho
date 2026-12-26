@@ -295,7 +295,7 @@ const Weather = (() => {
         s.idle-=dt;if(s.idle<=0){if(!s.tier)spin();else if(tierOf[s.tier].rank<=1&&canRethrow(s))rethrow();else beginHarvest();}
       }
     }else if(d.stage==='harvest'&&d.harvest&&!preparing()){
-      const h=d.harvest;h.work=Math.max(0,h.work-Joy.run(dt*Puzzle.pace())*dayspec().rate);
+      const h=d.harvest;h.work=Math.max(0,h.work-Joy.run(Puzzle.flow(dt))*dayspec().rate);
       if(h.work===0){if(!Puzzle.sunset())enterCamp();return;}
       if(S.mode==='auto'&&!h.skillUsed&&remaining()<5)skill();
     }

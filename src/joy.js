@@ -3,9 +3,9 @@
    밭에는 한 번에 다섯 약재가 자라고, 하나가 다 차면 기다리던 약재가 돋는다. 중간에 새참이 오고, 해 질 녘에는 엽전이 두 배다.
    판을 맞추는 규칙은 puzzle.js, 해의 길이는 weather.js가 맡는다. 값은 S.day.harvest에 남아 저장된다. */
 const Joy=(()=>{
-  // The player's side counts in threes and sevens: 137 to fill, 77 more each time, seven seconds of festival.
-  // Seven cleared tiles make one root, so a longer day brings home about as much as the short one did.
-  const NEED=137,MORE=77,LAST=7,KINDS=5,REST=5,MEALS=[.2,.45,.7],MEAL_SECONDS=3,DUSK=13,PER_ROOT=7,LAST_YIELD=3;
+  // The player's side counts in threes and sevens: 137 to fill, 177 more each time, seven seconds of festival.
+  // Eleven cleared tiles make one root, so a longer day brings home about as much as the short one did.
+  const NEED=137,MORE=177,LAST=7,KINDS=5,REST=5,MEALS=[.2,.45,.7],MEAL_SECONDS=3,DUSK=13,PER_ROOT=11,LAST_YIELD=6;
   const field=()=>S.phase==='prep'&&S.day?.stage==='harvest'&&S.day.harvest||null;
   function begin(h){Object.assign(h,{joy:0,joys:0,fever:0,served:0,merged:0,laps:0});plant(h);}
   function plant(h){h.grow=h.pool.slice(0,KINDS);h.sown=h.grow.slice();h.sproutAt=h.moves||0;}

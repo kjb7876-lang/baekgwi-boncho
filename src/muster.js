@@ -4,7 +4,7 @@
    랜덤 디펜스 장르의 흔한 구조(무작위 소환·등급 확률·같은 셋 합성·자동 배치·전투 중 재화 사용)를 참고했고, 특정 게임의 이름·수치는 쓰지 않았다. */
 const Muster=(()=>{
   'use strict';
-  const N=7,SIZE=N*N,DRAWS=2,BINGO_CAP=5,BINGO_STEP=4,LAP_PAY=3;
+  const N=7,SIZE=N*N,DRAWS=2,BINGO_CAP=5,BINGO_STEP=4,LAP_PAY=3,PAID_LAPS=3;
   /* 7×7 수확판의 가로 7줄, 세로 7줄, 대각선 2줄. 한 줄의 일곱 칸을 모두 한 번 이상 거두면 빙고. */
   const LINES=(()=>{
     const out=[];
@@ -47,10 +47,10 @@ const Muster=(()=>{
     const had=lines(),before=bingo();
     h.stamps=cells.join('');added=lines().filter(l=>!had.includes(l));
     const lap=!cells.includes('0');
-    if(lap){h.laps=(h.laps||0)+1;h.stamps='0'.repeat(SIZE);Purse.earn('field',LAP_PAY);}
+    if(lap){h.laps=(h.laps||0)+1;h.stamps='0'.repeat(SIZE);if(h.laps<=PAID_LAPS)Purse.earn('field',LAP_PAY);}
     const after=bingo();h.bingo=after;
     if(typeof fieldMessage==='function'){
-      if(lap)fieldMessage('온 밭을 거뒀습니다 · 엽전 +'+LAP_PAY+' · 새로 한 바퀴');
+      if(lap)fieldMessage('온 밭을 거뒀습니다'+(h.laps<=PAID_LAPS?' · 엽전 +'+LAP_PAY:'')+' · 새로 한 바퀴');
       else if(fieldLuck(after)>fieldLuck(before))fieldMessage('밭 빙고 '+after+'줄 · 저녁 징집 운 +'+fieldLuck(after));
     }
     return after-before;

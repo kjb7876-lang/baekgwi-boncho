@@ -61,6 +61,54 @@ test('신명이 가득 차면 해가 7초 멈추고, 그동안 손으로 맞춘 
   assert.ok(game.run('Joy.need(S.day.harvest)')>137);
 });
 
+// The VM has no canvas, so the painted board is stood in for by calls that draw nothing.
+const paintedField=()=>{
+  const game=field();
+  game.run(`FieldBoard.on=()=>true;for(const k of ['swap','arm','clear','drop','settle','sync','word','bingo','touch','sow'])FieldBoard[k]=()=>{};`);
+  game.run(board);return game;
+};
+// Lets the day run in steps of a twentieth of a second and tells when the board came to rest and when the sun moved again.
+const watch=(game,ms=6000)=>{
+  let rest=-1,moved=-1;const work=game.run('S.day.harvest.work');
+  for(let t=0;t<ms&&moved<0;t+=50){
+    game.elapse(50);game.run('Weather.tick(.05)');
+    if(rest<0&&!game.run('Puzzle.busy()'))rest=t+50;
+    if(game.run('S.day.harvest.work')<work)moved=t+50;
+  }
+  return {rest,moved};
+};
+const play=(game,a,b,s,t)=>game.run(`{S.puzzle=plain();S.puzzle[${a}].s='${s}';S.puzzle[${b}].s='${t}';S.day.harvest.joy=0;Puzzle.render();Puzzle.exchange(${a},${b});}`);
+
+test('큰 효과가 터지는 동안 해가 멈추고, 연출이 끝난 뒤에 다시 흐른다',()=>{
+  const game=paintedField();play(game,24,25,'row','col');
+  assert.ok(game.run('Puzzle.still()'));
+  const {rest,moved}=watch(game);
+  assert.ok(rest>0&&moved>rest,`판이 멎은 때 ${rest}, 해가 다시 간 때 ${moved}`);assert.ok(!game.run('Puzzle.still()'));
+});
+
+test('신명을 여는 연출이 끝나야 7초를 세기 시작하고, 신명 동안의 멈춤은 7초까지다',()=>{
+  const game=paintedField();
+  game.run('{S.puzzle=plain();S.puzzle[24].s="row";S.puzzle[25].s="col";S.day.harvest.joy=Joy.need(S.day.harvest)-1;Puzzle.render();Puzzle.exchange(24,25);}');
+  assert.equal(game.run('S.day.harvest.fever'),7);
+  while(game.run('Puzzle.busy()')){game.elapse(50);game.run('Weather.tick(.05)');assert.equal(game.run('S.day.harvest.fever'),7);}
+  game.run('Weather.tick(1);Weather.tick(1)');assert.ok(game.run('S.day.harvest.fever')<7);
+  // 한 수가 끝없이 이어진다고 쳐도 신명은 언젠가 끝난다.
+  play(game,24,25,'burst','burst');const left=game.run('S.day.harvest.fever');
+  game.run('Weather.tick(6.5)');assert.equal(game.run('S.day.harvest.fever'),left);
+  game.run('Weather.tick(20)');assert.ok(!game.run('Joy.fever()'));
+});
+
+test('작은 짝 하나는 해를 멈추지 않고, 해넘이 잔치는 다 보인 뒤에 야영으로 넘어간다',()=>{
+  const game=paintedField();
+  assert.equal(game.run('Puzzle.still()'),false);
+  const work=game.run('S.day.harvest.work');game.run('Weather.tick(1)');assert.ok(game.run('S.day.harvest.work')<work);
+  play(game,24,25,'row','');watch(game);
+  assert.ok(game.run('Weather.finish()'));game.run('Weather.tick(.05)');
+  assert.equal(game.run('S.day.harvest.closed'),true);
+  let rest=-1,t=0;for(;t<30000&&game.run("S.day.stage==='harvest'");t+=50){game.elapse(50);game.run('Weather.tick(.05)');if(rest<0&&!game.run('Puzzle.busy()'))rest=t;}
+  assert.equal(game.run('S.day.stage'),'camp');assert.ok(rest>0&&t-rest>=600,`${rest} ${t}`);
+});
+
 test('새참은 하루 세 번까지 오고 거두면 해가 3초 더 머문다',()=>{
   const game=field();
   assert.ok(!game.run('Joy.mealDue()'));

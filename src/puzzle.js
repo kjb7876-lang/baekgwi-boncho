@@ -268,11 +268,27 @@ globalThis.Puzzle = (() => {
   const validBoard=board=>Array.isArray(board)&&board.length===SIZE&&board.every(p=>p&&IngredientStock.known(p.h)&&(S.day?.stage!=='harvest'||liveKeys().includes(p.h))&&(!p.s||specialNames[p.s])&&(!p.t||p.t==='meal'));
   const LINK_WINDOW=5;
   // The painted board shows each step a little longer than the plain buttons do. The harvest clock
-  // slows by the same share while a move plays out (Weather.tick), so a cascade never eats the day.
+  // slows by the same share while an ordinary move plays out (flow), so a cascade never eats the day.
   const PLAIN={swap:90,clear:115,fall:120,lateClear:70,lateFall:72},PAINTED={swap:115,clear:150,fall:200,lateClear:105,lateFall:140,arm:430,lastClear:170,lastFall:240};
   const painted=()=>typeof FieldBoard!=='undefined'&&FieldBoard.on();
   const beat=()=>painted()?PAINTED:PLAIN;
-  const pace=()=>busy&&painted()?.68:1;
+  /* A great effect stops the day: a power or a merge going off, a cascade of three, the festival's opening.
+     Sun and festival wait until it has played out and its herbs and words are gone (`hush`), or until the next move.
+     In the festival every match goes off, so one festival waits ENCORE seconds at most and cannot go on for ever. */
+  const SETTLE=.2,FANFARE=.7,ENCORE=7;
+  let hush=0,encore=ENCORE;
+  const grandeur=r=>!r.valid?0:r.merged||r.steps.some(s=>s.festival)||r.armed?.length?2:r.steps.some(s=>s.triggered.length||s.depth>=3)?1:0;
+  const still=()=>painted()&&(hush>0||!!busy?.great&&(busy.opening||!Joy.fever()||encore>0));
+  // How much of a step the sun and the festival really get to use.
+  function flow(dt){
+    if(!painted())return dt;
+    if(busy?.great){
+      if(busy.opening||!Joy.fever())return 0;
+      const held=Math.min(encore,dt);encore-=held;dt-=held;
+    }
+    const rest=Math.min(hush,dt);hush-=rest;
+    return (dt-rest)*(busy?.68:1);
+  }
   let mount=null,boundState=null,slots=[],selected=-1,hinted=[],hintToken=0,busy=null,timers=new Set(),shown=null,gesture=null;
   let meter=null,meterKey='',idle=0;
   function later(fn,ms) {const id=setTimeout(()=>{timers.delete(id);fn();},ms);timers.add(id);}
@@ -281,7 +297,7 @@ globalThis.Puzzle = (() => {
   }
   function stopVisuals() {
     for(const id of timers)clearTimeout(id);
-    timers.clear();busy=null;shown=null;hinted=[];hintToken++;selected=-1;releaseGesture();idle=0;meterKey='';
+    timers.clear();busy=null;hush=0;shown=null;hinted=[];hintToken++;selected=-1;releaseGesture();idle=0;meterKey='';
     if(mount){mount.removeAttribute('data-note');mount.classList.remove('hb-chain','hb-shuffle');}
   }
   function ensureState() {
@@ -413,7 +429,7 @@ globalThis.Puzzle = (() => {
   function present(result,a,b) {
     if(!mount)return;
     const swapped=Number.isInteger(a);
-    const active={board:S.puzzle,queue:null,landing:false,view:swapped?null:result.swapped,rush:false};busy=active;
+    const active={board:S.puzzle,queue:null,landing:false,view:swapped?null:result.swapped,rush:false,great:grandeur(result),opening:result.steps.some(s=>s.festival)};busy=active;hush=0;
     const same=()=>busy===active && S.puzzle===active.board;
     const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
     const slow=(reduced ? .45 : 1)*(Number(S.speed)===2 ? .65 : 1)*(typeof Weather!=='undefined'?Weather.speed():1);
@@ -439,7 +455,7 @@ globalThis.Puzzle = (() => {
       paint(before,{[a]:'hb-trade',[b]:'hb-trade'});
     }
     function done(){
-      busy=null;shown=S.puzzle;paint(S.puzzle);
+      busy=null;hush=!active.great?0:active.opening?FANFARE:Joy.fever()?0:active.great>1?FANFARE:SETTLE;shown=S.puzzle;paint(S.puzzle);
       if(art)FieldBoard.settle(S.puzzle,{linkAt:result.linkAt,shuffled:result.reshuffled});
       if(active.queue&&playing()){
         const {from,to,sure}=active.queue;
@@ -503,13 +519,13 @@ globalThis.Puzzle = (() => {
         const stored=harvest(id,n*(last?Joy.LAST_YIELD:1)*(1+(stage.triggered.length?bonus:0))/Joy.PER_ROOT);stage.gains[id]=stored;Weather.record(id,stored);
       }
       // The last light goes off in many small steps; it pays by the power, not like one endless chain,
-      // and brings in three times the herbs, so that a slow day still ends with a full basket.
+      // and brings in six times the herbs, so that a slow day still ends with a full basket.
       stage.coins=Purse.field(last?{...stage,depth:1}:stage,automatic,last);
       if(!last&&typeof onCombo==='function')onCombo(stage.depth,stage.removed.length,automatic);
       if(!last)Roster.relicHarvest(stage.depth,stage.triggered.length);
       stage.ate=Joy.eat(stage.meals);
       if(Muster.stamp(stage.removed)>0)stage.bingo=Muster.fresh();
-      if(Joy.fill(stage,automatic)){stage.festival=true;if(!painted())fieldMessage('신명 난다! 해가 멈추고 맞출 때마다 꽃폭죽');}
+      if(Joy.fill(stage,automatic)){stage.festival=true;encore=ENCORE;if(!painted())fieldMessage('신명 난다! 해가 멈추고 맞출 때마다 꽃폭죽');}
     }
   }
   function exchange(a,b,automatic=false) {
@@ -534,7 +550,7 @@ globalThis.Puzzle = (() => {
      then the last light over the field. A field nobody touched ends quietly. */
   function sunset(){
     const h=S.day?.harvest;if(!h)return false;
-    if(busy&&painted())return true;
+    if(painted()&&(busy||hush>0))return true;
     if(h.closed||!h.moves)return false;
     h.closed=true;selected=-1;hinted=[];hintToken++;releaseGesture();status('');
     const result=lastLight(S.puzzle,{keys:growing(),random:randomUnit,weights:liveWeights(),specialRadius:rules().specialRadius,count:3+Math.round(4*Joy.progress())});
@@ -663,5 +679,5 @@ globalThis.Puzzle = (() => {
     const move=equal[Math.floor(randomUnit()*equal.length)];return exchange(move.a,move.b,true);
   }
   function terrainPaint(){if(mount&&!busy&&S.puzzle)paint(S.puzzle);}
-  return {init,newBoard,auto,hint,icon,render,exchange,sunset,terrainPaint,tick,pace,mergeNames,busy:()=>!!busy,keys:KEYS.slice(),engine:{fresh,probabilities,settleMove,reshuffle,groups,moves,rankMoves,stable,adjacent,lastLight}};
+  return {init,newBoard,auto,hint,icon,render,exchange,sunset,terrainPaint,tick,flow,still,mergeNames,busy:()=>!!busy,keys:KEYS.slice(),engine:{fresh,probabilities,settleMove,reshuffle,groups,moves,rankMoves,stable,adjacent,lastLight}};
 })();
