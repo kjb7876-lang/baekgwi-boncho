@@ -127,7 +127,7 @@ test('가운데 날들의 적은 더 단단해지고 입문은 그 몫을 조금
   const push=(id,day)=>hp(id,day)/plain(day);
   assert.ok(Math.abs(push('standard',1)-1)<.001,'첫 밤은 그대로다');
   assert.ok(push('standard',17)>push('standard',7)&&push('standard',7)>1);
-  assert.ok(push('standard',29)<1.1,'마지막 날들은 원래 곡선으로 돌아온다');
+  assert.ok(push('standard',29)<push('standard',17),'마지막 날들은 가운데보다 가볍다');
   assert.ok(push('story',17)>1&&push('story',17)-1<(push('standard',17)-1)*.5);
   // After a restart the threat runs ahead of the days; a ten-day squad still meets only the tenth day's share.
   const again=flat=>{const g=openGame();if(flat)g.run('Battle.tune.swell=[[1,1]]');g.run('Battlefields.total=()=>43;S.cleared=9;nextWave()');beginNight(g);
@@ -159,10 +159,28 @@ test('온전한 성문은 웬만한 하룻밤에 통째로 무너지지 않고, 
   assert.ok(story[1]>standard[1]&&standard[1]>hard[1]&&hard[1]>0,[story,standard,hard].map(a=>a[1]).join(' > '));
   // A big single blow is cut only for the part past the line.
   const g=openGame();beginNight(g);g.run('S.wall=S.maxWall=100;S.battle.wallDamage=0;hurtWall(60)');
-  assert.equal(Math.round(g.run('S.wall')),100-40-Math.round(20*.4));
+  assert.equal(Math.round(g.run('S.wall')),100-30-Math.round(30*.4));
   // A gate that was already broken down gets no such promise.
   const worn=openGame();beginNight(worn);worn.run('S.maxWall=100;S.wall=30;S.battle.wallDamage=0;hurtWall(30)');
   assert.equal(worn.run('S.phase'),'loss');
+});
+
+test('성문이 멀쩡한 밤이 이어지면 앙심이 쌓여 적이 단단해지고 보상이 늘며, 한 대 맞으면 풀린다',()=>{
+  const game=openGame(),{step,max}=game.read('Battle.curve().grudge');
+  beginNight(game);
+  const hold=(day,blow)=>{game.run(`S.wave=${day};S.battle.wallDamage=0`);if(blow)game.run('hurtWall(4)');return game.run('Battle.settle()');};
+  hold(3,false);assert.equal(game.run('Battle.grudge()'),0,'첫 사흘 밤은 세지 않는다');
+  for(let n=1;n<=max+2;n++){const pay=hold(3+n,false);assert.equal(pay,3*Math.min(max,n-1));assert.equal(game.run('Battle.grudge()'),Math.min(max,n));}
+  assert.ok(game.run('grudgeNews()').includes('앙심 '+max+'단'));
+  hold(14,true);assert.equal(game.run('Battle.grudge()'),0);
+  // The same night, with and without the grudge: only health changes.
+  const foe=n=>{const g=openGame();g.run(`S.cleared=8;nextWave();S.grudge=${n}`);beginNight(g);return g.read('(({maxHp,speed,armor})=>({maxHp,speed,armor}))(S.battle.enemies[0])');};
+  const calm=foe(0),angry=foe(3);
+  assert.ok(Math.abs(angry.maxHp/calm.maxHp-(1+3*step))<.001);assert.equal(angry.speed,calm.speed);assert.equal(angry.armor,calm.armor);
+  for(const v of ['undefined','null','-4','"x"','1e9']){const n=game.run('S.grudge='+v+';Battle.grudge()');assert.ok(n>=0&&n<=max,v);}
+  // A new run starts calm, and 입문 carries the least.
+  game.run('S.grudge=5;restart()');assert.equal(game.run('Battle.grudge()'),0);
+  const c=game.read('Battle.curves');assert.ok(c.story.grudge.step*c.story.grudge.max<c.standard.grudge.step*c.standard.grudge.max);
 });
 
 test('약재도 수리도 사지 않는 사람은 악몽, 표준, 입문 순으로 더 오래 버틴다',()=>{

@@ -30,6 +30,8 @@ process.env.GAME_HTML=process.env.GAME_HTML||path.resolve(__dirname,'..','dist',
 const {openGame}=require(path.resolve(__dirname,'..','tests','game-runtime.cjs'));
 
 const POLICIES={
+  hands:{thumb:true,rank:true,jars:true,swaps:26,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  player:{thumb:true,rank:true,jars:true,swaps:13,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   thumb:{thumb:true,swaps:8,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   idle:{scout:false,swaps:4,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   steady:{scout:true,swaps:10,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
@@ -64,8 +66,10 @@ globalThis.SimPlayer=(()=>{
     Weather.spin();Weather.tick(4);
     return Weather.beginHarvest();
   }
-  function harvestMove(){
-    const m=Puzzle.engine.moves(S.puzzle)[0];
+  function harvestMove(p){
+    // A ranking player looks for the match that fills tonight's formula; the others take the first one they see.
+    const need=p.rank?Object.fromEntries(Rx.hud().ingredients.filter(i=>i.owned<i.need).map(i=>[i.name,2])):null;
+    const m=(need?Puzzle.engine.rankMoves(S.puzzle,need,1):Puzzle.engine.moves(S.puzzle))[0];
     return m?Puzzle.exchange(m.a,m.b):false;
   }
   function arrange(){
@@ -167,7 +171,7 @@ globalThis.SimPlayer=(()=>{
       if(Battle.riteStatus().ready)Battle.exorcise();
       const near=b.enemies.filter(e=>!e.gone&&e.hp>0&&e.x<623).length; // what a phone shows
       sum+=near;most=Math.max(most,near);
-      if(p.support!=null&&brewed&&Jars.ready()&&b.elapsed>=(b._simJar||0)){const at=Battle.crowd();if(at&&(at.n>=3||at.x<260)&&Jars.toss(at.x,at.y)){jars++;b._simJar=b.elapsed+1.4;}}
+      if((p.jars||p.support!=null)&&brewed&&Jars.ready()&&b.elapsed>=(b._simJar||0)){const at=Battle.crowd();if(at&&(at.n>=3||at.x<260)&&Jars.toss(at.x,at.y)){jars++;b._simJar=b.elapsed+1.4;}}
       if(p.orders&&b.elapsed>=(b.drumReady||0)&&b.enemies.length){
         const lanes=[0,0,0];for(const e of b.enemies)lanes[Math.max(0,Math.min(2,Math.round((e.y-210)/47)))]++;
         Battle.commandLane(lanes.indexOf(Math.max(...lanes)));
@@ -212,7 +216,7 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
     if(!game.run('SimPlayer.dawn(__p)'))throw Error('dawn did not reach the harvest on day '+days);
     game.run('tick(1);tick(1);tick(1)');
     for(let i=0;i<p.swaps;i++){
-      if(!game.run('SimPlayer.harvestMove()'))break;
+      if(!game.run('SimPlayer.harvestMove(__p)'))break;
       game.elapse(6000);game.run('Weather.tick(1)');
     }
     game.run('Weather.tick(200)');

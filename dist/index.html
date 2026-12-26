@@ -9515,9 +9515,9 @@ if(h===24||h===22){for(let j=0;j<3;j++)path(g,'M'+(-9+j*7)+' -62q-3 -9 2 -14q-1 
 const MAX_ENEMIES=48,MAX_SHOTS=135,MAX_FX=180;
 function fresh(){return {elapsed:0,enemies:[],shots:[],fx:[],fields:[],nextSpawn:1.7,spawned:0,total:5,seq:0,finished:false};}
 const curves={
-story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3}},
-standard:{vitality:1,swell:1,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.4,share:.4}},
-hard:{vitality:1.33,swell:1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7}}
+story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4}},
+standard:{vitality:1,swell:1,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.4},grudge:{step:.24,max:6}},
+hard:{vitality:1.2,swell:1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.24,max:6}}
 };
 const MERCY_CAP=5;
 function mercy(){return curve().mercy*Math.min(MERCY_CAP,Math.max(0,Math.floor(Number(S.meta?.falls)||0)));}
@@ -9576,7 +9576,8 @@ rampStart:.2,rampRate:1.25,                     // after a restart: share of the
 siegeBase:8,siegeGrow:.15,siegeCap:12,siegeBeat:1.6, // a boss at the gate
 leak:6,leakElite:16,leakTiny:4,leakSiege:4,
 packBase:6,packBoss:4,packGrow:.4,packCap:8,packLast:2,packHp:.16,packHarm:.26,packLeak:1,packPay:7,packEdge:596,packRush:1.4, // packPay: every 7th pays a coin
-swell:[[1,1],[4,1.15],[10,1.25],[13,1.55],[21,1.55],[24,1.27],[30,1]],
+swell:[[1,1],[6,1.1],[13,1.3],[21,1.3],[30,1.1]],
+grudgeFrom:4,grudgePay:3,                       // first night that counts, coins each step pays at dawn
 leadHp:.7,                                      // leaders carry a little less now that they do not come alone
 jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
 curseBase:10,curseCap:14,
@@ -9643,6 +9644,12 @@ const base=FOES[(outbreak+((index%3===2&&w>=3)?2:0))%cohortSize(w)];
 return !boss&&w%5===0&&index===0?{...base,name:base.name+' 선봉장',elite:true}:base;
 }
 function packSpec(w){const base=baseSpec(w,1);return {...base,name:base.name+' 졸개',key:'',trait:'떼로 몰려오는 졸개',boss:false,elite:false,pack:true};}
+function grudge(){return Math.min(curve().grudge.max,Math.max(0,Math.floor(Number(S.grudge)||0)));}
+function settle(){
+const pay=grudge()*tune.grudgePay;
+if(S.wave>=tune.grudgeFrom)S.grudge=(S.battle?.wallDamage||0)>0?0:Math.min(curve().grudge.max,grudge()+1);
+return pay;
+}
 function between(points,x){
 const i=points.findIndex(p=>p[0]>=x);if(i<0)return points[points.length-1][1];if(!i)return points[0][1];
 const [ax,ay]=points[i-1],[bx,by]=points[i];return ay+(by-ay)*(x-ax)/(bx-ax);
@@ -9650,7 +9657,7 @@ const [ax,ay]=points[i-1],[bx,by]=points[i];return ay+(by-ay)*(x-ax)/(bx-ax);
 function makeEnemy(spec,x,y,small=false){
 const b=S.battle,w=threatWave(),stage=Math.min(w,100000);
 const hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell);
+const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(spec.boss?1:1+curve().grudge.step*grudge())*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell);
 const secondary=w>=16&&!small&&!spec.pack?FOES[(w+Math.floor(y/20)+3)%cohortSize(w)]:null;
 const rxs=[spec.rx];if(secondary&&!rxs.includes(secondary.rx))rxs.push(secondary.rx);
 const e={...spec,id:++b.seq,x,y,hp,maxHp:hp,tiny:small,rxs,secondaryKey:secondary?.key||'',shield:0,age:0,
@@ -10616,7 +10623,7 @@ if(onFloor||onHero){const d=Math.hypot(dx,dy+(onHero?26*k:0));if(d<score){score=
 }
 return best;
 }
-return {tune,curves,curve,mercy,gateHarm,hurl,crowd,spot,charms,strike,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+return {tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();
 </script>
 <script>'use strict';
@@ -14443,14 +14450,14 @@ if(finale&&able())Homeward.fetch();
 const credits=CombatFX.credits(),total=credits.reduce((a,c)=>a+c.sum,0),rank=u=>credits.find(c=>c.uid===u.uid)?.sum||0;
 const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>rank(b)-rank(a)||b.star-a.star),best=total>0&&team.length>1?team[0]:null;
 const share=n.damage/Math.max(1,S.maxWall),boss=CombatFX.felled(),last=n.number===30&&!S.endless,teaser=Pacing.teaser(n.number),relic=S.phase==='relic';
-const marks=1+(share<=.1?1:0)+(n.damage?0:1);
+const marks=1+(share<=.1?1:0)+(n.damage?0:1),news=[last||finale?'':grudgeNews(),teaser?esc(teaser):''].filter(Boolean);
 return raise('night',{shot:true,label:'제'+n.number+'일 밤 방어 성공',back:dawnScene,auto:1300,
 body:'<header><small class="cmKicker">'+Daybook.dayName(n.number)+' 밤'+(boss?' · 우두머리 '+esc(boss.name)+' 퇴치':'')+'</small>'+title(finale?'백두산 해방':last?'서른 밤':'방어 성공')+
 '<div class="cmSeals">'+seal('守','밤 지킴',true,0)+seal('堅','성벽 보전',marks>1,1)+seal('完','무피해',marks>2,2)+'</div></header>'+
 (boss&&sprite(boss.key)?'<div class="cmTrophy" aria-hidden="true"><i style="'+url(sprite(boss.key))+'"></i><b>封</b></div>':'')+troop(team,!!best)+
 '<footer>'+(best?'<p class="cmBest">오늘의 수훈 <b>'+esc(Roster.heroes[best.type].name)+' '+'★'.repeat(best.star||1)+'</b><span>입힌 피해 '+won(rank(best))+'</span></p>':'')+
 '<div class="cmCard">'+cellOf('퇴치','cmKills','마리')+'<div class="'+(n.damage?'hurt':'clean')+'"><small>성벽</small><p><b>'+(n.damage?'−'+n.damage:'온전')+'</b></p></div>'+cellOf(flawless?'무피해 보상':'보상','cmGold','냥','gold')+'</div>'+
-(teaser?'<p class="cmNews">'+esc(teaser)+'</p>':'')+go(relic?'유물 고르기':finale?'약방으로 돌아가기':'새 날 맞이하기')+'</footer>',
+(news.length?'<p class="cmNews">'+news.join('<br>')+'</p>':'')+go(relic?'유물 고르기':finale?'약방으로 돌아가기':'새 날 맞이하기')+'</footer>',
 steps:[[90,()=>{show('s1')();play('stamp');}],[560,show('s2')],[920,()=>{show('s3')();play('star',0);}],[1110,()=>{if(marks>1)play('star',1);}],[1300,()=>{if(marks>2)play('star',2);}],
 [1420,()=>{show('s4')();count('cmKills',n.kills);count('cmGold',n.reward,620,v=>'+'+won(v));play('chink',2);}],[1980,()=>{show('s5')();if(best)play('sword');}],[2320,show('s6')]],
 leave:relic?()=>treasure():()=>{if(!showCampaignEnding())curtain('dawn');}});
@@ -14575,7 +14582,7 @@ return close();
 const SHEET={field:'수확',night:'밤',dawn:'새벽'};
 function omen(k){
 const w=S.wave,boss=w%10===0;
-if(k==='night')return boss?'우두머리가 옵니다':'주술귀 '+(S.battle?.total||0)+'무리가 옵니다';
+if(k==='night')return boss?'우두머리가 옵니다':'주술귀 '+(S.battle?.total||0)+'무리가 옵니다'+(Battle.grudge()?' · 앙심 '+Battle.grudge()+'단':'');
 return boss?'오늘 밤 우두머리가 옵니다':w%5===0?'오늘 밤 심판 군세가 옵니다':w%3===0?'오늘 밤을 지키면 유물 하나':'새 날이 밝았습니다';
 }
 function curtain(k,sub){
@@ -16593,9 +16600,11 @@ function difficultyPanel(){
 const desc={story:'<em>처음이거나 편하게 즐길 때</em>적이 적고 약하고 느립니다. 약을 못 먹은 병사도 조금만 약해집니다. 약밭 32초, 밤마다 영웅 체력 20% 회복.',
 standard:'<em>권장 · 밭과 살림을 함께 꾸릴 때</em>제8일부터 약재를 사고 성벽을 고쳐야 버팁니다. 열흘을 넘기면 성문이 맞는 밤이 늘어납니다. 약밭 24초, 체력 10% 회복.',
 hard:'<em>표준이 손에 익은 뒤에</em>적이 많고 단단하고 빠릅니다. 첫 이레에도 성문이 맞을 수 있고, 열흘째부터 일부 밤에 잠행이 옵니다. 약밭 18초, 체력 7% 회복.'};
-return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 4초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div><p>'+mercyRule()+'</p>';
+return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 4초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div><p>'+grudgeRule()+'</p><p>'+mercyRule()+'</p>';
 }
 function mercyRule(){return '하룻밤에 성문이 크게 상하면 그 뒤의 피해는 덜 들어갑니다. 입문과 표준에서는 무너질 때마다 다음 도전의 성문 피해가 7%씩, 다섯 번까지 줄고 제30일을 지켜 내면 처음으로 돌아갑니다.';}
+function grudgeRule(){const c=Battle.curve().grudge,p=Math.round(100*c.step);return '제'+Battle.tune.grudgeFrom+'일 밤부터 성문이 한 대도 맞지 않으면 앙심이 한 단씩, '+c.max+'단까지 쌓입니다. 한 단마다 우두머리를 뺀 주술귀의 체력이 '+p+'% 늘고, 그 밤을 지켜 내면 '+Battle.tune.grudgePay+'냥을 더 받습니다. 성문이 맞으면 앙심은 풀립니다.';}
+function grudgeNews(){const n=Battle.grudge();return n?'앙심 '+n+'단 · 다음 밤 주술귀 체력 +'+Math.round(100*n*Battle.curve().grudge.step)+'% · 지켜 내면 +'+n*Battle.tune.grudgePay+'냥':S.lastNight?.calmed?'성문을 친 주술귀의 앙심이 풀렸습니다':'';}
 function mercyNews(){const n=Math.round(Battle.mercy()*100);return n?'성문을 더 단단히 쌓습니다 · 다음 도전 성문 피해 −'+n+'%':'';}
 function rng(){S.rngState=(((S.rngState>>>0)+0x6D2B79F5)>>>0);let t=S.rngState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 function freshSeed(){const numbers=new Uint32Array(1);if(window.crypto?.getRandomValues)return window.crypto.getRandomValues(numbers)[0];return Date.now()>>>0;}
@@ -16696,11 +16705,11 @@ else if(!MobilePlay.reveal($('dailyWorkspace')))$('dailyWorkspace').scrollIntoVi
 }else if(S.phase==='relic')offerRelic();else if(['victory','loss'].includes(S.phase))openPanel('result');
 }
 function endWave(){
-if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0);const gold=5+Math.min(23,Math.floor(w/3))+(flawless?7:0);Purse.earn('night',gold);Dosing.dawn();Jars.dawn();addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
+if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0),hadGrudge=Battle.grudge()>0;const gold=5+Math.min(23,Math.floor(w/3))+(flawless?7:0)+Battle.settle(),calmed=hadGrudge&&!Battle.grudge();Purse.earn('night',gold);Dosing.dawn();Jars.dawn();addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
 const early=w<=2&&S.difficulty==='standard', heal=early?.16:recovery[S.difficulty].heal, revive=early?.25:recovery[S.difficulty].revive;
 for(const u of S.units){const h=Roster.stats(u).hp;u.hp=Math.min(h,Math.max(h*revive,u.hp+h*heal))}
 if(Battle.tune.repair>0)S.wall=Math.min(S.maxWall,S.wall+Math.round(S.maxWall*Battle.tune.repair));
-S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall)};
+S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall),calmed};
 sfx('clear');haptic('success');Pacing.afterNight(w);if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices()}else nextWave();
 if(!Ceremony.night(S.lastNight,flawless,campaignEnded)){nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 7냥 포함':''));if(S.phase==='relic')offerRelic();}
 if(campaignEnded){S.meta.falls=0;S.meta.campaign.epiloguePending=true;if(!Ceremony.open())showCampaignEnding();}saveGame()

@@ -20,10 +20,13 @@ function difficultyPanel(){
  const desc={story:'<em>처음이거나 편하게 즐길 때</em>적이 적고 약하고 느립니다. 약을 못 먹은 병사도 조금만 약해집니다. 약밭 32초, 밤마다 영웅 체력 20% 회복.',
   standard:'<em>권장 · 밭과 살림을 함께 꾸릴 때</em>제8일부터 약재를 사고 성벽을 고쳐야 버팁니다. 열흘을 넘기면 성문이 맞는 밤이 늘어납니다. 약밭 24초, 체력 10% 회복.',
   hard:'<em>표준이 손에 익은 뒤에</em>적이 많고 단단하고 빠릅니다. 첫 이레에도 성문이 맞을 수 있고, 열흘째부터 일부 밤에 잠행이 옵니다. 약밭 18초, 체력 7% 회복.'};
- return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 4초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div><p>'+mercyRule()+'</p>';
+ return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 4초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div><p>'+grudgeRule()+'</p><p>'+mercyRule()+'</p>';
 }
 // Falling in a row makes the next gate sturdier (Battle.mercy); every defeat screen says how much.
 function mercyRule(){return '하룻밤에 성문이 크게 상하면 그 뒤의 피해는 덜 들어갑니다. 입문과 표준에서는 무너질 때마다 다음 도전의 성문 피해가 7%씩, 다섯 번까지 줄고 제30일을 지켜 내면 처음으로 돌아갑니다.';}
+// 앙심 (Battle.grudge): what the next night's ghosts carry because the gate stayed whole, and what holding it pays.
+function grudgeRule(){const c=Battle.curve().grudge,p=Math.round(100*c.step);return '제'+Battle.tune.grudgeFrom+'일 밤부터 성문이 한 대도 맞지 않으면 앙심이 한 단씩, '+c.max+'단까지 쌓입니다. 한 단마다 우두머리를 뺀 주술귀의 체력이 '+p+'% 늘고, 그 밤을 지켜 내면 '+Battle.tune.grudgePay+'냥을 더 받습니다. 성문이 맞으면 앙심은 풀립니다.';}
+function grudgeNews(){const n=Battle.grudge();return n?'앙심 '+n+'단 · 다음 밤 주술귀 체력 +'+Math.round(100*n*Battle.curve().grudge.step)+'% · 지켜 내면 +'+n*Battle.tune.grudgePay+'냥':S.lastNight?.calmed?'성문을 친 주술귀의 앙심이 풀렸습니다':'';}
 function mercyNews(){const n=Math.round(Battle.mercy()*100);return n?'성문을 더 단단히 쌓습니다 · 다음 도전 성문 피해 −'+n+'%':'';}
 function rng(){S.rngState=(((S.rngState>>>0)+0x6D2B79F5)>>>0);let t=S.rngState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 function freshSeed(){const numbers=new Uint32Array(1);if(window.crypto?.getRandomValues)return window.crypto.getRandomValues(numbers)[0];return Date.now()>>>0;}
@@ -128,11 +131,11 @@ function waveAction(){
  }else if(S.phase==='relic')offerRelic();else if(['victory','loss'].includes(S.phase))openPanel('result');
 }
 function endWave(){
- if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0);const gold=5+Math.min(23,Math.floor(w/3))+(flawless?7:0);Purse.earn('night',gold);Dosing.dawn();Jars.dawn();addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
+ if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0),hadGrudge=Battle.grudge()>0;const gold=5+Math.min(23,Math.floor(w/3))+(flawless?7:0)+Battle.settle(),calmed=hadGrudge&&!Battle.grudge();Purse.earn('night',gold);Dosing.dawn();Jars.dawn();addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
  const early=w<=2&&S.difficulty==='standard', heal=early?.16:recovery[S.difficulty].heal, revive=early?.25:recovery[S.difficulty].revive;
  for(const u of S.units){const h=Roster.stats(u).hp;u.hp=Math.min(h,Math.max(h*revive,u.hp+h*heal))}
  if(Battle.tune.repair>0)S.wall=Math.min(S.maxWall,S.wall+Math.round(S.maxWall*Battle.tune.repair));
- S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall)};
+ S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall),calmed};
  sfx('clear');haptic('success');Pacing.afterNight(w);if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices()}else nextWave();
  // The dawn screen carries the whole report. Without a canvas the old seal and line do.
  if(!Ceremony.night(S.lastNight,flawless,campaignEnded)){nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 7냥 포함':''));if(S.phase==='relic')offerRelic();}
