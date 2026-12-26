@@ -173,17 +173,18 @@ const Ceremony=(()=>{
   function harvest(){
     const h=S.day?.harvest,m=S.day?.muster;if(!h)return false;
     const picked=Object.entries(h.byHerb||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),total=picked.reduce((a,[,v])=>a+Math.floor(v),0);
-    const need=Math.max(1,S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length),doses=Math.min(need,Dosing.ready()),coins=S.day.purse?.in?.field||0,lines=h.bingo||0;
+    const need=Math.max(1,S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length),doses=Math.min(need,Dosing.ready()),coins=S.day.purse?.in?.field||0,lines=h.bingo||0,best=S.meta.fieldBest||0;
     const pile=[];for(let i=0;pile.length<Math.min(15,total)&&i<60;i++){const p=picked[i%picked.length];if(p&&(i<picked.length||p[1]>i))pile.push(p[0]);}
     const came=(m?.draws||[]).slice(0,2).map((d,i)=>{const t=Muster.TIERS[d.tier],name=Roster.heroes[d.type].name;
       return '<div class="cmComer '+t.tone+'" style="--i:'+i+'"><i style="'+url(sprite(d.type))+'"></i><b>'+t.name+' '+esc(name)+'</b><small>'+(d.refund?'자리 없음 · +'+d.refund+'냥':'★'.repeat(t.star))+'</small></div>';}).join('');
     return raise('harvest',{label:Daybook.dayName(S.wave)+' 수확 정산',back:'<div class="cmDusk"><i class="cmSky"></i><i class="cmSun"></i><i class="cmHills" style="'+url(HarvestStage.pictures[0])+'"></i><i class="cmGround"></i></div>',auto:1100,
       body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘</small>'+title('오늘의 수확')+'</header>'+
-        '<div class="cmHaul"><div class="cmPile" aria-hidden="true">'+pile.map((id,i)=>'<i style="--i:'+i+';--x:'+HEAP[i][0]+'%;--y:'+HEAP[i][1]+'%;--r:'+(((i*53)%70)-35)+'deg">'+HerbArt.svg(id)+'</i>').join('')+'</div>'+basket+'<p class="cmTotal"><b id="cmHerbs">0</b><em>개</em></p></div>'+
+        '<div class="cmHaul"><div class="cmPile" aria-hidden="true">'+pile.map((id,i)=>'<i style="--i:'+i+';--x:'+HEAP[i][0]+'%;--y:'+HEAP[i][1]+'%;--r:'+(((i*53)%70)-35)+'deg">'+HerbArt.svg(id)+'</i>').join('')+'</div>'+basket+'<p class="cmTotal"><b id="cmHerbs">0</b><em>개</em></p>'+(h.newBest?'<strong class="cmBest">신기록!</strong>':best>total?'<small class="cmBest old">최고 '+won(best)+'개</small>':'')+'</div>'+
+        '<div class="cmSeals">'+seal('藥','약첩 다 채움',doses>=need,0)+seal('豊','온 밭 한 바퀴',h.laps>0,1)+seal('興',h.joys>1?'신명 '+h.joys+'번':'신명',h.joys>0,2)+'</div>'+
         (came?'<div class="cmCame"><h3>저녁 징집'+(m.merged?' · 합성 '+m.merged+'회':'')+'</h3><div>'+came+'</div></div>':'')+
         '<footer><div class="cmCard">'+cellOf('밭 엽전','cmCoins','냥','gold')+'<div class="'+(doses>=need?'clean':'')+'"><small>약첩</small><p><b>'+doses+'/'+need+'</b><em>명분</em></p></div>'+cellOf('밭 빙고','cmLines','줄')+(Jars.made()?'<div class="jar"><small>탕약 단지</small><p><b>'+Jars.made()+'</b><em>개</em></p></div>':'')+'</div>'+go('밤 준비하기')+'</footer>',
       steps:[[80,()=>{show('s1')();play('whoosh');}],[300,()=>{show('s2')();count('cmHerbs',total,900);play('match',2);}],[620,()=>play('match',4)],[940,()=>play('match',6)],
-        [1180,()=>{show('s3')();count('cmCoins',coins,480,v=>'+'+won(v));count('cmLines',lines,480);play('chink',3);}],...(came?[[1560,()=>{show('s4')();play('drum');}],[1880,()=>play((m?.draws||[]).some(d=>d.tier==='elite'||d.tier==='legend')?'fusion':'recruit')]]:[]),[2150,show('s6')]]});
+        [1180,()=>{show('s3')();count('cmCoins',coins,480,v=>'+'+won(v));count('cmLines',lines,480);play('chink',3);if(doses>=need||h.laps||h.joys)play('stamp');}],...(h.newBest?[[1300,()=>play('star',2)]]:[]),...(came?[[1560,()=>{show('s4')();play('drum');}],[1880,()=>play((m?.draws||[]).some(d=>d.tier==='elite'||d.tier==='legend')?'fusion':'recruit')]]:[]),[2150,show('s6')]]});
   }
 
   /* ── 무너진 밤 ── */

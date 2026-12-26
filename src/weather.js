@@ -25,6 +25,8 @@ const Weather = (() => {
   // One short line for the field itself, where nobody stops to read a paragraph.
   const tips={clear:'이웃한 약재를 밀어 셋을 맞추기',rain:'이슬 칸은 두 배',frost:'서리 칸은 옆에서 녹이기',snow:'눈 칸은 옆에서 녹이기',drought:'넷 이상 맞추면 물꼬 트임',flood:'특수 약재로 물 빼기',bumper:'줄 약재가 저절로 자람'};
   const fallbackYield={clear:1.08,rain:1.2,frost:.95,snow:.88,drought:.8,flood:.9,bumper:1.4};
+  // Seconds of sunlight on a clear day. The field is the heart of the day, so it gets a full round's worth.
+  const SUN={story:77,standard:63,hard:53}, HELP=7;
   const prepSeconds = 3, startCueSeconds = .65, rollSeconds = .9;
   let beat = 1;
   const terrainNames={dew:'이슬',ice:'서리',dry:'마른 흙',mud:'침수'};
@@ -116,10 +118,10 @@ const Weather = (() => {
     const s=initDay();if(!s.tier||s.rolling>0)return false;
     const d=day(),id=s.weather;
     d.weather=id;
-    const skill=farmSkill(),base=({story:32,standard:24,hard:18}[S.difficulty]||24)+(S.wave===1?4:0)+skill;
+    const skill=farmSkill(),base=(SUN[S.difficulty]||SUN.standard)+(S.wave===1?7:0)+skill;
     d.stage='harvest';d.harvest={base,work:base,readyLeft:prepSeconds,moves:0,stored:0,byHerb:{},marks:marks(id),skillUsed:false,skillBonus:skill,weather:id,tier:s.tier};
     d.harvest.pool=IngredientStock.fieldPool(Rx.materialCost(d.formula.base),S.inventory,S.meta.garden.crop);
-    d.harvest.turned=false;
+    d.harvest.turned=false;Joy.begin(d.harvest);
     if(typeof Puzzle!=='undefined')Puzzle.newBoard();
     if(typeof DayClimate!=='undefined')DayClimate.activate(id);
     notify();
@@ -162,9 +164,9 @@ const Weather = (() => {
     const h=day()?.harvest;
     if(!canRotate())return false;
     h.pool=IngredientStock.fieldPool(Rx.materialCost(day().formula.base),S.inventory,S.meta.garden.crop,h.pool);
-    h.turned=true;
+    h.turned=true;Joy.plant(h);
     h.work=Math.max(0,h.work-2*dayspec().rate);
-    Puzzle.newBoard();
+    Puzzle.newBoard(S.puzzle);
     notify();return true;
   }
   // `soon` leaves out the move still playing on the board: the button stays lit and waits its turn.
@@ -182,11 +184,16 @@ const Weather = (() => {
   function skill(){
     if(!usable('harvest') || preparing())return false;
     const h=day().harvest;if(!h||h.skillUsed||h.work<=0)return false;
-    h.skillUsed=true;h.work+=4*dayspec().rate;
+    h.skillUsed=true;h.work+=HELP*dayspec().rate;
     if(['ice','dry','mud'].includes(dayspec().mark))h.marks=[];
     if(typeof sfx==='function')sfx('move');
     if(typeof Puzzle!=='undefined')Puzzle.terrainPaint();
     notify();return true;
+  }
+  // Goes home early: the sun drops at once and the last light still has its turn.
+  function finish(){
+    const h=day()?.harvest;if(S.phase!=='prep'||day()?.stage!=='harvest'||!h||preparing()||h.work<=0)return false;
+    h.fever=0;h.work=0;notify();return true;
   }
   function terrain(i){
     const d=day(),h=d?.harvest;
@@ -259,7 +266,7 @@ const Weather = (() => {
     const h=day()?.harvest;if(!h)return '';
     const climate=moment(),id=climate.id,w=dayspec(id);
     const advice=id==='clear'?'이웃 약재를 밀어 같은 약재 셋을 맞추세요.':w.note;
-    return '<div class="wxHarvest"><div class="wxFieldTop"><span><b>'+(climate.label||w.name)+'</b>'+(tierOf[h.tier]?' · 윷 '+tierOf[h.tier].name:'')+(h.skillBonus?' · 농사 숙련 +'+h.skillBonus+'초':'')+'</span><span class="wxClock">남은 <strong data-wx-time>'+Math.ceil(remaining())+'</strong>초</span></div><div class="wxTimeTrack"><i data-wx-bar></i></div><div class="wxFieldTools"><span>'+advice+' <b data-wx-crop>입고 '+h.stored+'개</b></span><button type="button" title="하루 한 번, 남은 시간 4초 연장과 피해 칸 복구" '+(h.skillUsed || preparing()?'disabled':'onclick="Weather.skill()"')+'>'+ (h.skillUsed?'두레 사용':'두레 +4초')+'</button></div>'+IngredientView.fieldControls(h)+'</div>';
+    return '<div class="wxHarvest"><div class="wxFieldTop"><span><b>'+(climate.label||w.name)+'</b>'+(tierOf[h.tier]?' · 윷 '+tierOf[h.tier].name:'')+(h.skillBonus?' · 농사 숙련 +'+h.skillBonus+'초':'')+'</span><span class="wxClock">남은 <strong data-wx-time>'+Math.ceil(remaining())+'</strong>초</span></div><div class="wxTimeTrack"><i data-wx-bar></i></div><div class="wxFieldTools"><span>'+advice+' <b data-wx-crop>입고 '+h.stored+'개</b></span><button type="button" title="하루 한 번, 남은 시간 '+HELP+'초 연장과 피해 칸 복구" '+(h.skillUsed || preparing()?'disabled':'onclick="Weather.skill()"')+'>'+ (h.skillUsed?'두레 사용':'두레 +'+HELP+'초')+'</button></div>'+IngredientView.fieldControls(h)+'</div>';
   }
   function live(){
     if(typeof document==='undefined'||!day())return;
@@ -288,11 +295,11 @@ const Weather = (() => {
         s.idle-=dt;if(s.idle<=0){if(!s.tier)spin();else if(tierOf[s.tier].rank<=1&&canRethrow(s))rethrow();else beginHarvest();}
       }
     }else if(d.stage==='harvest'&&d.harvest&&!preparing()){
-      const h=d.harvest;h.work=Math.max(0,h.work-dt*dayspec().rate*Puzzle.pace());
-      if(h.work===0){enterCamp();return;}
+      const h=d.harvest;h.work=Math.max(0,h.work-Joy.run(dt*Puzzle.pace())*dayspec().rate);
+      if(h.work===0){if(!Puzzle.sunset())enterCamp();return;}
       if(S.mode==='auto'&&!h.skillUsed&&remaining()<5)skill();
     }
   }
-  return {initDay,spin,rethrow,skip,canRethrow,rethrowOdds,oddsToday,tiers,beginHarvest,rotateField,canRotate,skill,tick,panel,harvestPanel,live,summary,remaining,preparing,stepCountdown,
+  return {initDay,spin,rethrow,skip,canRethrow,rethrowOdds,oddsToday,tiers,beginHarvest,rotateField,canRotate,skill,finish,SUN,HELP,tick,panel,harvestPanel,live,summary,remaining,preparing,stepCountdown,
     terrain,terrainNames,resolveStage,onMove,record,rules,speed,dayspec,tip:id=>tips[id]||'',specs,odds,outcome};
 })();

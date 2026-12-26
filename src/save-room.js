@@ -4,7 +4,7 @@
 const SaveRoom=(()=>{
   const NAMES=['첫째 칸','둘째 칸','셋째 칸'];
   // What a player set for the device, not what was earned; a new beginning keeps these.
-  const HABITS=['sound','music','volume','mute','haptics','graphics','graphicsChosen','graphicsAuto','thriftNoted','stepUnlock','defaultDifficulty','jarThrown'];
+  const HABITS=['sound','music','volume','mute','haptics','graphics','graphicsChosen','graphicsAuto','thriftNoted','stepUnlock','defaultDifficulty','jarThrown','powersMerged'];
   let asked=null,direct=false,filed='',news='';
   const key=n=>n==='before'?BACKUP_KEY:MANUAL_KEY+(n?'_'+(n+1):'');
   const label=n=>n==='before'?'바로 전 판':NAMES[n];

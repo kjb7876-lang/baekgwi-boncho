@@ -2,8 +2,10 @@
 globalThis.Puzzle = (() => {
   'use strict';
   const N = 7, SIZE = N*N, LIMIT = 16;
-  const cell = (h,s='') => ({h,s});
-  const copy = board => board.map(p=>cell(p.h,p.s));
+  // h: herb, s: the power it holds, t: something it carries (a midday meal).
+  const cell = (h,s='',t='') => t?{h,s,t}:{h,s};
+  const copy = board => board.map(p=>cell(p.h,p.s,p.t));
+  const isLine = s => s==='row' || s==='col';
   const adjacent = (a,b) => Number.isInteger(a) && Number.isInteger(b) && a>=0 && b>=0 && a<SIZE && b<SIZE && Math.abs(a%N-b%N)+Math.abs(Math.floor(a/N)-Math.floor(b/N))===1;
   function probabilities(keys, weights={}) {
     const values=keys.map(k=>Math.max(.001,Number(weights[k])||1));
@@ -86,14 +88,42 @@ globalThis.Puzzle = (() => {
     return board.map((_,i)=>{let x=i%N,y=Math.floor(i/N);if(t&1)x=N-1-x;if(t&2)y=N-1-y;if(t&4)[x,y]=[y,x];return board[y*N+x];});
   }
   const stable=board=>!groups(board).length && !!moves(board).length;
-  // A hint uses only the visible board. It never samples the next falling tiles.
-  function clearSpecials(board,removed,forced,a,b,radius) {
-    const triggers=new Set(),queue=[...removed];
+  /* Two powers swapped into each other melt into one larger harvest round the place they meet.
+     Lines cross, a line and a burst sweep three rows and three columns, two bursts clear five by five,
+     and the wild herb hands its partner's power to every herb of that kind. */
+  const mergeNames={cross:'십자 풍년',sweep:'큰 십자 풍년',blast:'쌍꽃폭죽',spread:'줄줄이 풍년',shower:'꽃폭죽 잔치',all:'온 밭 풍년'};
+  function merge(board,a,b) {
+    const p=board[a],q=board[b];
+    if(!p.s||!q.s)return null;
+    const x=b%N,y=Math.floor(b/N),ids=new Set([a,b]),armed=new Map(),fx=[],wild=(p.s==='wild')+(q.s==='wild');
+    const row=r=>{if(r<0||r>=N)return;for(let i=0;i<N;i++)ids.add(r*N+i);fx.push({k:'row',i:r*N+x});};
+    const col=c=>{if(c<0||c>=N)return;for(let i=0;i<N;i++)ids.add(i*N+c);fx.push({k:'col',i:y*N+c});};
+    let kind;
+    if(wild===2){kind='all';for(let i=0;i<SIZE;i++)ids.add(i);fx.push({k:'all',i:b});}
+    else if(wild){
+      const mate=p.s==='wild'?q:p;kind=mate.s==='burst'?'shower':'spread';
+      for(let i=0;i<SIZE;i++)if(i!==a&&i!==b&&board[i].h===mate.h&&!board[i].s){
+        const s=mate.s==='burst'?'burst':(i%N+Math.floor(i/N))%2?'row':'col';
+        armed.set(i,s);ids.add(i);
+      }
+      fx.push({k:'wild',i:b});
+    }
+    else if(isLine(p.s)&&isLine(q.s)){kind='cross';row(y);col(x);}
+    else if(p.s==='burst'&&q.s==='burst'){
+      kind='blast';for(let i=0;i<SIZE;i++)if(Math.max(Math.abs(i%N-x),Math.abs(Math.floor(i/N)-y))<=2)ids.add(i);
+      fx.push({k:'burst',i:b,r:2});
+    }
+    else{kind='sweep';for(let d=-1;d<=1;d++){row(y+d);col(x+d);}}
+    return {kind,ids,armed,fx};
+  }
+  function clearSpecials(board,removed,forced,a,b,radius,joined) {
+    // Merged powers have already spent themselves; everything they reach still goes off in turn.
+    const triggers=new Set(joined?[a,b]:[]),queue=[...removed];
     for(let j=0;j<queue.length && j<SIZE;j++){
-      const i=queue[j],s=board[i].s;
+      const i=queue[j],s=joined?.armed.get(i)||board[i].s;
       if(!s||triggers.has(i))continue;
       triggers.add(i);
-      const wildKind=forced.includes(i)?board[i===a?b:a].h:board[i].h;
+      const wildKind=forced.includes(i)&&Number.isInteger(b)?board[i===a?b:a].h:board[i].h;
       for(let t=0;t<SIZE;t++){
         const dx=Math.abs(t%N-i%N),dy=Math.abs(Math.floor(t/N)-Math.floor(i/N));
         if((s==='row'&&dy===0)||(s==='col'&&dx===0)||(s==='wild'&&board[t].h===wildKind)||(s==='burst'&&Math.max(dx,dy)<=radius)){
@@ -103,19 +133,35 @@ globalThis.Puzzle = (() => {
     }
     return triggers;
   }
-  function rankMoves(board,needs={},radius=1) {
+  // Everything one step takes from the board: the matches, the powers set off, and what those reach.
+  function reach(board,{found=[],forced=[],a,b,radius=1,first=false,fever=false}) {
+    const joined=first&&forced.length===2?merge(board,a,b):null;
+    const removed=new Set(joined?joined.ids:forced),pops=[];
+    for(const g of found){
+      g.ids.forEach(i=>removed.add(i));
+      if(!first||!fever)continue;
+      // During the festival every match made by hand bursts like a flower cracker.
+      const c=[b,a].find(i=>g.ids.has(i))??[...g.ids][Math.floor(g.ids.size/2)];pops.push(c);
+      for(let i=0;i<SIZE;i++)if(Math.max(Math.abs(i%N-c%N),Math.abs(Math.floor(i/N)-Math.floor(c/N)))<=1)removed.add(i);
+    }
+    const triggers=clearSpecials(board,removed,forced,a,b,radius,joined);
+    const power=i=>joined?.armed.get(i)||board[i].s;
+    const fx=[...(joined?.fx||[]),...pops.map(i=>({k:'pop',i})),...[...triggers].filter(i=>!joined||i!==a&&i!==b).map(i=>({k:power(i),i,...(power(i)==='burst'?{r:radius}:{})}))];
+    return {removed,triggers,fx,joined};
+  }
+  // A hint uses only the visible board. It never samples the next falling tiles.
+  function rankMoves(board,needs={},radius=1,fever=false) {
     return moves(board).map(m=>{
       const {a,b}=m;
       [board[a],board[b]]=[board[b],board[a]];
-      const lines=groups(board),forced=[a,b].filter(i=>board[i].s),removed=new Set(forced);
-      for(const line of lines)for(const id of line.ids)removed.add(id);
-      clearSpecials(board,removed,forced,a,b,radius);
-      const yields={};
-      for(const i of removed){const id=board[i].h;yields[id]=(yields[id]||0)+1;}
+      const lines=groups(board),forced=[a,b].filter(i=>board[i].s);
+      const {removed,joined}=reach(board,{found:lines,forced,a,b,radius,first:true,fever});
+      const yields={};let meals=0;
+      for(const i of removed){const id=board[i].h;yields[id]=(yields[id]||0)+1;if(board[i].t)meals++;}
       [board[a],board[b]]=[board[b],board[a]];
       const supplied=Object.entries(yields).reduce((n,[id,k])=>n+Math.min(k,needs[id]||0),0);
       const longest=Math.max(0,...lines.map(g=>g.longest));
-      const merit=7*supplied+removed.size+(longest>=5?6:longest===4?3:0);
+      const merit=7*supplied+removed.size+(longest>=5?6:longest===4?3:0)+(joined?14:0)+7*meals;
       return {...m,merit,supplied};
     }).sort((a,b)=>b.merit-a.merit);
   }
@@ -127,8 +173,30 @@ globalThis.Puzzle = (() => {
     }
     const next=fresh(keys,odds,random);
     let at=0;
-    for(const p of board)if(p.s){next[at].s=p.s;at++;}
+    for(const p of board)if(p.s||p.t){next[at]=cell(next[at].h,p.s,p.t);at++;}
     return next;
+  }
+  // Takes one step's herbs off, lets the rest fall and fills the top from the herbs now growing.
+  function advance(cur,cut,born,{keys,odds,random,meal}) {
+    const {removed,triggers}=cut,harvested={},next=Array(SIZE),falls=Array(SIZE).fill(0);
+    let meals=0,served=false;
+    for(const i of removed){const k=cur[i].h;harvested[k]=(harvested[k]||0)+1;if(cur[i].t)meals++;}
+    for(let x=0;x<N;x++) {
+      let y=N-1;
+      for(let old=N-1;old>=0;old--) {
+        const i=old*N+x;
+        if(removed.has(i) && !born.has(i))continue;
+        next[y*N+x]=cell(cur[i].h,born.get(i)||cur[i].s,born.has(i)?'':cur[i].t);
+        falls[y*N+x]=y-old;y--;
+      }
+      const drop=y+1;
+      for(;y>=0;y--){
+        next[y*N+x]=cell(pick(keys,odds,random),'',meal&&!served&&y===0?'meal':'');
+        if(next[y*N+x].t)served=true;
+        falls[y*N+x]=drop;
+      }
+    }
+    return {next,served,frame:{removed:[...removed],triggered:[...triggers],harvested,meals,fx:cut.fx,falls}};
   }
   function settleMove(board,a,b,opts) {
     const {keys,random}=opts, odds=probabilities(keys,opts.weights);
@@ -136,13 +204,13 @@ globalThis.Puzzle = (() => {
     let cur=copy(board);
     [cur[a],cur[b]]=[cur[b],cur[a]];
     const swapped=copy(cur), steps=[], totals={};
-    let forced=[a,b].filter(i=>cur[i].s), reshuffled=false;
+    let forced=[a,b].filter(i=>cur[i].s), reshuffled=false, joined=null, meal=!!opts.meal;
+    const radius=1+Math.min(2,Math.max(0,Number(opts.specialRadius)||0));
     for(let depth=1;depth<=LIMIT;depth++){
       const found=groups(cur);
       if(!found.length && !forced.length)break;
-      const removed=new Set(forced), born=new Map();
+      const born=new Map();
       for(const g of found) {
-        g.ids.forEach(i=>removed.add(i));
         let special=g.dirs.size>1?'burst':g.longest>=5?'wild':g.longest===4?[...g.dirs][0]:'';
         if(!special && opts.bonusSpecialChance>0 && random()<Math.min(.65,opts.bonusSpecialChance))special=[...g.dirs][0];
         if(special) {
@@ -151,43 +219,57 @@ globalThis.Puzzle = (() => {
           if(at!==undefined)born.set(at,special);
         }
       }
-      const radius=1+Math.min(2,Math.max(0,Number(opts.specialRadius)||0));
-      const triggers=clearSpecials(cur,removed,forced,a,b,radius);
-      const harvested={};
-      for(const i of removed) {const k=cur[i].h;harvested[k]=(harvested[k]||0)+1;totals[k]=(totals[k]||0)+1;}
-      const next=Array(SIZE), falls=Array(SIZE).fill(0);
-      for(let x=0;x<N;x++) {
-        let y=N-1;
-        for(let old=N-1;old>=0;old--) {
-          const i=old*N+x;
-          if(removed.has(i) && !born.has(i))continue;
-          next[y*N+x]=cell(cur[i].h,born.get(i)||cur[i].s);
-          falls[y*N+x]=y-old;y--;
-        }
-        const drop=y+1;
-        for(;y>=0;y--){next[y*N+x]=cell(pick(keys,odds,random));falls[y*N+x]=drop;}
-      }
-      steps.push({depth,longest:found.reduce((n,g)=>Math.max(n,g.longest),0),removed:[...removed],triggered:[...triggers],harvested,board:copy(next),falls});
+      const cut=reach(cur,{found,forced,a,b,radius,first:depth===1,fever:!!opts.fever});
+      if(cut.joined){joined=cut.joined;born.clear();for(const [i,s] of joined.armed)swapped[i].s=s;}
+      const {next,served,frame}=advance(cur,cut,born,{keys,odds,random,meal});
+      if(served)meal=false;
+      for(const [k,n] of Object.entries(frame.harvested))totals[k]=(totals[k]||0)+n;
+      steps.push({depth,longest:found.reduce((n,g)=>Math.max(n,g.longest),0),...frame,...(cut.joined?{merged:cut.joined.kind}:{}),board:copy(next)});
       cur=next;forced=[];
     }
     if(!stable(cur)){cur=reshuffle(cur,keys,odds,random);reshuffled=true;}
-    return {valid:true,swapped,board:cur,steps,totals,reshuffled};
+    return {valid:true,swapped,board:cur,steps,totals,reshuffled,served:!!opts.meal&&!meal,...(joined?{merged:joined.kind,armed:[...joined.armed.keys()]}:{})};
+  }
+  /* The sun is down: the last light settles on `count` herbs as powers, and everything left on the board goes off,
+     a few at a time, until nothing holds a power any more. */
+  function lastLight(board,{keys,random,weights,specialRadius,count=5}) {
+    const odds=probabilities(keys,weights),radius=1+Math.min(2,Math.max(0,Number(specialRadius)||0)),steps=[],armed=[];
+    let cur=copy(board);
+    const plain=cur.map((p,i)=>i).filter(i=>!cur[i].s);
+    for(let k=0;k<count&&plain.length;k++){
+      const i=plain.splice(Math.floor(random()*plain.length),1)[0];
+      cur[i].s=['burst','row','col'][k%3];armed.push(i);
+    }
+    const swapped=copy(cur);
+    for(let depth=1;depth<=LIMIT;depth++){
+      const found=groups(cur),held=cur.map((p,i)=>i).filter(i=>cur[i].s);
+      if(!found.length&&!held.length)break;
+      const forced=held.slice(0,depth<=2?1:Math.ceil(held.length/3));
+      const cut=reach(cur,{found,forced,radius}),{next,frame}=advance(cur,cut,new Map(),{keys,odds,random});
+      steps.push({depth,longest:0,...frame,board:copy(next)});cur=next;
+    }
+    if(!stable(cur))cur=reshuffle(cur,keys,odds,random);
+    return {valid:true,swapped,board:cur,steps,armed,reshuffled:false};
   }
   const KEYS=['당귀','황기','홍화','감초','작약','진피','생강'];
   const specialNames={row:'가로 풍년',col:'세로 풍년',burst:'꽃폭죽',wild:'만약채집'};
   const icon=id=>HerbArt.svg(id);
   const randomUnit=()=>typeof rng==='function'?rng():Math.random();
+  // Seven herbs have a colour of their own today; the ones that fall from above are those now growing.
   const liveKeys=()=>S.day?.harvest?.pool||KEYS;
+  const growing=()=>Joy.growing();
+  const sow=()=>fresh(growing(),probabilities(growing(),liveWeights()),randomUnit);
+  const mix=board=>reshuffle(board,growing(),probabilities(growing(),liveWeights()),randomUnit);
   const liveWeights=()=>typeof Economy!=='undefined' && Economy.weights?Economy.weights():{};
   function rules(){
     const r=typeof puzzleRules==='function'?(puzzleRules()||{}):{};
     return {...r,bonusSpecialChance:(r.bonusSpecialChance||0)+(typeof Weather!=='undefined'?Weather.rules():0)};
   }
-  const validBoard=board=>Array.isArray(board)&&board.length===SIZE&&board.every(p=>p&&IngredientStock.known(p.h)&&(S.day?.stage!=='harvest'||liveKeys().includes(p.h))&&(!p.s||specialNames[p.s]));
+  const validBoard=board=>Array.isArray(board)&&board.length===SIZE&&board.every(p=>p&&IngredientStock.known(p.h)&&(S.day?.stage!=='harvest'||liveKeys().includes(p.h))&&(!p.s||specialNames[p.s])&&(!p.t||p.t==='meal'));
   const LINK_WINDOW=5;
   // The painted board shows each step a little longer than the plain buttons do. The harvest clock
   // slows by the same share while a move plays out (Weather.tick), so a cascade never eats the day.
-  const PLAIN={swap:90,clear:115,fall:120,lateClear:70,lateFall:72},PAINTED={swap:115,clear:150,fall:205,lateClear:105,lateFall:140};
+  const PLAIN={swap:90,clear:115,fall:120,lateClear:70,lateFall:72},PAINTED={swap:115,clear:150,fall:200,lateClear:105,lateFall:140,arm:430,lastClear:170,lastFall:240};
   const painted=()=>typeof FieldBoard!=='undefined'&&FieldBoard.on();
   const beat=()=>painted()?PAINTED:PLAIN;
   const pace=()=>busy&&painted()?.68:1;
@@ -203,11 +285,13 @@ globalThis.Puzzle = (() => {
     if(mount){mount.removeAttribute('data-note');mount.classList.remove('hb-chain','hb-shuffle');}
   }
   function ensureState() {
-    if(!validBoard(S.puzzle)){S.puzzle=fresh(liveKeys(),probabilities(liveKeys(),liveWeights()),randomUnit);return;}
+    if(!validBoard(S.puzzle)){S.puzzle=sow();return;}
     if(S.puzzle!==shown && (!busy || busy.board!==S.puzzle) && !stable(S.puzzle)){
-      S.puzzle=reshuffle(S.puzzle,liveKeys(),probabilities(liveKeys(),liveWeights()),randomUnit);
+      S.puzzle=mix(S.puzzle);
     }
   }
+  // A cell can be played while herbs still fall elsewhere, as soon as it shows what it will hold in the end.
+  const rested=i=>!busy||busy.landing||!!busy.view&&busy.view[i].h===S.puzzle[i].h&&busy.view[i].s===S.puzzle[i].s;
   function playing(){return S.phase==='prep' && S.day?.stage==='harvest' && S.day.harvest?.work>0 && !Weather.preparing() && (typeof paused!=='function'||!paused());}
   function allowed(){return !busy&&playing();}
   function needsForRecipe(wanted){
@@ -223,12 +307,12 @@ globalThis.Puzzle = (() => {
       meter=document.querySelector('.puzzleFoot > span');if(!meter)return;
       meter.classList.add('hb-rhythm');meter.innerHTML='<b>속수확</b><i aria-hidden="true"><s></s><s></s><s></s></i><span></span>';
     }
-    const count=h.linkCount||0,time=Math.ceil(h.linkLeft||0);
-    const key=[count,time,h.linkNote||''].join('|');if(meterKey===key)return;meterKey=key;
+    const count=h.linkCount||0,time=Math.ceil(h.linkLeft||0),drum=Joy.fever()?Math.ceil(h.fever):-1-Math.floor(Joy.progress()*10);
+    const key=[count,time,h.linkNote||'',drum].join('|');if(meterKey===key)return;meterKey=key;
     meter.dataset.count=String(count);
-    const msg=count?'다음 성공까지 '+time+'초':h.linkNote||'5초 내 3수 → 줄 수확';
+    const msg=drum>0?'신명 '+drum+'초 · 맞출 때마다 꽃폭죽':count?'다음 성공까지 '+time+'초':(h.linkNote||'5초 내 3수 → 줄 수확')+' · 신명 '+(-1-drum)*10+'%';
     meter.lastElementChild.textContent=msg;
-    meter.setAttribute('aria-label','속수확 '+count+'회. '+msg+'. 세 번 이으면 교환 방향으로 줄 수확 약재가 생깁니다.');
+    meter.setAttribute('aria-label','속수확 '+count+'회. '+msg+'. 세 번 이으면 교환 방향으로 줄 수확 약재가 생깁니다. 신명이 가득 차면 '+Joy.LAST+'초 동안 해가 멈춥니다.');
   }
   function updateLink(result,a,b,automatic){
     const h=S.day.harvest;
@@ -272,19 +356,19 @@ globalThis.Puzzle = (() => {
       const tile=slots[i],p=board[i],k=liveKeys().indexOf(p.h);
       if(S.day?.harvest?.pool)tile.dataset.palette=String(k);
       else delete tile.dataset.palette;
-      const key=p.h+p.s;
+      const key=p.h+p.s+(p.t||'');
       const displayChanged=tile.dataset.key!==key;
       if(displayChanged){
         tile.dataset.key=key;
         tile.dataset.crop=p.h;
         const glyph={row:'↔',col:'↕',wild:'✧',burst:'✳'}[p.s]||'';
-        tile.innerHTML=painted()?'':icon(p.h)+'<span class="hb-name">' +IngredientStock.shortName(p.h)+'</span>'+(glyph?'<span class="hb-special" aria-hidden="true">'+glyph+'</span>':'');
+        tile.innerHTML=painted()?'':icon(p.h)+'<span class="hb-name">' +IngredientStock.shortName(p.h)+'</span>'+(glyph?'<span class="hb-special" aria-hidden="true">'+glyph+'</span>':'')+(p.t?'<span class="hb-meal" aria-hidden="true">참</span>':'');
       }
       const terrain=typeof Weather!=='undefined'?Weather.terrain(i):'';
       if(displayChanged||tile.dataset.terrain!==terrain){
         tile.dataset.terrain=terrain;
         tile.title=terrain?(Weather.terrainNames[terrain]+' · '+p.h):p.h;
-        tile.setAttribute('aria-label',(Math.floor(i/N)+1)+'행 '+(i%N+1)+'열 '+p.h+(p.s?' · '+specialNames[p.s]:'')+(terrain?' · '+Weather.terrainNames[terrain]:''));
+        tile.setAttribute('aria-label',(Math.floor(i/N)+1)+'행 '+(i%N+1)+'열 '+p.h+(p.s?' · '+specialNames[p.s]:'')+(p.t?' · 새참':'')+(terrain?' · '+Weather.terrainNames[terrain]:''));
       }
       const cls='hb-tile hb-k'+k+(p.s?' hb-powered':'')+(i===selected?' hb-chosen':'')+(hinted.includes(i)?' hb-hinted':'')+(classes[i]?' '+classes[i]:'')+(falls&&falls[i]?' hb-falling':'')+(typeof Muster!=='undefined'&&Muster.stamped(i)?' hb-stamp':'');
       if(tile.className!==cls)tile.className=cls;
@@ -328,98 +412,145 @@ globalThis.Puzzle = (() => {
   }
   function present(result,a,b) {
     if(!mount)return;
-    const active={board:S.puzzle,queue:null,landing:false};busy=active;
+    const swapped=Number.isInteger(a);
+    const active={board:S.puzzle,queue:null,landing:false,view:swapped?null:result.swapped,rush:false};busy=active;
     const same=()=>busy===active && S.puzzle===active.board;
     const reduced=typeof matchMedia==='function'&&matchMedia('(prefers-reduced-motion: reduce)').matches;
-    const v=(reduced ? .45 : 1)*(Number(S.speed)===2 ? .65 : 1)*(typeof Weather!=='undefined'?Weather.speed():1);
+    const slow=(reduced ? .45 : 1)*(Number(S.speed)===2 ? .65 : 1)*(typeof Weather!=='undefined'?Weather.speed():1);
+    // A move already waiting hurries the rest of this one along.
+    const pace=()=>slow*(active.rush?.5:1);
     const T=beat(),art=painted(),stage=art&&typeof HarvestStage!=='undefined'&&HarvestStage.active();
-    mount.style.setProperty('--hb-tempo',String(v));
-    const delay=(fn,ms)=>later(()=>{if(same())fn();},Math.round(ms*v));
-    const ax=(b%N-a%N), ay=Math.floor(b/N)-Math.floor(a/N);
-    for(const [i,m] of [[a,1],[b,-1]]){slots[i].style.setProperty('--hb-x',(100*ax*m)+'%');slots[i].style.setProperty('--hb-y',(100*ay*m)+'%');}
+    mount.style.setProperty('--hb-tempo',String(slow));
+    const delay=(fn,ms)=>later(()=>{if(same())fn();},Math.round(ms*pace()));
+    if(swapped){
+      const ax=(b%N-a%N), ay=Math.floor(b/N)-Math.floor(a/N);
+      for(const [i,m] of [[a,1],[b,-1]]){slots[i].style.setProperty('--hb-x',(100*ax*m)+'%');slots[i].style.setProperty('--hb-y',(100*ay*m)+'%');}
+    }
     if(!result.valid){
-      if(art)FieldBoard.swap(a,b,false,210*v);
+      if(art)FieldBoard.swap(a,b,false,210*slow);
       if(typeof sfx==='function')sfx('refuse');
       paint(S.puzzle,{[a]:'hb-bounce',[b]:'hb-bounce'});
       delay(()=>{busy=null;paint(S.puzzle);},210);
       return;
     }
-    const before=copy(result.swapped);[before[a],before[b]]=[before[b],before[a]];
-    if(art)FieldBoard.swap(a,b,true,T.swap*v);
-    paint(before,{[a]:'hb-trade',[b]:'hb-trade'});
-    function step(n) {
-      if(n>=result.steps.length) {
-        busy=null;shown=S.puzzle;paint(S.puzzle);
-        if(art)FieldBoard.settle(S.puzzle,{linkAt:result.linkAt,shuffled:result.reshuffled});
-        if(active.queue&&playing()){
-          const [from,to]=active.queue;exchange(from,to);return;
-        }
-        if(result.linkAt!==undefined){
-          paint(S.puzzle,{[result.linkAt]:'hb-golden'});
-          if(typeof haptic==='function')haptic('success');
-          if(typeof sfx==='function')sfx('star',1);
-          status('속수확 · 줄 약재','chain');later(()=>{if(!busy){status('');paint(S.puzzle);}},590);
-        }else if(result.reshuffled){status('새 약재판','shuffle');later(()=>{if(!busy)status('');},650);}
-        else status('');
-        return;
+    if(swapped){
+      const before=copy(result.swapped);[before[a],before[b]]=[before[b],before[a]];
+      if(art)FieldBoard.swap(a,b,true,T.swap*slow);
+      paint(before,{[a]:'hb-trade',[b]:'hb-trade'});
+    }
+    function done(){
+      busy=null;shown=S.puzzle;paint(S.puzzle);
+      if(art)FieldBoard.settle(S.puzzle,{linkAt:result.linkAt,shuffled:result.reshuffled});
+      if(active.queue&&playing()){
+        const {from,to,sure}=active.queue;
+        // A move made into falling herbs may find nothing left to match; it is dropped without a scolding.
+        if(sure||moveValue(S.puzzle,from,to)){exchange(from,to);return;}
       }
-      const frame=result.steps[n], prev=n?result.steps[n-1].board:result.swapped,late=n>=4;
-      if(frame.depth>1)status(frame.depth+' 연쇄','chain');
+      if(result.linkAt!==undefined){
+        paint(S.puzzle,{[result.linkAt]:'hb-golden'});
+        if(typeof haptic==='function')haptic('success');
+        if(typeof sfx==='function')sfx('star',1);
+        if(stage)FieldBoard.word([result.linkAt],'속수확!',true,-.5);
+        status('속수확 · 줄 약재','chain');later(()=>{if(!busy){status('');paint(S.puzzle);}},590);
+      }else if(result.reshuffled){status('새 약재판','shuffle');if(stage)HarvestStage.note('맞출 곳이 없어 밭을 새로 갈았습니다');later(()=>{if(!busy)status('');},650);}
+      else status('');
+    }
+    function step(n) {
+      if(n>=result.steps.length){done();return;}
+      const frame=result.steps[n], prev=n?result.steps[n-1].board:result.swapped,late=n>=4&&swapped;
+      if(frame.depth>1&&swapped)status(frame.depth+' 연쇄','chain');
       const cls={};for(const i of frame.removed)cls[i]='hb-harvest';
       paint(prev,cls);
-      const clearing=late?T.lateClear:T.clear,falling=late?T.lateFall:T.fall;
-      if(art)FieldBoard.clear(prev,frame,clearing*v);
-      if(stage){HarvestStage.reap(frame,prev);HarvestStage.cheer(frame.depth,frame.removed);if(frame.coins>0)FieldBoard.word(frame.removed,'+'+frame.coins+'냥',frame.depth>=3);}
+      const clearing=!swapped?T.lastClear||T.lateClear:late?T.lateClear:T.clear,falling=!swapped?T.lastFall||T.lateFall:late?T.lateFall:T.fall;
+      if(art)FieldBoard.clear(prev,frame,clearing*pace());
+      if(stage){
+        HarvestStage.reap(frame,prev);if(swapped&&!frame.merged)HarvestStage.cheer(frame.depth,frame.removed);
+        if(frame.coins>0)FieldBoard.word(frame.removed,'+'+frame.coins+'냥',frame.depth>=3);
+        if(frame.ate)HarvestStage.fed(frame.ate,frame.removed.find(i=>prev[i].t));
+      }
       else{
         const first=frame.triggered[0]??frame.removed[0]; if(first!==undefined)flight(first,prev[first].h,frame.depth);
         if(frame.coins>0)coinPop(frame.removed,frame.coins,frame.depth);
       }
+      if(frame.festival){if(stage)HarvestStage.shout('신명 난다!','해가 멈췄다 · 맞추면 꽃폭죽',4);if(typeof sfx==='function')sfx('festival');}
       if(art)for(const line of frame.bingo||[])FieldBoard.bingo(line);
-      if(typeof sfx==='function'){sfx('match',frame.depth);if(frame.triggered.length)sfx('beam',Math.min(4,frame.triggered.length));}
+      if(typeof sfx==='function'){sfx('match',frame.depth);if(frame.triggered.length)sfx('beam',Math.min(4,frame.triggered.length));if(frame.ate)sfx('meal');}
       delay(()=>{
         active.landing=n===result.steps.length-1&&!result.reshuffled;
         // The final drop already shows the next playable board and can accept one new swipe.
-        paint(active.landing?S.puzzle:frame.board,{},frame.falls);
-        if(art)FieldBoard.drop(frame,falling*v);
+        active.view=frame.board;paint(active.landing?S.puzzle:frame.board,{},frame.falls);
+        if(art)FieldBoard.drop(frame,falling*pace());
         delay(()=>step(n+1),falling);
       },clearing);
     }
-    delay(()=>step(0),T.swap);
+    // Merged powers and the last light first show what they are about to set off.
+    function begin(){
+      if(result.merged){if(stage)HarvestStage.shout(mergeNames[result.merged],'합치기',2+(result.merged==='all'?2:1));else status(mergeNames[result.merged],'chain');if(typeof sfx==='function')sfx('merge');if(typeof haptic==='function')haptic('combo');}
+      if(!result.armed?.length){step(0);return;}
+      if(art)FieldBoard.arm(result.armed,result.swapped,(T.arm||0)*pace());
+      paint(result.swapped);delay(()=>step(0),T.arm||160);
+    }
+    delay(begin,swapped?T.swap:T.arm||160);
+  }
+  // Everything a presented result brings in: herbs, coins, stamps and the festival's drum. The picture follows afterwards.
+  function gather(result,{automatic=false,last=false}={}){
+    const bonus=typeof Roster!=='undefined'&&typeof Roster.mod==='function'?Math.max(0,Number(Roster.mod('specialYield'))||0):0;
+    let momentBoard=result.swapped;
+    for(const stage of result.steps){
+      const amounts=Weather.resolveStage(stage,momentBoard);stage.picked=amounts;
+      momentBoard=stage.board;stage.gains={};
+      for(const [id,n] of Object.entries(amounts))if(typeof harvest==='function'){
+        const stored=harvest(id,n*(last?Joy.LAST_YIELD:1)*(1+(stage.triggered.length?bonus:0))/Joy.PER_ROOT);stage.gains[id]=stored;Weather.record(id,stored);
+      }
+      // The last light goes off in many small steps; it pays by the power, not like one endless chain,
+      // and brings in three times the herbs, so that a slow day still ends with a full basket.
+      stage.coins=Purse.field(last?{...stage,depth:1}:stage,automatic,last);
+      if(!last&&typeof onCombo==='function')onCombo(stage.depth,stage.removed.length,automatic);
+      if(!last)Roster.relicHarvest(stage.depth,stage.triggered.length);
+      stage.ate=Joy.eat(stage.meals);
+      if(Muster.stamp(stage.removed)>0)stage.bingo=Muster.fresh();
+      if(Joy.fill(stage,automatic)){stage.festival=true;if(!painted())fieldMessage('신명 난다! 해가 멈추고 맞출 때마다 꽃폭죽');}
+    }
   }
   function exchange(a,b,automatic=false) {
     if(!allowed() || !adjacent(a,b))return false;
-    const result=settleMove(S.puzzle,a,b,{keys:liveKeys(),random:randomUnit,weights:liveWeights(),...rules()});
+    const h=S.day.harvest,result=settleMove(S.puzzle,a,b,{keys:growing(),random:randomUnit,weights:liveWeights(),fever:Joy.fever(),meal:!automatic&&Joy.mealDue()&&!S.puzzle.some(p=>p.t),...rules()});
     selected=-1;hinted=[];hintToken++;idle=0;status('');
     updateLink(result,a,b,automatic);
-    if(!automatic&&typeof haptic==='function')haptic(!result.valid?'invalid':result.steps.length>1?'combo':'match');
+    if(!automatic&&typeof haptic==='function')haptic(!result.valid?'invalid':result.merged||result.steps.length>1?'combo':'match');
     if(result.valid){
       S.puzzle=result.board;shown=result.board;
       if(typeof Tactics!=='undefined')Tactics.onMove();
       if(typeof Weather!=='undefined')Weather.onMove();
-      let momentBoard=result.swapped;
-      for(const stage of result.steps){
-        const amounts=typeof Weather!=='undefined'?Weather.resolveStage(stage,momentBoard):stage.harvested;
-        momentBoard=stage.board;
-        const bonus=stage.triggered.length && typeof Roster!=='undefined' && typeof Roster.mod==='function'?Number(Roster.mod('specialYield'))||0:0;
-        stage.gains={};
-        for(const [id,n] of Object.entries(amounts))if(typeof harvest==='function'){
-          const stored=harvest(id,n*(1+Math.max(0,bonus)));stage.gains[id]=stored;
-          if(typeof Weather!=='undefined')Weather.record(id,stored);
-        }
-        if(typeof Purse!=='undefined')stage.coins=Purse.field(stage,automatic);
-        if(typeof onCombo==='function')onCombo(stage.depth,stage.removed.length,automatic);
-        Roster.relicHarvest(stage.depth,stage.triggered.length);
-        if(typeof Muster!=='undefined'){const had=Muster.lines();if(Muster.stamp(stage.removed)>0)stage.bingo=Muster.lines().filter(l=>!had.includes(l));}
-      }
+      if(result.served)h.served=(h.served||0)+1;
+      if(result.merged){h.merged=(h.merged||0)+1;if(!automatic)S.meta.powersMerged=true;}
+      gather(result,{automatic});
+      const next=Joy.sprout();if(next)fieldMessage(IngredientStock.shortName(next)+' 돋아남 · 새 약재가 내려옵니다');
     }
     present(result,a,b);
     return result.valid;
   }
+  /* The end of the day. Returns true while there is still something to watch: the running cascade first,
+     then the last light over the field. A field nobody touched ends quietly. */
+  function sunset(){
+    const h=S.day?.harvest;if(!h)return false;
+    if(busy&&painted())return true;
+    if(h.closed||!h.moves)return false;
+    h.closed=true;selected=-1;hinted=[];hintToken++;releaseGesture();status('');
+    const result=lastLight(S.puzzle,{keys:growing(),random:randomUnit,weights:liveWeights(),specialRadius:rules().specialRadius,count:3+Math.round(4*Joy.progress())});
+    S.puzzle=result.board;shown=result.board;gather(result,{last:true});
+    if(!painted())return false;
+    if(typeof HarvestStage!=='undefined'&&HarvestStage.active())HarvestStage.shout('해넘이 잔치','남은 약재가 모두 터집니다',4);
+    if(typeof sfx==='function')sfx('sunset');
+    present(result);return true;
+  }
+  // The next move, made while this one still plays out. The latest wish counts.
+  function wait(from,to){if(rested(from)&&rested(to)){busy.queue={from,to,sure:busy.landing};busy.rush=true;}}
   function choose(i) {
-    if(!playing()||(busy&&(!busy.landing||busy.queue)))return;
+    if(!playing()||!rested(i))return;
     idle=0;
     if(adjacent(selected,i)){
-      if(busy){busy.queue=[selected,i];selected=-1;}
+      if(busy){wait(selected,i);selected=-1;}
       else exchange(selected,i);
       return;
     }
@@ -428,9 +559,11 @@ globalThis.Puzzle = (() => {
     // Keep the fall animation playing. Its final repaint preserves this selection.
     if(!busy)paint(S.puzzle);
   }
-  function newBoard() {
+  function newBoard(kept) {
     stopVisuals();
-    S.puzzle=fresh(liveKeys(),probabilities(liveKeys(),liveWeights()),randomUnit);
+    S.puzzle=sow();
+    // A new furrow keeps the powers and the meal that were already waiting on the old one.
+    if(kept)S.puzzle.forEach((p,i)=>{S.puzzle[i]=cell(p.h,kept[i].s,kept[i].t);});
     shown=S.puzzle;if(painted())FieldBoard.sow(S.puzzle);paint(S.puzzle);return S.puzzle;
   }
   function attach(host) {
@@ -458,7 +591,8 @@ globalThis.Puzzle = (() => {
     },{passive:false});
     host.addEventListener('pointerdown',e=>{
       const tile=tileOf(e);
-      if(!tile||!playing()||(busy&&(!busy.landing||busy.queue))||e.button!==0||e.isPrimary===false)return;
+      if(S.day?.harvest?.closed&&busy)busy.rush=true;
+      if(!tile||!playing()||!rested(Number(tile.dataset.index))||e.button!==0||e.isPrimary===false)return;
       releaseGesture();idle=0;
       const rect=tile.getBoundingClientRect();
       gesture={i:Number(tile.dataset.index),x:e.clientX,y:e.clientY,pointer:e.pointerId,w:rect.width,h:rect.height,board:S.puzzle};
@@ -468,7 +602,7 @@ globalThis.Puzzle = (() => {
     const swipe=(g,dx,dy)=>{
       const target=g.i+(Math.abs(dx)/(g.w||1)>Math.abs(dy)/(g.h||1)?Math.sign(dx):Math.sign(dy)*N);
       if(!adjacent(g.i,target))return;
-      if(busy){if(busy.landing&&!busy.queue)busy.queue=[g.i,target];}
+      if(busy)wait(g.i,target);
       else exchange(g.i,target);
     };
     // The swap answers as soon as the drag is long enough, without waiting for the finger to lift.
@@ -514,8 +648,8 @@ globalThis.Puzzle = (() => {
   }
   function hint() {
     if(!allowed())return false;
-    const opts=rules(),options=rankMoves(S.puzzle,needsForRecipe(),1+Math.min(2,Math.max(0,Number(opts.specialRadius)||0)));
-    if(!options.length){S.puzzle=reshuffle(S.puzzle,liveKeys(),probabilities(liveKeys(),liveWeights()),randomUnit);render();return false;}
+    const opts=rules(),options=rankMoves(S.puzzle,needsForRecipe(),1+Math.min(2,Math.max(0,Number(opts.specialRadius)||0)),Joy.fever());
+    if(!options.length){S.puzzle=mix(S.puzzle);render();return false;}
     const move=options[0];hinted=[move.a,move.b];selected=-1;idle=0;
     const token=++hintToken;paint(S.puzzle);
     later(()=>{if(hintToken===token){hinted=[];if(!busy)paint(S.puzzle);}},2300);
@@ -523,11 +657,11 @@ globalThis.Puzzle = (() => {
   }
   function auto(wanted) {
     if(!allowed())return false;
-    const opts=rules(),options=rankMoves(S.puzzle,needsForRecipe(wanted),1+Math.min(2,Math.max(0,Number(opts.specialRadius)||0)));
-    if(!options.length){S.puzzle=reshuffle(S.puzzle,liveKeys(),probabilities(liveKeys(),liveWeights()),randomUnit);render();return false;}
+    const opts=rules(),options=rankMoves(S.puzzle,needsForRecipe(wanted),1+Math.min(2,Math.max(0,Number(opts.specialRadius)||0)),Joy.fever());
+    if(!options.length){S.puzzle=mix(S.puzzle);render();return false;}
     const best=options[0].merit,equal=options.filter(o=>o.merit===best);
     const move=equal[Math.floor(randomUnit()*equal.length)];return exchange(move.a,move.b,true);
   }
   function terrainPaint(){if(mount&&!busy&&S.puzzle)paint(S.puzzle);}
-  return {init,newBoard,auto,hint,icon,render,exchange,terrainPaint,tick,pace,busy:()=>!!busy,keys:KEYS.slice(),engine:{fresh,probabilities,settleMove,reshuffle,groups,moves,rankMoves,stable,adjacent}};
+  return {init,newBoard,auto,hint,icon,render,exchange,sunset,terrainPaint,tick,pace,mergeNames,busy:()=>!!busy,keys:KEYS.slice(),engine:{fresh,probabilities,settleMove,reshuffle,groups,moves,rankMoves,stable,adjacent,lastLight}};
 })();

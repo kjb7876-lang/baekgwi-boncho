@@ -14,12 +14,15 @@ const Purse=(()=>{
   function pay(src,n){n=Math.ceil(n);if(!(n>0))return true;if(S.gold<n)return false;S.gold-=n;const p=book();p.out[src]=(p.out[src]||0)+n;return true;}
   function note(src,n){if(n>0){const p=book();p.out[src]=(p.out[src]||0)+n;}}
   const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
-  // Each cleared tile pays a fraction of a coin; cascades and harvest specials pay more. Hand play pays double.
-  function field(stage,automatic){
+  // Each cleared tile pays a fraction of a coin; cascades, powers and merged powers pay more. Hand play pays double,
+  // and so does the last light before dusk. When the sun is down every power that goes off pays far more: that part of the day is the same for quick and slow hands.
+  // Together a harvest brings about what it did when it was a third as long (docs/harvest-2026-12-26.md).
+  const FIELD={tile:.02,power:.1,merge:1,last:1.5};
+  function field(stage,automatic,last=false){
     if(S.day?.stage!=='harvest')return 0;
     const p=book();
-    const raw=stage.removed.length*.26*(1+.5*(stage.depth-1))+1.5*stage.triggered.length;
-    const v=raw*(automatic?.5:1)+(p.carry||0),n=Math.floor(v);
+    const raw=stage.removed.length*FIELD.tile*(1+.5*(stage.depth-1))+(last?FIELD.last:FIELD.power)*stage.triggered.length+(stage.merged?FIELD.merge:0);
+    const v=raw*(automatic?.5:1)*Joy.coins()+(p.carry||0),n=Math.floor(v);
     p.carry=v-n;return earn('field',n);
   }
   function quiz(id,right){
@@ -82,7 +85,7 @@ const Purse=(()=>{
       Jars.live();
     }
   }
-  return {earn,pay,note,field,quiz,quizLeft,repair,repairCost,repairAmount,canRepair,cannon,cannonCost,ledgerLine,nightPanel,live,book};
+  return {FIELD,earn,pay,note,field,quiz,quizLeft,repair,repairCost,repairAmount,canRepair,cannon,cannonCost,ledgerLine,nightPanel,live,book};
 })();
 
 const Dosing=(()=>{
