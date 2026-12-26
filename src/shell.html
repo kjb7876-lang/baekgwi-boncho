@@ -162,7 +162,7 @@ d.addEventListener('DOMContentLoaded',show);w.addEventListener('load',show);
 <script>@@text(src/audio.js)@@</script>
 <script>@@text(src/icons.js)@@</script>
 <script>@@text(src/relic-art.js)@@</script>
-<script type="application/json" id="hanyak-reference-data">{"entries":@@json(src/data/formulas.json)@@,"base18":@@json(src/data/base-formulas.json)@@,"productIndex":@@table(src/data/product-index.json)@@}</script>
+<script type="application/json" id="hanyak-reference-data">{"entries":@@recipes(src/data/formulas.json)@@,"base18":@@json(src/data/base-formulas.json)@@,"productIndex":@@table(src/data/product-index.json)@@}</script>
 <script>const HanyakReferenceData=JSON.parse(document.getElementById('hanyak-reference-data').textContent);
 /* scripts/build.py packs the product list by column; turn it back into one record per product. */
 HanyakReferenceData.productIndex=(({rows,columns,same})=>{
@@ -170,7 +170,13 @@ HanyakReferenceData.productIndex=(({rows,columns,same})=>{
   for(const name in columns)columns[name].forEach((value,i)=>{if(value!==null)list[i][name]=value;});
   for(const name in same){const [other,prefix]=same[name];for(const row of list)if(other in row)row[name]=prefix+row[other];}
   return list;
-})(HanyakReferenceData.productIndex);</script>
+})(HanyakReferenceData.productIndex);
+/* It also writes ingredient lists as text; every list becomes records again wherever it stands in an entry. */
+(function unpack(node){
+  if(!node||typeof node!=='object')return;
+  if(typeof node.ingredients==='string')node.ingredients=node.ingredients.split(';').map(row=>Object.fromEntries(row.split('|').map((value,i)=>[['name','amount','unit','original'][i],value])));
+  for(const key in node)unpack(node[key]);
+})(HanyakReferenceData.entries);</script>
 <script>@@text(src/materia-catalogue.js)@@</script>
 <script>@@text(src/ingredients.js)@@</script>
 <script>@@text(src/rx-evidence.js)@@</script>
