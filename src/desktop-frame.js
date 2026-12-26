@@ -19,11 +19,50 @@
     return !(w.matchMedia('(pointer:coarse)').matches&&Math.min(w.screen.width,w.screen.height)<600);
   }
   w.DESKTOP_FRAME={fit:fit,framed:framed};
+  // 손가락으로 밀듯이 마우스로 끌어도 목록이 넘어간다. 게임이 끌기를 직접 받는 곳(touch-action:none)은 비켜 간다.
+  function mouse(){
+    var held=null,moved=false;
+    function list(el,tall){
+      for(;el&&el.nodeType===1&&el!==d.documentElement;el=el.parentElement){
+        var cs=w.getComputedStyle(el),over=tall?cs.overflowY:cs.overflowX;
+        if(cs.touchAction==='none')return null;
+        if((over==='auto'||over==='scroll')&&(tall?el.scrollHeight>el.clientHeight+1:el.scrollWidth>el.clientWidth+1))return el;
+      }
+      return null;
+    }
+    d.addEventListener('pointerdown',function(e){
+      moved=false;held=null;
+      if(e.pointerType!=='mouse'||e.button!==0||e.target.closest('input,select,textarea'))return;
+      var x=list(e.target,false),y=list(e.target,true);
+      // 막대를 직접 잡은 것은 브라우저에 맡긴다.
+      if(y&&e.clientX>y.getBoundingClientRect().left+y.clientLeft+y.clientWidth)y=null;
+      if(x||y)held={x:e.clientX,y:e.clientY,across:x,down:y,box:null};
+    },true);
+    d.addEventListener('pointermove',function(e){
+      if(!held)return;
+      if(!(e.buttons&1)){held=null;return;}
+      var dx=e.clientX-held.x,dy=e.clientY-held.y;
+      if(!held.box){
+        if(Math.max(Math.abs(dx),Math.abs(dy))<8)return;
+        held.key=Math.abs(dx)>Math.abs(dy)?'scrollLeft':'scrollTop';held.box=held.key==='scrollLeft'?held.across:held.down;
+        if(!held.box){held=null;return;}
+        held.from=held.box[held.key];try{held.box.setPointerCapture(e.pointerId);}catch(x){}
+        w.getSelection().removeAllRanges();
+      }
+      held.box[held.key]=held.from-(held.key==='scrollLeft'?dx:dy);e.preventDefault();
+    },true);
+    // 끌고 난 손을 떼는 것은 누름이 아니다.
+    d.addEventListener('pointerup',function(){if(held&&held.box){moved=true;setTimeout(function(){moved=false;},0);}held=null;},true);
+    d.addEventListener('pointercancel',function(){held=null;},true);
+    d.addEventListener('click',function(e){if(moved){moved=false;e.preventDefault();e.stopPropagation();}},true);
+    d.addEventListener('dragstart',function(e){e.preventDefault();});
+  }
   if(inner){
     // 액자가 커진 만큼 캔버스도 세밀하게 그린다. 파일로 연 판은 바깥을 볼 수 없어 기기 값을 그대로 쓴다.
     var own=Object.getOwnPropertyDescriptor(w,'devicePixelRatio');
     try{if(w.parent!==w&&w.parent.DESKTOP_FRAME&&own&&own.get)Object.defineProperty(w,'devicePixelRatio',{configurable:true,get:function(){return own.get.call(w)*(w.parent.DESKTOP_FRAME.scale||1);}});}catch(e){}
     d.documentElement.className+=' in-frame';
+    mouse();
     return;
   }
   if(!framed())return;
