@@ -558,11 +558,23 @@ const Battle = (() => {
   }
   const MAX_ENEMIES=48,MAX_SHOTS=135,MAX_FX=180;
   function fresh(){return {elapsed:0,enemies:[],shots:[],fx:[],fields:[],nextSpawn:1.7,spawned:0,total:5,seq:0,finished:false};}
+  // One row per difficulty, laid over `tune`, which is set for 표준 first.
+  // vitality: enemy health, pace: their walk, count: extra leaders, crowd: extra foes in every pack, harm: blows on soldiers,
+  // impact: blows on the gate, hunger: a soldier who went without a dose, mercy: gate damage taken off per defeat in a row,
+  // brace: past this share of the gate lost in one night the rest lands at this fraction, so a whole gate rarely falls at once.
   const curves={
-    story:{vitality:.82,pace:.90,count:-1,impact:.76},
-    standard:{vitality:1,pace:1,count:0,impact:1},
-    hard:{vitality:1.12,pace:1.14,count:1,impact:1.25}
+    story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3}},
+    standard:{vitality:1,swell:1,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.4,share:.4}},
+    hard:{vitality:1.33,swell:1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7}}
   };
+  const MERCY_CAP=5;
+  // Falling again and again makes the gate a little sturdier, until a run is won. 악몽 gives nothing away.
+  function mercy(){return curve().mercy*Math.min(MERCY_CAP,Math.max(0,Math.floor(Number(S.meta?.falls)||0)));}
+  // What a blow on the gate really costs, after the help for a run of defeats and the brace of a bad night.
+  function gateHarm(n){
+    const {from,share}=curve().brace,room=Math.max(0,S.maxWall*from-(S.battle?.wallDamage||0));
+    n*=1-mercy();return n<=room?n:room+(n-room)*share;
+  }
   const laneName=['윗길','가운뎃길','아랫길'];
   const fairWeather={id:'clear',label:'맑음',ally:1,enemy:1};
   function climate(){
@@ -620,6 +632,9 @@ const Battle = (() => {
     leak:6,leakElite:16,leakTiny:4,leakSiege:4,
     // Every beat brings a pack of small foes behind its leaders. They fall to a stray blow but come in numbers.
     packBase:6,packBoss:4,packGrow:.4,packCap:8,packLast:2,packHp:.16,packHarm:.26,packLeak:1,packPay:7,packEdge:596,packRush:1.4, // packPay: every 7th pays a coin
+    // [threat, share of health]: a squad that eats and hires outgrows plain growth between the first and the third boss,
+    // so the middle nights carry more than the ends.
+    swell:[[1,1],[4,1.25],[7,1.35],[10,1.3],[13,1.63],[21,1.63],[24,1.3],[30,1]],
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
     curseBase:10,curseCap:14,
@@ -668,7 +683,7 @@ const Battle = (() => {
     const out=[...leaders],boss=kind()==='boss';
     for(const head of leaders.filter(ev=>ev.first)){
       // A boss brings only a guard: a wall of small foes would keep every shot off it.
-      const size=boss?tune.packBoss:Math.min(tune.packCap,tune.packBase+Math.floor(threat*tune.packGrow))+(head.group===2?tune.packLast:0);
+      const size=boss?tune.packBoss:Math.min(tune.packCap,tune.packBase+Math.floor(threat*tune.packGrow))+(head.group===2?tune.packLast:0)+curve().crowd;
       const side=head.lane===1?(rngn()<.5?0:2):1;
       for(let i=0;i<size;i++)out.push({at:head.at+.35+.06*i,lane:i<6?head.lane:side,group:head.group,first:false,near:head.near,
         x:Math.min(head.x+16,tune.packEdge)+(i%6>>1)*21+rngn()*12,dy:(i%2?15:-7)+rngn()*7,pack:true});
@@ -693,10 +708,14 @@ const Battle = (() => {
   }
   // One of a pack: the night's own foe without its art, so tonight's formula still answers it.
   function packSpec(w){const base=baseSpec(w,1);return {...base,name:base.name+' 졸개',key:'',trait:'떼로 몰려오는 졸개',boss:false,elite:false,pack:true};}
+  function between(points,x){
+    const i=points.findIndex(p=>p[0]>=x);if(i<0)return points[points.length-1][1];if(!i)return points[0][1];
+    const [ax,ay]=points[i-1],[bx,by]=points[i];return ay+(by-ay)*(x-ax)/(bx-ax);
+  }
   function makeEnemy(spec,x,y,small=false){
     const b=S.battle,w=threatWave(),stage=Math.min(w,100000);
     const hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-    const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality;
+    const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(1+(between(tune.swell,stage)-1)*curve().swell);
     const secondary=w>=16&&!small&&!spec.pack?FOES[(w+Math.floor(y/20)+3)%cohortSize(w)]:null;
     const rxs=[spec.rx];if(secondary&&!rxs.includes(secondary.rx))rxs.push(secondary.rx);
     const e={...spec,id:++b.seq,x,y,hp,maxHp:hp,tiny:small,rxs,secondaryKey:secondary?.key||'',shield:0,age:0,
@@ -1085,7 +1104,7 @@ const Battle = (() => {
     e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.tempo=Math.max(0,e.tempo-dt);e.cool-=dt;e.skillClock-=dt;e.stun=Math.max(0,e.stun-dt);
     if(e.boss&&channelTurn(e,S.battle,dt))return;
     if(e.stun>0)return;
-    const threat=(6+Math.min(500,threatWave()*.62)+(e.boss?8:e.elite?3:0))*(e.pack?tune.packHarm:1),hpRatio=e.hp/e.maxHp;
+    const threat=(6+Math.min(500,threatWave()*.62)+(e.boss?8:e.elite?3:0))*(e.pack?tune.packHarm:1)*curve().harm,hpRatio=e.hp/e.maxHp;
     if(e.boss&&!e.campaignFinal&&e.phase===1&&(hpRatio<.55||e.age>11)){
       e.phase=2;
       const next=FOES[e.key==='plague'?9:e.key==='iceking'?4:e.key==='ooze'?5:e.key==='charge'?0:1];
@@ -1712,5 +1731,5 @@ const Battle = (() => {
     }
     return best;
   }
-  return {tune,hurl,crowd,spot,charms,strike,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+  return {tune,curves,curve,mercy,gateHarm,hurl,crowd,spot,charms,strike,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();

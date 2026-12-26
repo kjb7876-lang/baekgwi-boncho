@@ -66,7 +66,7 @@ test('전장에서 얻은 귀약을 식별·정화해야 약장에 들어가고 
 test('성벽 함락은 승전 실적을 주지 않으며 새 도전에는 장부가 남는다',()=>{
   const game=openGame();beginNight(game);
   const prior=game.read('S.meta.campaign');
-  game.run('hurtWall(S.wall)');
+  game.run('hurtWall(1e6)');
   assert.equal(game.run('S.phase'),'loss');
   assert.equal(game.run('S.meta.campaign.progress.soljae.wins'),prior.progress.soljae.wins);
   game.run('restart()');
@@ -160,7 +160,7 @@ test('백두산의 세 단계·축귀·계약 해제는 별도 조건이며 보�
 test('백두산 결전의 성벽 함락은 재도전을 열고 봉인 승리로 기록되지 않는다',()=>{
   const game=openGame();armFinal(game);beginNight(game);
   assert.ok(game.run('S.battle.enemies.some(e=>e.campaignFinal)'));
-  game.run('hurtWall(S.wall)');
+  game.run('hurtWall(1e6)');
   assert.equal(game.run('S.phase'),'loss');
   assert.equal(game.run('S.meta.campaign.finished'),false);
   game.run('restart()');

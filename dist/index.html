@@ -2496,7 +2496,7 @@ background:repeating-linear-gradient(93deg,#0000 0 4px,#9a6f3210 4px 5px),radial
 .difficultyList{gap:9px}#sheetContent .difficultyList button{gap:14px;min-height:72px;padding:10px 13px;border:1.5px solid #6b4219;border-radius:13px;background:var(--paper);box-shadow:0 3px 0 #1a0a05,inset 0 0 0 2px #fff9;color:#3a2410}
 #sheetContent .difficultyList strong{flex:none;display:grid;place-items:center;width:54px;height:54px;min-width:0;border-radius:50%;background:radial-gradient(circle at 36% 28%,#7fa07a,#2f5637);box-shadow:0 0 0 1.5px #1d0a05,inset 0 0 0 2px #ffffff30;font:900 17px/1 var(--serif);letter-spacing:-.05em;color:#fff6dd}
 #sheetContent .difficultyList button:nth-child(2) strong{background:radial-gradient(circle at 36% 28%,#d69a46,#7d4712)}#sheetContent .difficultyList button:nth-child(3) strong{background:radial-gradient(circle at 36% 28%,#d85a40,#6f1409)}
-#sheetContent .difficultyList span{color:#5b3b1e;line-height:1.45;font-weight:600}#sheetContent .difficultyList button:disabled{opacity:.72}#sheetContent .difficultyList button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px #f3c35f,0 5px 0 #1a0a05}
+#sheetContent .difficultyList span{color:#5b3b1e;line-height:1.45;font-weight:600}#sheetContent .difficultyList em{display:block;margin-bottom:2px;font-style:normal;font-weight:800;color:#8a2f1c}#sheetContent .difficultyList button:disabled{opacity:.72}#sheetContent .difficultyList button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px #f3c35f,0 5px 0 #1a0a05}
 
 .mobileOpsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
 #sheetContent .mobileOpsGrid button{display:grid;justify-items:center;align-content:center;gap:3px;min-height:86px;padding:7px 2px 8px;border:1.5px solid #dcae6c;border-radius:13px;background:radial-gradient(90% 70% at 50% 18%,var(--c1,#7a7468),var(--c2,#26221d));box-shadow:0 3px 0 #140807,0 5px 10px #0008,inset 0 0 0 2px #1d0f0c,inset 0 9px 10px -6px #ffffff50;color:#fff0cf;font:800 15px/1.1 var(--serif);letter-spacing:-.04em}
@@ -9432,10 +9432,16 @@ if(h===24||h===22){for(let j=0;j<3;j++)path(g,'M'+(-9+j*7)+' -62q-3 -9 2 -14q-1 
 const MAX_ENEMIES=48,MAX_SHOTS=135,MAX_FX=180;
 function fresh(){return {elapsed:0,enemies:[],shots:[],fx:[],fields:[],nextSpawn:1.7,spawned:0,total:5,seq:0,finished:false};}
 const curves={
-story:{vitality:.82,pace:.90,count:-1,impact:.76},
-standard:{vitality:1,pace:1,count:0,impact:1},
-hard:{vitality:1.12,pace:1.14,count:1,impact:1.25}
+story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3}},
+standard:{vitality:1,swell:1,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.4,share:.4}},
+hard:{vitality:1.33,swell:1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7}}
 };
+const MERCY_CAP=5;
+function mercy(){return curve().mercy*Math.min(MERCY_CAP,Math.max(0,Math.floor(Number(S.meta?.falls)||0)));}
+function gateHarm(n){
+const {from,share}=curve().brace,room=Math.max(0,S.maxWall*from-(S.battle?.wallDamage||0));
+n*=1-mercy();return n<=room?n:room+(n-room)*share;
+}
 const laneName=['윗길','가운뎃길','아랫길'];
 const fairWeather={id:'clear',label:'맑음',ally:1,enemy:1};
 function climate(){
@@ -9487,6 +9493,7 @@ rampStart:.2,rampRate:1.25,                     // after a restart: share of the
 siegeBase:8,siegeGrow:.15,siegeCap:12,siegeBeat:1.6, // a boss at the gate
 leak:6,leakElite:16,leakTiny:4,leakSiege:4,
 packBase:6,packBoss:4,packGrow:.4,packCap:8,packLast:2,packHp:.16,packHarm:.26,packLeak:1,packPay:7,packEdge:596,packRush:1.4, // packPay: every 7th pays a coin
+swell:[[1,1],[4,1.25],[7,1.35],[10,1.3],[13,1.63],[21,1.63],[24,1.3],[30,1]],
 leadHp:.7,                                      // leaders carry a little less now that they do not come alone
 jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
 curseBase:10,curseCap:14,
@@ -9529,7 +9536,7 @@ return addPacks(Battlefields.plan(events),threat);
 function addPacks(leaders,threat){
 const out=[...leaders],boss=kind()==='boss';
 for(const head of leaders.filter(ev=>ev.first)){
-const size=boss?tune.packBoss:Math.min(tune.packCap,tune.packBase+Math.floor(threat*tune.packGrow))+(head.group===2?tune.packLast:0);
+const size=boss?tune.packBoss:Math.min(tune.packCap,tune.packBase+Math.floor(threat*tune.packGrow))+(head.group===2?tune.packLast:0)+curve().crowd;
 const side=head.lane===1?(rngn()<.5?0:2):1;
 for(let i=0;i<size;i++)out.push({at:head.at+.35+.06*i,lane:i<6?head.lane:side,group:head.group,first:false,near:head.near,
 x:Math.min(head.x+16,tune.packEdge)+(i%6>>1)*21+rngn()*12,dy:(i%2?15:-7)+rngn()*7,pack:true});
@@ -9553,10 +9560,14 @@ const base=FOES[(outbreak+((index%3===2&&w>=3)?2:0))%cohortSize(w)];
 return !boss&&w%5===0&&index===0?{...base,name:base.name+' 선봉장',elite:true}:base;
 }
 function packSpec(w){const base=baseSpec(w,1);return {...base,name:base.name+' 졸개',key:'',trait:'떼로 몰려오는 졸개',boss:false,elite:false,pack:true};}
+function between(points,x){
+const i=points.findIndex(p=>p[0]>=x);if(i<0)return points[points.length-1][1];if(!i)return points[0][1];
+const [ax,ay]=points[i-1],[bx,by]=points[i];return ay+(by-ay)*(x-ax)/(bx-ax);
+}
 function makeEnemy(spec,x,y,small=false){
 const b=S.battle,w=threatWave(),stage=Math.min(w,100000);
 const hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality;
+const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(1+(between(tune.swell,stage)-1)*curve().swell);
 const secondary=w>=16&&!small&&!spec.pack?FOES[(w+Math.floor(y/20)+3)%cohortSize(w)]:null;
 const rxs=[spec.rx];if(secondary&&!rxs.includes(secondary.rx))rxs.push(secondary.rx);
 const e={...spec,id:++b.seq,x,y,hp,maxHp:hp,tiny:small,rxs,secondaryKey:secondary?.key||'',shield:0,age:0,
@@ -9939,7 +9950,7 @@ if(e.soaked>0)e.soaked=Math.max(0,e.soaked-dt);
 e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.tempo=Math.max(0,e.tempo-dt);e.cool-=dt;e.skillClock-=dt;e.stun=Math.max(0,e.stun-dt);
 if(e.boss&&channelTurn(e,S.battle,dt))return;
 if(e.stun>0)return;
-const threat=(6+Math.min(500,threatWave()*.62)+(e.boss?8:e.elite?3:0))*(e.pack?tune.packHarm:1),hpRatio=e.hp/e.maxHp;
+const threat=(6+Math.min(500,threatWave()*.62)+(e.boss?8:e.elite?3:0))*(e.pack?tune.packHarm:1)*curve().harm,hpRatio=e.hp/e.maxHp;
 if(e.boss&&!e.campaignFinal&&e.phase===1&&(hpRatio<.55||e.age>11)){
 e.phase=2;
 const next=FOES[e.key==='plague'?9:e.key==='iceking'?4:e.key==='ooze'?5:e.key==='charge'?0:1];
@@ -10522,7 +10533,7 @@ if(onFloor||onHero){const d=Math.hypot(dx,dy+(onHero?26*k:0));if(d<score){score=
 }
 return best;
 }
-return {tune,hurl,crowd,spot,charms,strike,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+return {tune,curves,curve,mercy,gateHarm,hurl,crowd,spot,charms,strike,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();
 </script>
 <script>'use strict';
@@ -11848,7 +11859,7 @@ return {earn,pay,note,field,quiz,quizLeft,repair,repairCost,repairAmount,canRepa
 })();
 
 const Dosing=(()=>{
-const FED={damage:1.25,incoming:.85},HUNGRY={damage:.5,incoming:1.3};
+const FED={damage:1.25,incoming:.85},hunger=()=>Battle.curve().hunger;
 const NIGHT=900;
 const squad=()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0);
 const formula=()=>S.day?.formula?.base||Rx.current();
@@ -11860,7 +11871,7 @@ return 'hungry';
 }
 function factor(u){
 if(S.phase!=='combat')return null;
-const s=state(u);return s==='fed'?FED:s==='hungry'?HUNGRY:null;
+const s=state(u);return s==='fed'?FED:s==='hungry'?hunger():null;
 }
 const EARLY=7;
 const START={story:13,standard:8,hard:8},STEP={story:5,standard:3,hard:2};
@@ -11938,7 +11949,7 @@ function herbChip(r){return '<span class="'+(r.special?'cl-special':'')+'">'+r.i
 function campPanel(){
 const p=plan(),n=squad().length,fed=countFed(),able=Math.min(n,fed+p.have),hungry=n-able;
 const head='<div class="cl-dose'+(hungry?' short':'')+'"><div class="cl-dosehead"><b>오늘 밤 약첩</b><strong>'+able+' / '+n+'명</strong></div>'+
-'<p>'+(hungry?'미복용 '+hungry+'명은 공격 −50% · 받는 피해 +30%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
+'<p>'+(hungry?'미복용 '+hungry+'명은 공격 −'+Math.round(100-100*hunger().damage)+'% · 받는 피해 +'+Math.round(100*hunger().incoming-100)+'%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
 const list=p.list.length?'<div class="cl-chips">'+p.list.map(herbChip).join('')+'</div>':'';
 const market=typeof Unlocks==='undefined'||Unlocks.open('market');
 const buy=p.aid?'<p class="cl-aid">첫 이레 동안은 모자란 약재를 고을에서 무상으로 보태 줍니다. 여덟째 날부터는 엽전으로 사야 합니다.</p>':p.list.length&&!market?'<p class="cl-aid">약재 거래는 일곱째 날에 열립니다.</p>':p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n,r.special)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
@@ -11955,7 +11966,7 @@ const st=S.day?.stage;
 if(st==='harvest'&&document.getElementById('clField'))setHTML('clField',fieldLine());
 if(st==='camp'&&document.getElementById('clDose'))setHTML('clDose',campPanel());
 }
-return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,priceOf,buy,nightfall,dawn,hud,campPanel,FED,HUNGRY};
+return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,priceOf,buy,nightfall,dawn,hud,campPanel,FED,hunger};
 })();
 </script>
 <script>const Jars=(()=>{
@@ -14415,7 +14426,7 @@ const art=TitleScreen.art,record=S.cleared>0&&S.cleared>=(S.meta.best||0);
 return raise('loss',{shot:true,label:'약방 함락',back:'<i class="cmCrack" aria-hidden="true">'+cracks()+'</i><div class="cmRuin"><i class="sky" style="'+url(art.sky)+'"></i><i class="ghost" style="'+url(art.ghost)+'"></i><i class="gate" style="'+url(art.gate)+'"></i></div>',
 body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 밤, 성문이 무너졌습니다</small>'+title('약방 함락')+'</header>'+
 '<footer><div class="cmCard">'+cellOf('지킨 밤','cmNights','일')+cellOf('퇴치','cmKills','마리')+cellOf('최고 연쇄','cmChain','연쇄')+'</div>'+
-'<p class="cmNews">'+(record?'<b>가장 멀리 간 기록입니다.</b>':'최고 기록 '+(S.meta.best||0)+'일 밤')+'<br>시설·연구·수련과 도감은 그대로 남습니다.</p>'+
+'<p class="cmNews">'+(record?'<b>가장 멀리 간 기록입니다.</b>':'최고 기록 '+(S.meta.best||0)+'일 밤')+'<br>시설·연구·수련과 도감은 그대로 남습니다.'+(mercyNews()?'<br>'+mercyNews():'')+'</p>'+
 '<button type="button" class="cmGo" id="cmGo" onclick="Ceremony.go(\'fresh\')"><b>다시 일어서기</b><small>새 날씨와 새 적으로 첫날부터</small></button>'+
 '<div class="cmPair"><button type="button" onclick="Ceremony.go(\'same\')">같은 판 재도전</button><button type="button" onclick="Ceremony.go(\'book\')">장정 돌아보기</button></div></footer>',
 steps:[[20,()=>{show('s1')();play('crumble');}],[820,show('s2')],[1250,()=>{show('s3')();play('stamp');}],[2050,()=>{show('s4')();count('cmNights',S.cleared);count('cmKills',S.kills,800);count('cmChain',S.chainBest||0);}],[2650,show('s6')]]});
@@ -16491,9 +16502,13 @@ if(S.phase!=='prep'||S.day.stage!=='intel'||!Object.prototype.hasOwnProperty.cal
 S.difficulty=id;S.meta.defaultDifficulty=id;refresh();saveGame();toast(difficultyNames[id]+' 난이도로 출전합니다.');
 }
 function difficultyPanel(){
-const desc={story:'약밭 기본 32초 · 느린 공세 · 방어 성공 뒤 영웅 체력 20% 회복.',standard:'약밭 기본 24초 · 제5일에 첫 심판 군세 · 첫 이틀 이후 영웅 체력 10% 회복.',hard:'약밭 기본 18초 · 빠르고 강한 공세 · 열흘째부터 일부 밤에 성문 잠행 · 방어 뒤 영웅 체력 7% 회복.'};
-return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 4초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div>';
+const desc={story:'<em>처음이거나 편하게 즐길 때</em>적이 적고 약하고 느립니다. 약을 못 먹은 병사도 조금만 약해집니다. 약밭 32초, 밤마다 영웅 체력 20% 회복.',
+standard:'<em>권장 · 밭과 살림을 함께 꾸릴 때</em>제8일부터 약재를 사고 성벽을 고쳐야 버팁니다. 열흘을 넘기면 성문이 자주 맞습니다. 약밭 24초, 체력 10% 회복.',
+hard:'<em>표준이 손에 익은 뒤에</em>적이 많고 단단하고 빠릅니다. 첫 이레부터 성문이 맞고, 열흘째부터 일부 밤에 잠행이 옵니다. 약밭 18초, 체력 7% 회복.'};
+return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 4초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div><p>'+mercyRule()+'</p>';
 }
+function mercyRule(){return '하룻밤에 성문이 크게 상하면 그 뒤의 피해는 덜 들어갑니다. 입문과 표준에서는 무너질 때마다 다음 도전의 성문 피해가 7%씩, 다섯 번까지 줄고 제30일을 지켜 내면 처음으로 돌아갑니다.';}
+function mercyNews(){const n=Math.round(Battle.mercy()*100);return n?'성문을 더 단단히 쌓습니다 · 다음 도전 성문 피해 −'+n+'%':'';}
 function rng(){S.rngState=(((S.rngState>>>0)+0x6D2B79F5)>>>0);let t=S.rngState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}
 function freshSeed(){const numbers=new Uint32Array(1);if(window.crypto?.getRandomValues)return window.crypto.getRandomValues(numbers)[0];return Date.now()>>>0;}
 function randomizeSeed(){const input=$('seedEntry');if(input)input.value=String(freshSeed());}
@@ -16575,7 +16590,7 @@ b.leadFell=(b.leadFell||0)+1;
 const vanguard=!e.tiny&&b.leadFell<=5;
 Purse.earn('kill',e.boss?18:e.elite?8:vanguard?2:1);addXP(e.boss?10:e.elite?5:vanguard?2:1);
 }
-function hurtWall(n){if(S.phase!=='combat'||n<=0)return;if(typeof Masonry!=='undefined')n*=Masonry.guard();S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall===0){S.phase='loss';Journey.endRun('loss');openPanel('result');Ceremony.loss();saveGame()}}
+function hurtWall(n){if(S.phase!=='combat'||n<=0)return;if(typeof Masonry!=='undefined')n*=Masonry.guard();n=Battle.gateHarm(n);S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall===0){S.meta.falls=(S.meta.falls||0)+1;S.phase='loss';Journey.endRun('loss');openPanel('result');Ceremony.loss();saveGame()}}
 function startWave(){
 if(S.phase!=='prep'||S.day.stage!=='camp'||paused())return false;
 if(!S.units.some(u=>u.slot<9&&u.hp>0)){toast('살아 있는 영웅을 한 명 이상 배치하세요.');return false}
@@ -16600,7 +16615,7 @@ if(Battle.tune.repair>0)S.wall=Math.min(S.maxWall,S.wall+Math.round(S.maxWall*Ba
 S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall)};
 sfx('clear');haptic('success');Pacing.afterNight(w);if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices()}else nextWave();
 if(!Ceremony.night(S.lastNight,flawless,campaignEnded)){nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 7냥 포함':''));if(S.phase==='relic')offerRelic();}
-if(campaignEnded){S.meta.campaign.epiloguePending=true;if(!Ceremony.open())showCampaignEnding();}saveGame()
+if(campaignEnded){S.meta.falls=0;S.meta.campaign.epiloguePending=true;if(!Ceremony.open())showCampaignEnding();}saveGame()
 }
 function showCampaignEnding(){
 if(!S.meta.campaign?.epiloguePending||S.phase!=='prep')return false;
@@ -16610,12 +16625,12 @@ return true;
 }
 function nextWave(){S.wave=S.cleared+1;S.phase='prep';S.prepLeft=8;S.prepExtensionUsed=0;S.battle=Battle.fresh();Daybook.reset();Journey.init();Tactics.enterWave(S.wave);S.volleyBoost=0;closePanel(true);refresh();showCampaignEnding()}
 function offerRelic(){if(!Ceremony.relic())openPanel('relics');}
-function finishRelic(){if(S.phase!=='relic')return;if(S.cleared===30&&!S.endless){S.phase='victory';openPanel('result');Ceremony.victory()}else{nextWave();Ceremony.curtain('dawn');}saveGame()}
+function finishRelic(){if(S.phase!=='relic')return;if(S.cleared===30&&!S.endless){S.phase='victory';S.meta.falls=0;openPanel('result');Ceremony.victory()}else{nextWave();Ceremony.curtain('dawn');}saveGame()}
 function enterEndless(){if(S.phase!=='victory')return;S.endless=true;nextWave();saveGame()}
 function restoreSpecial(){if(S.meta.campaign?.epiloguePending&&S.phase==='prep'){showCampaignEnding();return}if(S.phase==='relic')offerRelic();if(['victory','loss'].includes(S.phase))openPanel('result');else if(S.phase==='prep'&&!S.meta.readChronicle)openChronicle(false)}
 function restartStipend(meta){const regions=meta?.campaign?.record?.length||0;return S.difficulty==='story'?0:Math.min(180,regions*18);}
 function veteranLevel(meta){const regions=meta?.campaign?.record?.length||0,t=Battle.tune;return S.difficulty==='story'?1:1+Math.min(t.veteranCap,Math.floor(regions*t.veteranLevels));}
-function restart(){Journey.endRun('restart');RunBook.remember();const m=S.meta,seed=seedCode(pendingSeed===''?S.seed:pendingSeed);initState(null,seed,m);const fund=restartStipend(m);S.gold+=fund;S.level=veteranLevel(m);closePanel(true);refresh();saveGame();if(!S.meta.readChronicle)openChronicle(false);toast('영구 성장을 이어 첫날 새벽으로 돌아왔습니다.'+(fund?' · 수복 고을 군자금 '+fund+'냥':'')+(S.level>1?' · 약방 주인 '+S.level+'레벨':''))}
+function restart(){Journey.endRun('restart');RunBook.remember();const m=S.meta,seed=seedCode(pendingSeed===''?S.seed:pendingSeed);initState(null,seed,m);const fund=restartStipend(m);S.gold+=fund;S.level=veteranLevel(m);closePanel(true);refresh();saveGame();if(!S.meta.readChronicle)openChronicle(false);toast('영구 성장을 이어 첫날 새벽으로 돌아왔습니다.'+(fund?' · 수복 고을 군자금 '+fund+'냥':'')+(S.level>1?' · 약방 주인 '+S.level+'레벨':'')+(Battle.mercy()?' · 성문 피해 −'+Math.round(Battle.mercy()*100)+'%':''))}
 function planRestart(){pendingSeed=$('seedEntry')?.value.trim()||String(S.seed);const el=$('resetConfirm');if(el)el.hidden=false}
 function toggleSpeed(){S.speed=S.speed===2?1:2;refresh();saveGame()}
 function togglePause(){userPaused=!userPaused;S.userPaused=userPaused;lastTick=0;MobilePlay.hideTimers();refresh();saveGame()}
@@ -16632,7 +16647,7 @@ function soundSwitch(key='sound'){Sound.flip(key);refresh();saveGame()}
 function debugAuto(){Economy.act('autoDebug')}
 function describeSettings(){return '<div class="settingsRow"><b>저장</b><button onclick="SaveRoom.open()">저장 · 불러오기</button></div><div class="settingsRow"><b>새로 시작</b><div class="actions"><button onclick="SaveRoom.fresh()">처음부터 하기</button><button onclick="toTitle()">첫 화면으로</button></div></div><div class="settingsRow"><b>전투 난이도</b><button onclick="openPanel(\'difficulty\')">'+difficultyNames[S.difficulty]+' · 변경</button></div><div class="settingsRow"><b>진행 상태</b><span>제'+S.wave+'일 · 주술귀 '+S.kills+'마리 퇴치 · 주인 Lv.'+S.level+' ('+S.xp+'/'+(12+S.level*8)+' 경험치)</span></div>'+Sound.settings()+'<div class="settingsRow"><b>전장 표시</b><button onclick="MobilePlay.setGraphics()">'+(S.meta.graphics==='economy'?'절전 · 30프레임'+(S.meta.graphicsAuto?' (기기에 맞춤)':''):'자동 · 최대 60프레임')+'</button></div>'+FirstDay.settingsRow()+Unlocks.settingsRow()+((typeof navigator.vibrate==='function')?'<div class="settingsRow"><b>터치 진동</b><button onclick="hapticSwitch()">'+(S.meta.haptics?'진동 켜짐':'진동 꺼짐')+'</button></div>':'')+'<div class="actions"><button onclick="openChronicle()">솔재현 읍지</button><button onclick="openPanel(\'help\')">플레이 안내</button><button onclick="openPanel(\'relics\')">보유 유물</button><button onclick="openPanel(\'codex\')">본초도감</button><button onclick="openPanel(\'about\')">게임 정보 · 개인정보</button></div><details><summary>새 도전 · 시험 설정</summary><p>새 도전은 영웅 수련·시설·품종·연구·도감·최고 기록을 이어갑니다. 현재 편성, 약재, 엽전 및 유물은 첫째 날 상태로 돌아갑니다.</p><label>판 번호 <input id="seedEntry" maxlength="32" value="'+S.seed+'"></label> <button onclick="randomizeSeed()">새 번호 뽑기</button><p>같은 번호로 시작하면 날씨와 적이 똑같은 판이 나옵니다.</p><div class="actions"><button onclick="planRestart()">새 도전 준비</button>'+(About.isApp()?'':'<button onclick="debugAuto()">시험용 자동화 해금</button>')+'</div><div id="resetConfirm" hidden><button onclick="SaveRoom.keep();restart()">현재 판을 마치고 새 도전</button></div></details>'}
 function guide(){return '<button class="study-inline" type="button" onclick="StudyUI.open()">약방 배움첩 열기</button><h3>처음이라면 이것만</h3><p>하루는 다섯 단계로 흘러갑니다. 화면 위의 정찰 · 날씨 · 수확 · 야영 · 방어 표시가 지금 단계를 알려 줍니다.</p><ol class="guideStart"><li><b>새벽 정찰.</b> 소문 한 곳에 묻고, 증상에 맞는 처방 하나를 골라 봉인합니다.</li><li><b>아침 날씨.</b> 윷을 던져 오늘 날씨를 정합니다. 백도가 가장 나쁘고 모가 가장 좋습니다.</li><li><b>낮 수확.</b> 이웃한 약재 두 칸을 맞바꿔 셋 이상 맞추고, 봉인한 처방에 드는 약재를 모읍니다.</li><li><b>해질녘 야영.</b> 약을 달여 영웅에게 먹입니다. 병사 둘이 아침 윷과 낮 밭 빙고로 정한 확률에 따라 저절로 징집되고, 합성과 진형도 저절로 됩니다.</li><li><b>밤 방어.</b> 영웅은 스스로 싸웁니다. 낮에 넘치게 거둔 약재는 탕약 단지가 되어 전장에 던질 수 있고, 엽전으로 화포·믿음의 방패·긴급 징집·성벽 수리를 불러 대처합니다. 약방 내구도가 0이 되기 전에 주술귀를 모두 막으면 하루가 끝납니다.</li></ol><p><b>목표.</b> 밤마다 약방을 지키며 솔재현의 네 전장을 차례로 돌파합니다. 그 뒤에는 화면 위 지도에서 다음 거점으로 떠나, 귀약 유통망을 거슬러 백두산의 백귀무당에게 닿습니다.</p><p>첫째 날에는 화면에 <b>첫날 길잡이</b>가 다음에 누를 곳을 알려 줍니다. 길잡이는 게임 설정에서 다시 켤 수 있습니다.</p><h3>낱말 풀이</h3><dl class="guideWords"><dt>원방</dt><dd>오늘 밤 주술귀에 맞서려고 고르는 기본 처방입니다.</dd><dt>봉인</dt><dd>고른 처방을 그날의 처방으로 확정하는 일입니다. 봉인한 뒤에는 바꿀 수 없습니다.</dd><dt>조응</dt><dd>봉인한 처방이 그날의 주술귀에게 얼마나 잘 듣는지를 나타내는 게임 점수입니다. 실제 약효와는 무관합니다.</dd><dt>전탕</dt><dd>약재를 달여 약첩을 만드는 일입니다.</dd><dt>약첩</dt><dd>달여 낸 약 한 첩입니다. 영웅에게 먹이면 그날 밤 전투에서 효과를 냅니다.</dd><dt>탕약 단지</dt><dd>약첩에 쓸 몫보다 더 거둔 약재로 달인 단지입니다. 밤에 던지면 둘레의 주술귀가 다치고 잠시 느려집니다. 약장 재고는 줄지 않으며, 남은 단지는 아침에 병사들이 나눠 마시고 기운을 조금 되찾습니다.</dd><dt>날씨 윷</dt><dd>아침에 던지는 윷가락 넷입니다. 백도·도·개·걸·윷·모 끗이 그날의 날씨를 정합니다.</dd><dt>군령패</dt><dd>밤에 포격, 수호, 약탕 지원을 부르는 패입니다. 낮에 수확을 잘하면 더 받습니다.</dd><dt>장정</dt><dd>사흘 동안 맡는 의뢰입니다. 마치면 같은 계통의 유물이 후보에 오릅니다.</dd><dt>유물</dt><dd>사흘마다 셋 가운데 하나를 고르는 강화입니다. 새 도전을 시작하면 처음부터 다시 모읍니다.</dd></dl><h3>단계별 자세한 규칙</h3><details class="guideMore"><summary>새벽 정찰</summary><p>옆 고을과 성 밖에서 온 소문이 두루뭉술하면 먼저 한 곳에 다시 물으세요. 첫 문답은 무료입니다. 확인한 증상과 의서의 기록을 대조한 뒤 원방을 직접 골라 봉인하세요. 가진 의서에 따라 읽을 수 있는 단서와 예측 범위가 달라집니다. 서고와 보부상에서 의서를 얻을 수 있습니다. 전날 기상이 남아 있으면 보고의 신뢰도와 추가 정찰비가 달라집니다.</p></details><details class="guideMore"><summary>아침 날씨</summary><p>윷을 던지면 백도 가뭄, 도 폭설이나 홍수, 개 서리, 걸 맑음, 윷 단비, 모 풍년이 옵니다. 결과를 보고 하루 한 번 다시 던질 수 있습니다. 화면에 더 좋아질 확률과 더 나빠질 확률이 나오니 비교해 보고 정하세요. 다시 던진 결과는 되돌릴 수 없습니다.</p></details><details class="guideMore"><summary>낮 수확</summary><p>제한시간 안에 두 이웃 약재를 교환해 셋 이상 맞춥니다. 날씨마다 다른 지형과 두레를 이용하세요. 넷은 줄 수확, 다섯은 같은 종류 수확, T·십자는 주변 수확을 만듭니다. 수동 교환에 성공하고 다음 수를 5초 안에 이어 세 번 맞추면 마지막 교환 방향의 줄 수확 약재가 자랍니다. 약재가 떨어지는 동안에는 속수확 시계가 멈춥니다. 성공 교환 세 번마다 밤 군령패도 한 장씩, 하루 두 장까지 추가됩니다.</p></details><details class="guideMore"><summary>해질녘 야영</summary><p>수확한 약재로 전탕·재탕하고 복용 영웅을 고르세요. 장터에서 부족한 약재를 사거나 처방 몫을 남겨 팔 수 있습니다. 수량과 체결 견적을 확인하세요. 값이 맞지 않으면 경매에 위탁할 수 있습니다. 일곱째 날 상인이 열리면 엽전으로 병종을 골라 고용합니다. 모집 후보에서 승급까지 남은 수와 출전 시너지를 확인하세요. 명단을 잠그면 다음 날에도 남은 자리를 보존합니다. 진형은 병사를 끌거나 출발 칸과 도착 칸을 눌러 바꿉니다.</p></details><details class="guideMore"><summary>저녁 징집 확률</summary>'+(typeof Muster!=='undefined'?Muster.rules():'')+'</details><details class="guideMore"><summary>밤 방어</summary><p>전장의 병사나 출전 명단을 누르면 일곱 능력치와 기력을 볼 수 있습니다. 기력을 모은 병사는 고유 기술을 발동합니다. 진군로를 보고 집중 사격을 지휘하거나 비축한 군령을 발령하세요. 심판 선봉은 5일째부터, 보스는 열흘마다 출현합니다. 사흘마다 유물 셋 중 하나를 고르고 30일을 방어하면 무한 모드가 열립니다.</p></details><details class="guideMore"><summary>사흘 장정과 유물</summary><p>첫날 새벽에 날짜 옆 장정록을 열어 의뢰의 경비와 보상을 비교합니다. 원방을 봉인하면 선택이 확정됩니다. 사흘 동안 의뢰를 마치면 해당 계통 유물이 한 장 이상 후보에 오릅니다. 같은 계통의 서로 다른 유물을 두 종, 네 종 모으면 전투와 약방에서 추가 효과가 생깁니다. 새 도전에서 유물과 의뢰는 처음부터 시작합니다.</p></details><p>기상 장부를 열면 수확·재배·전탕·교역·징집·정찰·전투에 함께 적용되는 시간과 보정값을 볼 수 있습니다. 자리를 비울 때는 일시정지를 사용하세요.</p><p>조총·천보총·화포는 역사적 시각 모티브입니다. 기도의 빛, 미래 행상, 배합의 전투 효과는 백귀본초의 창작 설정입니다.</p>'}
-function resultPanel(){return '<div class="major"><h3>'+(S.phase==='victory'?'제30일 밤 약방 방어 성공':'약방 방어선 붕괴')+'</h3><p>밤 '+S.cleared+'번 방어 · 주술귀 '+S.kills+'마리 퇴치 · 최고 '+S.chainBest+'연쇄</p>'+RunBook.result()+StudyBridge.recap(S.phase==='victory'?S.lastNight?.comparison:Daybook.comparison())+(S.phase==='victory'?'<button onclick="enterEndless()">무한 방어 시작 ▸</button>':'<p>시설·연구·수련과 도감 기록은 다음 도전으로 이어집니다.</p><button onclick="RunBook.retry(false)">새 판으로 재도전</button> <button onclick="RunBook.retry(true)">같은 판 재도전</button>')+'</div>'}
+function resultPanel(){return '<div class="major"><h3>'+(S.phase==='victory'?'제30일 밤 약방 방어 성공':'약방 방어선 붕괴')+'</h3><p>밤 '+S.cleared+'번 방어 · 주술귀 '+S.kills+'마리 퇴치 · 최고 '+S.chainBest+'연쇄</p>'+RunBook.result()+StudyBridge.recap(S.phase==='victory'?S.lastNight?.comparison:Daybook.comparison())+(S.phase==='victory'?'<button onclick="enterEndless()">무한 방어 시작 ▸</button>':'<p>시설·연구·수련과 도감 기록은 다음 도전으로 이어집니다.'+(mercyNews()?'<br>'+mercyNews()+'.':'')+'</p><button onclick="RunBook.retry(false)">새 판으로 재도전</button> <button onclick="RunBook.retry(true)">같은 판 재도전</button>')+'</div>'}
 function panelContent(k){if(k==='masonry')return Masonry.panel();if(k==='atlas')return CampaignAtlas.panel();if(k==='learning')return StudyUI.panel();if(k==='catalogue')return RxLibrary.panel();if(k==='journey')return RunBook.panel();if(k==='operations')return MobilePlay.panelMarkup();if(k==='orders')return '<div id="ordersDock"></div>';if(k==='books')return Rx.bookPanel('research');if(['heroes','fusion','formation','relics','soldier'].includes(k))return (k==='relics'&&S.phase==='relic'?Journey.brief():'')+Roster.panel(k)+(k==='relics'&&S.phase==='relic'&&S.mode==='auto'?'<p>완전 자동 운용 중 · <strong id="relicClock">'+Math.ceil(S.relicTimer??5)+'</strong>초 뒤 유물을 선택합니다.</p>':'');if(['brew','codex'].includes(k))return Rx.panel(k);if(['farm','store','research','market','auto'].includes(k))return Economy.panel(k);if(k==='climate')return DayClimate.panel();if(k==='difficulty')return difficultyPanel();if(k==='settings')return describeSettings();if(k==='saves')return SaveRoom.view();if(k==='help')return guide();if(k==='about')return About.panel();if(k==='result')return resultPanel();return ''}
 function renderPanel(reset=false){if(!activePanel)return;if(!reset&&activePanel==='atlas'&&document.querySelector('.at-atlas'))return;if(!reset&&activePanel==='learning'&&document.querySelector('.stg-study'))return;if(!reset&&activePanel==='catalogue'&&document.querySelector('.rxc-library'))return;if(!reset&&document.activeElement?.dataset?.ingredientSearch!==undefined)return;if(!reset&&activePanel==='settings'&&document.activeElement?.id==='seedEntry')return;const el=$('sheetContent'),y=reset?0:el.scrollTop;const details=reset?[]:[...el.querySelectorAll('details')].map(d=>d.open);el.innerHTML=panelContent(activePanel);el.querySelectorAll('details').forEach((d,i)=>{if(details[i]!==undefined)d.open=details[i]});el.scrollTop=y;if(activePanel==='orders')Tactics.hud()}
 function openPanel(k){if(k==='chronicle'){openChronicle();return}if(!menus[k]||!$('chronicleWrap').hidden)return;if(k==='operations')Unlocks.seen();const changed=k!==activePanel;MobilePlay.opening(k);if(changed&&k==='atlas')CampaignAtlas.reset();if(changed&&k==='saves')SaveRoom.reset();activePanel=k;$('sheetWrap').dataset.panel=k;$('sheetWrap').hidden=false;let label=menus[k];if(k==='relics'&&S.phase!=='relic')label='보유 유물';setText('sheetTitle',label);$('sheetIcon').innerHTML=MobilePlay.picture(k);renderPanel(changed);if(changed)MobilePlay.focusPanel();document.querySelectorAll('.navItem').forEach(b=>b.classList.toggle('chosen',b.dataset.menu===k));hud()}
