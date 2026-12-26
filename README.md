@@ -35,6 +35,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 보스·지역 우두머리의 등장 대사와 퇴장 기록 | `src/campaign/boss-lines.js` |
 | 플레이 안내(처음이라면·낱말 풀이) | `src/main.js`의 `guide()` |
 | 폰 세로 화면의 쪽 넘김(밀기·쪽 단추)과 밭 수확 전체 화면 | `src/pager.js`, `src/pager.css`, `src/mobile.js`의 `fitBoard()` |
+| 컴퓨터·태블릿에서도 휴대폰과 같은 화면으로 여는 틀 (주소에 `?play=wide`를 붙이면 틀 없이 열림) | `src/phone-frame.js` |
 | 피격·사망·보스 등장 연출, 화면 흔들림 | `src/combat-fx.js` (저장·난수와 무관한 표시 전용) |
 | 폰 세로 화면의 무대: 타이틀, 새벽 책상, 날씨 마당, 밭, 저녁 야영, 밤 전장 | `src/title.js`, `dawn-desk.js`와 `desk-scene.js`, `yut-scene.js`, `harvest-stage.js`와 `harvest-board.js`, `camp-scene.js`, `night-stage.js`와 `night-scene.js`. 낮 화면의 뼈대는 `day-stage.js` |
 | 수확 정산·승리·함락·유물 상자 장면과 장막 전환 | `src/ceremony.js`, `src/ceremony.css` |

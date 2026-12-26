@@ -32,6 +32,8 @@ async function picture(request){
 }
 async function page(event){
   const shell=await caches.open(SHELL),held=await shell.match('./');
+  // On a computer the page opens itself again in a phone-sized frame; the outer visit has just refreshed the copy.
+  if(held&&event.request.destination==='iframe')return held;
   const fresh=fetch(event.request).then(async response=>{
     if(response.status===200&&response.type==='basic')await shell.put('./',response.clone());
     return response;
