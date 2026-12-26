@@ -9515,9 +9515,9 @@ if(h===24||h===22){for(let j=0;j<3;j++)path(g,'M'+(-9+j*7)+' -62q-3 -9 2 -14q-1 
 const MAX_ENEMIES=48,MAX_SHOTS=135,MAX_FX=180;
 function fresh(){return {elapsed:0,enemies:[],shots:[],fx:[],fields:[],nextSpawn:1.7,spawned:0,total:5,seq:0,finished:false};}
 const curves={
-story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4}},
-standard:{vitality:1,swell:1,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.4},grudge:{step:.24,max:6}},
-hard:{vitality:1.2,swell:1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.24,max:6}}
+story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4,from:7}},
+standard:{vitality:1,swell:1,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.4},grudge:{step:.24,max:6,from:7}},
+hard:{vitality:1.2,swell:1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.24,max:6,from:4}}
 };
 const MERCY_CAP=5;
 function mercy(){return curve().mercy*Math.min(MERCY_CAP,Math.max(0,Math.floor(Number(S.meta?.falls)||0)));}
@@ -9577,7 +9577,7 @@ siegeBase:8,siegeGrow:.15,siegeCap:12,siegeBeat:1.6, // a boss at the gate
 leak:6,leakElite:16,leakTiny:4,leakSiege:4,
 packBase:6,packBoss:4,packGrow:.4,packCap:8,packLast:2,packHp:.16,packHarm:.26,packLeak:1,packPay:7,packEdge:596,packRush:1.4, // packPay: every 7th pays a coin
 swell:[[1,1],[6,1.1],[13,1.3],[21,1.3],[30,1.1]],
-grudgeFrom:7,grudgePay:3,                       // first night that counts (the first week stays easy), coins each step pays at dawn
+grudgePay:3,                                    // coins each step of the grudge pays at dawn
 leadHp:.7,                                      // leaders carry a little less now that they do not come alone
 jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
 curseBase:10,curseCap:14,
@@ -9647,7 +9647,7 @@ function packSpec(w){const base=baseSpec(w,1);return {...base,name:base.name+' �
 function grudge(){return Math.min(curve().grudge.max,Math.max(0,Math.floor(Number(S.grudge)||0)));}
 function settle(){
 const pay=grudge()*tune.grudgePay;
-if(S.wave>=tune.grudgeFrom)S.grudge=(S.battle?.wallDamage||0)>0?0:Math.min(curve().grudge.max,grudge()+1);
+if(S.wave>=curve().grudge.from)S.grudge=(S.battle?.wallDamage||0)>0?0:Math.min(curve().grudge.max,grudge()+1);
 return pay;
 }
 function between(points,x){
@@ -16603,7 +16603,7 @@ hard:'<em>표준이 손에 익은 뒤에</em>적이 많고 단단하고 빠릅�
 return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 4초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div><p>'+grudgeRule()+'</p><p>'+mercyRule()+'</p>';
 }
 function mercyRule(){return '하룻밤에 성문이 크게 상하면 그 뒤의 피해는 덜 들어갑니다. 입문과 표준에서는 무너질 때마다 다음 도전의 성문 피해가 7%씩, 다섯 번까지 줄고 제30일을 지켜 내면 처음으로 돌아갑니다.';}
-function grudgeRule(){const c=Battle.curve().grudge,p=Math.round(100*c.step);return '제'+Battle.tune.grudgeFrom+'일 밤부터 성문이 한 대도 맞지 않으면 앙심이 한 단씩, '+c.max+'단까지 쌓입니다. 한 단마다 우두머리를 뺀 주술귀의 체력이 '+p+'% 늘고, 그 밤을 지켜 내면 '+Battle.tune.grudgePay+'냥을 더 받습니다. 성문이 맞으면 앙심은 풀립니다.';}
+function grudgeRule(){const c=Battle.curve().grudge,p=Math.round(100*c.step);return '제'+c.from+'일 밤부터 성문이 한 대도 맞지 않으면 앙심이 한 단씩, '+c.max+'단까지 쌓입니다. 한 단마다 우두머리를 뺀 주술귀의 체력이 '+p+'% 늘고, 그 밤을 지켜 내면 '+Battle.tune.grudgePay+'냥을 더 받습니다. 성문이 맞으면 앙심은 풀립니다.';}
 function grudgeNews(){const n=Battle.grudge();return n?'앙심 '+n+'단 · 다음 밤 주술귀 체력 +'+Math.round(100*n*Battle.curve().grudge.step)+'% · 지켜 내면 +'+n*Battle.tune.grudgePay+'냥':S.lastNight?.calmed?'성문을 친 주술귀의 앙심이 풀렸습니다':'';}
 function mercyNews(){const n=Math.round(Battle.mercy()*100);return n?'성문을 더 단단히 쌓습니다 · 다음 도전 성문 피해 −'+n+'%':'';}
 function rng(){S.rngState=(((S.rngState>>>0)+0x6D2B79F5)>>>0);let t=S.rngState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}

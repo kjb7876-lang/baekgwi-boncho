@@ -181,6 +181,7 @@ test('성문이 멀쩡한 밤이 이어지면 앙심이 쌓여 적이 단단해�
   // A new run starts calm, and 입문 carries the least.
   game.run('S.grudge=5;restart()');assert.equal(game.run('Battle.grudge()'),0);
   const c=game.read('Battle.curves');assert.ok(c.story.grudge.step*c.story.grudge.max<c.standard.grudge.step*c.standard.grudge.max);
+  assert.ok(c.story.grudge.from===7&&c.standard.grudge.from===7&&c.hard.grudge.from<7,'첫 이레에 앙심이 쌓이는 것은 악몽뿐이다');
 });
 
 test('약재도 수리도 사지 않는 사람은 악몽, 표준, 입문 순으로 더 오래 버틴다',()=>{

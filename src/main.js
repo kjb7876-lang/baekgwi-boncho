@@ -25,7 +25,7 @@ function difficultyPanel(){
 // Falling in a row makes the next gate sturdier (Battle.mercy); every defeat screen says how much.
 function mercyRule(){return '하룻밤에 성문이 크게 상하면 그 뒤의 피해는 덜 들어갑니다. 입문과 표준에서는 무너질 때마다 다음 도전의 성문 피해가 7%씩, 다섯 번까지 줄고 제30일을 지켜 내면 처음으로 돌아갑니다.';}
 // 앙심 (Battle.grudge): what the next night's ghosts carry because the gate stayed whole, and what holding it pays.
-function grudgeRule(){const c=Battle.curve().grudge,p=Math.round(100*c.step);return '제'+Battle.tune.grudgeFrom+'일 밤부터 성문이 한 대도 맞지 않으면 앙심이 한 단씩, '+c.max+'단까지 쌓입니다. 한 단마다 우두머리를 뺀 주술귀의 체력이 '+p+'% 늘고, 그 밤을 지켜 내면 '+Battle.tune.grudgePay+'냥을 더 받습니다. 성문이 맞으면 앙심은 풀립니다.';}
+function grudgeRule(){const c=Battle.curve().grudge,p=Math.round(100*c.step);return '제'+c.from+'일 밤부터 성문이 한 대도 맞지 않으면 앙심이 한 단씩, '+c.max+'단까지 쌓입니다. 한 단마다 우두머리를 뺀 주술귀의 체력이 '+p+'% 늘고, 그 밤을 지켜 내면 '+Battle.tune.grudgePay+'냥을 더 받습니다. 성문이 맞으면 앙심은 풀립니다.';}
 function grudgeNews(){const n=Battle.grudge();return n?'앙심 '+n+'단 · 다음 밤 주술귀 체력 +'+Math.round(100*n*Battle.curve().grudge.step)+'% · 지켜 내면 +'+n*Battle.tune.grudgePay+'냥':S.lastNight?.calmed?'성문을 친 주술귀의 앙심이 풀렸습니다':'';}
 function mercyNews(){const n=Math.round(Battle.mercy()*100);return n?'성문을 더 단단히 쌓습니다 · 다음 도전 성문 피해 −'+n+'%':'';}
 function rng(){S.rngState=(((S.rngState>>>0)+0x6D2B79F5)>>>0);let t=S.rngState;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return ((t^t>>>14)>>>0)/4294967296}

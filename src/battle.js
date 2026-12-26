@@ -562,11 +562,12 @@ const Battle = (() => {
   // vitality: enemy health, pace: their walk, count: extra leaders, crowd: extra foes in every pack, harm: blows on soldiers,
   // impact: blows on the gate, hunger: a soldier who went without a dose, mercy: gate damage taken off per defeat in a row,
   // brace: past this share of the gate lost in one night the rest lands at this fraction, so a whole gate rarely falls at once,
-  // grudge: extra enemy health for every night in a row the gate was left whole, and how many such nights add up.
+  // grudge: extra enemy health for every night in a row the gate was left whole, how many such nights add up and the first
+  // night that counts (the first week stays easy everywhere but 악몽).
   const curves={
-    story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4}},
-    standard:{vitality:1,swell:1,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.4},grudge:{step:.24,max:6}},
-    hard:{vitality:1.2,swell:1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.24,max:6}}
+    story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4,from:7}},
+    standard:{vitality:1,swell:1,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.4},grudge:{step:.24,max:6,from:7}},
+    hard:{vitality:1.2,swell:1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.24,max:6,from:4}}
   };
   const MERCY_CAP=5;
   // Falling again and again makes the gate a little sturdier, until a run is won. 악몽 gives nothing away.
@@ -637,7 +638,7 @@ const Battle = (() => {
     // boss, so the middle nights carry more than the ends. It follows the day, not the threat: after a restart the threat
     // runs ahead of the days, and a ten-day squad must not meet the weight meant for a twenty-day one.
     swell:[[1,1],[6,1.1],[13,1.3],[21,1.3],[30,1.1]],
-    grudgeFrom:7,grudgePay:3,                       // first night that counts (the first week stays easy), coins each step pays at dawn
+    grudgePay:3,                                    // coins each step of the grudge pays at dawn
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
     curseBase:10,curseCap:14,
@@ -717,7 +718,7 @@ const Battle = (() => {
   function grudge(){return Math.min(curve().grudge.max,Math.max(0,Math.floor(Number(S.grudge)||0)));}
   function settle(){
     const pay=grudge()*tune.grudgePay;
-    if(S.wave>=tune.grudgeFrom)S.grudge=(S.battle?.wallDamage||0)>0?0:Math.min(curve().grudge.max,grudge()+1);
+    if(S.wave>=curve().grudge.from)S.grudge=(S.battle?.wallDamage||0)>0?0:Math.min(curve().grudge.max,grudge()+1);
     return pay;
   }
   function between(points,x){
