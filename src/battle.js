@@ -632,8 +632,9 @@ const Battle = (() => {
     leak:6,leakElite:16,leakTiny:4,leakSiege:4,
     // Every beat brings a pack of small foes behind its leaders. They fall to a stray blow but come in numbers.
     packBase:6,packBoss:4,packGrow:.4,packCap:8,packLast:2,packHp:.16,packHarm:.26,packLeak:1,packPay:7,packEdge:596,packRush:1.4, // packPay: every 7th pays a coin
-    // [threat, share of health]: a squad that eats and hires outgrows plain growth between the first and the third boss,
-    // so the middle nights carry more than the ends.
+    // [day of this run, share of health]: a squad that eats and hires outgrows plain growth between the first and the third
+    // boss, so the middle nights carry more than the ends. It follows the day, not the threat: after a restart the threat
+    // runs ahead of the days, and a ten-day squad must not meet the weight meant for a twenty-day one.
     swell:[[1,1],[4,1.15],[10,1.25],[13,1.55],[21,1.55],[24,1.27],[30,1]],
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
@@ -715,7 +716,7 @@ const Battle = (() => {
   function makeEnemy(spec,x,y,small=false){
     const b=S.battle,w=threatWave(),stage=Math.min(w,100000);
     const hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-    const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(1+(between(tune.swell,stage)-1)*curve().swell);
+    const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell);
     const secondary=w>=16&&!small&&!spec.pack?FOES[(w+Math.floor(y/20)+3)%cohortSize(w)]:null;
     const rxs=[spec.rx];if(secondary&&!rxs.includes(secondary.rx))rxs.push(secondary.rx);
     const e={...spec,id:++b.seq,x,y,hp,maxHp:hp,tiny:small,rxs,secondaryKey:secondary?.key||'',shield:0,age:0,

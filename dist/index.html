@@ -9650,7 +9650,7 @@ const [ax,ay]=points[i-1],[bx,by]=points[i];return ay+(by-ay)*(x-ax)/(bx-ax);
 function makeEnemy(spec,x,y,small=false){
 const b=S.battle,w=threatWave(),stage=Math.min(w,100000);
 const hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(1+(between(tune.swell,stage)-1)*curve().swell);
+const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell);
 const secondary=w>=16&&!small&&!spec.pack?FOES[(w+Math.floor(y/20)+3)%cohortSize(w)]:null;
 const rxs=[spec.rx];if(secondary&&!rxs.includes(secondary.rx))rxs.push(secondary.rx);
 const e={...spec,id:++b.seq,x,y,hp,maxHp:hp,tiny:small,rxs,secondaryKey:secondary?.key||'',shield:0,age:0,
@@ -16591,8 +16591,8 @@ S.difficulty=id;S.meta.defaultDifficulty=id;refresh();saveGame();toast(difficult
 }
 function difficultyPanel(){
 const desc={story:'<em>처음이거나 편하게 즐길 때</em>적이 적고 약하고 느립니다. 약을 못 먹은 병사도 조금만 약해집니다. 약밭 32초, 밤마다 영웅 체력 20% 회복.',
-standard:'<em>권장 · 밭과 살림을 함께 꾸릴 때</em>제8일부터 약재를 사고 성벽을 고쳐야 버팁니다. 열흘을 넘기면 성문이 자주 맞습니다. 약밭 24초, 체력 10% 회복.',
-hard:'<em>표준이 손에 익은 뒤에</em>적이 많고 단단하고 빠릅니다. 첫 이레부터 성문이 맞고, 열흘째부터 일부 밤에 잠행이 옵니다. 약밭 18초, 체력 7% 회복.'};
+standard:'<em>권장 · 밭과 살림을 함께 꾸릴 때</em>제8일부터 약재를 사고 성벽을 고쳐야 버팁니다. 열흘을 넘기면 성문이 맞는 밤이 늘어납니다. 약밭 24초, 체력 10% 회복.',
+hard:'<em>표준이 손에 익은 뒤에</em>적이 많고 단단하고 빠릅니다. 첫 이레에도 성문이 맞을 수 있고, 열흘째부터 일부 밤에 잠행이 옵니다. 약밭 18초, 체력 7% 회복.'};
 return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 4초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div><p>'+mercyRule()+'</p>';
 }
 function mercyRule(){return '하룻밤에 성문이 크게 상하면 그 뒤의 피해는 덜 들어갑니다. 입문과 표준에서는 무너질 때마다 다음 도전의 성문 피해가 7%씩, 다섯 번까지 줄고 제30일을 지켜 내면 처음으로 돌아갑니다.';}

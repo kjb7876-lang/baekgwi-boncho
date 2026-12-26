@@ -129,6 +129,10 @@ test('가운데 날들의 적은 더 단단해지고 입문은 그 몫을 조금
   assert.ok(push('standard',17)>push('standard',7)&&push('standard',7)>1);
   assert.ok(push('standard',29)<1.1,'마지막 날들은 원래 곡선으로 돌아온다');
   assert.ok(push('story',17)>1&&push('story',17)-1<(push('standard',17)-1)*.5);
+  // After a restart the threat runs ahead of the days; a ten-day squad still meets only the tenth day's share.
+  const again=flat=>{const g=openGame();if(flat)g.run('Battle.tune.swell=[[1,1]]');g.run('Battlefields.total=()=>43;S.cleared=9;nextWave()');beginNight(g);
+    assert.ok(g.run('S.battle.threat')>=13);return g.run('S.battle.enemies[0].maxHp');};
+  assert.ok(Math.abs(again(false)/again(true)-push('standard',10))<.001);
 });
 
 test('무너질 때마다 다음 도전의 성문 피해가 7%씩 다섯 번까지 줄고, 악몽에는 없으며, 이기면 처음으로 돌아간다',()=>{

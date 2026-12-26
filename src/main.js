@@ -18,8 +18,8 @@ function setDifficulty(id){
 }
 function difficultyPanel(){
  const desc={story:'<em>처음이거나 편하게 즐길 때</em>적이 적고 약하고 느립니다. 약을 못 먹은 병사도 조금만 약해집니다. 약밭 32초, 밤마다 영웅 체력 20% 회복.',
-  standard:'<em>권장 · 밭과 살림을 함께 꾸릴 때</em>제8일부터 약재를 사고 성벽을 고쳐야 버팁니다. 열흘을 넘기면 성문이 자주 맞습니다. 약밭 24초, 체력 10% 회복.',
-  hard:'<em>표준이 손에 익은 뒤에</em>적이 많고 단단하고 빠릅니다. 첫 이레부터 성문이 맞고, 열흘째부터 일부 밤에 잠행이 옵니다. 약밭 18초, 체력 7% 회복.'};
+  standard:'<em>권장 · 밭과 살림을 함께 꾸릴 때</em>제8일부터 약재를 사고 성벽을 고쳐야 버팁니다. 열흘을 넘기면 성문이 맞는 밤이 늘어납니다. 약밭 24초, 체력 10% 회복.',
+  hard:'<em>표준이 손에 익은 뒤에</em>적이 많고 단단하고 빠릅니다. 첫 이레에도 성문이 맞을 수 있고, 열흘째부터 일부 밤에 잠행이 옵니다. 약밭 18초, 체력 7% 회복.'};
  return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 4초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div><p>'+mercyRule()+'</p>';
 }
 // Falling in a row makes the next gate sturdier (Battle.mercy); every defeat screen says how much.
