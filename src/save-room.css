@@ -39,3 +39,4 @@ body[data-nightstage] #nightHud.resting{z-index:5}
 @media(max-height:430px){.ts.wide .tsMain button{min-height:36px}}
 .op-saves{--c1:#96643c;--c2:#2e190c}
 @media(max-height:680px) and (orientation:portrait){.tsSub{display:none}}
+.svFile>b{font-size:17px}

@@ -4,7 +4,7 @@
 const SaveRoom=(()=>{
   const NAMES=['첫째 칸','둘째 칸','셋째 칸'];
   // What a player set for the device, not what was earned; a new beginning keeps these.
-  const HABITS=['sound','music','volume','mute','haptics','graphics','graphicsChosen','graphicsAuto','thriftNoted','stepUnlock','defaultDifficulty'];
+  const HABITS=['sound','music','volume','mute','haptics','graphics','graphicsChosen','graphicsAuto','thriftNoted','stepUnlock','defaultDifficulty','jarThrown'];
   let asked=null,direct=false,filed='',news='';
   const key=n=>n==='before'?BACKUP_KEY:MANUAL_KEY+(n?'_'+(n+1):'');
   const label=n=>n==='before'?'바로 전 판':NAMES[n];
@@ -56,12 +56,14 @@ const SaveRoom=(()=>{
     return true;
   }
   // Everything that swaps the running game ends here, whether it began on the title or inside the game.
+  // A file can come from anywhere: if its contents cannot be opened, the run in hand goes on untouched.
   function adopt(state,message){
-    if(!keep())return false;
+    const was=JSON.stringify(S),spare=keeps()?JSON.stringify({...S,savedAt:Date.now()}):'';
     delete state.savedAt;
     // A night or a timed harvest waits behind the pause card until the player has looked around.
     state.userPaused=state.phase==='combat'||state.phase==='prep'&&state.day?.stage==='harvest';
-    initState(state);
+    try{initState(state);refresh();if(spare)localStorage.setItem(BACKUP_KEY,spare);}
+    catch{initState(JSON.parse(was));refresh();toast('이 판을 열 수 없습니다. 하던 판은 그대로 있습니다.');return false;}
     enter(message);return true;
   }
   function enter(message){
@@ -77,10 +79,67 @@ const SaveRoom=(()=>{
     // The kept run is the only copy once it is taken back, so it still counts as unsaved.
     filed=n==='before'?'':print(S);return true;
   }
-  function take(text){
+  // Text that holds a save code, pasted or read from a file, becomes a run or a reason why not.
+  function parse(text,what){
     const state=SaveCode.decode(text);
-    if(!state||!validateSave(state)){toast('저장 코드를 읽을 수 없습니다. 처음부터 끝까지 그대로 붙여 넣었는지 확인하세요.');return false;}
-    if(!adopt(state,'저장 코드로 진행을 이어받았습니다.'))return false;
+    if(!state||!validateSave(state)){toast(what);return null;}
+    if(state.revision>base(0).revision){toast('더 새로운 게임에서 저장한 판입니다. 이 기기의 게임을 새로 고친 뒤 다시 열어 주세요.');return null;}
+    return state;
+  }
+  function take(text){
+    const state=parse(text,'저장 코드를 읽을 수 없습니다. 처음부터 끝까지 그대로 붙여 넣었는지 확인하세요.');
+    if(!state||!adopt(state,'저장 코드로 진행을 이어받았습니다.'))return false;
+    filed='';return true;
+  }
+
+  /* ── 세이브 파일: 저장 코드를 담은 글 파일이라, 어느 기기의 파일 앱이나 메신저로도 옮길 수 있다 ── */
+  // Plain letters only: some browsers and messengers drop a Korean file name altogether.
+  function fileName(){
+    const d=new Date(),two=n=>String(n).padStart(2,'0');
+    return 'hanyakbang-day'+S.wave+'-'+d.getFullYear()+two(d.getMonth()+1)+two(d.getDate())+'-'+two(d.getHours())+two(d.getMinutes())+'.txt';
+  }
+  // The code stands last, because the reader takes everything after its mark.
+  const fileText=()=>'한약BANG! 세이브 파일 · '+where(S)+'\n게임의 저장·불러오기에서 ‘파일 불러오기’로 여세요.\n\n'+SaveCode.encode({...S,savedAt:Date.now()})+'\n';
+  const asFile=()=>new File([fileText()],fileName(),{type:'text/plain'});
+  function sendable(){try{return !About.isApp()&&!!navigator.canShare?.({files:[new File(['.'],'a.txt',{type:'text/plain'})]});}catch{return false;}}
+  async function download(){
+    const name=fileName();
+    // The Android shell has no download manager for the page; its own plugin asks where to put the file.
+    if(About.isApp()){
+      try{const r=await window.Capacitor.nativePromise('SaveFile','save',{name,text:fileText()});if(r?.saved)toast('세이브 파일을 만들었습니다.');}
+      catch{toast('파일을 만들지 못했습니다. 아래 저장 코드를 복사해 옮겨 주세요.');}
+      return;
+    }
+    const a=document.createElement('a'),url=URL.createObjectURL(asFile());
+    a.href=url;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),60000);
+    toast('세이브 파일을 내려받습니다 · '+name);
+  }
+  async function send(){
+    try{await navigator.share({files:[asFile()]});}
+    catch(e){if(e?.name!=='AbortError')toast('보내지 못했습니다. 세이브 파일을 만들어 직접 옮겨 주세요.');}
+  }
+  function pick(){
+    const box=document.createElement('input');box.type='file';box.hidden=true;
+    box.addEventListener('change',()=>{const f=box.files?.[0];box.remove();if(f)read(f);});
+    box.addEventListener('cancel',()=>box.remove());
+    document.body.append(box);box.click();
+  }
+  async function read(file){
+    let text='';
+    // A save is a few dozen kilobytes; a photo or a film picked by mistake is not worth reading.
+    if(file.size<4e6)try{text=await file.text();}catch{}
+    return receive(text);
+  }
+  function receive(text){
+    const state=parse(text,'세이브 파일이 아니거나 내용이 깨졌습니다. 게임에서 만든 파일인지 확인하세요.');
+    if(!state)return false;
+    asked={act:'file',state};
+    if(untouched())return openFile();
+    paint();return true;
+  }
+  function openFile(){
+    const state=asked?.state;
+    if(!state||!adopt(state,'세이브 파일에서 이어 합니다 · '+where(state)))return false;
     filed='';return true;
   }
 
@@ -123,9 +182,18 @@ const SaveRoom=(()=>{
       '<button type="button" class="svWay" onclick="SaveRoom.begin(true)"><b>성장은 남기고 첫날부터</b><span>시설, 연구, 영웅 수련, 도감, 되찾은 고을은 이어 가고 편성, 약재, 엽전, 유물만 첫날로 돌립니다.</span></button>'+
       (s?'<span class="svNote">'+s+'</span>':'')+'<span class="svDo">'+button('그만두기','back()')+'</span></div>';
   }
+  function files(){
+    if(asked?.act==='file'){
+      const s=asked.state;
+      return '<div class="svCard asking svFile"><b>세이브 파일'+(when(s)?'<time>'+when(s)+'</time>':'')+'</b><strong>'+where(s)+'</strong><span>'+detail(s)+'</span><span class="svAsk">'+(promise()||'이 판을 엽니다.')+'</span><span class="svDo">'+button('그만두기','ask()')+button('이 판 열기','openFile()','svGo')+'</span></div>';
+    }
+    const bare=TitleScreen.open()&&untouched();
+    return '<div class="svNow svFile"><b>세이브 파일</b><span>'+(bare?'다른 기기에서 만든 세이브 파일을 열면 그 판을 이어서 합니다.':'지금 판을 파일로 만들어 두면 폰이든 PC든 다른 기기에서 열어 이어서 할 수 있습니다.')+'</span><span class="svDo">'+
+      (bare?'':button('파일로 저장','download()'))+button('파일 불러오기','pick()','svGo')+'</span>'+(!bare&&sendable()?'<span class="svDo">'+button('파일을 다른 앱으로 보내기','send()')+'</span>':'')+'</div>';
+  }
   function code(){
     const title=TitleScreen.open();
-    return '<details class="svCode"><summary>다른 기기로 옮기기 · 저장 코드</summary><p>게임을 지우거나 기기를 바꾸면 저장이 사라집니다. 저장 코드를 복사해 두었다가 새 기기에 붙여 넣으면 이어서 할 수 있습니다.</p>'+
+    return '<details class="svCode"><summary>파일을 쓸 수 없을 때 · 저장 코드</summary><p>저장 코드를 복사해 두었다가 다른 기기에 붙여 넣어도 이어서 할 수 있습니다.</p>'+
       (title&&untouched()?'':'<div class="actions"><button type="button" onclick="showSaveCode()">저장 코드 복사</button></div><textarea id="saveCodeOut" readonly rows="3" hidden aria-label="저장 코드"></textarea>')+
       '<textarea id="saveCodeIn" rows="3" placeholder="HYB2. 로 시작하는 저장 코드를 붙여 넣으세요" aria-label="붙여 넣을 저장 코드"></textarea><div class="actions"><button type="button" onclick="SaveRoom.take(saveCodeBox())">코드로 이어받기</button></div><p>이어받으면 지금 판 대신 코드의 판이 열립니다.</p></details>';
   }
@@ -134,7 +202,7 @@ const SaveRoom=(()=>{
     const title=TitleScreen.open();
     return '<div class="svRoom">'+(title?'':'<div class="svNow"><b>지금 판<time>저절로 저장됨</time></b><strong>'+where(S)+'</strong><span>'+detail(S)+'</span></div>')+
       '<ol class="svList">'+[0,1,2,'before'].map(card).join('')+'</ol>'+
-      (title?'':'<span class="svDo svEnd">'+button('처음부터 하기','fresh()')+'<button type="button" onclick="toTitle()">첫 화면으로</button></span>')+code()+'</div>';
+      (title?'':'<span class="svDo svEnd">'+button('처음부터 하기','fresh()')+'<button type="button" onclick="toTitle()">첫 화면으로</button></span>')+files()+code()+'</div>';
   }
   // The same doors on the pause card of every full-screen scene, where the header's gear is out of sight.
   function rest(){
@@ -157,5 +225,5 @@ const SaveRoom=(()=>{
     const leave=direct;reset();
     if(!leave)paint();else if(TitleScreen.open())TitleScreen.room();else MobilePlay.returnPanel();
   }
-  return {where,rest,store,load,take,keep,begin,fresh,open,back,ask,view,reset,arrive};
+  return {where,rest,store,load,take,fileName,fileText,download,send,pick,read,receive,openFile,keep,begin,fresh,open,back,ask,view,reset,arrive};
 })();
