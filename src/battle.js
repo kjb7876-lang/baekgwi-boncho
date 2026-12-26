@@ -637,7 +637,7 @@ const Battle = (() => {
     // boss, so the middle nights carry more than the ends. It follows the day, not the threat: after a restart the threat
     // runs ahead of the days, and a ten-day squad must not meet the weight meant for a twenty-day one.
     swell:[[1,1],[6,1.1],[13,1.3],[21,1.3],[30,1.1]],
-    grudgeFrom:4,grudgePay:3,                       // first night that counts, coins each step pays at dawn
+    grudgeFrom:7,grudgePay:3,                       // first night that counts (the first week stays easy), coins each step pays at dawn
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
     curseBase:10,curseCap:14,

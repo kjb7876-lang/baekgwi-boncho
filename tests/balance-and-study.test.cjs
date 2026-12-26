@@ -169,10 +169,10 @@ test('성문이 멀쩡한 밤이 이어지면 앙심이 쌓여 적이 단단해�
   const game=openGame(),{step,max}=game.read('Battle.curve().grudge');
   beginNight(game);
   const hold=(day,blow)=>{game.run(`S.wave=${day};S.battle.wallDamage=0`);if(blow)game.run('hurtWall(4)');return game.run('Battle.settle()');};
-  hold(3,false);assert.equal(game.run('Battle.grudge()'),0,'첫 사흘 밤은 세지 않는다');
-  for(let n=1;n<=max+2;n++){const pay=hold(3+n,false);assert.equal(pay,3*Math.min(max,n-1));assert.equal(game.run('Battle.grudge()'),Math.min(max,n));}
+  hold(6,false);assert.equal(game.run('Battle.grudge()'),0,'첫 이레는 앙심 없이 치른다');
+  for(let n=1;n<=max+2;n++){const pay=hold(6+n,false);assert.equal(pay,3*Math.min(max,n-1));assert.equal(game.run('Battle.grudge()'),Math.min(max,n));}
   assert.ok(game.run('grudgeNews()').includes('앙심 '+max+'단'));
-  hold(14,true);assert.equal(game.run('Battle.grudge()'),0);
+  hold(17,true);assert.equal(game.run('Battle.grudge()'),0);
   // The same night, with and without the grudge: only health changes.
   const foe=n=>{const g=openGame();g.run(`S.cleared=8;nextWave();S.grudge=${n}`);beginNight(g);return g.read('(({maxHp,speed,armor})=>({maxHp,speed,armor}))(S.battle.enemies[0])');};
   const calm=foe(0),angry=foe(3);
