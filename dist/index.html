@@ -6823,7 +6823,7 @@ const fever=()=>(field()?.fever||0)>0;
 const dusk=()=>{const h=field();return !!h&&h.work>0&&!fever()&&Weather.remaining()<=DUSK;};
 const coins=()=>dusk()?2:1;
 
-function growing(){const h=S.day?.harvest,list=h?.grow?.filter(id=>h.pool?.includes(id));return list?.length>=4?list:h?.pool;}
+function growing(){const h=S.day?.harvest,list=h?.grow?.filter(id=>h.pool?.includes(id));return list?.length>=4?list:h?.pool||Puzzle.keys;}
 function sprout(){
 const h=field();if(!h?.grow||h.moves-h.sproutAt<REST)return '';
 const next=h.pool.find(id=>!h.sown.includes(id));if(!next)return '';
@@ -7101,7 +7101,7 @@ const specialNames={row:'가로 풍년',col:'세로 풍년',burst:'꽃폭죽',wi
 const icon=id=>HerbArt.svg(id);
 const randomUnit=()=>typeof rng==='function'?rng():Math.random();
 const liveKeys=()=>S.day?.harvest?.pool||KEYS;
-const growing=()=>Joy.growing()||KEYS;
+const growing=()=>Joy.growing();
 const sow=()=>fresh(growing(),probabilities(growing(),liveWeights()),randomUnit);
 const mix=board=>reshuffle(board,growing(),probabilities(growing(),liveWeights()),randomUnit);
 const liveWeights=()=>typeof Economy!=='undefined' && Economy.weights?Economy.weights():{};

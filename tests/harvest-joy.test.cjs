@@ -106,6 +106,8 @@ test('예전 저장의 밭도 그대로 이어진다',()=>{
   const game=field();
   game.run("for(const k of ['joy','joys','fever','served','merged','laps','grow','sown','sproutAt'])delete S.day.harvest[k];S.puzzle=null;Puzzle.render()");
   assert.equal(game.run('Joy.growing().length'),7);
+  const pool=game.read('S.day.harvest.pool');game.run('delete S.day.harvest.pool');
+  assert.equal(game.run('Joy.growing().length'),7);game.run(`S.day.harvest.pool=${JSON.stringify(pool)}`);
   game.run('{const m=Puzzle.engine.moves(S.puzzle)[0];Puzzle.exchange(m.a,m.b);}');game.elapse(6000);
   game.run('Weather.tick(500)');assert.equal(game.run('S.day.stage'),'camp');
   assert.ok(Number.isFinite(game.run('S.gold')));assert.ok(Number.isFinite(game.run('S.day.harvest.joy')));

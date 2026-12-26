@@ -15,7 +15,7 @@ const Joy=(()=>{
   const coins=()=>dusk()?2:1;
 
   // A field from an older save has no list of its own and keeps growing all seven.
-  function growing(){const h=S.day?.harvest,list=h?.grow?.filter(id=>h.pool?.includes(id));return list?.length>=4?list:h?.pool;}
+  function growing(){const h=S.day?.harvest,list=h?.grow?.filter(id=>h.pool?.includes(id));return list?.length>=4?list:h?.pool||Puzzle.keys;}
   // Once a herb is full, the next one waiting takes its place among the falling herbs.
   function sprout(){
     const h=field();if(!h?.grow||h.moves-h.sproutAt<REST)return '';

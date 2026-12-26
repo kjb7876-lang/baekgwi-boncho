@@ -257,7 +257,7 @@ globalThis.Puzzle = (() => {
   const randomUnit=()=>typeof rng==='function'?rng():Math.random();
   // Seven herbs have a colour of their own today; the ones that fall from above are those now growing.
   const liveKeys=()=>S.day?.harvest?.pool||KEYS;
-  const growing=()=>Joy.growing()||KEYS;
+  const growing=()=>Joy.growing();
   const sow=()=>fresh(growing(),probabilities(growing(),liveWeights()),randomUnit);
   const mix=board=>reshuffle(board,growing(),probabilities(growing(),liveWeights()),randomUnit);
   const liveWeights=()=>typeof Economy!=='undefined' && Economy.weights?Economy.weights():{};
