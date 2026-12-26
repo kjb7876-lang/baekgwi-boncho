@@ -11,7 +11,7 @@ var p=d.createElement('p');p.style.margin='0';p.textContent=ko?'이 휴대폰의
 var a=d.createElement('a');a.href=url;a.textContent=ko?'WebView 업데이트하기':'Update WebView';a.style.cssText='color:#111c1b;background:#f4ead6;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:600';
 n.appendChild(p);n.appendChild(a);d.body.appendChild(n);}
 d.addEventListener('DOMContentLoaded',show);w.addEventListener('load',show);
-})(window,document);</script><meta name="theme-color" content="#111c1b"><meta name="application-name" content="한약BANG!"><meta name="apple-mobile-web-app-title" content="한약BANG!"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="@@svg(src/assets/crest-art.svg)@@"><link rel="apple-touch-icon" href="@@asset(src/assets/app-icon.png)@@"><title>백귀본초 — 신사괴질 · 한약BANG!</title><style>@@text(src/game.css)@@</style><template id="font-license">Noto Serif CJK KR, subset embedded for Korean game typography. Copyright 2010–2012 Google Corporation.
+})(window,document);</script><meta name="theme-color" content="#111c1b"><meta name="application-name" content="한약BANG!"><meta name="apple-mobile-web-app-title" content="한약BANG!"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><link rel="icon" href="@@svg(src/assets/crest-art.svg)@@"><link rel="apple-touch-icon" href="@@asset(src/assets/app-icon.png)@@"><title>백귀본초 — 신사괴질 · 한약BANG!</title><script id="desktop-frame">@@text(src/desktop-frame.js)@@</script><style>@@text(src/game.css)@@</style><template id="font-license">Noto Serif CJK KR, subset embedded for Korean game typography. Copyright 2010–2012 Google Corporation.
 --------------------------------------------------------
  SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007
  -----------------------------------------------------------
@@ -162,7 +162,7 @@ d.addEventListener('DOMContentLoaded',show);w.addEventListener('load',show);
 <script>@@text(src/audio.js)@@</script>
 <script>@@text(src/icons.js)@@</script>
 <script>@@text(src/relic-art.js)@@</script>
-<script type="application/json" id="hanyak-reference-data">{"entries":@@json(src/data/formulas.json)@@,"base18":@@json(src/data/base-formulas.json)@@,"productIndex":@@table(src/data/product-index.json)@@}</script>
+<script type="application/json" id="hanyak-reference-data">{"entries":@@recipes(src/data/formulas.json)@@,"base18":@@json(src/data/base-formulas.json)@@,"productIndex":@@table(src/data/product-index.json)@@}</script>
 <script>const HanyakReferenceData=JSON.parse(document.getElementById('hanyak-reference-data').textContent);
 /* scripts/build.py packs the product list by column; turn it back into one record per product. */
 HanyakReferenceData.productIndex=(({rows,columns,same})=>{
@@ -170,7 +170,13 @@ HanyakReferenceData.productIndex=(({rows,columns,same})=>{
   for(const name in columns)columns[name].forEach((value,i)=>{if(value!==null)list[i][name]=value;});
   for(const name in same){const [other,prefix]=same[name];for(const row of list)if(other in row)row[name]=prefix+row[other];}
   return list;
-})(HanyakReferenceData.productIndex);</script>
+})(HanyakReferenceData.productIndex);
+/* It also writes ingredient lists as text; every list becomes records again wherever it stands in an entry. */
+(function unpack(node){
+  if(!node||typeof node!=='object')return;
+  if(typeof node.ingredients==='string')node.ingredients=node.ingredients.split(';').map(row=>Object.fromEntries(row.split('|').map((value,i)=>[['name','amount','unit','original'][i],value])));
+  for(const key in node)unpack(node[key]);
+})(HanyakReferenceData.entries);</script>
 <script>@@text(src/materia-catalogue.js)@@</script>
 <script>@@text(src/ingredients.js)@@</script>
 <script>@@text(src/rx-evidence.js)@@</script>

@@ -108,13 +108,19 @@ const Pager=(()=>{
       const p=e.touches[0];touch=[p.clientX,p.clientY,performance.now()];
     },{passive:true});
     grid.addEventListener('touchmove',e=>{if(on&&touch&&e.cancelable)e.preventDefault();},{passive:false});
-    grid.addEventListener('touchend',e=>{
-      const t=touch;touch=null;if(!on||!t||pages.length<2)return;
-      const p=e.changedTouches[0],dx=p.clientX-t[0],dy=p.clientY-t[1];
-      if(performance.now()-t[2]>900)return;
+    const swipe=(t,x,y)=>{
+      if(!on||!t||pages.length<2||performance.now()-t[2]>900)return;
+      const dx=x-t[0],dy=y-t[1];
       if(Math.abs(dx)>48&&Math.abs(dx)>Math.abs(dy)*1.3){dx<0?next():prev();return;}
       if(Math.abs(dy)>56&&Math.abs(dy)>Math.abs(dx)*1.3){dy<0?(cur<pages.length-1&&next()):prev();}
+    };
+    grid.addEventListener('touchend',e=>{
+      const t=touch,p=e.changedTouches[0];touch=null;swipe(t,p.clientX,p.clientY);
     },{passive:true});
+    // The same swipe with a mouse. It may be let go anywhere, so the window listens for the end.
+    let press=null;
+    grid.addEventListener('pointerdown',e=>{press=e.pointerType==='mouse'&&e.button===0&&!skip(e.target)?[e.clientX,e.clientY,performance.now()]:null;});
+    window.addEventListener('pointerup',e=>{const t=press;press=null;if(e.pointerType==='mouse')swipe(t,e.clientX,e.clientY);});
     grid.addEventListener('wheel',e=>{
       if(!on)return;e.preventDefault();
       const now=performance.now();if(now-wheelAt<420||Math.abs(e.deltaY)<8)return;wheelAt=now;

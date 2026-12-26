@@ -256,7 +256,7 @@ const MobilePlay=(()=>{
     // The sheet follows a finger pulling its head down, and closes once it is clearly on its way.
     const head=document.querySelector('.sheetHead'),sheet=$('sheet');let pull=null;
     const settle=away=>{if(!pull)return;pull=null;sheet.style.transform='';if(away)closePanel();};
-    head?.addEventListener('pointerdown',e=>{if(compact()&&e.isPrimary!==false&&!e.target.closest('button'))pull={y:e.clientY,t:e.timeStamp,d:0};});
+    head?.addEventListener('pointerdown',e=>{if(compact()&&e.isPrimary!==false&&!e.target.closest('button')){pull={y:e.clientY,t:e.timeStamp,d:0};try{head.setPointerCapture(e.pointerId);}catch{/* a mouse, unlike a finger, can leave the head before it lets go */}}});
     head?.addEventListener('pointermove',e=>{if(!pull)return;pull.d=Math.max(0,e.clientY-pull.y);$('sheetWrap').classList.add('pulled');sheet.style.transform=pull.d?'translateY('+pull.d+'px)':'';});
     head?.addEventListener('pointerup',e=>{if(pull)settle(pull.d>96||pull.d>34&&pull.d/Math.max(1,e.timeStamp-pull.t)>.6);});
     head?.addEventListener('pointercancel',()=>settle(false));
