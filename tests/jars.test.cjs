@@ -24,6 +24,20 @@ test('약첩에 모자란 몫은 빼고 넘친 약재만 단지가 되며 약장
   assert.equal(game.run('S.day.jars.spare'),7,'밭이 아닌 곳에서 얻은 약재는 세지 않는다');
 });
 
+test('이미 달여 둔 약첩이 있으면 그 몫의 약재는 남겨 두지 않고 단지로 간다',()=>{
+  const game=openGame();
+  game.run("S.day.stage='harvest'");
+  const id=JSON.stringify(game.run('Object.keys(Dosing.fieldCost(Rx.materialCost(Rx.current())).cost)[0]'));
+  game.run(`S.inventory[${id}]=0;S.harvestCarry={}`);
+  const per=game.run(`Rx.materialCost(Rx.current())[${id}]`),full=game.run(`Jars.lack(${id})`);
+  game.run('S.rx.stock[Rx.current()]=1');
+  assert.equal(game.run(`Jars.lack(${id})`),full-per);
+  game.run('S.rx.stock[Rx.current()]=9');
+  assert.equal(game.run(`Jars.lack(${id})`),0);
+  game.run(`harvest(${id},7)`);
+  assert.equal(game.run('Jars.made()'),1);
+});
+
 test('단지는 갈수록 더 많은 약재가 들고 하루 일곱 개를 넘지 않는다',()=>{
   const game=openGame(),made=n=>{jars(game,n);return game.run('Jars.made()');};
   assert.deepEqual([0,6,7,20,21,41,42,196,9999].map(made),[0,0,1,1,2,2,3,7,7]);

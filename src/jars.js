@@ -15,9 +15,11 @@ const Jars=(()=>{
   function made(){const s=book().spare;let n=0;while(n<MAX&&s>=cost(n+1))n++;return n;}
   const left=()=>Math.max(0,made()-book().used);
   function progress(){const n=made(),need=STEP*(n+1);return n>=MAX?{n,have:need,need,full:true}:{n,have:Math.floor(book().spare-cost(n)),need,full:false};}
-  // How many of this herb tonight's doses still lack. Read before the harvest goes into the cabinet.
+  // How many of this herb tonight's doses still lack; a dose already brewed asks for none.
+  // Read before the harvest goes into the cabinet.
   function lack(id){
-    const need=Dosing.fieldCost(Rx.materialCost(S.day?.formula?.base||Rx.current())||{}).cost[id]||0;
+    const name=S.day?.formula?.base||Rx.current(),cost=Rx.materialCost(name)||{};
+    const need=(Dosing.fieldCost(cost).cost[id]||0)-(cost[id]||0)*(S.rx.stock[name]||0);
     return Math.max(0,need-(S.inventory[id]||0));
   }
   // `picked` counts what the field gave, also when the cabinet had no room for it.
