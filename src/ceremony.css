@@ -55,6 +55,7 @@
 .cmCard{display:grid;grid-template-columns:repeat(3,1fr);width:100%;padding:9px 4px 10px;border:2px solid #6b4219;border-radius:12px;background:linear-gradient(#fffaea,#f0dcae);box-shadow:0 3px 0 #3f2510,0 10px 22px #0008,inset 0 0 0 2px #fff9;color:#3a2410;opacity:0}
 .s4 .cmCard,.cm-harvest.s3 .cmCard{animation:cmRise .32s ease-out both}
 .cmCard>div{display:grid;gap:3px;justify-items:center;border-left:1px solid #b8925866}.cmCard>div:first-child{border:0}
+.cmCard:has(.jar){grid-template-columns:repeat(4,1fr)}.cmCard .jar b{color:#a5451b}
 .cmCard small{font-size:12px;font-weight:700;color:#7a5a33}
 .cmCard p{display:flex;align-items:baseline;gap:2px}
 .cmCard b{font:900 26px/1.05 var(--serif);letter-spacing:-.03em;color:#40220c;font-variant-numeric:tabular-nums}

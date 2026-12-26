@@ -48,7 +48,8 @@ const CombatFX=(()=>{
   }
   // Coins spring from the fallen and fly to the purse. The purse itself was already paid by the simulation.
   function drop(e){
-    const n=thrifty()?1:e.boss?14:e.elite?7:e.tiny?1:3;
+    const n=thrifty()?1:e.boss?14:e.elite?7:e.pack?(e.coin?1:0):e.tiny?1:3;
+    if(!n)return;
     if(typeof NightStage!=='undefined')NightStage.expect();
     for(let i=0;i<n;i++){
       if(loot.length>=MAX_LOOT)loot.shift();
@@ -66,7 +67,7 @@ const CombatFX=(()=>{
     const life=e.boss?1.25:e.elite?.7:e.tiny?.3:.44;
     ghosts.push({e:{...e,hit:0,shield:0},life,max:life,burst:.16});
     spatter(e.x,e.y-26,e.color||'#af6b57',e.boss?16:e.elite?9:e.tiny?3:5,e.boss?1.5:1);
-    drop(e);if(!e.tiny)chain();
+    drop(e);if(!e.tiny||e.pack)chain();
     if(e.boss){fallen={key:CombatSprites.enemyKey(e),name:e.name||''};shake(.95);flash=.5;if(!calm())slow=.5;buzz([40,50,90]);}
     else if(e.elite){shake(.5);buzz(26);}
   }

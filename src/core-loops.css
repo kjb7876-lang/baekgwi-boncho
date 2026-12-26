@@ -9,6 +9,10 @@
 .cl-coins{display:inline-flex;align-items:baseline;gap:4px;background:#3d2217;border:1px solid #6d5d33;border-radius:12px;padding:1px 9px}
 .cl-doses{display:inline-flex;align-items:baseline;gap:4px}
 .cl-doses.short b{color:#f09a7f}
+.cl-jar{display:inline-flex;align-items:baseline;gap:4px;color:#ffcf96}
+.cl-dose .cl-jarLine{margin:8px 0 0;color:#ffd9ab}.cl-jarLine b{color:#ffe39a}
+#clNightDock #clJar{border-color:#ffd38a;background:#a5552b;color:#fff1d0}#clNightDock #clJar[aria-pressed=true]{background:#ffe39a;color:#4a1d10}
+#clNightDock .cl-buy4 #clJar{grid-column:1/-1}
 .cl-specialNote{flex-basis:100%;font-size:11px;color:#e6b48d}
 .cl-dose{margin:10px 0;padding:10px 12px;border:1px solid #6f8b62;border-radius:7px;background:linear-gradient(130deg,#503122,#382218);color:#ebdfc3}
 .cl-dose.short{border-color:#a1604f;background:linear-gradient(130deg,#3f2e28,#24221e)}

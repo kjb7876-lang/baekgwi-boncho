@@ -107,9 +107,14 @@ window.__bot=(()=>{
       return close();
     }
     if(S.phase==='combat'){
+      // A player throws a jar when a crowd is in view: one press to take it, a tap on the crowd (or a second press) to throw.
+      if(mode==='manual'&&typeof Jars!=='undefined'&&!S.battle?.clearAt){
+        const n=document.getElementById(document.body.dataset.nightstage?'nsJar':'clJar'),at=Battle.crowd();
+        if(n&&at&&(Jars.holding()||Jars.ready()&&(at.n>=4||at.x<260)))return done(tap(n,Jars.holding()?'jar:throw':'jar:take',Jars.holding()?900:250));
+      }
       // Every third night a player also spends coins on the support buttons under the field.
       if(mode==='manual'&&S.wave%3===0&&!S.battle?.clearAt){
-        const act=btns('#nsActs .nsAct').filter(b=>!/off|poor|idle|wait/.test(b.className)&&!/orders|Rite/.test(b.id));
+        const act=btns('#nsActs .nsAct').filter(b=>!/off|poor|idle|wait/.test(b.className)&&!/orders|Rite|Jar/.test(b.id));
         const turn=Math.floor((S.battle?.elapsed||0)/6);
         if(act.length&&S.battle&&S.battle._botTurn!==turn){S.battle._botTurn=turn;return done(tap(act[turn%act.length],'night:'+act[turn%act.length].id,400));}
       }

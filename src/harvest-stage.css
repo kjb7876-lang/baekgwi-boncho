@@ -98,6 +98,8 @@ body[data-harveststage] #harvestDeck{display:block;position:absolute;inset:auto 
 .hvDoses span i:after{content:"";position:absolute;left:0;right:0;top:7px;height:2.5px;background:#3c2c18}
 .hvDoses span i.on{opacity:1;background:linear-gradient(#fffbea,#ecd8a4);box-shadow:0 0 6px #ffe39a90}
 .hvDoses span i.on:after{background:#c3412c}
+.hvDoses svg{flex:none;width:24px;height:24px}
+.hvDoses u{align-self:center;flex:1;min-width:20px;height:11px;border-radius:6px;border:1px solid #2c1a0b;background:linear-gradient(90deg,#ffb765,#e2762f) 0/var(--k,0%) 100% no-repeat,#140b05;text-decoration:none;transition:background-size .25s}
 .hvDoses.done{border-color:#ffe08a;background:#4b3410e0}
 .hvLink{--left:0%;position:relative;overflow:hidden}
 .hvLink:after{content:"";position:absolute;left:0;bottom:0;height:3px;width:var(--left);background:linear-gradient(90deg,#8be06a,#ffe27a);transition:width .24s linear}

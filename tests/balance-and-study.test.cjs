@@ -77,10 +77,13 @@ test('적의 수와 체력은 초반에 빠르게, 후반에 완만하게 오른
   const hp=t=>{const k=game.read('Battle.tune');return k.hpBase+k.hpScale*Math.pow(t,k.hpPower);};
   // Concave: each ten days adds less than the ten before.
   assert.ok(hp(10)-hp(1)>hp(20)-hp(10)&&hp(20)-hp(10)>hp(30)-hp(20)&&hp(30)-hp(20)>hp(40)-hp(30));
-  const night=day=>{const g=openGame();g.run('S.cleared='+(day-1)+';nextWave()');beginNight(g);return g.read('({n:S.battle.total,hp:S.battle.enemies[0].maxHp})');};
+  const night=day=>{const g=openGame();g.run('S.cleared='+(day-1)+';nextWave()');beginNight(g);return g.read('({n:S.battle.plan.filter(e=>!e.pack).length,pack:S.battle.plan.filter(e=>e.pack).length,hp:S.battle.enemies[0].maxHp})');};
   const d2=night(2),d12=night(12),d32=night(32),d42=night(42);
   assert.equal(d12.n,6+Math.floor(12*.8));
-  assert.equal(d32.n,24);assert.equal(d42.n,24,'밤마다 나오는 적은 24마리를 넘지 않는다');
+  assert.equal(d32.n,24);assert.equal(d42.n,24,'앞장서는 적은 24마리를 넘지 않는다');
+  // The pack behind them at least doubles every night, and stops growing too.
+  for(const d of [d2,d12,d32])assert.ok(d.pack>=d.n,d.n+'마리에 졸개 '+d.pack);
+  assert.equal(d42.pack,d32.pack);
   assert.ok(d12.hp>d2.hp*1.8&&d42.hp<d32.hp*1.25);
 });
 

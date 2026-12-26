@@ -18,6 +18,7 @@
  * Every policy gets the free evening muster (two soldiers, odds from the yut throw and the field bingo) and its
  * automatic merges and formation, and buys extra draws while it keeps its hiring reserve. Hiring from the merchant only works from day 7. steady and keen also spend
  * coins at night (cannon, ward, emergency levy) while they keep 30 / 10 coins in reserve, and build the wall from day 5.
+ * steady and keen throw a brewed jar (src/jars.js) into any crowd of three; idle never throws.
  * Every soldier on the line is dosed automatically at nightfall when the cabinet holds the herbs.
  */
 const path=require('node:path');
@@ -151,12 +152,16 @@ globalThis.SimPlayer=(()=>{
     return fed;
   }
   function night(p){
-    const seen=new Map();let ticks=0;
+    const seen=new Map();let ticks=0,sum=0,most=0,jars=0;
+    const brewed=typeof Jars==='undefined'?0:Jars.left();
     const b0=S.battle;
     while(S.phase==='combat'&&ticks++<4000){
       const b=S.battle;
       for(const e of b.enemies)if(!seen.has(e.id))seen.set(e.id,e.maxHp);
       if(Battle.riteStatus().ready)Battle.exorcise();
+      const near=b.enemies.filter(e=>!e.gone&&e.hp>0&&e.x<623).length; // what a phone shows
+      sum+=near;most=Math.max(most,near);
+      if(p.support!=null&&brewed&&Jars.ready()&&b.elapsed>=(b._simJar||0)){const at=Battle.crowd();if(at&&(at.n>=3||at.x<260)&&Jars.toss(at.x,at.y)){jars++;b._simJar=b.elapsed+1.4;}}
       if(p.orders&&b.elapsed>=(b.drumReady||0)&&b.enemies.length){
         const lanes=[0,0,0];for(const e of b.enemies)lanes[Math.max(0,Math.min(2,Math.round((e.y-210)/47)))]++;
         Battle.commandLane(lanes.indexOf(Math.max(...lanes)));
@@ -170,7 +175,7 @@ globalThis.SimPlayer=(()=>{
       tick(.05);
     }
     let hp=0;for(const v of seen.values())hp+=v;
-    return {enemies:seen.size,enemyHp:Math.round(hp),seconds:Math.round((b0.elapsed||0)*10)/10,stuck:S.phase==='combat'};
+    return {jars,brewed,foes:ticks?sum/ticks:0,most,enemies:seen.size,enemyHp:Math.round(hp),seconds:Math.round((b0.elapsed||0)*10)/10,stuck:S.phase==='combat'};
   }
   function squad(){
     const team=S.units.filter(u=>u.slot<9);
@@ -231,7 +236,7 @@ function curve(runs){
   for(let lo=0;lo<44;lo+=4){
     const ns=runs.flatMap(r=>r.nights.filter(n=>n.fields>=lo&&n.fields<lo+4));
     if(!ns.length)continue;
-    rows.push({fields:lo+'–'+(lo+3),nights:ns.length,threat:mean(ns.map(n=>n.threat)),enemies:mean(ns.map(n=>n.enemies)),enemyHp:mean(ns.map(n=>n.enemyHp)),
+    rows.push({fields:lo+'–'+(lo+3),nights:ns.length,threat:mean(ns.map(n=>n.threat)),enemies:mean(ns.map(n=>n.enemies)),foes:mean(ns.map(n=>n.foes)),jars:mean(ns.map(n=>n.jars)),brewed:mean(ns.map(n=>n.brewed)),enemyHp:mean(ns.map(n=>n.enemyHp)),
       squad:mean(ns.map(n=>n.squad.n)),stars:mean(ns.map(n=>n.squad.stars)),dps:mean(ns.map(n=>n.squad.dps)),seconds:mean(ns.map(n=>n.seconds)),
       win:mean(ns.map(n=>n.won?1:0)),wallLost:mean(ns.filter(n=>n.won).map(n=>n.wallLost)),gold:mean(ns.map(n=>n.gold)),score:mean(ns.filter(n=>n.score!=null).map(n=>n.score))});
   }
@@ -247,8 +252,8 @@ function lossProfile(runs){
 }
 function printCurve(title,rows){
   console.log('\n'+title);
-  console.log('수복전장 | 밤수 | 위협 | 적수 | 적체력합 | 출전 | 성급합 | 화력/초 | 전투초 | 승률 | 성벽손실 | 엽전 | 조응');
-  for(const r of rows)console.log([r.fields.padEnd(7),String(r.nights).padStart(4),fmt(r.threat,1).padStart(5),fmt(r.enemies,1).padStart(5),fmt(r.enemyHp).padStart(8),
+  console.log('수복전장 | 밤수 | 위협 | 적수 | 화면의 적 | 단지(던짐/달임) | 적체력합 | 출전 | 성급합 | 화력/초 | 전투초 | 승률 | 성벽손실 | 엽전 | 조응');
+  for(const r of rows)console.log([r.fields.padEnd(7),String(r.nights).padStart(4),fmt(r.threat,1).padStart(5),fmt(r.enemies,1).padStart(5),fmt(r.foes,1).padStart(5),(fmt(r.jars,1)+'/'+fmt(r.brewed,1)).padStart(8),fmt(r.enemyHp).padStart(8),
     fmt(r.squad,1).padStart(4),fmt(r.stars,1).padStart(5),fmt(r.dps,1).padStart(7),fmt(r.seconds,1).padStart(6),(fmt(r.win*100)+'%').padStart(5),fmt(r.wallLost,1).padStart(7),fmt(r.gold).padStart(6),fmt(r.score).padStart(4)].join(' | '));
 }
 

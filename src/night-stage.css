@@ -173,6 +173,14 @@ body[data-nightstage=after] #nightDeck>div{visibility:hidden}
 .nsAct.idle{filter:saturate(.3) brightness(.62)}
 .nsAct.idle .nsCoin{display:none}
 .nsAct.hot{border-color:#fff0bd;box-shadow:0 3px 0 #05090a,0 0 16px #ffc861b8,inset 0 0 0 2px #0a100f}
+#nsJar{--c1:#c96a2e;--c2:#47190c;flex-grow:1.25}
+#nsJar[hidden]{display:none}
+#nsJar.held{--c1:#ffd98a;--c2:#b0602a;color:#3a1408;border-color:#fff;transform:translateY(3px);box-shadow:0 0 0 4px #ffc86199,0 0 24px #ffb14d,inset 0 0 0 2px #0a100f}
+#nsJar.held b{text-shadow:none}#nsJar.held small{color:#5a2410;text-shadow:none}
+#nsJar.held svg,#nsJar.fresh svg{animation:nsBeat .45s ease-in-out infinite alternate}
+#nsJarTip{position:absolute;left:0;bottom:calc(100% + 9px);padding:8px 12px;border-radius:9px;background:#ffeec2;color:#3a1c0c;font:800 14px/1.2 var(--sans);font-style:normal;white-space:nowrap;box-shadow:0 3px 9px #000a;pointer-events:none}
+#nsJarTip:after{content:"";position:absolute;left:24px;top:100%;border:7px solid #0000;border-top-color:#ffeec2}
+#nsJarTip:empty{display:none}
 .nsAct:before{content:"";position:absolute;inset:-3.5px;border-radius:14px;padding:3px;background:conic-gradient(#fff2bf var(--run,0%),#0000 0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);opacity:0;pointer-events:none}
 .nsAct.run:before{opacity:1}
 .nsAct.fired:after,.nsLanes .fired:after{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(circle,#fffbe2,#ffd67a88 45%,#0000 72%);animation:nsFlash .6s ease-out forwards;pointer-events:none}

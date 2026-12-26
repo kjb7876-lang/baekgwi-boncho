@@ -27,7 +27,7 @@ const HarvestStage=(()=>{
       '<span class="nsPurse" id="hvPurse" aria-label="보유 엽전"><i class="nsCoin"></i><b id="hvGold"></b></span></div>'+
       '<div class="hvClock" id="hvClock" role="timer" aria-label="남은 수확 시간"><b id="hvSecs"></b></div><ol class="hvNeeds" id="hvNeeds" aria-label="오늘 밭의 약재"></ol>';
     deck=document.createElement('div');deck.id='harvestDeck';
-    deck.innerHTML='<div class="hvMeters"><div class="hvDoses" id="hvDoses"><small>약첩</small><span id="hvPacks"></span><b id="hvDoseNum"></b></div>'+
+    deck.innerHTML='<div class="hvMeters"><div class="hvDoses" id="hvDoses"><small id="hvDoseName">약첩</small><span id="hvPacks"></span><b id="hvDoseNum"></b></div>'+
       '<div class="hvLink" id="hvLink"><small>속수확</small><i></i><i></i><i></i></div><div class="hvBingo" id="hvBingo"><small>밭 빙고</small><b id="hvBingoNum">0</b><small>줄</small></div></div>'+
       '<div class="hvTools"><button type="button" id="hvHint" onclick="HarvestStage.hint()"><span>'+art.hint+'</span><b>힌트</b></button><button type="button" id="hvHelp" onclick="HarvestStage.help()"><span>'+art.help+'</span><b>두레 +4초</b></button>'+
       '<button type="button" id="hvTurn" onclick="HarvestStage.turn()"><span>'+art.turn+'</span><b>다음 이랑</b></button></div>'+
@@ -113,11 +113,21 @@ const HarvestStage=(()=>{
   function meters(){
     const h=S.day.harvest,need=Math.max(1,S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length),have=Math.min(need,Dosing.ready());
     const key=have+'/'+need;
-    if(el('hvPacks')._v!==key){
+    if(el('hvPacks')._v!==key&&!(have>=need&&el('hvDoses')._j)){
       const was=el('hvPacks')._h;el('hvPacks')._v=key;el('hvPacks')._h=have;
       el('hvPacks').innerHTML=Array.from({length:Math.min(need,9)},(_,i)=>'<i class="'+(i<have?'on':'')+'"></i>').join('');text('hvDoseNum',key);
       flag(el('hvDoses'),'done',have>=need);if(was!==undefined&&have>was){kick(el('hvDoses'),'got',700);sfx('stamp');ribbon('약첩 '+have+'명분 완성');}
     }
+    // With every dose ready the same gauge turns to the jars that the rest of the day fills.
+    const jar=have>=need,box=el('hvDoses');flag(box,'jars',jar);
+    if(jar){
+      const p=Jars.progress(),key='j'+p.n+'|'+p.have;
+      if(box._j!==key){
+        if(box._n!==undefined&&p.n>box._n)kick(box,'got',700);box._n=p.n;box._j=key;
+        el('hvPacks').innerHTML=Jars.icon+'<u style="--k:'+Math.round(100*p.have/p.need)+'%"></u>';el('hvPacks')._v='';text('hvDoseNum',p.n+(p.full?' 가득':'개'));
+      }
+    }else if(box._j){box._j='';box._n=undefined;el('hvDoseNum')._t='';el('hvPacks')._v='';}
+    text('hvDoseName',jar?'탕약':'약첩');
     const link=el('hvLink'),count=h.linkCount||0;
     if(link._n!==count){link._n=count;[...link.querySelectorAll('i')].forEach((n,i)=>n.classList.toggle('on',i<count));if(count)kick(link,'got',300);}
     const v=count?Math.round(clamp((h.linkLeft||0)/5,0,1)*100)+'%':'0%';if(link._v!==v){link._v=v;link.style.setProperty('--left',v);}

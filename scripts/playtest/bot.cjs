@@ -43,6 +43,9 @@ const MAXN=+maxN;
     if(act.cleared===12&&!log.reloaded){log.reloaded=await page.evaluate(()=>__bot.info());await page.reload();await page.clock.runFor(1500);await page.addScriptTag({path:require('path').join(__dirname,'brain.js')});await page.evaluate(([d,m])=>{__bot.setup(d,m);__bot.resume&&__bot.resume();},[diff,mode]);log.afterReload=await page.evaluate(()=>__bot.info());}
     if(act.cleared>=MAXN){log.end='maxNights';break;}
     if(Date.now()-t0>(+process.env.WALL_MIN||90)*60000){log.end='walltime';break;}
+    // How busy the night looks on a phone: foes in view, seconds with nobody in view, deepest dent in the wall.
+    const q=await page.evaluate(()=>S.phase==='combat'&&S.battle?{w:S.wave,wall:S.wall/S.maxWall,sec:S.battle.elapsed,total:S.battle.total,jars:S.day.jars?.used||0,foes:S.battle.enemies.filter(e=>!e.gone&&e.hp>0&&e.x<623).length}:null);
+    if(q){const c=(log.busy=log.busy||{})[q.w]=log.busy[q.w]||{total:q.total,most:0,sum:0,n:0,empty:0,minWall:1,sec:0,jars:0};c.most=Math.max(c.most,q.foes);c.sum+=q.foes;c.n++;c.empty+=q.foes?0:1;c.minWall=Math.min(c.minWall,q.wall);c.sec=Math.max(c.sec,q.sec);c.jars=q.jars;}
     if(steps%200===0){log.summary=await page.evaluate(()=>__bot.info());fs.writeFileSync(out,JSON.stringify(log,null,1));}
   }
   log.summary=await page.evaluate(()=>__bot.info());

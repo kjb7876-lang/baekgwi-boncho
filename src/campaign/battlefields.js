@@ -65,7 +65,7 @@ const Battlefields=(()=>{
       else if(f.approach==='pincer')v.lane=e.group===1?2:e.group===0?0:(i%3);
       else v.lane=(e.lane+f.lane)%3;
       if(f.approach==='ambush'&&e.group===1){v.near=true;v.x=Math.max(475,v.x-38);}
-      if(f.approach==='march'&&e.group===1){v.near=false;v.x=Math.max(710,v.x);}
+      if(f.approach==='march'&&e.group===1){v.near=false;v.x=Math.max(644,v.x);}
       return v;
     });
   }

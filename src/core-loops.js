@@ -62,7 +62,7 @@ const Purse=(()=>{
   }
   function nightPanel(){
     return '<div class="cl-night"><div class="cl-charms"><b>기도의 빛</b><span id="clCharms"></span><small>전장의 주술귀를 눌러 비춥니다</small></div>'+
-      '<div class="cl-buy cl-buy4"><button type="button" id="clCannon" onclick="Purse.cannon()"></button>'+(typeof Muster!=='undefined'?Muster.nightButtons():'')+'<button type="button" id="clRepair" onclick="Purse.repair()"></button></div></div>';
+      '<div class="cl-buy cl-buy4"><button type="button" id="clCannon" onclick="Purse.cannon()"></button>'+(typeof Muster!=='undefined'?Muster.nightButtons():'')+'<button type="button" id="clRepair" onclick="Purse.repair()"></button><button type="button" id="clJar" onclick="Jars.press()"></button></div></div>';
   }
   function live(){
     const dock=document.getElementById('clNightDock');
@@ -79,6 +79,7 @@ const Purse=(()=>{
       cb.textContent='화포 지원 '+c+'냥';cb.disabled=!night()||S.gold<c;
       rb.textContent=S.wall>=S.maxWall?'성벽 온전':'긴급 수리 +'+repairAmount()+' · '+r+'냥';rb.disabled=!canRepair()||S.gold<r;
       if(typeof Muster!=='undefined')Muster.live();
+      Jars.live();
     }
   }
   return {earn,pay,note,field,quiz,quizLeft,repair,repairCost,repairAmount,canRepair,cannon,cannonCost,ledgerLine,nightPanel,live,book};
@@ -187,11 +188,11 @@ const Dosing=(()=>{
     const market=typeof Unlocks==='undefined'||Unlocks.open('market');
     const buy=p.aid?'<p class="cl-aid">첫 이레 동안은 모자란 약재를 고을에서 무상으로 보태 줍니다. 여덟째 날부터는 엽전으로 사야 합니다.</p>':p.list.length&&!market?'<p class="cl-aid">약재 거래는 일곱째 날에 열립니다.</p>':p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n,r.special)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
     const repair=S.wall<S.maxWall?'<button type="button" class="cl-repair" '+(S.gold<Purse.repairCost()?'disabled':'')+' onclick="Purse.repair()">성벽 수리 +'+Purse.repairAmount()+' · '+Purse.repairCost()+'냥 <small>'+Math.ceil(S.wall)+'/'+S.maxWall+'</small></button>':'';
-    return head+list+'<div class="cl-campBuy">'+buy+repair+'</div>'+Purse.ledgerLine()+'</div>';
+    return head+list+'<div class="cl-campBuy">'+buy+repair+'</div>'+Jars.campLine()+Purse.ledgerLine()+'</div>';
   }
   function fieldLine(){
     const name=formula(),n=need(),have=Math.min(n,ready(name)),sp=specials(name),coins=Purse.book().in.field||0;
-    return '<span class="cl-coins">밭 엽전 <b>+'+coins+'</b></span><span class="cl-doses'+(have<n?' short':'')+'">약첩 <b>'+have+'/'+n+'</b>명분</span>'+
+    return '<span class="cl-coins">밭 엽전 <b>+'+coins+'</b></span><span class="cl-doses'+(have<n?' short':'')+'">약첩 <b>'+have+'/'+n+'</b>명분</span>'+Jars.fieldLine()+
       (sp.length?'<span class="cl-specialNote">특수약재 '+sp.join('·')+' · 밭에서 안 남</span>':'');
   }
   function hud(){

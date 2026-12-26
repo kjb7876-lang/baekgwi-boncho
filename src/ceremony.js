@@ -181,7 +181,7 @@ const Ceremony=(()=>{
       body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘</small>'+title('오늘의 수확')+'</header>'+
         '<div class="cmHaul"><div class="cmPile" aria-hidden="true">'+pile.map((id,i)=>'<i style="--i:'+i+';--x:'+HEAP[i][0]+'%;--y:'+HEAP[i][1]+'%;--r:'+(((i*53)%70)-35)+'deg">'+HerbArt.svg(id)+'</i>').join('')+'</div>'+basket+'<p class="cmTotal"><b id="cmHerbs">0</b><em>개</em></p></div>'+
         (came?'<div class="cmCame"><h3>저녁 징집'+(m.merged?' · 합성 '+m.merged+'회':'')+'</h3><div>'+came+'</div></div>':'')+
-        '<footer><div class="cmCard">'+cellOf('밭 엽전','cmCoins','냥','gold')+'<div class="'+(doses>=need?'clean':'')+'"><small>약첩</small><p><b>'+doses+'/'+need+'</b><em>명분</em></p></div>'+cellOf('밭 빙고','cmLines','줄')+'</div>'+go('밤 준비하기')+'</footer>',
+        '<footer><div class="cmCard">'+cellOf('밭 엽전','cmCoins','냥','gold')+'<div class="'+(doses>=need?'clean':'')+'"><small>약첩</small><p><b>'+doses+'/'+need+'</b><em>명분</em></p></div>'+cellOf('밭 빙고','cmLines','줄')+(Jars.made()?'<div class="jar"><small>탕약 단지</small><p><b>'+Jars.made()+'</b><em>개</em></p></div>':'')+'</div>'+go('밤 준비하기')+'</footer>',
       steps:[[80,()=>{show('s1')();play('whoosh');}],[300,()=>{show('s2')();count('cmHerbs',total,900);play('match',2);}],[620,()=>play('match',4)],[940,()=>play('match',6)],
         [1180,()=>{show('s3')();count('cmCoins',coins,480,v=>'+'+won(v));count('cmLines',lines,480);play('chink',3);}],...(came?[[1560,()=>{show('s4')();play('drum');}],[1880,()=>play((m?.draws||[]).some(d=>d.tier==='elite'||d.tier==='legend')?'fusion':'recruit')]]:[]),[2150,show('s6')]]});
   }
