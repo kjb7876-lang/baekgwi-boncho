@@ -1,5 +1,5 @@
 /* 저장 코드: 진행 상황을 글자 한 줄로 바꿔 다른 기기·새로 설치한 게임으로 옮긴다(2026-12-11, 원스토어 출시 준비).
-   브라우저 저장소는 게임을 지우거나 기기를 바꾸면 사라지므로, 파일 대신 복사해 붙여 넣는 코드로 한다.
+   브라우저 저장소는 게임을 지우거나 기기를 바꾸면 사라지므로, 복사해 붙여 넣는 코드로 한다. 세이브 파일(save-room.js)도 이 코드를 담는다.
    휴대폰 설치판 안에서도 파일 내려받기 없이 동작한다. 형식: 'HYB2.' + base64(UTF-8 JSON). 검증은 main.js 의 validateSave 가 한다. */
 const SaveCode=(()=>{
   const PREFIX='HYB2.',ABC='ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
