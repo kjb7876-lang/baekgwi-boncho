@@ -12,6 +12,7 @@ Source directives:
     @@text(src/x.js)@@       include another source file
     @@json(src/x.json)@@     compact JSON
     @@table(src/x.json)@@    a long list of flat records stored by column, which compresses a third smaller
+    @@recipes(src/x.json)@@  JSON whose ingredient lists are written as short lines of text
     @@base64(src/x.bin)@@    raw base64, always inline
     @@svg(src/x.svg)@@       data: URI of a small drawing kept as text, which compresses far better than base64
     @@asset(src/x.webp)@@    a URL: assets/x.<hash>.webp on the web, a data: URI in the single file
@@ -30,7 +31,7 @@ ASSETS = SOURCE / "assets"
 DIST = ROOT / "dist"
 OUTPUT = DIST / "index.html"
 WORKER = SOURCE / "sw.js"
-DIRECTIVE = re.compile(r"@@(text|base64|json|table|actors|asset|svg)\((src/[a-z0-9./-]+)\)@@")
+DIRECTIVE = re.compile(r"@@(text|base64|json|table|recipes|actors|asset|svg)\((src/[a-z0-9./-]+)\)@@")
 MIME = {".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
         ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav"}
 # Whole lines only, so a "//" or "/*" inside a string or after code is never touched.
@@ -73,6 +74,25 @@ def by_column(records):
     return {"rows": len(records), "columns": columns, "same": same}
 
 
+def as_lines(node):
+    """Write each plain ingredient list as "name|amount|unit|original;..." so the field names are not repeated.
+
+    `src/shell.html` turns the text back into the same records. A list with any other field stays as it is.
+    """
+    if isinstance(node, list):
+        return [as_lines(item) for item in node]
+    if not isinstance(node, dict):
+        return node
+    fields = ("name", "amount", "unit", "original")
+    packed = {}
+    for key, value in node.items():
+        plain = key == "ingredients" and value and all(
+            tuple(row) in (fields[:1], fields[:3], fields) and all(isinstance(v, str) and not set(v) & set("|;") for v in row.values())
+            for row in value)
+        packed[key] = ";".join("|".join(row.values()) for row in value) if plain else as_lines(value)
+    return packed
+
+
 class Bundle:
     def __init__(self, single):
         self.single = single
@@ -111,6 +131,8 @@ class Bundle:
             data = json.loads(child.read_text(encoding="utf-8"))
             if kind == "table":
                 data = by_column(data)
+            if kind == "recipes":
+                data = as_lines(data)
             if kind == "actors":
                 data = {entry["id"]: self.asset((ROOT / entry["path"]).resolve()) for entry in data if entry["group"] != "herb"}
             # JSON is embedded inside a script element; a record may contain HTML text.

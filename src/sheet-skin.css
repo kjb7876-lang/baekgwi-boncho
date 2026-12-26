@@ -101,3 +101,5 @@
 #sheetContent .opsShelf summary small{grid-column:1/3;color:#d5bd94;font-size:12px;line-height:1.35}
 #sheetContent .opsShelf .mobileOpsGrid{padding:0 10px 10px}
 #sheetContent .opsShelf .mobileOpsGrid button{min-height:74px;filter:saturate(.8)}
+/* PC 액자(desktop-frame.js) 안: 스크롤 막대가 폰에 없는 폭을 차지하지 않게 가늘게 둔다. */
+.in-frame *{scrollbar-width:thin}
