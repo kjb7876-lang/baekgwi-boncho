@@ -145,6 +145,8 @@ const Sound=(()=>{
     fever:[1,(o,t)=>{kung(o,t,.3);kung(o,t+.14,.3);deok(o,t+.14,.12);run(o,[7,8,10,12].map(i=>BRIGHT[i]),t+.02,.06,.15,.6);clang(o,t+.28,.04)}],
     refuse:[.12,(o,t)=>{tone(o,'triangle',150,t,{from:215,glide:.06,gain:.13,decay:.09});tone(o,'triangle',128,t+.08,{from:170,glide:.05,gain:.1,decay:.09});hiss(o,t,{gain:.06,decay:.03,filter:'lowpass',cut:900})}],
     brew:[.12,(o,t)=>{[0,.07,.15].forEach((d,i)=>tone(o,'sine',[300,380,520][i],t+d,{from:[210,260,330][i],glide:.05,gain:.12,decay:.08}));hiss(o,t,{attack:.05,gain:.05,decay:.3,filter:'highpass',cut:4200})}],
+    // 0 a jar is tied shut, 1 a jar breaks in steam, 2 it breaks in the middle of a crowd.
+    jar:[.08,(o,t,n)=>{if(!n){tone(o,'sine',300,t,{from:390,glide:.05,gain:.16,decay:.12});bell(o,1318.5,t+.05,.07);bell(o,1760,t+.12,.06);return;}tone(o,'sine',52,t,{from:170,glide:.09,gain:n>1?.34:.24,decay:.26});[0,.03,.07].forEach((d,i)=>tone(o,'triangle',[1480,1130,1760][i],t+d,{gain:.08,decay:.05}));hiss(o,t,{gain:.24,decay:.07,cut:2600,sweep:900});hiss(o,t+.04,{attack:.05,gain:.16,decay:.6,filter:'highpass',cut:3400})}],
     coin:[.08,(o,t)=>{bell(o,2093,t,.07);bell(o,2637,t+.07,.06)}],
     chink:[.045,(o,t,n)=>bell(o,[2093,2349,2637,3136,3520][clip(n||0,0,4)],t,.04)],
     tick:[.035,(o,t)=>{hiss(o,t,{gain:.17,decay:.018,cut:3200,q:2});tone(o,'triangle',1250,t,{gain:.028,decay:.02})}],

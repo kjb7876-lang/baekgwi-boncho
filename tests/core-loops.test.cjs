@@ -70,8 +70,10 @@ test('주술귀를 누르면 기도의 빛이 비치고 세 번을 쓰면 잠시
   const ev='{clientX:'+target.x+',clientY:'+target.y+'}';
   assert.equal(game.run('Battle.strike('+canvas+','+ev+')'),true);
   assert.ok(game.run('S.battle.enemies.find(e=>e.id==='+target.id+')?.hp??0')<target.hp);
+  // Three prayers can fell an early foe, so keep this one standing to reach the empty hand.
+  game.run('{const e=S.battle.enemies.find(e=>e.id==='+target.id+');e.hp=e.maxHp=9999}');
   game.run('Battle.strike('+canvas+','+ev+');Battle.strike('+canvas+','+ev+')');
-  if(game.run('S.battle.enemies.some(e=>e.id==='+target.id+')'))assert.equal(game.run('Battle.strike('+canvas+','+ev+')'),'empty');
+  assert.equal(game.run('Battle.strike('+canvas+','+ev+')'),'empty');
   game.run('tick(1.5)');
   assert.ok(game.run('Battle.charms().n')>=1);
 });

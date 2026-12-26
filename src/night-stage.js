@@ -51,6 +51,14 @@ const NightStage=(()=>{
     return false;
   }
   function rite(){if(Battle.exorcise()){kick(el('nsRite'),'fired',620);paint();return true;}return false;}
+  // Pressed once a jar is in hand and the next tap on the field throws it; pressed again it goes into the thickest crowd.
+  function jar(){const had=Jars.left();Jars.press();if(Jars.left()<had)kick(el('nsJar'),'fired',620);paint();}
+  function jars(){
+    const n=el('nsJar'),k=Jars.left(),any=Jars.made()>0;if(n.hidden===any)n.hidden=!any;if(!any)return;
+    const held=Jars.holding(),tip=held?'던질 곳을 누르세요':S.meta.jarThrown||!k?'':'눌러서 던지기';
+    const b=n.querySelector('em');if(b._t!==k){b._t=k;b.textContent=k?k+'개':'없음';n.setAttribute('aria-label','탕약 단지 '+k+'개 던지기');}
+    text('nsJarTip',tip);flag(n,'held',held);flag(n,'idle',!k);flag(n,'hot',k>0&&!held);flag(n,'fresh',k>0&&!S.meta.jarThrown&&!held);
+  }
   const drumsOpen=()=>S.wave>=2||!Unlocks.enabled();
 
   /* ── 뼈대 ── */
@@ -75,7 +83,7 @@ const NightStage=(()=>{
     deckEl.innerHTML='<div class="nsGateRow"><span class="nsGateIcon">'+icon('gate')+'</span><div class="nsGate" id="nsGate"><i class="lag" id="nsWallLag"></i><i class="hp" id="nsWallHp"></i><i class="ward" id="nsWallWard"></i><b id="nsWallNum"></b></div>'+
       '<div class="nsCharms" id="nsCharms" aria-label="기도의 빛"><small>기도</small><i></i><i></i><i></i></div></div>'+
       '<div class="nsHeroes" id="nsHeroes"></div>'+
-      '<div class="nsActs" id="nsActs">'+SKILLS.map(s=>'<button type="button" class="nsAct" id="nsAct-'+s.id+'" onclick="NightStage.use(\''+s.id+'\')"><span class="nsArt">'+art[s.id]+'</span><b>'+s.name+'</b><small><i class="nsCoin"></i><em></em></small></button>').join('')+
+      '<div class="nsActs" id="nsActs"><button type="button" class="nsAct" id="nsJar" onclick="NightStage.jar()" hidden><span class="nsArt">'+Jars.icon+'</span><b>탕약</b><small><em></em></small><i id="nsJarTip"></i></button>'+SKILLS.map(s=>'<button type="button" class="nsAct" id="nsAct-'+s.id+'" onclick="NightStage.use(\''+s.id+'\')"><span class="nsArt">'+art[s.id]+'</span><b>'+s.name+'</b><small><i class="nsCoin"></i><em></em></small></button>').join('')+
       '<button type="button" class="nsAct" id="nsAct-orders" onclick="openPanel(\'orders\')"><span class="nsArt">'+art.orders+'</span><b>군령</b><small><em></em></small></button>'+
       '<button type="button" class="nsAct" id="nsRite" onclick="NightStage.rite()" hidden><span class="nsArt nsPastor" style="'+face('pastor',.5,46,38)+'"></span><b>축귀</b><small><em></em></small></button></div>';
     frame.append(hudEl,deckEl);
@@ -248,7 +256,7 @@ const NightStage=(()=>{
     text('nsSpeed',S.speed+'×');flag(el('nsSpeed'),'fast',S.speed===2);
     purse();wave(b);boss(b);gate(b);rest();
     if(S.phase!=='combat')return;
-    signal();charms();heroes();skills(b);drums(b);
+    signal();charms();heroes();skills(b);drums(b);jars();
   }
   function hud(){
     const next=wanted();
@@ -269,9 +277,9 @@ const NightStage=(()=>{
   function streak(n){
     if(!on||n<3)return;
     const box=el('nsStreak');box.children[0].textContent=n;
-    box.className='nsStreak';void box.offsetWidth;box.className='nsStreak show '+(n>=15?'t3':n>=8?'t2':n>=5?'t1':'t0');
+    box.className='nsStreak';void box.offsetWidth;box.className='nsStreak show '+(n>=30?'t3':n>=15?'t2':n>=7?'t1':'t0');
     clearTimeout(streakTimer);streakTimer=setTimeout(hideStreak,2300);
-    if(n===5||n===8||n===15)if(typeof sfx==='function')sfx('streak',n>8?2:n>5?1:0);
+    if(n===7||n===15||n===30)if(typeof sfx==='function')sfx('streak',n>15?2:n>7?1:0);
   }
-  return {hud,active:()=>on,wanted,use,drum,rite,sound,coin,expect,streak,face,crop,art,resize(){size='';if(on)paint();}};
+  return {hud,active:()=>on,wanted,use,drum,rite,jar,sound,coin,expect,streak,face,crop,art,resize(){size='';if(on)paint();}};
 })();
