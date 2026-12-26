@@ -634,7 +634,7 @@ const Battle = (() => {
     packBase:6,packBoss:4,packGrow:.4,packCap:8,packLast:2,packHp:.16,packHarm:.26,packLeak:1,packPay:7,packEdge:596,packRush:1.4, // packPay: every 7th pays a coin
     // [threat, share of health]: a squad that eats and hires outgrows plain growth between the first and the third boss,
     // so the middle nights carry more than the ends.
-    swell:[[1,1],[4,1.25],[7,1.35],[10,1.3],[13,1.63],[21,1.63],[24,1.3],[30,1]],
+    swell:[[1,1],[4,1.15],[10,1.25],[13,1.55],[21,1.55],[24,1.27],[30,1]],
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
     curseBase:10,curseCap:14,
