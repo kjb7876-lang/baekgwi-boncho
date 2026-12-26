@@ -108,7 +108,7 @@ const HarvestStage=(()=>{
     const left=Weather.remaining(),k=clamp(1-h.work/Math.max(1,h.base),0,1),ready=Weather.preparing(),n=Math.ceil(left);
     const st=scene.style,box=el('hvClock');
     if(scene._k!==k){scene._k=k;st.setProperty('--sun',k.toFixed(4));hud.style.setProperty('--sun',k.toFixed(4));st.setProperty('--rise',Math.sin(k*Math.PI).toFixed(4));hud.style.setProperty('--rise',Math.sin(k*Math.PI).toFixed(4));}
-    flag(scene,'late',k>.62);flag(box,'late',k>.62);flag(box,'hurry',!ready&&!h.closed&&left<=5.2);flag(box,'held',Joy.fever());
+    flag(scene,'late',k>.62);flag(box,'late',k>.62);const held=Joy.fever()||Puzzle.still();flag(box,'held',held&&!h.closed);flag(box,'hurry',!ready&&!h.closed&&!held&&left<=5.2);
     text('hvSecs',h.closed?'':n);
     if(secs!==n){
       if(!ready&&secs>0&&n<=5&&n>0&&n<secs&&!paused()){sfx('tick',5-n);kick(box,'beat',420);kick(el('board')?.parentElement,'hvAlarm',420);}
