@@ -87,7 +87,8 @@ const Purse=(()=>{
 
 const Dosing=(()=>{
   // Night-long effect of the dose on top of the formula's own effect.
-  const FED={damage:1.25,incoming:.85},HUNGRY={damage:.5,incoming:1.3};
+  // How hard hunger bites belongs to the difficulty: Battle.curves[…].hunger.
+  const FED={damage:1.25,incoming:.85},hunger=()=>Battle.curve().hunger;
   const NIGHT=900;
   const squad=()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0);
   const formula=()=>S.day?.formula?.base||Rx.current();
@@ -99,7 +100,7 @@ const Dosing=(()=>{
   }
   function factor(u){
     if(S.phase!=='combat')return null;
-    const s=state(u);return s==='fed'?FED:s==='hungry'?HUNGRY:null;
+    const s=state(u);return s==='fed'?FED:s==='hungry'?hunger():null;
   }
   // Special herbs: from a set day the sealed formula needs herbs the field cannot grow.
   // The first seven days never need a purchase: no special herbs, and the town covers any shortfall.
@@ -183,7 +184,7 @@ const Dosing=(()=>{
   function campPanel(){
     const p=plan(),n=squad().length,fed=countFed(),able=Math.min(n,fed+p.have),hungry=n-able;
     const head='<div class="cl-dose'+(hungry?' short':'')+'"><div class="cl-dosehead"><b>오늘 밤 약첩</b><strong>'+able+' / '+n+'명</strong></div>'+
-      '<p>'+(hungry?'미복용 '+hungry+'명은 공격 −50% · 받는 피해 +30%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
+      '<p>'+(hungry?'미복용 '+hungry+'명은 공격 −'+Math.round(100-100*hunger().damage)+'% · 받는 피해 +'+Math.round(100*hunger().incoming-100)+'%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
     const list=p.list.length?'<div class="cl-chips">'+p.list.map(herbChip).join('')+'</div>':'';
     const market=typeof Unlocks==='undefined'||Unlocks.open('market');
     const buy=p.aid?'<p class="cl-aid">첫 이레 동안은 모자란 약재를 고을에서 무상으로 보태 줍니다. 여덟째 날부터는 엽전으로 사야 합니다.</p>':p.list.length&&!market?'<p class="cl-aid">약재 거래는 일곱째 날에 열립니다.</p>':p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n,r.special)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
@@ -200,5 +201,5 @@ const Dosing=(()=>{
     if(st==='harvest'&&document.getElementById('clField'))setHTML('clField',fieldLine());
     if(st==='camp'&&document.getElementById('clDose'))setHTML('clDose',campPanel());
   }
-  return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,priceOf,buy,nightfall,dawn,hud,campPanel,FED,HUNGRY};
+  return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,priceOf,buy,nightfall,dawn,hud,campPanel,FED,hunger};
 })();

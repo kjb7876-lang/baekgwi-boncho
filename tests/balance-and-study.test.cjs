@@ -107,6 +107,92 @@ test('성벽은 엽전으로 수리하고 성문에 닿은 보스는 한 번에 
   assert.ok(perSecond(40)>perSecond(10));
 });
 
+test('난이도 셋은 적의 체력·걸음·수·타격과 굶은 병사의 약화에서 차례로 무거워진다',()=>{
+  const {story,standard,hard}=openGame().read('Battle.curves');
+  for(const k of ['vitality','pace','count','harm','impact'])assert.ok(story[k]<standard[k]&&standard[k]<hard[k],k);
+  assert.ok(story.hunger.damage>standard.hunger.damage&&story.hunger.incoming<standard.hunger.incoming);
+  assert.deepEqual(hard.hunger,standard.hunger,'굶은 병사의 약화는 표준에서 이미 충분히 아프다');
+  // The dose panel quotes the numbers of the difficulty being played.
+  for(const [id,text] of [['story','공격 −23% · 받는 피해 +13%'],['standard','공격 −50% · 받는 피해 +30%']]){
+    const game=openGame();game.run(`setDifficulty('${id}')`);enterCamp(game);
+    game.run("S.wave=9;S.day.number=9;for(const k of Object.keys(S.inventory))S.inventory[k]=0;for(const k of Object.keys(S.rx.stock))S.rx.stock[k]=0;for(const u of S.units)u.rxBuff=null");
+    assert.ok(game.run('Dosing.campPanel()').includes(text),id);
+  }
+});
+
+test('가운데 날들의 적은 더 단단해지고 입문은 그 몫을 조금만 받는다',()=>{
+  // The first enemy of the same night, without the difficulty's own health multiplier.
+  const hp=(id,day)=>{const g=openGame();g.run(`setDifficulty('${id}');S.cleared=${day-1};nextWave()`);beginNight(g);return g.run('S.battle.enemies[0].maxHp/Battle.curve().vitality');};
+  const plain=day=>{const g=openGame();g.run(`Battle.tune.swell=[[1,1]];S.cleared=${day-1};nextWave()`);beginNight(g);return g.run('S.battle.enemies[0].maxHp');};
+  const push=(id,day)=>hp(id,day)/plain(day);
+  assert.ok(Math.abs(push('standard',1)-1)<.001,'첫 밤은 그대로다');
+  assert.ok(push('standard',17)>push('standard',7)&&push('standard',7)>1);
+  assert.ok(push('standard',29)<push('standard',17),'마지막 날들은 가운데보다 가볍다');
+  assert.ok(push('story',17)>1&&push('story',17)-1<(push('standard',17)-1)*.5);
+  // After a restart the threat runs ahead of the days; a ten-day squad still meets only the tenth day's share.
+  const again=flat=>{const g=openGame();if(flat)g.run('Battle.tune.swell=[[1,1]]');g.run('Battlefields.total=()=>43;S.cleared=9;nextWave()');beginNight(g);
+    assert.ok(g.run('S.battle.threat')>=13);return g.run('S.battle.enemies[0].maxHp');};
+  assert.ok(Math.abs(again(false)/again(true)-push('standard',10))<.001);
+});
+
+test('무너질 때마다 다음 도전의 성문 피해가 7%씩 다섯 번까지 줄고, 악몽에는 없으며, 이기면 처음으로 돌아간다',()=>{
+  const game=openGame();
+  const hit=()=>{beginNight(game);const lost=game.run('(()=>{const a=S.wall;hurtWall(10);return a-S.wall})()');return Math.round(lost*100)/100;};
+  assert.equal(hit(),10);
+  for(let n=1;n<=6;n++){
+    game.run('hurtWall(1e6)');assert.equal(game.run('S.phase'),'loss');assert.equal(game.run('S.meta.falls'),n);
+    assert.ok(game.run('resultPanel()').includes('성문 피해 −'+Math.min(35,7*n)+'%'));
+    game.run('restart()');assert.equal(hit(),Math.round(1000*(1-.07*Math.min(5,n)))/100);
+  }
+  game.run("S.difficulty='hard'");assert.equal(game.run('Battle.mercy()'),0);
+  game.run("S.difficulty='standard';S.phase='relic';S.cleared=30;finishRelic()");
+  assert.equal(game.run('S.phase'),'victory');assert.equal(game.run('Battle.mercy()'),0);
+  // Whatever an old or damaged save carries, the gate never takes more than its full share.
+  for(const v of ['undefined','null','-4','"x"','1e9']){const m=game.run('S.meta.falls='+v+';Battle.mercy()');assert.ok(m>=0&&m<=.35+1e-9,v);}
+});
+
+test('온전한 성문은 웬만한 하룻밤에 통째로 무너지지 않고, 난이도가 오를수록 그 버팀이 약해진다',()=>{
+  // One hundred raw damage against a whole gate of one hundred, in blows of five.
+  const left=id=>{const g=openGame();g.run(`setDifficulty('${id}')`);beginNight(g);g.run('S.wall=S.maxWall=100;S.battle.wallDamage=0;for(let i=0;i<20;i++)hurtWall(5)');return g.read('[S.phase,S.wall]');};
+  const [story,standard,hard]=['story','standard','hard'].map(left);
+  for(const [phase] of [story,standard,hard])assert.equal(phase,'combat');
+  assert.ok(story[1]>standard[1]&&standard[1]>hard[1]&&hard[1]>0,[story,standard,hard].map(a=>a[1]).join(' > '));
+  // A big single blow is cut only for the part past the line.
+  const g=openGame();beginNight(g);g.run('S.wall=S.maxWall=100;S.battle.wallDamage=0;hurtWall(60)');
+  assert.equal(Math.round(g.run('S.wall')),100-30-Math.round(30*.4));
+  // A gate that was already broken down gets no such promise.
+  const worn=openGame();beginNight(worn);worn.run('S.maxWall=100;S.wall=30;S.battle.wallDamage=0;hurtWall(30)');
+  assert.equal(worn.run('S.phase'),'loss');
+});
+
+test('성문이 멀쩡한 밤이 이어지면 앙심이 쌓여 적이 단단해지고 보상이 늘며, 한 대 맞으면 풀린다',()=>{
+  const game=openGame(),{step,max}=game.read('Battle.curve().grudge');
+  beginNight(game);
+  const hold=(day,blow)=>{game.run(`S.wave=${day};S.battle.wallDamage=0`);if(blow)game.run('hurtWall(4)');return game.run('Battle.settle()');};
+  hold(6,false);assert.equal(game.run('Battle.grudge()'),0,'첫 이레는 앙심 없이 치른다');
+  for(let n=1;n<=max+2;n++){const pay=hold(6+n,false);assert.equal(pay,3*Math.min(max,n-1));assert.equal(game.run('Battle.grudge()'),Math.min(max,n));}
+  assert.ok(game.run('grudgeNews()').includes('앙심 '+max+'단'));
+  hold(17,true);assert.equal(game.run('Battle.grudge()'),0);
+  // The same night, with and without the grudge: only health changes.
+  const foe=n=>{const g=openGame();g.run(`S.cleared=8;nextWave();S.grudge=${n}`);beginNight(g);return g.read('(({maxHp,speed,armor})=>({maxHp,speed,armor}))(S.battle.enemies[0])');};
+  const calm=foe(0),angry=foe(3);
+  assert.ok(Math.abs(angry.maxHp/calm.maxHp-(1+3*step))<.001);assert.equal(angry.speed,calm.speed);assert.equal(angry.armor,calm.armor);
+  for(const v of ['undefined','null','-4','"x"','1e9']){const n=game.run('S.grudge='+v+';Battle.grudge()');assert.ok(n>=0&&n<=max,v);}
+  // A new run starts calm, and 입문 carries the least.
+  game.run('S.grudge=5;restart()');assert.equal(game.run('Battle.grudge()'),0);
+  const c=game.read('Battle.curves');assert.ok(c.story.grudge.step*c.story.grudge.max<c.standard.grudge.step*c.standard.grudge.max);
+  assert.ok(c.story.grudge.from===7&&c.standard.grudge.from===7&&c.hard.grudge.from<7,'첫 이레에 앙심이 쌓이는 것은 악몽뿐이다');
+});
+
+test('약재도 수리도 사지 않는 사람은 악몽, 표준, 입문 순으로 더 오래 버틴다',()=>{
+  const {campaign}=require('../scripts/balance_sim.cjs');
+  // Nights held on the first attempt, up to twenty, added over three boards.
+  const held=difficulty=>[18210321,18218240,18226159].reduce((sum,seed)=>{const run=campaign({seed,difficulty,policy:'idle',first:20});return sum+run.nights.filter(n=>n.won).length;},0);
+  const story=held('story'),standard=held('standard'),hard=held('hard');
+  assert.ok(hard<standard&&standard<story,[hard,standard,story].join(' < '));
+  assert.ok(story>=45,'입문은 살림을 몰라도 보름 안팎을 지킨다: '+story);
+});
+
 test('재도전 군자금은 수복 지역 수에 비례해 한 번만 지급되고 상한을 넘지 않는다',()=>{
   const game=openGame();
   game.run("S.meta.campaign.record=['soljae','ferry','pyeongyang'];S.gold=999");

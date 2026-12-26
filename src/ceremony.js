@@ -121,14 +121,14 @@ const Ceremony=(()=>{
     const credits=CombatFX.credits(),total=credits.reduce((a,c)=>a+c.sum,0),rank=u=>credits.find(c=>c.uid===u.uid)?.sum||0;
     const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>rank(b)-rank(a)||b.star-a.star),best=total>0&&team.length>1?team[0]:null;
     const share=n.damage/Math.max(1,S.maxWall),boss=CombatFX.felled(),last=n.number===30&&!S.endless,teaser=Pacing.teaser(n.number),relic=S.phase==='relic';
-    const marks=1+(share<=.1?1:0)+(n.damage?0:1);
+    const marks=1+(share<=.1?1:0)+(n.damage?0:1),news=[last||finale?'':grudgeNews(),teaser?esc(teaser):''].filter(Boolean);
     return raise('night',{shot:true,label:'제'+n.number+'일 밤 방어 성공',back:dawnScene,auto:1300,
       body:'<header><small class="cmKicker">'+Daybook.dayName(n.number)+' 밤'+(boss?' · 우두머리 '+esc(boss.name)+' 퇴치':'')+'</small>'+title(finale?'백두산 해방':last?'서른 밤':'방어 성공')+
         '<div class="cmSeals">'+seal('守','밤 지킴',true,0)+seal('堅','성벽 보전',marks>1,1)+seal('完','무피해',marks>2,2)+'</div></header>'+
         (boss&&sprite(boss.key)?'<div class="cmTrophy" aria-hidden="true"><i style="'+url(sprite(boss.key))+'"></i><b>封</b></div>':'')+troop(team,!!best)+
         '<footer>'+(best?'<p class="cmBest">오늘의 수훈 <b>'+esc(Roster.heroes[best.type].name)+' '+'★'.repeat(best.star||1)+'</b><span>입힌 피해 '+won(rank(best))+'</span></p>':'')+
         '<div class="cmCard">'+cellOf('퇴치','cmKills','마리')+'<div class="'+(n.damage?'hurt':'clean')+'"><small>성벽</small><p><b>'+(n.damage?'−'+n.damage:'온전')+'</b></p></div>'+cellOf(flawless?'무피해 보상':'보상','cmGold','냥','gold')+'</div>'+
-        (teaser?'<p class="cmNews">'+esc(teaser)+'</p>':'')+go(relic?'유물 고르기':finale?'약방으로 돌아가기':'새 날 맞이하기')+'</footer>',
+        (news.length?'<p class="cmNews">'+news.join('<br>')+'</p>':'')+go(relic?'유물 고르기':finale?'약방으로 돌아가기':'새 날 맞이하기')+'</footer>',
       steps:[[90,()=>{show('s1')();play('stamp');}],[560,show('s2')],[920,()=>{show('s3')();play('star',0);}],[1110,()=>{if(marks>1)play('star',1);}],[1300,()=>{if(marks>2)play('star',2);}],
         [1420,()=>{show('s4')();count('cmKills',n.kills);count('cmGold',n.reward,620,v=>'+'+won(v));play('chink',2);}],[1980,()=>{show('s5')();if(best)play('sword');}],[2320,show('s6')]],
       leave:relic?()=>treasure():()=>{if(!showCampaignEnding())curtain('dawn');}});
@@ -192,7 +192,7 @@ const Ceremony=(()=>{
     return raise('loss',{shot:true,label:'약방 함락',back:'<i class="cmCrack" aria-hidden="true">'+cracks()+'</i><div class="cmRuin"><i class="sky" style="'+url(art.sky)+'"></i><i class="ghost" style="'+url(art.ghost)+'"></i><i class="gate" style="'+url(art.gate)+'"></i></div>',
       body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 밤, 성문이 무너졌습니다</small>'+title('약방 함락')+'</header>'+
         '<footer><div class="cmCard">'+cellOf('지킨 밤','cmNights','일')+cellOf('퇴치','cmKills','마리')+cellOf('최고 연쇄','cmChain','연쇄')+'</div>'+
-        '<p class="cmNews">'+(record?'<b>가장 멀리 간 기록입니다.</b>':'최고 기록 '+(S.meta.best||0)+'일 밤')+'<br>시설·연구·수련과 도감은 그대로 남습니다.</p>'+
+        '<p class="cmNews">'+(record?'<b>가장 멀리 간 기록입니다.</b>':'최고 기록 '+(S.meta.best||0)+'일 밤')+'<br>시설·연구·수련과 도감은 그대로 남습니다.'+(mercyNews()?'<br>'+mercyNews():'')+'</p>'+
         '<button type="button" class="cmGo" id="cmGo" onclick="Ceremony.go(\'fresh\')"><b>다시 일어서기</b><small>새 날씨와 새 적으로 첫날부터</small></button>'+
         '<div class="cmPair"><button type="button" onclick="Ceremony.go(\'same\')">같은 판 재도전</button><button type="button" onclick="Ceremony.go(\'book\')">장정 돌아보기</button></div></footer>',
       steps:[[20,()=>{show('s1')();play('crumble');}],[820,show('s2')],[1250,()=>{show('s3')();play('stamp');}],[2050,()=>{show('s4')();count('cmNights',S.cleared);count('cmKills',S.kills,800);count('cmChain',S.chainBest||0);}],[2650,show('s6')]]});
@@ -263,7 +263,7 @@ const Ceremony=(()=>{
   const SHEET={field:'수확',night:'밤',dawn:'새벽'};
   function omen(k){
     const w=S.wave,boss=w%10===0;
-    if(k==='night')return boss?'우두머리가 옵니다':'주술귀 '+(S.battle?.total||0)+'무리가 옵니다';
+    if(k==='night')return boss?'우두머리가 옵니다':'주술귀 '+(S.battle?.total||0)+'무리가 옵니다'+(Battle.grudge()?' · 앙심 '+Battle.grudge()+'단':'');
     return boss?'오늘 밤 우두머리가 옵니다':w%5===0?'오늘 밤 심판 군세가 옵니다':w%3===0?'오늘 밤을 지키면 유물 하나':'새 날이 밝았습니다';
   }
   function curtain(k,sub){

@@ -5,6 +5,7 @@
  *   node scripts/balance_sim.cjs                 # summary table, all difficulties and policies
  *   node scripts/balance_sim.cjs --days          # also print the day-by-day curve (standard, steady)
  *   node scripts/balance_sim.cjs --seeds 12 --json out.json
+ *   node scripts/balance_sim.cjs --first 30 --seeds 40   # the first attempt only, stopped at its first loss
  *
  * The players below only call the same functions the buttons call. They never edit gold,
  * stock, units, enemies or the campaign ledger. They stand in for three kinds of play, not for
@@ -15,6 +16,8 @@
  *   steady  reads the scout report, harvests ten swaps, keeps hiring from the list while 45 coins
  *           remain, buys missing herbs down to 25 coins, repairs the gate below 60% and uses the drum and the rite.
  *   keen    steady, plus facility upgrades, gun parts, mercenaries, buying herbs to the last coin and repairs below 80%.
+ *   thumb   the phone's big button and nothing else: the entrusted formula, eight harvest swaps, then every offer the
+ *           button makes at the camp (herbs, repair, merge, hire, facility). Throws nothing at night.
  * Every policy gets the free evening muster (two soldiers, odds from the yut throw and the field bingo) and its
  * automatic merges and formation, and buys extra draws while it keeps its hiring reserve. Hiring from the merchant only works from day 7. steady and keen also spend
  * coins at night (cannon, ward, emergency levy) while they keep 30 / 10 coins in reserve, and build the wall from day 5.
@@ -27,6 +30,9 @@ process.env.GAME_HTML=process.env.GAME_HTML||path.resolve(__dirname,'..','dist',
 const {openGame}=require(path.resolve(__dirname,'..','tests','game-runtime.cjs'));
 
 const POLICIES={
+  hands:{thumb:true,rank:true,jars:true,swaps:26,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  player:{thumb:true,rank:true,jars:true,swaps:13,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  thumb:{thumb:true,swaps:8,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   idle:{scout:false,swaps:4,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   steady:{scout:true,swaps:10,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
   keen:{scout:true,swaps:14,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10,masonry:true}
@@ -47,6 +53,7 @@ globalThis.SimPlayer=(()=>{
       if(v.nodeId==='baekdu'&&Battle.nightThreat){const now=Battle.nightThreat();S.meta.campaign.armed=true;const full=Battle.nightThreat();S.meta.campaign.armed=false;ready=now>=full;}
       if(ready)Campaign.act('advance');
     }
+    if(p.thumb){if(!Rx.entrust())return false;Weather.spin();Weather.tick(4);return Weather.beginHarvest();}
     let pick='쌍화탕';
     if(p.scout){
       let report=Rx.scoutReport(),rank=Rx.rankCandidates(report);
@@ -59,8 +66,10 @@ globalThis.SimPlayer=(()=>{
     Weather.spin();Weather.tick(4);
     return Weather.beginHarvest();
   }
-  function harvestMove(){
-    const m=Puzzle.engine.moves(S.puzzle)[0];
+  function harvestMove(p){
+    // A ranking player looks for the match that fills tonight's formula; the others take the first one they see.
+    const need=p.rank?Object.fromEntries(Rx.hud().ingredients.filter(i=>i.owned<i.need).map(i=>[i.name,2])):null;
+    const m=(need?Puzzle.engine.rankMoves(S.puzzle,need,1):Puzzle.engine.moves(S.puzzle))[0];
     return m?Puzzle.exchange(m.a,m.b):false;
   }
   function arrange(){
@@ -107,6 +116,7 @@ globalThis.SimPlayer=(()=>{
     }
   }
   function camp(p){
+    if(p.thumb){for(let n=0;n<40;n++){const offer=MobilePlay.campNudge();if(!offer)break;offer.act();}return 0;}
     Economy.act('herb:감초');Economy.act('buy');Campaign.act('supply');
     const copies=t=>S.units.filter(u=>u.type===t&&u.star===1&&!u.contractEnd).length;
     const regulars=()=>S.units.filter(u=>!u.contractEnd).length;
@@ -161,7 +171,7 @@ globalThis.SimPlayer=(()=>{
       if(Battle.riteStatus().ready)Battle.exorcise();
       const near=b.enemies.filter(e=>!e.gone&&e.hp>0&&e.x<623).length; // what a phone shows
       sum+=near;most=Math.max(most,near);
-      if(p.support!=null&&brewed&&Jars.ready()&&b.elapsed>=(b._simJar||0)){const at=Battle.crowd();if(at&&(at.n>=3||at.x<260)&&Jars.toss(at.x,at.y)){jars++;b._simJar=b.elapsed+1.4;}}
+      if((p.jars||p.support!=null)&&brewed&&Jars.ready()&&b.elapsed>=(b._simJar||0)){const at=Battle.crowd();if(at&&(at.n>=3||at.x<260)&&Jars.toss(at.x,at.y)){jars++;b._simJar=b.elapsed+1.4;}}
       if(p.orders&&b.elapsed>=(b.drumReady||0)&&b.enemies.length){
         const lanes=[0,0,0];for(const e of b.enemies)lanes[Math.max(0,Math.min(2,Math.round((e.y-210)/47)))]++;
         Battle.commandLane(lanes.indexOf(Math.max(...lanes)));
@@ -175,7 +185,7 @@ globalThis.SimPlayer=(()=>{
       tick(.05);
     }
     let hp=0;for(const v of seen.values())hp+=v;
-    return {jars,brewed,foes:ticks?sum/ticks:0,most,enemies:seen.size,enemyHp:Math.round(hp),seconds:Math.round((b0.elapsed||0)*10)/10,stuck:S.phase==='combat'};
+    return {hit:Math.round((b0.wallDamage||0)*10)/10,jars,brewed,foes:ticks?sum/ticks:0,most,enemies:seen.size,enemyHp:Math.round(hp),seconds:Math.round((b0.elapsed||0)*10)/10,stuck:S.phase==='combat'};
   }
   function squad(){
     const team=S.units.filter(u=>u.slot<9);
@@ -186,24 +196,27 @@ globalThis.SimPlayer=(()=>{
   return {dawn,harvestMove,camp,night,squad};
 })();`;
 
-function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=260}={}){
+function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=260,first=0}={}){
   const game=openGame({seed});
+  // Nobody watches these runs: skipping the painting and the autosave changes no result and saves a quarter of the time.
+  game.run('saveGame=()=>true;hud=()=>{};setHTML=()=>{};setText=()=>{};renderPanel=()=>{}');
   game.run(PLAYER);
   const p={...POLICIES[policy],...(process.env.POLICY?JSON.parse(process.env.POLICY):{})};
   game.run(`globalThis.__p=${JSON.stringify(p)}`);
   if(process.env.TUNE)game.run(`Object.assign(Battle.tune,${process.env.TUNE})`);
+  if(process.env.CURVE)game.run(`if(Battle.curves)Object.assign(Battle.curves[${JSON.stringify(difficulty)}],${process.env.CURVE})`);
   if(difficulty!=='standard')game.run(`setDifficulty(${JSON.stringify(difficulty)})`);
   const nights=[];let losses=0,days=0,run=1;
-  while(days<maxDays&&!game.run('S.meta.campaign.finished')){
+  while(days<(first||maxDays)&&!game.run('S.meta.campaign.finished')){
     const phase=game.run('S.phase');
-    if(phase==='loss'){losses++;run++;game.run('restart()');if(difficulty!=='standard')game.run(`setDifficulty(${JSON.stringify(difficulty)})`);continue;}
+    if(phase==='loss'){losses++;if(first)break;run++;game.run('restart()');if(difficulty!=='standard')game.run(`setDifficulty(${JSON.stringify(difficulty)})`);continue;}
     if(phase==='relic'){game.run('Roster.takeRelic(Roster.chooseAutoRelic())');continue;}
     if(phase==='victory'){game.run('enterEndless()');continue;}
     days++;
     if(!game.run('SimPlayer.dawn(__p)'))throw Error('dawn did not reach the harvest on day '+days);
     game.run('tick(1);tick(1);tick(1)');
     for(let i=0;i<p.swaps;i++){
-      if(!game.run('SimPlayer.harvestMove()'))break;
+      if(!game.run('SimPlayer.harvestMove(__p)'))break;
       game.elapse(6000);game.run('Weather.tick(1)');
     }
     game.run('Weather.tick(200)');
@@ -250,6 +263,28 @@ function lossProfile(runs){
   const waves=lost.map(n=>n.day).sort((a,b)=>a-b);
   return {count:lost.length,kinds,oneNight,medianWave:waves[Math.floor(waves.length/2)]??null,firstRunLosses:lost.filter(n=>n.run===1).length};
 }
+// The first attempt as a player lives it: how far it gets, how often the gate is hit and how close it comes.
+const BANDS=[[1,7],[8,15],[16,23],[24,30],[31,45]];
+function firstAttempt(runs,upTo){
+  const lastDay=r=>r.nights.length?r.nights.at(-1).n-(r.nights.at(-1).won?0:1):0;
+  const held=d=>mean(runs.map(r=>r.finished||lastDay(r)>=d?1:0));
+  return {held:Object.fromEntries([7,10,15,20,30,upTo].filter((d,i,a)=>d<=upTo&&a.indexOf(d)===i).map(d=>[d,held(d)])),
+    bands:BANDS.filter(b=>b[0]<=upTo).map(([a,b])=>{
+      const ns=runs.flatMap(r=>r.nights.filter(n=>n.run===1&&n.n>=a&&n.n<=b));
+      return {days:a+'–'+b,nights:ns.length,hit:mean(ns.map(n=>n.hit>0?1:0)),dent:mean(ns.map(n=>100*n.hit/n.maxWall)),low:mean(ns.map(n=>n.wallAfter<n.maxWall*.5?1:0)),
+        down:mean(ns.map(n=>n.dead/Math.max(1,n.squad.n))),seconds:mean(ns.map(n=>n.seconds)),gold:mean(ns.map(n=>n.gold)),lost:ns.filter(n=>!n.won).length};
+    })};
+}
+function printFirst(all,upTo){
+  console.log('첫 도전 '+upTo+'일 · 밤을 지켜 낸 비율(%)');
+  for(const [key,runs] of Object.entries(all)){
+    const f=firstAttempt(runs,upTo),bad=runs.find(r=>r.error);
+    console.log(key.padEnd(16)+' | '+Object.entries(f.held).map(([d,v])=>'제'+d+'일 '+fmt(v*100).padStart(3)).join(' | ')+(bad?' | 오류 '+bad.error:''));
+  }
+  console.log('\n날짜 구간별: 성문을 맞은 밤 % / 한 밤 성벽 손실 % / 성벽이 절반 아래로 끝난 밤 % / 쓰러진 병사 % / 전투 초 / 엽전 / 패배');
+  for(const [key,runs] of Object.entries(all))for(const b of firstAttempt(runs,upTo).bands)
+    console.log([key.padEnd(16),('제'+b.days+'일').padEnd(8),fmt(b.hit*100).padStart(4),fmt(b.dent,1).padStart(5),fmt(b.low*100).padStart(4),fmt(b.down*100).padStart(4),fmt(b.seconds).padStart(4),fmt(b.gold).padStart(5),String(b.lost).padStart(3)].join(' | '));
+}
 function printCurve(title,rows){
   console.log('\n'+title);
   console.log('수복전장 | 밤수 | 위협 | 적수 | 화면의 적 | 단지(던짐/달임) | 적체력합 | 출전 | 성급합 | 화력/초 | 전투초 | 승률 | 성벽손실 | 엽전 | 조응');
@@ -257,27 +292,28 @@ function printCurve(title,rows){
     fmt(r.squad,1).padStart(4),fmt(r.stars,1).padStart(5),fmt(r.dps,1).padStart(7),fmt(r.seconds,1).padStart(6),(fmt(r.win*100)+'%').padStart(5),fmt(r.wallLost,1).padStart(7),fmt(r.gold).padStart(6),fmt(r.score).padStart(4)].join(' | '));
 }
 
-// One campaign per child process, four at a time by default.
+// Four child processes by default; each plays one campaign after another in a fresh game realm.
 function sweep(jobs,width){
   const {fork}=require('node:child_process');
   return new Promise(resolve=>{
     const out=new Array(jobs.length);let next=0,live=0;
-    const pump=()=>{
-      if(next>=jobs.length&&!live)return resolve(out);
-      while(live<width&&next<jobs.length){
-        const i=next++;live++;
-        const child=fork(__filename,['--child',JSON.stringify(jobs[i])],{env:process.env});
-        child.on('message',m=>{out[i]=m;});
-        child.on('exit',()=>{live--;if(!out[i])out[i]={...jobs[i],error:true,finished:false,days:0,losses:0,nights:[]};pump();});
-      }
+    const fail=i=>({...jobs[i],error:'process ended',finished:false,days:0,losses:0,nights:[]});
+    const start=()=>{
+      let at=-1;const child=fork(__filename,['--child'],{env:process.env});live++;
+      const feed=()=>{if(next<jobs.length){at=next++;child.send(jobs[at]);}else{at=-1;child.disconnect();}};
+      child.on('message',m=>{out[at]=m;feed();});
+      child.on('exit',()=>{live--;if(at>=0&&!out[at])out[at]=fail(at);if(next<jobs.length)start();else if(!live)resolve(out);});
+      feed();
     };
-    pump();
+    for(let i=0;i<Math.min(width,jobs.length);i++)start();
   });
 }
 if(require.main===module&&process.argv[2]==='--child'){
-  let result;const job=JSON.parse(process.argv[3]);
-  try{result=campaign(job);}catch(e){result={...job,error:String(e.message||e),finished:false,days:0,losses:0,nights:[]};}
-  process.send(result,()=>process.exit(0));
+  process.on('message',job=>{
+    let result;
+    try{result=campaign(job);}catch(e){result={...job,error:String(e.message||e),finished:false,days:0,losses:0,nights:[]};}
+    process.send(result);
+  });
 }else if(require.main===module){
   const args=process.argv.slice(2);
   const opt=k=>{const i=args.indexOf('--'+k);return i>=0?args[i+1]:null;};
@@ -285,10 +321,11 @@ if(require.main===module&&process.argv[2]==='--child'){
   const diffs=(opt('difficulty')||'story,standard,hard').split(',');
   const pols=(opt('policy')||'idle,steady,keen').split(',');
   const jobs=[];
-  for(const d of diffs)for(const p of pols)for(const seed of seeds)jobs.push({seed,difficulty:d,policy:p,maxDays:Number(opt('max'))||140});
+  for(const d of diffs)for(const p of pols)for(const seed of seeds)jobs.push({seed,difficulty:d,policy:p,maxDays:Number(opt('max'))||140,first:Number(opt('first'))||0});
   sweep(jobs,Number(opt('jobs'))||4).then(results=>{
     const all={};
     for(const r of results)(all[r.difficulty+'/'+r.policy]=all[r.difficulty+'/'+r.policy]||[]).push(r);
+    if(opt('first')){printFirst(all,Number(opt('first')));if(opt('json'))fs.writeFileSync(opt('json'),JSON.stringify(all));return;}
     console.log('난이도   | 운영   | 완주  | 평균일수 | 패배(평균·최소–최대) | 밤 승률 | 승리한 밤 성벽손실 | 최고 엽전 | 종료 엽전');
     for(const [key,runs] of Object.entries(all)){
       const [d,p]=key.split('/'),s=summarize(runs),ls=runs.map(r=>r.losses);
@@ -302,7 +339,7 @@ if(require.main===module&&process.argv[2]==='--child'){
       console.log('패배 '+l.count+'회 · 보통 밤 '+l.kinds.normal+' / 심판 '+l.kinds.judgment+' / 보스 '+l.kinds.boss+' · 성벽 60% 이상을 하룻밤에 잃은 패배 '+l.oneNight+' · 패배한 날짜 중앙값 제'+l.medianWave+'일 · 첫 출전에서 '+l.firstRunLosses+'회');
     }
     const out=opt('json');
-    if(out)fs.writeFileSync(out,JSON.stringify(Object.fromEntries(Object.entries(all).map(([k,runs])=>[k,{summary:summarize(runs),curve:curve(runs),losses:lossProfile(runs),runs:runs.map(r=>({seed:r.seed,finished:r.finished,days:r.days,losses:r.losses}))}])),null,1));
+    if(out)fs.writeFileSync(out,JSON.stringify(Object.fromEntries(Object.entries(all).map(([k,runs])=>[k,{summary:summarize(runs),curve:curve(runs),losses:lossProfile(runs),runs:runs.map(r=>({seed:r.seed,finished:r.finished,days:r.days,losses:r.losses,...(args.includes('--nights')?{nights:r.nights}:{})}))}])),null,1));
   });
 }
-module.exports={campaign,summarize,curve,lossProfile,POLICIES};
+module.exports={campaign,summarize,curve,lossProfile,firstAttempt,POLICIES};

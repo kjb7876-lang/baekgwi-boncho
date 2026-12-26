@@ -36,7 +36,7 @@ test('밤 승리만 다음 전장을 열며 저장·재접속·패배는 같은 
   assert.ok(!replay.run("Campaign.act('advance')"));
   beginNight(replay);
   assert.equal(replay.run('S.battle.fieldId'),'soljae-2');
-  replay.run('hurtWall(S.wall);restart()');
+  replay.run('hurtWall(1e6);restart()');
   assert.equal(replay.run('Battlefields.current().id'),'soljae-2');
 });
 test('구판의 완료 거점·현 거점 승수와 진행 중 수확을 유지하며 다음 새벽부터 지형을 적용한다',()=>{

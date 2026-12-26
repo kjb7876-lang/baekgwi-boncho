@@ -38,7 +38,7 @@
 .difficultyList{gap:9px}#sheetContent .difficultyList button{gap:14px;min-height:72px;padding:10px 13px;border:1.5px solid #6b4219;border-radius:13px;background:var(--paper);box-shadow:0 3px 0 #1a0a05,inset 0 0 0 2px #fff9;color:#3a2410}
 #sheetContent .difficultyList strong{flex:none;display:grid;place-items:center;width:54px;height:54px;min-width:0;border-radius:50%;background:radial-gradient(circle at 36% 28%,#7fa07a,#2f5637);box-shadow:0 0 0 1.5px #1d0a05,inset 0 0 0 2px #ffffff30;font:900 17px/1 var(--serif);letter-spacing:-.05em;color:#fff6dd}
 #sheetContent .difficultyList button:nth-child(2) strong{background:radial-gradient(circle at 36% 28%,#d69a46,#7d4712)}#sheetContent .difficultyList button:nth-child(3) strong{background:radial-gradient(circle at 36% 28%,#d85a40,#6f1409)}
-#sheetContent .difficultyList span{color:#5b3b1e;line-height:1.45;font-weight:600}#sheetContent .difficultyList button:disabled{opacity:.72}#sheetContent .difficultyList button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px #f3c35f,0 5px 0 #1a0a05}
+#sheetContent .difficultyList span{color:#5b3b1e;line-height:1.45;font-weight:600}#sheetContent .difficultyList em{display:block;margin-bottom:2px;font-style:normal;font-weight:800;color:#8a2f1c}#sheetContent .difficultyList button:disabled{opacity:.72}#sheetContent .difficultyList button[aria-pressed=true]{opacity:1;box-shadow:0 0 0 3px #f3c35f,0 5px 0 #1a0a05}
 
 /* 운영 메뉴: 약장 서랍처럼 짜 맞춘 칸 */
 .mobileOpsGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:9px}
