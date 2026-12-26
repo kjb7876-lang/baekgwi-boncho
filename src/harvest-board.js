@@ -16,7 +16,7 @@ const FieldBoard=(()=>{
   const INK='#1d120a';
   let host=null,canvas=null,ctx=null,on=false,dpr=1,geo=null,bed=null,bedKey='';
   let tiles=[],dying=[],bits=[],beams=[],rings=[],bolts=[],texts=[],lines=[],selected=-1,pressed=-1,pull=null,hinted=[];
-  let shake=0,heat=0,last=0,busyUntil=0,dirty=true,lastIdle=0,intro=false;
+  let party=false,shake=0,heat=0,last=0,busyUntil=0,dirty=true,lastIdle=0,intro=false;
   const sprites=new Map(),icons=new Map(),glows=new Map();
   const thrifty=()=>typeof CombatFX!=='undefined'&&CombatFX.thrifty();
   let quiet=false;
@@ -104,6 +104,21 @@ const FieldBoard=(()=>{
     const g=c.createLinearGradient(0,-R*.95,0,-R*.18);g.addColorStop(0,'rgba(255,255,255,.72)');g.addColorStop(1,'rgba(255,255,255,.04)');
     c.beginPath();c.ellipse(0,-R*.72,R*.78,R*.44,0,0,TAU);c.fillStyle=g;c.fill();c.restore();
   }
+  // 새참: a brass bowl heaped with rice, riding on the corner of a token.
+  function bowl(){
+    let o=sprites.get('#meal');if(o)return o;
+    const R=geo.R*dpr*.62,c0=sheet(R*2.3,R*2.3),c=c0.getContext('2d');c.translate(R*1.15,R*1.2);c.lineJoin=c.lineCap='round';
+    c.save();c.shadowColor='rgba(20,8,2,.7)';c.shadowBlur=R*.22;c.shadowOffsetY=R*.1;
+    const heap=[[-.52,-.2,.27],[-.3,-.46,.27],[.02,-.6,.3],[.32,-.44,.27],[.52,-.2,.27],[0,-.2,.45]],rice=(grow,fill)=>{c.fillStyle=fill;c.beginPath();for(const [x,y,r] of heap){c.moveTo((x+r+grow)*R,y*R);c.arc(x*R,y*R,(r+grow)*R,0,TAU);}c.fill();};
+    rice(.1,'#4b2606');c.restore();rice(0,'#fffdf2');
+    c.lineWidth=R*.1;c.strokeStyle='#4b2606';
+    c.fillStyle='#d9cfae';for(const [x,y] of [[-.46,-.24],[-.2,-.5],[.12,-.72],[.38,-.42],[-.04,-.3],[.2,-.22]]){c.beginPath();c.ellipse(x*R,y*R,R*.1,R*.045,x*3,0,TAU);c.fill();}
+    c.beginPath();c.moveTo(-R*.96,-R*.06);c.lineTo(R*.96,-R*.06);c.bezierCurveTo(R*.92,R*.6,R*.5,R*.86,0,R*.86);c.bezierCurveTo(-R*.5,R*.86,-R*.92,R*.6,-R*.96,-R*.06);c.closePath();
+    const g=c.createLinearGradient(-R,0,R,0);g.addColorStop(0,'#c88a1e');g.addColorStop(.3,'#ffe98f');g.addColorStop(.6,'#efb22f');g.addColorStop(1,'#a2640f');c.fillStyle=g;c.fill();c.stroke();
+    c.beginPath();c.moveTo(-R*.7,R*.2);c.quadraticCurveTo(0,R*.42,R*.7,R*.2);c.lineWidth=R*.07;c.strokeStyle='rgba(90,48,6,.55)';c.stroke();
+    sprites.set('#meal',o=c0);return o;
+  }
+  function bowlPicture(){if(!geo&&!measure())return null;const img=new Image();img.src=bowl().toDataURL();return img;}
   // One picture per herb, place and power, baked at the size it is shown.
   function sprite(h,k,s,white=false){
     const key=h+'|'+k+'|'+(s||'')+(white?'|w':'');
@@ -240,7 +255,7 @@ const FieldBoard=(()=>{
   }
 
   /* ── 알 하나의 움직임 ── */
-  const make=(p,i)=>({h:p.h,s:p.s||'',k:slotOf(p.h),i,x:0,y:0,a:null});
+  const make=(p,i)=>({h:p.h,s:p.s||'',m:p.t||'',k:slotOf(p.h),i,x:0,y:0,a:null});
   function pose(o,t){
     const p={x:o.x,y:o.y,sx:1,sy:1,r:0,al:1,w:0};
     const a=o.a;if(!a)return p;
@@ -271,6 +286,8 @@ const FieldBoard=(()=>{
     if(o.i===pressed&&pull){x+=pull[0];y+=pull[1];p.sx*=1.06;p.sy*=1.06;}
     else if(o.i===pressed){p.sx*=.93;p.sy*=.93;}
     if(o.i===selected&&!o.a){const q=Math.sin(t/170);p.sx*=1.07+q*.025;p.sy*=1.07-q*.025;y-=2+q*1.2;p.r+=Math.sin(t/240)*.05;}
+    // While the festival lasts the whole field steps to the drum.
+    if(party&&!o.a&&!quiet){const q=Math.sin(t/118+(o.i%N)*.9+Math.floor(o.i/N)*.5);y-=Math.abs(q)*3.2;p.sx*=1+q*.022;p.sy*=1-q*.022;}
     const h=hinted.indexOf(o.i);
     if(h>=0&&!o.a){
       const mate=hinted[1-h],q=Math.max(0,Math.sin(t/190))*.16;x+=((mate%N)-(o.i%N))*geo.cw*q;y+=(Math.floor(mate/N)-Math.floor(o.i/N))*geo.ch*q;p.w=Math.max(p.w,.12+.12*Math.sin(t/190));
@@ -291,6 +308,11 @@ const FieldBoard=(()=>{
       else{const a=q*TAU;ctx.drawImage(g,Math.cos(a)*R*.86-R*.3,Math.sin(a)*R*.86-R*.3,R*.6,R*.6);ctx.drawImage(g,-Math.cos(a)*R*.86-R*.3,-Math.sin(a)*R*.86-R*.3,R*.6,R*.6);}
     }
     ctx.restore();ctx.globalAlpha=1;ctx.globalCompositeOperation='source-over';
+    if(o.m){
+      const b=bowl(),q=Math.sin(t/230),bw=b.width/dpr*(1+.06*q),bx=x+geo.R*.5,by=y-geo.R*.52-q*1.4;
+      if(!quiet&&!thrifty()){ctx.globalCompositeOperation='lighter';ctx.globalAlpha=.55+.25*q;const r=geo.R*1.05;ctx.drawImage(glow('#ffd76a'),bx-r,by-r,r*2,r*2);ctx.globalCompositeOperation='source-over';}
+      ctx.globalAlpha=p.al;ctx.drawImage(b,bx-bw/2,by-bw/2,bw,bw);ctx.globalAlpha=1;
+    }
     const name=tag(o.h),nw=name.width/dpr,nh=name.height/dpr,ny=y-geo.cy+geo.tagY-nh/2;
     ctx.globalAlpha=p.al;ctx.drawImage(name,x-nw/2,ny,nw,nh);ctx.globalAlpha=1;
     if(o.i===selected||h>=0){
@@ -375,6 +397,21 @@ const FieldBoard=(()=>{
     }
     ctx.globalAlpha=1;
   }
+  // A rope of light runs round the frame for as long as the sun stands still, and sparks rise from the furrows.
+  function festoon(t){
+    const {pad,w,h}=geo,x=pad-4,y=pad-4,W=w+8,H=h+8,round=2*(W+H),left=Joy.progress();
+    ctx.save();ctx.globalAlpha=.9;ctx.lineWidth=6;ctx.strokeStyle='#ffb52e';ctx.beginPath();ctx.roundRect?ctx.roundRect(x,y,W,H,11):ctx.rect(x,y,W,H);ctx.stroke();
+    ctx.lineWidth=3;ctx.strokeStyle='#fffbe0';ctx.setLineDash([16,20]);ctx.lineDashOffset=quiet?0:-t/14;ctx.stroke();ctx.setLineDash([]);ctx.restore();
+    if(quiet||thrifty())return;
+    ctx.globalCompositeOperation='lighter';
+    for(let j=0;j<10;j++){
+      let d=((t/2600+j/10)%1)*round,px,py;if(d<W){px=x+d;py=y;}else if((d-=W)<H){px=x+W;py=y+d;}else if((d-=H)<W){px=x+W-d;py=y+H;}else{px=x;py=y+H-(d-W);}
+      const r=14+4*Math.sin(t/90+j);ctx.globalAlpha=.9;ctx.drawImage(glow(j%2?'#ffd35c':'#ff7a5a'),px-r,py-r,r*2,r*2);
+    }
+    ctx.globalAlpha=.16+.08*Math.sin(t/118);ctx.drawImage(glow('#ffc24a'),pad-w*.2,pad+h*(1-left)*.4,w*1.4,h*1.3);
+    ctx.globalCompositeOperation='source-over';ctx.globalAlpha=1;
+    if(bits.length<120&&Math.random()<.5)bits.push({x:pad+wild(w),y:pad+h,vx:wild(24,-24),vy:wild(-120,-300),g:60,drag:.5,life:0,max:wild(1.3,.7),size:wild(geo.R*.3,geo.R*.13),c:['#ffd35c','#ff9d5a','#fff3b0'][Math.floor(wild(3))],kind:'spark',r:0,vr:0});
+  }
   function drawTexts(t){
     for(let j=texts.length-1;j>=0;j--){
       const q=texts[j],k=(t-q.t)/q.d;if(k>=1){texts.splice(j,1);continue;}if(k<0)continue;
@@ -395,7 +432,8 @@ const FieldBoard=(()=>{
     if(!geo&&!measure())return;
     if(!tiles.length){if(S.puzzle)settle(S.puzzle);else return;}
     if(intro&&(typeof HarvestStage==='undefined'||HarvestStage.wanted()===HarvestStage.active()))rain();
-    const active=lively(t),pulse=selected>=0||hinted.length||pull,powers=tiles.some(o=>o?.s);
+    const fest=Joy.fever();if(fest!==party){party=fest;dirty=true;}
+    const active=lively(t)||party&&!quiet&&!thrifty(),pulse=selected>=0||hinted.length||pull,powers=tiles.some(o=>o?.s||o?.m);
     // Between moves only what glows needs another frame.
     if(!active&&!dirty){
       const gap=pulse?33:powers&&!quiet&&!thrifty()?50:quiet||thrifty()?1e9:90;
@@ -412,6 +450,7 @@ const FieldBoard=(()=>{
     for(let i=0;i<SIZE;i++){const land=terrainAt(i);if(land&&tiles[i]&&!tiles[i].a)weatherOver(land,i,t);}
     if(top)for(const o of top)drawToken(o,t);
     ctx.restore();
+    if(party)festoon(t);
     drawBeams(t);drawBits(dt);drawTexts(t);
     // Once in a while a slant of sunlight crosses the glaze.
     if(!quiet&&!thrifty()&&!active&&!pulse){
@@ -443,11 +482,13 @@ const FieldBoard=(()=>{
       while(queue.length){const i=queue.pop();for(const d of [-1,1,-N,N]){const j=i+d;if(j<0||j>=SIZE||seen.has(j)||!gone.has(j)||Math.abs(d)===1&&Math.floor(i/N)!==Math.floor(j/N)||prev[j].h!==prev[b].h||prev[j].s)continue;seen.add(j);into.set(j,b);queue.push(j);}}
     }
     const depth=frame.depth;
-    for(const i of frame.triggered){
-      const s=prev[i].s,c=BODY[slotOf(prev[i].h)][1];
-      if(s==='row'||s==='col'){beams.push({kind:s,i,t,d:330,c});shake=Math.max(shake,quiet?0:3.2);}
-      else if(s==='burst'){beams.push({kind:'ball',i,t,d:360,c:'#ffb02e',reach:1.7});const [x,y]=at(i);rings.push({x,y,t,d:360,r0:geo.R*.4,r1:geo.cw*2.3,c:'#fff0b8',w:7});shake=Math.max(shake,quiet?0:5);}
+    for(const {k:s,i,r} of frame.fx||[]){
+      const c=BODY[slotOf(prev[i].h)][1],big=!!frame.merged;
+      if(s==='row'||s==='col'){beams.push({kind:s,i,t,d:big?430:330,c,wide:big?1.9:1.5});shake=Math.max(shake,quiet?0:big?5:3.2);}
+      else if(s==='pop'){const [x,y]=at(i);beams.push({kind:'ball',i,t,d:300,c:'#ff9d3a',reach:1.25});rings.push({x,y,t,d:300,r0:geo.R*.4,r1:geo.cw*1.7,c:'#ffe48a',w:6});shake=Math.max(shake,quiet?0:3);}
+      else if(s==='burst'){const q=(r||1)+.7;beams.push({kind:'ball',i,t,d:360+90*(r-1||0),c:'#ffb02e',reach:q});const [x,y]=at(i);rings.push({x,y,t,d:360,r0:geo.R*.4,r1:geo.cw*(q+.6),c:'#fff0b8',w:7});shake=Math.max(shake,quiet?0:r>1?8:5);}
       else if(s==='wild'){beams.push({kind:'ball',i,t,d:420,c:'#d59bff',reach:1.3});for(const j of frame.removed)if(j!==i)bolts.push({a:i,b:j,t:t+wild(60),d:300,c:BODY[slotOf(prev[j].h)][0]});shake=Math.max(shake,quiet?0:4.5);}
+      else if(s==='all'){const [x,y]=at(i);beams.push({kind:'ball',i,t,d:620,c:'#fff0b0',reach:6});for(let j=0;j<3;j++)rings.push({x,y,t:t+j*90,d:560,r0:geo.R*.4,r1:geo.w*.95,c:['#fffbe0','#ffce54','#ff8d5a'][j],w:12});shake=Math.max(shake,quiet?0:10);}
     }
     const far=i=>frame.triggered.length?Math.min(...frame.triggered.map(j=>Math.abs(j%N-i%N)+Math.abs(Math.floor(j/N)-Math.floor(i/N)))):0;
     for(const i of frame.removed){
@@ -468,7 +509,7 @@ const FieldBoard=(()=>{
       const powered=o&&(o.s||'')!==(p.s||'')&&p.s;
       if(!o)o=make(p,i);
       if(o.h!==p.h||(o.s||'')!==(p.s||'')){o.h=p.h;o.s=p.s||'';o.k=slotOf(p.h);}
-      o.i=i;next[i]=o;
+      o.m=p.t||'';o.i=i;next[i]=o;
       if(d>0){
         const span=ms*(.55+.45*Math.sqrt(d/most)),wait=(ms-span)*.6*((i%N)%2?.6:.2);
         o.a={kind:'fall',t:t+wait,d:span-wait*.5,from:-d};
@@ -480,10 +521,20 @@ const FieldBoard=(()=>{
   // Whatever happened on the way, the picture ends as the puzzle's own board.
   function settle(board,o={}){
     if(!on||!board)return;
-    const was=tiles;tiles=board.map((p,i)=>{const q=was[i];if(q&&q.h===p.h&&(q.s||'')===(p.s||'')){q.i=i;q.k=slotOf(p.h);return q;}return make(p,i);});
+    const was=tiles;tiles=board.map((p,i)=>{const q=was[i];if(q&&q.h===p.h&&(q.s||'')===(p.s||'')){q.i=i;q.m=p.t||'';q.k=slotOf(p.h);return q;}return make(p,i);});
     if(geo&&o.shuffled){const t=now();tiles.forEach((q,i)=>{q.a={kind:'born',t:t+(i%N+Math.floor(i/N))*22,d:300};});hold(700);}
     if(geo&&o.linkAt!=null&&tiles[o.linkAt]){const [x,y]=at(o.linkAt),t=now();tiles[o.linkAt].a={kind:'born',t,d:420};rings.push({x,y,t,d:520,r0:geo.R*.3,r1:geo.R*2.8,c:'#fff0ac',w:8});beams.push({kind:'ball',i:o.linkAt,t,d:420,c:'#ffce54',reach:1.2});hold(560);}
     dirty=true;
+  }
+  // Herbs about to go off take on their power one after another, so the eye can follow what is coming.
+  function arm(ids,board,ms){
+    if(!ready())return;
+    const t=now(),gap=Math.min(46,ms*.55/Math.max(1,ids.length));
+    ids.forEach((i,n)=>{
+      const o=tiles[i];if(!o)return;o.s=board[i].s||'';o.a={kind:'born',t:t+n*gap,d:250};
+      const [x,y]=at(i);rings.push({x,y,t:t+n*gap,d:320,r0:geo.R*.3,r1:geo.R*2,c:'#ffe48a',w:5});
+    });
+    hold(ms+120);
   }
   // A new field: every row drops in from above, the bottom row first. The rows wait for the first
   // frame that has a place for them, because a field is sown while its page is still hidden.
@@ -531,6 +582,6 @@ const FieldBoard=(()=>{
     window.addEventListener('resize',()=>{measure();dirty=true;});
     document.fonts?.ready?.then(()=>{sprites.clear();dirty=true;});
   }
-  return {attach,draw,measure,swap,clear,drop,settle,sow,sync,touch,word,bingo,spot,icon,sprite,BODY,SHAPE,live:()=>ready(),on:()=>on,heat:()=>heat,redraw(){dirty=true;},
+  return {attach,draw,measure,swap,arm,clear,drop,settle,sow,sync,touch,word,bingo,spot,icon,bowlPicture,sprite,BODY,SHAPE,live:()=>ready(),on:()=>on,heat:()=>heat,redraw(){dirty=true;},
     state:()=>({bits:bits.length,dying:dying.length,beams:beams.length,sprites:sprites.size,geo,dpr})};
 })();

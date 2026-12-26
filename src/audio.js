@@ -143,6 +143,14 @@ const Sound=(()=>{
     match:[.05,(o,t,n)=>{const step=clip((n??(typeof S!=='undefined'&&S.chain)??0),0,7);pluck(o,BRIGHT[5+step],t,.17,.5);if(step>1)pluck(o,BRIGHT[Math.min(12,7+step)],t+.06,.1,.4);if(step>2)kung(o,t,.14+.02*step);if(step>4)bell(o,BRIGHT[Math.min(12,5+step)]*2,t+.09,.045)}],
     beam:[.12,(o,t,n)=>{hiss(o,t,{attack:.03,gain:.11,decay:.26,cut:700,sweep:4200,q:1.5});run(o,[5,7,8,10,12].slice(0,3+clip(n||0,0,2)).map(i=>BRIGHT[i]),t+.02,.035,.1,.35);tone(o,'sine',70,t+.03,{from:180,glide:.12,gain:.18,decay:.2})}],
     fever:[1,(o,t)=>{kung(o,t,.3);kung(o,t+.14,.3);deok(o,t+.14,.12);run(o,[7,8,10,12].map(i=>BRIGHT[i]),t+.02,.06,.15,.6);clang(o,t+.28,.04)}],
+    // 신명: 장단이 몰아치고 꽹과리가 받는다.
+    festival:[1,(o,t)=>{[0,.13,.26,.33,.4].forEach((d,i)=>kung(o,t+d,.2+.03*i));[.2,.46,.53].forEach(d=>deok(o,t+d,.12));run(o,[5,7,8,10,12].map(i=>BRIGHT[i]),t+.05,.07,.15,.7);[.4,.53,.66].forEach(d=>clang(o,t+d,.055));reed(o,BRIGHT[10],t+.42,.4,.045)}],
+    // 두 힘이 합쳐질 때: 빨려드는 바람 끝에 북과 종.
+    merge:[.2,(o,t)=>{hiss(o,t,{attack:.14,gain:.16,decay:.1,cut:500,sweep:4600,q:1.2});kung(o,t+.17,.38);tone(o,'sine',48,t+.17,{from:190,glide:.14,gain:.26,decay:.36});[7,10,12].forEach((k,i)=>bell(o,BRIGHT[k]*2,t+.19+i*.05,.075))}],
+    // 새참: 놋그릇에 숟가락이 닿는 소리.
+    meal:[.2,(o,t)=>{bell(o,1174.66,t,.12);bell(o,1567.98,t+.1,.1);bell(o,2349.32,t+.2,.07)}],
+    // 해넘이: 징이 한 번 울고 가야금이 내려온다.
+    sunset:[1,(o,t)=>{gong(o,t,.2,98);kung(o,t+.05,.3);run(o,[12,10,8,7,5].map(i=>BRIGHT[i]),t+.12,.085,.15,.9)}],
     refuse:[.12,(o,t)=>{tone(o,'triangle',150,t,{from:215,glide:.06,gain:.13,decay:.09});tone(o,'triangle',128,t+.08,{from:170,glide:.05,gain:.1,decay:.09});hiss(o,t,{gain:.06,decay:.03,filter:'lowpass',cut:900})}],
     brew:[.12,(o,t)=>{[0,.07,.15].forEach((d,i)=>tone(o,'sine',[300,380,520][i],t+d,{from:[210,260,330][i],glide:.05,gain:.12,decay:.08}));hiss(o,t,{attack:.05,gain:.05,decay:.3,filter:'highpass',cut:4200})}],
     // 0 a jar is tied shut, 1 a jar breaks in steam, 2 it breaks in the middle of a crowd.
@@ -221,13 +229,14 @@ const Sound=(()=>{
       lead:[[[0,10,3],[3,9,2],[5,8,1],[6,7,3],[9,8,3]],[[0,7,2],[2,8,1],[3,10,3],[6,12,5]],[[0,12,2],[2,10,1],[3,9,3],[6,8,2],[8,7,1],[9,5,3]],[[0,7,3],[3,6,3],[6,5,6]]]}
   };
   // How much is going on, from 0 (quiet) to 1. The music follows it bar by bar: foes at the gate, a cracked
-  // wall, a full field; by day, the last seconds before the sun goes down.
+  // wall, a full field; by day, the festival and the last seconds before the sun goes down.
   function heat(){
     if(S.phase==='combat'){
       const live=(S.battle?.enemies||[]).filter(e=>e.hp>0&&!e.gone),near=live.reduce((m,e)=>Math.max(m,clip((640-e.x)/330,0,1)),0);
       return clip(.5*near+.35*clip(live.length/9,0,1)+.5*clip(1.3-1.9*(S.wall||0)/(S.maxWall||1),0,1),0,1);
     }
-    return S.phase==='prep'&&S.day.stage==='harvest'&&!Weather.preparing()?clip((10.5-Weather.remaining())/6,0,1):0;
+    if(S.phase!=='prep'||S.day.stage!=='harvest'||Weather.preparing())return 0;
+    return Joy.fever()?1:clip((Joy.DUSK+4-Weather.remaining())/11,0,1);
   }
   // Drums stay in the middle; strings sit a little to the left and the wind instruments to the right.
   function bar(tune,n,t,centre,hot=0,p=tune.pulse){

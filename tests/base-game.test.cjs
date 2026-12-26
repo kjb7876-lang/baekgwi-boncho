@@ -46,6 +46,8 @@ test('수확 준비 3초는 2배속에서도 보존되고 유효한 교환만 �
   const start=replay.run('Object.values(S.inventory).reduce((a,b)=>a+b,0)');
   assert.ok(replay.run('Puzzle.exchange('+move.a+','+move.b+')'));
   assert.equal(replay.run('S.day.harvest.moves'),1);
+  // Seven cleared tiles make one root, so the first few matches together fill the drawer.
+  for(let i=0;i<7;i++){replay.elapse(6000);replay.run('{const m=Puzzle.engine.moves(S.puzzle)[0];Puzzle.exchange(m.a,m.b);}');}
   const stored=replay.run('S.day.harvest.stored');
   assert.ok(stored>0);
   assert.equal(replay.run('Object.values(S.inventory).reduce((a,b)=>a+b,0)')-start,stored);

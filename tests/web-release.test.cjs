@@ -64,9 +64,9 @@ test('한 파일 오프라인판은 원화를 모두 품고 같은 게임으로 
   fs.rmSync(path.dirname(out),{recursive:true});
 });
 
-test('글로 묶어 보낸 처방 재료표는 원본 기록과 똑같이 풀린다',{skip:noWorker&&!single},()=>{
+test('글로 묶어 보낸 처방 재료표는 게임이 읽지 않는 번호만 빼고 원본 기록과 똑같이 풀린다',{skip:noWorker&&!single},()=>{
   const html=fs.readFileSync(page,'utf8');
   const block=/id="hanyak-reference-data">([\s\S]*?)<\/script>/.exec(html)[1],reader=/<script>(const HanyakReferenceData=[\s\S]*?)<\/script>/.exec(html)[1];
   const entries=vm.runInNewContext(reader+';JSON.stringify(HanyakReferenceData.entries)',{document:{getElementById:()=>({textContent:block})}});
-  assert.equal(entries,JSON.stringify(JSON.parse(fs.readFileSync('src/data/formulas.json','utf8'))));
+  assert.equal(entries,JSON.stringify(JSON.parse(fs.readFileSync('src/data/formulas.json','utf8')).map(({id,...entry})=>entry)));
 });

@@ -11,12 +11,12 @@
  * stock, units, enemies or the campaign ledger. They stand in for three kinds of play, not for
  * a person: read the numbers as trends.
  *
- *   idle    locks 쌍화탕 every day, four harvest swaps, fills empty places and finishes merges.
+ *   idle    locks 쌍화탕 every day, a dozen harvest swaps, fills empty places and finishes merges.
  *           Never buys herbs or repairs: soldiers without a dose fight weakened.
- *   steady  reads the scout report, harvests ten swaps, keeps hiring from the list while 45 coins
+ *   steady  reads the scout report, harvests about thirty swaps, keeps hiring from the list while 45 coins
  *           remain, buys missing herbs down to 25 coins, repairs the gate below 60% and uses the drum and the rite.
  *   keen    steady, plus facility upgrades, gun parts, mercenaries, buying herbs to the last coin and repairs below 80%.
- *   thumb   the phone's big button and nothing else: the entrusted formula, eight harvest swaps, then every offer the
+ *   thumb   the phone's big button and nothing else: the entrusted formula, some two dozen harvest swaps, then every offer the
  *           button makes at the camp (herbs, repair, merge, hire, facility). Throws nothing at night.
  * Every policy gets the free evening muster (two soldiers, odds from the yut throw and the field bingo) and its
  * automatic merges and formation, and buys extra draws while it keeps its hiring reserve. Hiring from the merchant only works from day 7. steady and keen also spend
@@ -30,12 +30,12 @@ process.env.GAME_HTML=process.env.GAME_HTML||path.resolve(__dirname,'..','dist',
 const {openGame}=require(path.resolve(__dirname,'..','tests','game-runtime.cjs'));
 
 const POLICIES={
-  hands:{thumb:true,rank:true,jars:true,swaps:26,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  player:{thumb:true,rank:true,jars:true,swaps:13,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  thumb:{thumb:true,swaps:8,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  idle:{scout:false,swaps:4,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  steady:{scout:true,swaps:10,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
-  keen:{scout:true,swaps:14,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10,masonry:true}
+  hands:{thumb:true,rank:true,jars:true,swaps:50,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  player:{thumb:true,rank:true,jars:true,swaps:31,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  thumb:{thumb:true,swaps:23,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  idle:{scout:false,swaps:12,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  steady:{scout:true,swaps:29,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
+  keen:{scout:true,swaps:37,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10,masonry:true}
 };
 
 // Runs inside the game realm. Everything it touches is a public game function.
@@ -69,7 +69,7 @@ globalThis.SimPlayer=(()=>{
   function harvestMove(p){
     // A ranking player looks for the match that fills tonight's formula; the others take the first one they see.
     const need=p.rank?Object.fromEntries(Rx.hud().ingredients.filter(i=>i.owned<i.need).map(i=>[i.name,2])):null;
-    const m=(need?Puzzle.engine.rankMoves(S.puzzle,need,1):Puzzle.engine.moves(S.puzzle))[0];
+    const m=(need?Puzzle.engine.rankMoves(S.puzzle,need,1,Joy.fever()):Puzzle.engine.moves(S.puzzle))[0];
     return m?Puzzle.exchange(m.a,m.b):false;
   }
   function arrange(){
@@ -215,12 +215,15 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
     days++;
     if(!game.run('SimPlayer.dawn(__p)'))throw Error('dawn did not reach the harvest on day '+days);
     game.run('tick(1);tick(1);tick(1)');
-    for(let i=0;i<p.swaps;i++){
+    // `swaps` is the pace: moves in one 표준 day of sunlight. A longer or shorter day, the festival and the midday
+    // meals change how many moves really fit in.
+    const beat=game.run('Weather.SUN.standard')/p.swaps;let moves=0;
+    while(moves<400&&game.run("S.day.stage==='harvest'")){
       if(!game.run('SimPlayer.harvestMove(__p)'))break;
-      game.elapse(6000);game.run('Weather.tick(1)');
+      moves++;game.elapse(6000);game.run(`Weather.tick(${beat})`);
     }
     game.run('Weather.tick(200)');
-    const goldBefore=game.run('Math.floor(S.gold)');
+    const goldBefore=game.run('Math.floor(S.gold)'),field=game.read('({moves:S.day.harvest.moves,coins:S.day.purse?.in?.field||0,joys:S.day.harvest.joys,bingo:S.day.harvest.bingo||0,jars:Jars.made()})');
     const fed=game.run('SimPlayer.camp(__p)');
     const before=game.read('({day:S.wave,gold:Math.floor(S.gold),wall:S.wall,maxWall:S.maxWall,node:Campaign.nodeId(),field:Battlefields.current().id,fields:Battlefields.total(),level:S.level,score:S.day.formula?.score??null,squad:SimPlayer.squad()})');
     if(!game.run('startWave()'))throw Error('night did not start on day '+days);
@@ -228,7 +231,7 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
     const fight=game.read('SimPlayer.night(__p)');
     if(fight.stuck)throw Error('night did not end on day '+days);
     const after=game.read('({phase:S.phase,wall:S.wall,gold:Math.floor(S.gold),dead:S.units.filter(u=>u.slot<9&&u.hp<=0).length,fields:Battlefields.total()})');
-    nights.push({n:days,run,...before,goldAtCamp:goldBefore,threat,kind,fed,doses,...fight,won:after.phase!=='loss',wallLost:Math.round((before.wall-after.wall)*10)/10,
+    nights.push({n:days,run,...before,goldAtCamp:goldBefore,harvest:field,threat,kind,fed,doses,...fight,won:after.phase!=='loss',wallLost:Math.round((before.wall-after.wall)*10)/10,
       wallAfter:after.wall,dead:after.dead,cleared:after.fields>before.fields});
   }
   return {seed,difficulty,policy,finished:!!game.run('S.meta.campaign.finished'),days,losses,nights};

@@ -5,7 +5,6 @@ const MateriaCatalogue=(()=>{
   const words=query=>String(query??'').normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
   const join=items=>normalized(items.filter(Boolean).join('|'));
   const keys=new Map(entries.map(entry=>[entry.key,entry]));
-  const byId=new Map(entries.map(entry=>[entry.id,entry]));
   const names=new Map();
   const aliases=new Map();
   const documents=new Map();
@@ -33,7 +32,7 @@ const MateriaCatalogue=(()=>{
     for(const p of e.productSources)terms.push(p.sourceLabel,p.representativeName,p.representativeId);
     documents.set(e,join(terms));
   }
-  function get(key){return keys.get(key)||byId.get(key)||names.get(normalized(key))||aliases.get(normalized(key))||null;}
+  function get(key){return keys.get(key)||names.get(normalized(key))||aliases.get(normalized(key))||null;}
   function search(query='',scope='all'){
     const input=String(query).trim();
     const numberMatch=input.match(/^(?:(?:고시|별표)\s*(?:2\s*제)?\s*)?제?\s*(\d{1,3})\s*(?:번|호)?$/);

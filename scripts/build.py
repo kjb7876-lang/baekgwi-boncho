@@ -12,7 +12,7 @@ Source directives:
     @@text(src/x.js)@@       include another source file
     @@json(src/x.json)@@     compact JSON
     @@table(src/x.json)@@    a long list of flat records stored by column, which compresses a third smaller
-    @@recipes(src/x.json)@@  JSON whose ingredient lists are written as short lines of text
+    @@recipes(src/x.json)@@  JSON whose ingredient lists are written as short lines of text, without the record ids
     @@base64(src/x.bin)@@    raw base64, always inline
     @@svg(src/x.svg)@@       data: URI of a small drawing kept as text, which compresses far better than base64
     @@asset(src/x.webp)@@    a URL: assets/x.<hash>.webp on the web, a data: URI in the single file
@@ -93,6 +93,14 @@ def as_lines(node):
     return packed
 
 
+def without_ids(records):
+    """Leave out ids that only repeat the hash of the record's key: nothing in the game reads them, and hashes do not compress."""
+    for record in records:
+        if record["id"] != "p-" + hashlib.sha256(record["key"].encode()).hexdigest()[:16]:
+            raise ValueError(f"{record['key']}: this id is not the hash of the key, so it cannot be left out")
+    return [{name: value for name, value in record.items() if name != "id"} for record in records]
+
+
 class Bundle:
     def __init__(self, single):
         self.single = single
@@ -132,7 +140,7 @@ class Bundle:
             if kind == "table":
                 data = by_column(data)
             if kind == "recipes":
-                data = as_lines(data)
+                data = as_lines(without_ids(data))
             if kind == "actors":
                 data = {entry["id"]: self.asset((ROOT / entry["path"]).resolve()) for entry in data if entry["group"] != "herb"}
             # JSON is embedded inside a script element; a record may contain HTML text.

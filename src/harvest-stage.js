@@ -3,8 +3,8 @@
    데스크톱·가로 화면은 예전 배치에 새 판 그림만 얹어 쓴다. */
 const HarvestStage=(()=>{
   const TALL=1.3,VALLEY="@@asset(src/assets/harvest/valley.webp)@@";
-  const CALLS=['','','좋다!','얼쑤!','얼씨구!','지화자!','지화자!','신명 난다!'];
-  let scene=null,hud=null,deck=null,call=null,on=false,size='',chipKey='',shown={},held={},goldShown=0,goldHold=0,secs=-1,callTimer=0,noteTimer=0,flying=0,air=[],airAt=0,airSize='',lastBingo=0,turnWish=0,told='';
+  const CALLS=['','','좋다!','얼쑤!','얼씨구!','지화자!','지화자!','대풍이로다!'];
+  let scene=null,hud=null,deck=null,call=null,on=false,size='',chipKey='',shown={},held={},goldShown=0,goldHold=0,secs=-1,callTimer=0,noteTimer=0,flying=0,air=[],airAt=0,airSize='',lastBingo=0,turnWish=0,told='',loudUntil=0,duskTold=null,taught=null,seenBoard=null;
   const el=id=>document.getElementById(id);
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const thrifty=()=>typeof CombatFX!=='undefined'&&CombatFX.thrifty();
@@ -24,14 +24,14 @@ const HarvestStage=(()=>{
     scene.innerHTML='<i class="hvSky dawn"></i><i class="hvSky noon"></i><i class="hvSky dusk"></i><i class="hvSun" id="hvSun"></i><i class="hvValley" id="hvValley"></i><i class="hvTint"></i><i class="hvField"></i><canvas id="hvAir"></canvas>';
     hud=document.createElement('div');hud.id='harvestHud';
     hud.innerHTML='<div class="hvTop"><button type="button" class="nsBtn" onclick="togglePause()" aria-label="일시정지"><i></i><i></i></button><div class="nsTitle"><b id="hvTitle"></b><small id="hvNote"></small></div>'+
-      '<span class="nsPurse" id="hvPurse" aria-label="보유 엽전"><i class="nsCoin"></i><b id="hvGold"></b></span></div>'+
+      '<span class="nsPurse" id="hvPurse" aria-label="보유 엽전"><i class="nsCoin"></i><b id="hvGold"></b><em aria-hidden="true">×2</em></span></div>'+
       '<div class="hvClock" id="hvClock" role="timer" aria-label="남은 수확 시간"><b id="hvSecs"></b></div><ol class="hvNeeds" id="hvNeeds" aria-label="오늘 밭의 약재"></ol>';
     deck=document.createElement('div');deck.id='harvestDeck';
-    deck.innerHTML='<div class="hvMeters"><div class="hvDoses" id="hvDoses"><small id="hvDoseName">약첩</small><span id="hvPacks"></span><b id="hvDoseNum"></b></div>'+
+    deck.innerHTML='<div class="hvJoy" id="hvJoy" role="progressbar" aria-label="신명"><b>신명</b><span><u></u></span><em id="hvJoyNote"></em></div><div class="hvMeters"><div class="hvDoses" id="hvDoses"><small id="hvDoseName">약첩</small><span id="hvPacks"></span><b id="hvDoseNum"></b></div>'+
       '<div class="hvLink" id="hvLink"><small>속수확</small><i></i><i></i><i></i></div><div class="hvBingo" id="hvBingo"><small>밭 빙고</small><b id="hvBingoNum">0</b><small>줄</small></div></div>'+
-      '<div class="hvTools"><button type="button" id="hvHint" onclick="HarvestStage.hint()"><span>'+art.hint+'</span><b>힌트</b></button><button type="button" id="hvHelp" onclick="HarvestStage.help()"><span>'+art.help+'</span><b>두레 +4초</b></button>'+
+      '<div class="hvTools"><button type="button" id="hvHint" onclick="HarvestStage.hint()"><span>'+art.hint+'</span><b>힌트</b></button><button type="button" id="hvHelp" onclick="HarvestStage.help()"><span>'+art.help+'</span><b>두레 +'+Weather.HELP+'초</b></button>'+
       '<button type="button" id="hvTurn" onclick="HarvestStage.turn()"><span>'+art.turn+'</span><b>다음 이랑</b></button></div>'+
-      '<div class="nsRest" id="hvRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="hvRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속 거두기</button><div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div>'+SaveRoom.rest()+'</div></div>';
+      '<div class="nsRest" id="hvRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="hvRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속 거두기</button><button type="button" class="hvLeave" id="hvLeave" onclick="HarvestStage.finish()">오늘은 여기까지 · 해넘이로</button><div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div>'+SaveRoom.rest()+'</div></div>';
     call=document.createElement('div');call.className='hvCall';call.id='hvCall';call.setAttribute('aria-hidden','true');call.innerHTML='<b></b><span></span>';
     const ribbon=document.createElement('div');ribbon.className='hvRibbon';ribbon.id='hvRibbon';ribbon.setAttribute('aria-hidden','true');
     home.prepend(scene);home.append(hud,deck);hud.append(ribbon);wrap.append(call);
@@ -46,9 +46,9 @@ const HarvestStage=(()=>{
     if(next&&!mount())return;
     on=next;
     if(on){
-      document.body.dataset.harveststage=S.day.harvest?.weather||'clear';size=chipKey=airSize='';secs=-1;air=[];lastBingo=Muster.bingo();goldShown=S.gold;held={};turnWish=0;told='';chips();layout();
+      document.body.dataset.harveststage=S.day.harvest?.weather||'clear';size=chipKey=airSize='';secs=-1;air=[];lastBingo=Muster.bingo();goldShown=S.gold;held={};turnWish=0;told='';loudUntil=0;duskTold=taught=null;seenBoard=null;chips();layout();
     }else{
-      delete document.body.dataset.harveststage;document.body.classList.remove('hvLow');hideCall();document.querySelectorAll('.hvFly').forEach(n=>n.remove());flying=0;
+      delete document.body.dataset.harveststage;document.body.classList.remove('hvLow','hvFest');hideCall();document.querySelectorAll('.hvFly').forEach(n=>n.remove());flying=0;
     }
     if(typeof MobilePlay!=='undefined')MobilePlay.relayout();
   }
@@ -87,10 +87,15 @@ const HarvestStage=(()=>{
       el('hvTitle').textContent=(S.day.formula?.base||Rx.current())+' 약초밭';
     }
     snap();
+    const day=S.day.harvest,growing=Joy.growing();
     [...el('hvNeeds').children].forEach((n,k)=>{
       const h=list[k],want=need[h]||0,have=Math.floor(shown[h]||0),v=want?Math.min(have,99)+'/'+want:'×'+have;
+      // Two herbs of the seven wait underground until one of the five above is full.
+      const asleep=!!day.sown&&!day.sown.includes(h);if(n._s&&!asleep){kick(n,'sprout',900);sfx('star',1);}n._s=asleep;flag(n,'asleep',asleep);flag(n,'resting',!asleep&&!growing.includes(h));
+      // Several tiles make one root, so the chip also fills in between.
+      const full=want?clamp((have+(held[h]>0?.9:S.harvestCarry?.[h]||0))/want,0,1).toFixed(3):'0';if(n._w!==full){n._w=full;n.style.setProperty('--full',full);}
       if(n._v!==v){
-        n._v=v;n.children[1].textContent=v;n.style.setProperty('--full',want?clamp(have/want,0,1):0);
+        n._v=v;n.children[1].textContent=v;
         n.setAttribute('aria-label',h+' '+(want?'필요 '+want+'개 중 '+have+'개':have+'개'));
         const done=want>0&&have>=want;if(done&&n._f!==true&&n._f!==undefined){kick(n,'fill',760);sfx('star',2);}
         if(n._f!==done){n._f=done;n.classList.toggle('done',done);}
@@ -103,12 +108,27 @@ const HarvestStage=(()=>{
     const left=Weather.remaining(),k=clamp(1-h.work/Math.max(1,h.base),0,1),ready=Weather.preparing(),n=Math.ceil(left);
     const st=scene.style,box=el('hvClock');
     if(scene._k!==k){scene._k=k;st.setProperty('--sun',k.toFixed(4));hud.style.setProperty('--sun',k.toFixed(4));st.setProperty('--rise',Math.sin(k*Math.PI).toFixed(4));hud.style.setProperty('--rise',Math.sin(k*Math.PI).toFixed(4));}
-    flag(scene,'late',k>.62);flag(box,'late',k>.62);flag(box,'hurry',!ready&&left<=5.2);
-    text('hvSecs',n);
+    flag(scene,'late',k>.62);flag(box,'late',k>.62);flag(box,'hurry',!ready&&!h.closed&&left<=5.2);flag(box,'held',Joy.fever());
+    text('hvSecs',h.closed?'':n);
     if(secs!==n){
       if(!ready&&secs>0&&n<=5&&n>0&&n<secs&&!paused()){sfx('tick',5-n);kick(box,'beat',420);kick(el('board')?.parentElement,'hvAlarm',420);}
       secs=n;
     }
+  }
+  // The festival drum: how full it is, or how much of the festival is left.
+  function joy(){
+    const h=S.day.harvest,box=el('hvJoy'),fest=Joy.fever(),k=Joy.progress(),v=(k*100).toFixed(1)+'%';
+    if(box._v!==v){box._v=v;box.style.setProperty('--k',v);box.setAttribute('aria-valuenow',Math.round(k*100));}
+    if(document.body.classList.contains('hvFest')!==fest)document.body.classList.toggle('hvFest',fest);
+    flag(box,'near',!fest&&k>.8);text('hvJoyNote',fest?'해가 멈춤 '+Math.ceil(h.fever)+'초':'');
+    const dusk=!h.closed&&Joy.dusk();flag(el('hvPurse'),'twice',dusk);
+    if(dusk&&duskTold!==h){duskTold=h;ribbon('해 질 녘 · 엽전이 두 배');}
+  }
+  // Until the player has merged two powers once, say so the first time two of them are out on the field.
+  function teach(){
+    if(S.meta.powersMerged||taught===S.day.harvest||Puzzle.busy()||S.puzzle===seenBoard||Weather.preparing())return;
+    seenBoard=S.puzzle;if(S.puzzle.filter(p=>p.s).length<2)return;
+    taught=S.day.harvest;ribbon('빛나는 약재끼리 맞바꾸면 힘이 합쳐집니다',2600);
   }
   function meters(){
     const h=S.day.harvest,need=Math.max(1,S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length),have=Math.min(need,Dosing.ready());
@@ -135,7 +155,7 @@ const HarvestStage=(()=>{
     const help=el('hvHelp'),used=h.skillUsed,turn=el('hvTurn');
     if(help.disabled!==!!(used||Weather.preparing()))help.disabled=!!(used||Weather.preparing());
     flag(help,'hot',!used&&!Weather.preparing()&&Weather.remaining()<8);
-    const label=used?'두레 완료':'두레 +4초';if(help.children[1].textContent!==label)help.children[1].textContent=label;
+    const label=used?'두레 완료':'두레 +'+Weather.HELP+'초';if(help.children[1].textContent!==label)help.children[1].textContent=label;
     const can=!!Weather.canRotate(true),want=goals(),full=can&&pool().every(x=>(S.inventory[x]||0)>=(want[x]||0));if(turn.disabled===can)turn.disabled=!can;flag(turn,'hot',full);
     if(full&&told!==chipKey){told=chipKey;ribbon('이 이랑은 다 찼습니다 · 다음 이랑으로');}
     if(turnWish&&performance.now()>turnWish)turnWish=0;if(turnWish&&Weather.canRotate())openFurrow();
@@ -148,12 +168,13 @@ const HarvestStage=(()=>{
   }
   function rest(){
     const r=el('hvRest');if(r.hidden===userPaused)r.hidden=!userPaused;
+    const leave=!Weather.preparing()&&!S.day.harvest.closed;if(el('hvLeave').hidden===leave)el('hvLeave').hidden=!leave;
     if(userPaused)text('hvRestInfo',Daybook.dayName(S.wave)+' 수확 · 해 지기까지 '+Math.ceil(Weather.remaining())+'초');
   }
   function paint(){
     if(!on||!S.day?.harvest)return;
     const spec=Weather.dayspec(S.day.harvest?.weather);
-    layout();chips();clock();meters();purse();rest();
+    layout();chips();clock();joy();meters();purse();rest();teach();
     text('hvNote',spec.name+' · '+Weather.tip(S.day.harvest.weather));
   }
   function hudTick(){
@@ -201,8 +222,9 @@ const HarvestStage=(()=>{
   function reap(frame,prev){
     if(!on)return;
     const list=pool(),slow=thrifty()||still(),gains=frame.gains||{};
-    for(const [h,n] of Object.entries(gains)){
-      if(!(n>0))continue;
+    // Several tiles make one root: the herbs always fly, and the count moves when a whole root has come in.
+    for(const h of Object.keys(frame.picked||gains)){
+      const n=gains[h]||0;
       const k=list.indexOf(h),chip=el('hvNeeds').children[k];if(!chip)continue;
       const cells=frame.removed.filter(i=>prev[i].h===h);if(!cells.length)continue;
       const count=slow?1:Math.min(cells.length,flying>16?1:3),r=chip.children[0].getBoundingClientRect(),to=[r.left+r.width/2,r.top+r.height/2];
@@ -230,14 +252,28 @@ const HarvestStage=(()=>{
     const tier=depth>=7?4:depth>=5?3:depth>=4?2:depth>=3?1:0;
     // Two in a row happens all the time: a small word by the herbs is enough, and the board stays clear.
     if(!tier){FieldBoard.word(ids,'좋다!',true,-.62);return;}
-    call.children[0].textContent=CALLS[Math.min(CALLS.length-1,depth)];call.children[1].textContent=depth+'연쇄';
-    call.className='hvCall';void call.offsetWidth;call.className='hvCall show t'+tier;
-    clearTimeout(callTimer);callTimer=setTimeout(()=>{call.className='hvCall';},950+tier*120);
+    // A named event (a merge, the festival, the last light) is not talked over by the next cascade.
+    if(performance.now()<loudUntil){FieldBoard.word(ids,depth+'연쇄',true,-.62);return;}
+    shoutNow(CALLS[Math.min(CALLS.length-1,depth)],depth+'연쇄',tier,950+tier*120);
     if(depth===4||depth===6)sfx('fever');
   }
-  function ribbon(msg){
-    const r=el('hvRibbon');if(!r)return false;r.textContent=msg;r.className='hvRibbon';void r.offsetWidth;r.className='hvRibbon show';
-    clearTimeout(noteTimer);noteTimer=setTimeout(()=>{r.className='hvRibbon';},1700);return true;
+  function shoutNow(head,sub,tier,ms){
+    call.children[0].textContent=head;call.children[1].textContent=sub;
+    call.className='hvCall';void call.offsetWidth;call.className='hvCall show t'+tier+(head.length>4?' long':'');
+    clearTimeout(callTimer);callTimer=setTimeout(()=>{call.className='hvCall';},ms);
+  }
+  function shout(head,sub,tier=3){if(!on||!call)return;loudUntil=performance.now()+800;shoutNow(head,sub,tier,1300);}
+  // A midday bowl flies up to the sun and holds it there a little longer.
+  function fed(seconds,i){
+    if(!on)return;
+    const from=FieldBoard.spot(i)||[window.innerWidth/2,window.innerHeight/2],r=el('hvClock').getBoundingClientRect();
+    fly(FieldBoard.bowlPicture(),from,[r.left+r.width/2,r.top+r.height/2],still()?200:620,0,()=>{if(on)plus(seconds);},'meal');
+    ribbon('새참 · 해가 '+seconds+'초 더 머뭅니다');
+  }
+  function plus(seconds){el('hvClock').dataset.plus='+'+seconds;kick(el('hvClock'),'plus',900);}
+  function ribbon(msg,ms=1700){
+    const r=el('hvRibbon');if(!r)return false;r.textContent=msg;r.style.animationDuration=ms+'ms';r.className='hvRibbon';void r.offsetWidth;r.className='hvRibbon show';
+    clearTimeout(noteTimer);noteTimer=setTimeout(()=>{r.className='hvRibbon';},ms);return true;
   }
   function note(msg){return on?ribbon(msg):false;}
 
@@ -245,10 +281,12 @@ const HarvestStage=(()=>{
   function hint(){if(paused())return;if(Puzzle.hint())kick(el('hvHint'),'fired',420);}
   function help(){
     if(!Weather.skill()){return;}
-    kick(el('hvHelp'),'fired',620);kick(el('hvClock'),'plus',900);ribbon('두레꾼이 왔습니다 · 해가 4초 더 머뭅니다');sfx('drum');paint();
+    kick(el('hvHelp'),'fired',620);plus(Weather.HELP);ribbon('두레꾼이 왔습니다 · 해가 '+Weather.HELP+'초 더 머뭅니다');sfx('drum');paint();
   }
   function openFurrow(){turnWish=0;if(Weather.rotateField()){kick(el('hvTurn'),'fired',620);chipKey='';ribbon('새 이랑을 열었습니다');sfx('whoosh');paint();}}
+  // Leaving early from the pause card: the sun goes down now, and the last light still plays.
+  function finish(){if(userPaused)togglePause();Weather.finish();}
   // Pressed in the middle of a cascade, the next furrow opens as soon as the board is still.
   function turn(){if(Weather.canRotate())openFurrow();else if(Weather.canRotate(true)){turnWish=performance.now()+2500;kick(el('hvTurn'),'fired',420);}}
-  return {hud:hudTick,draw,active:()=>on,wanted,reap,cheer,note,hint,help,turn,pictures:[VALLEY],resize(){size='';if(on)paint();}};
+  return {hud:hudTick,draw,active:()=>on,wanted,reap,cheer,shout,fed,note,hint,help,turn,finish,pictures:[VALLEY],resize(){size='';if(on)paint();}};
 })();

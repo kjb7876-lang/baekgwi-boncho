@@ -4,7 +4,7 @@
    랜덤 디펜스 장르의 흔한 구조(무작위 소환·등급 확률·같은 셋 합성·자동 배치·전투 중 재화 사용)를 참고했고, 특정 게임의 이름·수치는 쓰지 않았다. */
 const Muster=(()=>{
   'use strict';
-  const N=7,SIZE=N*N,DRAWS=2,BINGO_CAP=5;
+  const N=7,SIZE=N*N,DRAWS=2,BINGO_CAP=5,BINGO_STEP=4,LAP_PAY=3;
   /* 7×7 수확판의 가로 7줄, 세로 7줄, 대각선 2줄. 한 줄의 일곱 칸을 모두 한 번 이상 거두면 빙고. */
   const LINES=(()=>{
     const out=[];
@@ -33,8 +33,9 @@ const Muster=(()=>{
   function harvest(){return S.day?.harvest||null;}
   function stampString(h){return typeof h?.stamps==='string'&&h.stamps.length===SIZE?h.stamps:'0'.repeat(SIZE);}
   function countLines(str){let n=0;for(const line of LINES)if(line.every(i=>str[i]==='1'))n++;return n;}
-  function bingo(){const h=harvest();return h?countLines(stampString(h)):0;}
-  // The finished lines themselves, for the light that runs along a new one.
+  // A field picked all over starts a new lap, and its sixteen lines stay counted.
+  function bingo(){const h=harvest();return h?(h.laps||0)*LINES.length+countLines(stampString(h)):0;}
+  const fieldLuck=n=>Math.min(BINGO_CAP,Math.floor(n/BINGO_STEP));
   function lines(){const h=harvest(),str=h?stampString(h):'';return str?LINES.filter(l=>l.every(i=>str[i]==='1')):[];}
   function stamped(i){const h=harvest();return !!h&&S.day?.stage==='harvest'&&stampString(h)[i]==='1';}
   /* 수확 교환 한 단계에서 거둔 칸에 도장을 찍는다. 새 빙고가 생기면 밭 위에 알린다. */
@@ -43,18 +44,26 @@ const Muster=(()=>{
     if(!h||S.phase!=='prep'||S.day?.stage!=='harvest'||!ids?.length)return 0;
     const cells=stampString(h).split('');
     for(const i of ids)if(Number.isInteger(i)&&i>=0&&i<SIZE)cells[i]='1';
-    const before=countLines(stampString(h));
-    h.stamps=cells.join('');
-    const after=countLines(h.stamps);h.bingo=after;
-    if(after>before&&typeof fieldMessage==='function')fieldMessage('밭 빙고 '+after+'줄 · 저녁 징집 운 +'+Math.min(after,BINGO_CAP));
+    const had=lines(),before=bingo();
+    h.stamps=cells.join('');added=lines().filter(l=>!had.includes(l));
+    const lap=!cells.includes('0');
+    if(lap){h.laps=(h.laps||0)+1;h.stamps='0'.repeat(SIZE);Purse.earn('field',LAP_PAY);}
+    const after=bingo();h.bingo=after;
+    if(typeof fieldMessage==='function'){
+      if(lap)fieldMessage('온 밭을 거뒀습니다 · 엽전 +'+LAP_PAY+' · 새로 한 바퀴');
+      else if(fieldLuck(after)>fieldLuck(before))fieldMessage('밭 빙고 '+after+'줄 · 저녁 징집 운 +'+fieldLuck(after));
+    }
     return after-before;
   }
+  // The lines the last stamp finished, for the light that runs along them.
+  let added=[];
+  const fresh=()=>added;
   function yutRank(){
     const id=S.day?.sky?.tier||S.day?.harvest?.tier,tier=typeof Weather!=='undefined'?Weather.tiers.find(t=>t.id===id):null;
     return tier?tier.rank:null;
   }
   function luck(){
-    const yut=yutRank(),field=Math.min(BINGO_CAP,bingo());
+    const yut=yutRank(),field=fieldLuck(bingo());
     const score=(yut??2)+field;
     return {yut,yutName:yut==null?'':Weather.tiers.find(t=>t.rank===yut)?.name||'',bingo:bingo(),field,score,odds:odds(score)};
   }
@@ -224,7 +233,7 @@ const Muster=(()=>{
   }
   function rules(){
     const o=[0,4,7,10].map(L=>'운 '+L+': '+oddsLine(odds(L))).join('<br>');
-    return '<p>해질녘마다 고을 장정 '+DRAWS+'명이 저절로 모입니다. 운 점수는 아침 윷 끗(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)에 낮 수확판 빙고 줄 수(가로·세로·대각선 일곱 칸을 모두 거둔 줄, 최대 5)를 더한 값입니다.</p><p>'+o+'</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 밤에는 엽전으로 화포·믿음의 방패·긴급 징집·성벽 수리를 부를 수 있습니다. 엽전으로 병종을 골라 고용하는 상인은 약재 장터와 같은 날 열립니다.</p>';
+    return '<p>해질녘마다 고을 장정 '+DRAWS+'명이 저절로 모입니다. 운 점수는 아침 윷 끗(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)에 낮 수확판 빙고 줄 수(가로·세로·대각선 일곱 칸을 모두 거둔 줄, '+BINGO_STEP+'줄마다 1점, 최대 5점)를 더한 값입니다.</p><p>'+o+'</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 밤에는 엽전으로 화포·믿음의 방패·긴급 징집·성벽 수리를 부를 수 있습니다. 엽전으로 병종을 골라 고용하는 상인은 약재 장터와 같은 날 열립니다.</p>';
   }
-  return {LINES,lines,TIERS,DRAWS,EXTRA_MAX,extra,extraCost,canExtra,odds,luck,bingo,stamp,stamped,muster,arrange,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
+  return {LINES,lines,fresh,fieldLuck,TIERS,DRAWS,EXTRA_MAX,extra,extraCost,canExtra,odds,luck,bingo,stamp,stamped,muster,arrange,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
 })();
