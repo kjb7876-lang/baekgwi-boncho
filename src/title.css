@@ -4,7 +4,7 @@
 @keyframes splashSeal{0%,100%{opacity:.55;transform:scale(.96)}50%{opacity:1;transform:none}}
 @keyframes splashOut{to{opacity:0;visibility:hidden}}
 
-.ts{position:fixed;inset:0;z-index:200;overflow:hidden;padding-top:env(safe-area-inset-top,0px);background:linear-gradient(#070b13 42%,#080b0c 60%);color:#f6ecd2;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;contain:strict;transition:opacity .8s ease-in}
+.ts{position:fixed;inset:0;z-index:200;overflow:hidden;overflow:clip;padding-top:env(safe-area-inset-top,0px);background:linear-gradient(#070b13 42%,#080b0c 60%);color:#f6ecd2;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;touch-action:manipulation;contain:strict;transition:opacity .8s ease-in}
 .ts button{font-family:inherit}
 .tsWide{display:none}
 .tsStage{position:absolute;width:calc(var(--k)*1440);height:calc(var(--k)*2340);transform-origin:0 0;transition:transform 2.6s cubic-bezier(.3,.05,.2,1);will-change:transform;--tx:0;--ty:0}

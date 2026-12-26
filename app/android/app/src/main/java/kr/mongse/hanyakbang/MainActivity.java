@@ -8,6 +8,7 @@ import com.getcapacitor.BridgeActivity;
 public class MainActivity extends BridgeActivity {
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        registerPlugin(SaveFilePlugin.class);
         super.onCreate(savedInstanceState);
         // The game closes its own sheets on back; at the top level it asks for a second press
         // (and saves) before the app closes, so one stray press never drops the player out.

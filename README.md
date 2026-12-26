@@ -29,7 +29,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 순행 지도, 지역 풍경 | `src/campaign/atlas.js`, `atlas.css`, `scenery.js` |
 | 순행 지도의 해안선·산줄기·물길·지명 그림 | `scripts/build_atlas_maps.py`가 `src/campaign/atlas-maps.js`를 만든다. 이름표 자리는 `atlas.js`의 `sheets` |
 | 날짜, 전투 종료, 저장 수명 주기 | `src/daybook.js`와 `src/main.js` |
-| 저장 칸, 불러오기, 처음부터 하기, 저장 코드 창 | `src/save-room.js` |
+| 저장 칸, 불러오기, 처음부터 하기, 세이브 파일, 저장 코드 창 | `src/save-room.js` (안드로이드판의 파일 쓰기는 `SaveFilePlugin.java`) |
 | 첫날 길잡이 문구와 표시 조건 | `src/first-day.js` |
 | 메뉴가 열리는 날, 초반 선물·새 기능 카드·내일 열림 예고 | `src/unlock.js`, `src/pacing.js` |
 | 보스·지역 우두머리의 등장 대사와 퇴장 기록 | `src/campaign/boss-lines.js` |
