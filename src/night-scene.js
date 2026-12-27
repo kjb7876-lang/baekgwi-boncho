@@ -97,6 +97,8 @@ const NightScene=(()=>{
       else{
         const lead=foes.reduce((a,e)=>!a||e.x<a.x?e:a,null);
         if(lead&&lead.x<250){x=f.cx-16;z=1.035;}
+        // Blades are crossed: the operator steps in and stays there.
+        else if(lead&&lead.x<430&&foes.length>=5){x=f.cx+4;z=1.045;}
         else if(lead&&!foes.some(e=>e.x<f.left+f.span-30)&&age>1.4)x=f.cx+clamp(lead.x-(f.left+f.span)+46,0,74);
       }
       if(Number.isFinite(b.clearAt)){z=1.06;x=f.cx-8;ease=2;}
