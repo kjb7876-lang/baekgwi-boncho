@@ -60,8 +60,8 @@ const Purse=(()=>{
   }
   function ledgerLine(){
     const p=book(),i=sum(p.in),o=sum(p.out);
-    const parts=[['field','밭'],['kill','퇴치'],['night','방어'],['quiz','배움'],['plan','방책']].filter(([k])=>p.in[k]).map(([k,l])=>l+' '+p.in[k]);
-    return '<div class="cl-ledger"><b>오늘 엽전</b><span class="cl-plus">+'+i+'</span><span class="cl-minus">−'+o+'</span><small>'+(parts.join(' · ')||'아직 수입 없음')+'</small></div>';
+    const parts=[['field','밭'],['kill','퇴치'],['night','방어'],['sale','장터'],['quiz','배움'],['plan','방책']].filter(([k])=>p.in[k]).map(([k,l])=>l+' '+p.in[k]);
+    return '<div class="cl-ledger"><b>오늘 엽전</b><span class="cl-plus">+'+i+'</span><span class="cl-minus">−'+o+'</span><small>'+(parts.join(' · ')||'아직 수입 없음')+(p.out.fee?' · 맡긴 수수료 −'+p.out.fee:'')+'</small></div>';
   }
   function nightPanel(){
     return '<div class="cl-night"><div class="cl-charms"><b>등불</b><span id="clCharms"></span><small>전장의 주술귀를 눌러 등불을 비춥니다</small></div>'+
@@ -138,26 +138,35 @@ const Dosing=(()=>{
     for(const [id,k] of Object.entries(cost)){const miss=k*doses-(S.inventory[id]||0);if(miss>0)out.push({id,n:miss,special:isSpecial(id)});}
     return out;
   }
-  function priceOf(id,n,special){let t=0,left=n;while(left>0){const k=Math.min(10,left);t+=Economy.quote(id,k).buy;left-=k;}return Math.ceil(t*(special?1.6:1));}
-  function bill(list){return list.reduce((a,r)=>a+priceOf(r.id,r.n,r.special),0);}
+  // The market's own price; whoever is asked to do the buying adds a fee on the whole bill (src/agency.js).
+  function priceOf(id,n){return Economy.price(id,n);}
+  function bill(list){return list.reduce((a,r)=>a+priceOf(r.id,r.n),0);}
   function plan(){
     const name=formula(),want=Math.max(0,squad().length-countFed()),stock=S.rx.stock[name]||0;
     const brew=Math.max(0,want-stock),list=brew?shortfall(brew,name):[];
-    return {name,want,have:early()?want:Math.min(want,ready(name)),list,cost:early()?0:bill(list),specials:specials(name),aid:early()&&list.length>0};
+    return {name,want,brew,have:early()?want:Math.min(want,ready(name)),list,cost:early()?0:bill(list),specials:specials(name),aid:early()&&list.length>0};
   }
   const countFed=()=>squad().filter(u=>state(u)==='fed').length;
+  // What the whole doses within these coins come to, so a fee can be named before anyone sets out.
+  function within(coins,agent=false){
+    const p=plan();let sum=0;if(p.aid)return 0;
+    for(let d=1;d<=p.brew;d++){const c=bill(shortfall(d));if(c+(agent?Agency.cut(c):0)>coins)break;sum=c;}
+    return sum;
+  }
   // Buy what the whole line still lacks, one full dose at a time, until the coins run out.
-  function buy(limit=Infinity){
+  function buy(limit=Infinity,agent=false){
     if(!(S.phase==='prep'&&S.day?.stage==='camp')||early())return 0;
-    const name=formula();let bought=0,spent=0;
+    const name=formula(),all=n=>n+(agent?Agency.cut(n):0);let bought=0,spent=0;limit=Math.min(limit,S.gold);
     const want=Math.max(0,squad().length-countFed()-(S.rx.stock[name]||0));
     for(let d=1;d<=want;d++){
       const list=shortfall(d,name);if(!list.length)continue;
       const cost=bill(list);
-      if(cost>S.gold||spent+cost>limit)break;
-      let ok=true;for(const r of list){const c=priceOf(r.id,r.n,r.special);if(!Economy.purchase(r.id,r.n,c)){ok=false;break;}Purse.note('herbs',c);spent+=c;}
+      if(all(spent+cost)>limit)break;
+      let ok=true;for(const r of list){const c=priceOf(r.id,r.n);if(!Economy.purchase(r.id,r.n,c)){ok=false;break;}Purse.note('herbs',c);spent+=c;}
       if(!ok)break;bought=d;
     }
+    if(agent)Agency.charge(Agency.cut(spent));
+    if(bought)Campaign.onTrade();
     if(typeof toast==='function'&&want)toast(bought?'약재상 매입 · '+spent+'냥 · 약첩 '+Math.min(want,ready(name))+'명분':'엽전이 모자라 약재를 사지 못했습니다.');
     refresh();if(typeof saveGame==='function')saveGame();
     return bought;
@@ -190,7 +199,7 @@ const Dosing=(()=>{
       '<p>'+(hungry?'미복용 '+hungry+'명은 공격 −'+Math.round(100-100*hunger().damage)+'% · 받는 피해 +'+Math.round(100*hunger().incoming-100)+'%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
     const list=p.list.length?'<div class="cl-chips">'+p.list.map(herbChip).join('')+'</div>':'';
     const market=typeof Unlocks==='undefined'||Unlocks.open('market');
-    const buy=p.aid?'<p class="cl-aid">첫 이레 동안은 모자란 약재를 고을에서 무상으로 보태 줍니다. 여덟째 날부터는 엽전으로 사야 합니다.</p>':p.list.length&&!market?'<p class="cl-aid">약재 거래는 일곱째 날에 열립니다.</p>':p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n,r.special)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
+    const buy=p.aid?'<p class="cl-aid">첫 이레 동안은 모자란 약재를 고을에서 무상으로 보태 줍니다. 여덟째 날부터는 엽전으로 사야 합니다.</p>':p.list.length&&!market?'<p class="cl-aid">약재 거래는 일곱째 날에 열립니다.</p>':p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
     const repair=S.wall<S.maxWall?'<button type="button" class="cl-repair" '+(S.gold<Purse.repairCost()?'disabled':'')+' onclick="Purse.repair()">성벽 수리 +'+Purse.repairAmount()+' · '+Purse.repairCost()+'냥 <small>'+Math.ceil(S.wall)+'/'+S.maxWall+'</small></button>':'';
     return head+list+'<div class="cl-campBuy">'+buy+repair+'</div>'+Jars.campLine()+Purse.ledgerLine()+'</div>';
   }
@@ -204,5 +213,5 @@ const Dosing=(()=>{
     if(st==='harvest'&&document.getElementById('clField'))setHTML('clField',fieldLine());
     if(st==='camp'&&document.getElementById('clDose'))setHTML('clDose',campPanel());
   }
-  return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,priceOf,buy,nightfall,dawn,hud,campPanel,FED,hunger};
+  return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,within,priceOf,buy,nightfall,dawn,hud,campPanel,FED,hunger};
 })();

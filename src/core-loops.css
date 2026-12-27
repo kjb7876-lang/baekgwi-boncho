@@ -46,6 +46,26 @@
 #mobileTeam em.cl-hungry,.squadInfo small.cl-hungry{color:#f09a7f}
 .cl-aid{margin:2px 0 4px;font-size:12px;color:#bfe3a8}
 
+/* 맡기기 장부 (src/agency.js) */
+#sheetContent .ag-lead{margin:0 2px 12px;font-size:15px;line-height:1.5}.ag-lead b{color:#ffe3ab}
+.ag-list{display:grid;gap:9px;margin:0;padding:0;list-style:none}
+.ag-list li{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:5px 10px;padding:10px 11px;border:1.5px solid #6b4219;border-radius:13px;background:linear-gradient(#fdf4da,#ecd6a4);box-shadow:0 3px 0 #1a0a05,inset 0 0 0 2px #fff9;color:#3a2410}
+.ag-list li.mine{background:linear-gradient(#e9e4d2,#cfc3a2)}
+.ag-mark svg{display:block;width:44px;height:44px}
+.ag-list b{display:block;font:900 17px/1.2 var(--serif);letter-spacing:-.03em}
+.ag-list strong{display:block;margin-top:2px;font-size:14px;color:#a8371d}.ag-list .mine strong{color:#2f6a48}
+#sheetContent .ag-list small{display:block;color:#6b4a28;line-height:1.35}
+#sheetContent .ag-switch{position:relative;width:76px;height:44px;padding:0 10px 0 32px;border-radius:22px;border:1.5px solid #234a34;background:linear-gradient(#3f8560,#25573d);color:#f3ffe9;font-size:14px;text-align:right;box-shadow:inset 0 2px 4px #0006}
+.ag-switch i{position:absolute;left:4px;top:5px;width:31px;height:31px;border-radius:50%;background:radial-gradient(circle at 36% 26%,#fffbe6,#e2b764);box-shadow:0 1px 3px #0009;transition:transform .16s}
+.ag-switch[aria-checked=true] i{transform:translateX(36px)}
+#sheetContent .ag-switch[aria-checked=true]{padding:0 36px 0 6px;text-align:left}
+#sheetContent .ag-switch[aria-checked=false]{border-color:#6b4a28;background:linear-gradient(#a08a68,#7a6444)}
+#sheetContent .ag-go{grid-column:2/-1;justify-self:start;min-height:36px;padding:5px 12px;font-size:13.5px}
+#sheetContent .ag-sum{margin:13px 2px 4px;font-size:15px}.ag-sum b{color:#ffe08a}
+#sheetContent .ag-free{margin:0 2px;font-size:13px;opacity:.85}
+#sheetContent .ag-line{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 2px;font-size:13px;line-height:1.4;text-wrap:pretty}#sheetContent .ag-line button{flex:none;padding:7px 11px;font-size:13px}
+.dsFeats small{padding:3px 12px 4px;border-radius:12px;background:#2a120cb8;color:#ffe9bf;font-size:14px;font-weight:700}
+
 /* Phone readability floor (checked by scripts/mobile_layout.cjs at 320/360/390px).
    Earlier phone rules shrank labels to 8-10px; on low-end phones that is hard to read.
    Font sizes only, so the layout keeps its shape; !important because the small sizes

@@ -15,7 +15,7 @@ const Pacing=(()=>{
   };
   const blurb={formation:'영웅의 자리를 직접 옮겨 진형을 짭니다.',fusion:'같은 영웅 셋을 합쳐 더 강한 별 단계로 올립니다.',journey:'사흘 밤마다 유물을 고르고 장정 기록을 봅니다.',
     farm:'약밭을 넓혀 수확을 늘립니다.',masonry:'야영 때 성돌을 쌓아 성벽을 고치고 굳힙니다.',store:'약장에 쌓인 약재를 살펴봅니다.',books:'의서를 들여 새 처방을 배웁니다.',
-    heroes:'엽전으로 새 영웅을 모집합니다. 강해지는 가장 빠른 길입니다.',market:'약재를 사고팝니다. 여덟째 날부터 꼭 필요합니다.',
+    heroes:'엽전으로 새 영웅을 모집합니다. 강해지는 가장 빠른 길입니다.',market:'약재를 사고팝니다. 여덟째 날부터 꼭 필요합니다.',agency:'남는 약재는 객주가 시세대로 팔아 줍니다. 잔일을 맡기면 수수료를 조금 내고, 직접 하면 내지 않습니다.',
     research:'엽전으로 약방 시설을 증축합니다. 다음 도전에도 이어지는 영구 성장입니다.',catalogue:'모든 처방을 출전별로 찾아봅니다.',auto:'날마다 하는 일을 자동으로 맡깁니다. 손이 덜 가고 진행이 빨라집니다.'};
   let showing=null;
   const live=()=>typeof S!=='undefined'&&S;
@@ -33,6 +33,9 @@ const Pacing=(()=>{
     S.pacingSeen=S.pacingSeen||{};const w=S.wave;if(S.pacingSeen[w])return;S.pacingSeen[w]=true;
     const fresh=typeof Unlocks!=='undefined'&&Unlocks.enabled()&&w>1?Object.keys(Unlocks.at).filter(k=>Unlocks.at[k]===w&&!Unlocks.quiet?.(k)):[];
     for(const k of fresh)push({glyph:'新',title:'새로 열림 · '+Unlocks.name(k),lines:[blurb[k]||''],open:k});
+    // A run already past that morning hears of it once.
+    if(w>Unlocks.at.agency&&!S.meta.agencyTold)push({glyph:'新',title:'새로 열림 · '+Unlocks.name('agency'),lines:[blurb.agency],open:'agency'});
+    if(w>=Unlocks.at.agency)S.meta.agencyTold=true;
     const m=MILESTONES[w];if(m&&S.difficulty!=='story')push({glyph:m.glyph,title:m.title,lines:m.lines});
   }
   function levelUp(level,seatsBefore,seatsAfter){

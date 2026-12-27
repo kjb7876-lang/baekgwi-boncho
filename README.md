@@ -42,6 +42,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 폰 세로 화면의 무대: 타이틀, 새벽 책상, 날씨 마당, 밭, 저녁 야영, 밤 전장 | `src/title.js`, `dawn-desk.js`와 `desk-scene.js`, `yut-scene.js`, `harvest-stage.js`와 `harvest-board.js`, `camp-scene.js`, `night-stage.js`와 `night-scene.js`. 낮 화면의 뼈대는 `day-stage.js` |
 | 밭 수확 퍼즐: 맞추기와 합치기 규칙, 신명·새참·다섯 약재, 해의 길이, 엽전 값 | `src/puzzle.js`, `src/joy.js`, `src/weather.js`의 `SUN`, `src/core-loops.js`의 `FIELD` ([왜 이 값인가](docs/harvest-2026-12-26.md)) |
 | 야영 한 번에 끝내기, 병사 자동 배치, 전투력과 성문이 무사할 확률, 밤 맡기기 | `src/captain.js`. 한 번에 처리할 일의 순서는 `src/mobile.js`의 `campNudge()`, 기세는 `src/battle.js`의 `MOMENTUM` ([왜 이 값인가](docs/easy-camp-2026-12-27.md)) |
+| 맡기기: 남는 약재 자동 판매, 약재 매입·성벽 쌓기·심부름의 수수료, 직접 하면 0냥 | `src/agency.js`. 장꾼 주머니와 수수료율은 `src/economy.js`의 `PURSE`, `fee()` ([왜 이 값인가](docs/agency-2026-12-27.md)) |
 | 수확 정산·승리·함락·유물 상자 장면과 장막 전환 | `src/ceremony.js`, `src/ceremony.css` |
 | 결전 뒤의 귀향 두루마리(지나는 길과 그림, 걸음, 재) | `src/homeward.js`. 글은 `chapters.js`의 `ending`과 고을마다의 `success`를 읽는다 |
 | 약재·유물·메뉴 그림(코드로 그린 SVG) | `src/herb-art.js`, `src/relic-art.js`, `day-stage.js`의 `TILE` |

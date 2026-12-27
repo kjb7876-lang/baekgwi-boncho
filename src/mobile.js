@@ -1,6 +1,6 @@
 /* Mobile controls share the same actions and simulation clock as the play field. */
 const MobilePlay=(()=>{
-  const catalog=[['atlas','순행 지도'],['heroes','상인 고용'],['formation','편성'],['fusion','합성'],['farm','약밭'],['store','약장'],['brew','전탕실'],['market','약재 장터'],['research','시설·연구'],['books','의서 서고'],['catalogue','처방 총람'],['learning','약방 배움첩'],['auto','자동화'],['journey','장정·유물'],['saves','저장·불러오기'],['settings','게임 설정']];
+  const catalog=[['atlas','순행 지도'],['heroes','상인 고용'],['formation','편성'],['fusion','합성'],['farm','약밭'],['store','약장'],['brew','전탕실'],['market','약재 장터'],['agency','맡기기'],['research','시설·연구'],['books','의서 서고'],['catalogue','처방 총람'],['learning','약방 배움첩'],['auto','자동화'],['journey','장정·유물'],['saves','저장·불러오기'],['settings','게임 설정']];
   const utility=new Set(['atlas','operations','settings','saves','help','journey','catalogue','learning']);
   // The coloured pictures from the stages stand for the same rooms in the menu and on the sheet's brass medal.
   const painted={atlas:'map',heroes:'hire',soldier:'hire',brew:'dose',books:'books',learning:'study',journey:'trip',operations:'menu'};
@@ -71,11 +71,18 @@ const MobilePlay=(()=>{
     if(S.phase!=='prep'||S.day?.stage!=='camp')return null;
     const seen=S.day.nudged||(S.day.nudged={}),open=k=>Unlocks.open(k);
     const line=S.units.filter(u=>u.slot>=0&&u.slot<9).length;
+    // Work handed over for a fee (src/agency.js). Selling comes first: its coins pay for the rest.
+    if(Agency.on('sell')&&!seen.sell){
+      const lot=Economy.spare();
+      if(lot.count)return {kind:'sell',label:'남는 약재 팔기 · +'+(lot.sum-Agency.cut(lot.sum))+'냥',act(){seen.sell=true;Agency.sell();}};
+    }
+    const job=Agency.errand();
+    if(job&&S.gold>=Math.ceil(job.cost*1.5))return {kind:'town',label:job.name+' · '+job.cost+'냥',act(){Agency.run(job);}};
     // Asked again only when somebody has joined the line since.
-    if(open('market')&&seen.herbs!==true&&!(seen.herbs>=line)){
+    if(Agency.on('buy')&&seen.herbs!==true&&!(seen.herbs>=line)){
       const p=Dosing.plan();
-      if(p.list.length&&!p.aid&&p.cost>0&&S.gold>=Math.min(...p.list.map(r=>Dosing.priceOf(r.id,r.n,r.special))))
-        return {kind:'herbs',label:'약재 사기 · '+Math.min(p.cost,S.gold)+'냥',act(){seen.herbs=line;Dosing.buy();}};
+      if(p.list.length&&!p.aid&&p.cost>0&&S.gold>=Math.min(...p.list.map(r=>Dosing.priceOf(r.id,r.n))))
+        return {kind:'herbs',label:'약재 사기 · '+Math.min(p.cost+Agency.cut(p.cost),Math.floor(S.gold))+'냥',act(){seen.herbs=line;Dosing.buy(Infinity,true);}};
     }
     if(!seen.wall&&S.wall<S.maxWall*.6&&Purse.canRepair()&&S.gold>=Purse.repairCost())
       return {kind:'wall',label:'성벽 수리 · '+Purse.repairCost()+'냥',act(){seen.wall=true;Purse.repair();}};
@@ -93,6 +100,8 @@ const MobilePlay=(()=>{
         .filter(o=>(o.combine||room)&&S.gold>=Math.ceil(o.price*1.5)).sort((a,b)=>b.combine-a.combine||a.price-b.price)[0];
       if(o)return {kind:o.combine?'fusion':'hire',label:'영웅 모집 · '+Roster.heroes[o.t].name+(o.combine?' 2성':'')+' · '+o.price+'냥',act(){seen.heroes=true;Roster.recruit(o.t,true,o.combine);}};
     }
+    if(Agency.wants()&&S.gold>=Math.ceil(Agency.masonFee()*1.5))
+      return {kind:'mason',label:'성벽 쌓기 맡기기 · '+Agency.masonFee()+'냥',act(){Agency.mason();}};
     // Later the coins go into permanent facilities, the long-term sink that also carries into the next run.
     // The press builds the cheapest one itself while half again its price stays in the purse.
     if(open('research')){

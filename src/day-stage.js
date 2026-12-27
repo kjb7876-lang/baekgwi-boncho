@@ -31,7 +31,7 @@ const DayStage=(()=>{
   // 야영 단추 그림. 수리와 군령은 밤 지휘대 그림을 같이 쓴다.
   const TILE={
     dose:svg('<path d="M9 33.5h22l3 4H6z" fill="#4a3a30"/><path d="M12 33c-3-5 1-6 1-10 3 1 3 4 3 5 2-2 2-6 5-8 0 4 4 5 3 9 2-1 2-3 2-4 3 3 3 6 1 8z" fill="#ff9a35"/><path d="M29 16l7-3 .8 4-6.3 4z" fill="#6d3a24"/><ellipse cx="19.5" cy="18" rx="12" ry="10" fill="#8a4c2d"/><path d="M10.5 17a9 8 0 0 1 4-6" fill="none" stroke="#e0a071" stroke-width="2.2"/><path d="M9 12.5Q19.5 3.5 30 12.5l1 2.5Q19.5 8 8 15z" fill="#fbf0d6"/><path d="M8.8 13.5Q19.5 6.5 30.2 13.5" fill="none" stroke="#c23a22" stroke-width="1.8"/>'),
-    levy:NightStage.art.rush,wall:NightStage.art.repair,orders:NightStage.art.orders,
+    levy:NightStage.art.rush,wall:NightStage.art.repair,market:RelicArt.svg('market'),orders:NightStage.art.orders,
     hire:svg('<path d="M6 38q1-12 14-12t14 12z" fill="#3f6f8f"/><path d="M15 27l5 6 5-6" fill="#f4e8cc"/><circle cx="20" cy="19" r="7.5" fill="#f0c69a"/><path d="M4 16.5q16-5.5 32 0-1.5 2.8-16 2.8T4 16.5z" fill="#2c2a30"/><path d="M12.5 15.2L14 4.5q6-2 12 0l1.5 10.7q-7.5-2-15 0z" fill="#3b3942"/><path d="M13.5 12q6.5-1.8 13 0" fill="none" stroke="#c9a24f" stroke-width="1.7"/><path d="M16 23q4 3.5 8 0" fill="none" stroke-width="1.5"/><circle cx="32" cy="31" r="6" fill="#e9b64e"/><path d="M29.8 28.8h4.4v4.4h-4.4z" fill="#5a3812" stroke="none"/>'),
     map:svg('<path d="M4 9l10-4 12 4 10-4v27l-10 4-12-4-10 4z" fill="#f3e2b4"/><path d="M14 5v27M26 9v27" fill="none" stroke="#a8804a" stroke-width="1.4"/><path d="M7 27l5-10 4 6 3-4 5 9z" fill="#5f9270" stroke-width="1.3"/><path d="M8 32q7-4 11-1t7-6 5-8" fill="none" stroke="#c8402e" stroke-width="2.4" stroke-dasharray="3 3.4"/><path d="M31.5 17V8.5l5 2.2-5 2.6" fill="#c8402e" stroke-width="1.3"/>'),
     trip:svg('<path d="M7 37L32 5" fill="none" stroke-width="5"/><path d="M7 37L32 5" fill="none" stroke="#b98a4e" stroke-width="2.6"/><path d="M11 14q9-6 18 0 7 9-1 18-8 5-16 0-8-9-1-18z" fill="#3f719c"/><path d="M12 15.5q8 5 16 0M10 24q10 6 20 0" fill="none" stroke="#a5cbe6" stroke-width="1.7"/><path d="M15 12q2-7 9-5.5 0 5-6 6.5z" fill="#6ea0c8"/>'),
@@ -183,6 +183,10 @@ const DayStage=(()=>{
     const list=[],add=(...a)=>list.push(tile(...a));
     const p=Dosing.plan(),n=line(),lack=p.want-p.have,able=n-lack,shop=lack>0&&p.list.length&&!p.aid&&Unlocks.open('market');
     if(shop)add('dose','약 '+able+'/'+n,p.cost,'Dosing.buy()',{cost:1,short:1,poor:S.gold<p.cost,full:'약첩 '+able+'명분, 모자란 약재 사기'});
+    else if(Unlocks.open('market')){
+      const lot=Economy.spare();
+      add('market','팔기',lot.count?'+'+lot.sum:'장터',lot.count?'DayStage.vend()':"openPanel('market')",{cost:lot.count,hot:lot.count,full:lot.count?'남는 약재 '+lot.count+'개 직접 팔기, 수수료 없음':'약재 장터'});
+    }
     else add('dose','약첩',able+'/'+n+'명',"openPanel('brew')",{short:lack>0,full:'오늘 밤 약첩'});
     const more=Muster.canExtra(),price=Muster.extraCost();
     add('levy','징집',more?price:'마침','DayStage.levy()',{cost:more,idle:!more,poor:more&&S.gold<price,full:'한 번 더 징집'});
@@ -233,7 +237,7 @@ const DayStage=(()=>{
   function redo(){Captain.arrange();if(typeof sfx==='function')sfx('move');refresh();saveGame();}
 
   /* 알아서 채비: 한 일이 하늘에 하나씩 찍히고 힘이 오른다 */
-  const FEAT={hire:['hire','고용'],fusion:['hire','합치기'],herbs:['dose','약재'],wall:['wall','성벽 수리'],build:['menu','시설 증축']};
+  const FEAT={sell:['market','약재 팔기'],town:['map','고을 심부름'],mason:['wall','성벽 쌓기'],hire:['hire','고용'],fusion:['hire','합치기'],herbs:['dose','약재'],wall:['wall','성벽 수리'],build:['menu','시설 증축']};
   let feats={day:null,list:[],gain:0,done:false,draws:0};
   function feat(got,done){
     if(on!=='camp')return;
@@ -252,7 +256,7 @@ const DayStage=(()=>{
     hud();if(got?.gain>0||done)kick(el('dsMight'),'up',420);
   }
   function deeds(){
-    return '<div class="dsFeats'+(feats.done?' done':'')+'"><b>'+(feats.done?'채비 끝':'채비하는 중')+'</b><ol>'+feats.list.map(f=>'<li class="'+f.kind+'"><span>'+TILE[FEAT[f.kind][0]]+'</span>'+FEAT[f.kind][1]+(f.n>1?' <em>×'+f.n+'</em>':'')+'</li>').join('')+'</ol>'+(feats.done&&feats.gain>Captain.might()*.02?'<strong>전투력 +'+feats.gain.toLocaleString('ko-KR')+'</strong>':'')+'</div>';
+    return '<div class="dsFeats'+(feats.done?' done':'')+'"><b>'+(feats.done?'채비 끝':'채비하는 중')+'</b><ol>'+feats.list.map(f=>'<li class="'+f.kind+'"><span>'+TILE[FEAT[f.kind][0]]+'</span>'+FEAT[f.kind][1]+(f.n>1?' <em>×'+f.n+'</em>':'')+'</li>').join('')+'</ol>'+(feats.done&&feats.gain>Captain.might()*.02?'<strong>전투력 +'+feats.gain.toLocaleString('ko-KR')+'</strong>':'')+(feats.done&&S.day.agency?.fee?'<small>맡긴 수수료 '+S.day.agency.fee+'냥 · 직접 하면 0냥</small>':'')+'</div>';
   }
   function camp(){
     const s=Battle.status(),nudge=MobilePlay.campNudge(),boss=/보스|결전/.test(s.label);
@@ -264,16 +268,17 @@ const DayStage=(()=>{
     const pick=chosen(),open=handy();flag(root,'picking',!!pick);
     el('dsMight').hidden=!!pick&&!open;might();
     const wall=Unlocks.open('masonry')&&Masonry.available()&&!S.day.masonry;
-    const h=el('dsHand');text2(h.children[0],open?'접기':'직접');text2(h.children[1],open?'맡길게요':wall?'성벽 쌓기':'꾸미기');h.setAttribute('aria-expanded',String(open));flag(h,'hot',wall&&!open);
+    const h=el('dsHand'),shop=Unlocks.open('market'),fee=!Captain.running()&&nudge?Agency.quote():0;text2(h.children[0],open?'접기':'직접');text2(h.children[1],open?'맡길게요':shop?'수수료 0':wall?'성벽 쌓기':'꾸미기');h.setAttribute('aria-expanded',String(open));flag(h,'hot',wall&&!open);
     setHTML('dsRow',pick||(open?tiles():''));setHTML('dsSide','');bench();
     const run=Captain.running(),price=Muster.extraCost();
-    text('dsGoLabel',run?'한꺼번에 마치기':nudge?'알아서 채비하기':'야간 방어 시작');goNote(run||!nudge?'':'고용 · 합치기 · 약재 · 수리까지');flag(el('dsGo'),'calm',run);
+    text('dsGoLabel',run?'한꺼번에 마치기':nudge?'알아서 채비하기':'야간 방어 시작');goNote(run||!nudge?'':fee?'모두 맡기기 · 수수료 '+fee+'냥쯤':'고용 · 합치기 · 약재 · 수리까지');flag(el('dsGo'),'calm',run);
     // Beside it: straight into the night while there is something to prepare, one more card once there is not.
     if(run)skip('');else if(nudge)skip('바로\n밤으로',startWave);
     else skip(Muster.canExtra()&&S.gold>=price?'한 명 더\n'+price+'냥':'',recruit);
   }
   const short=()=>kick(el('dsPurse'),'short',420);
   function recruit(){if(paused())return;if(Muster.canExtra()&&S.gold<Muster.extraCost())short();if(Muster.extra())hud();}
+  function vend(){if(paused())return;Economy.act('lots');hud();}
   function mend(){if(paused())return;if(S.wall>=S.maxWall){toast('성벽에 금 간 곳이 없습니다.');return;}if(!Purse.repair())short();hud();}
   function sendRest(){
     const free=[9,10,11,12,13,14].find(i=>!S.units.some(u=>u.slot===i));
@@ -374,5 +379,5 @@ const DayStage=(()=>{
     if(on==='intel'&&!userPaused&&DawnDesk.press())return;
     MobilePlay.press();
   }
-  return {art:TILE,sky:SKY,hud,draw,press,again,short,aside:()=>{if(!paused())other?.();},levy:recruit,mend,hand,line:redo,show:()=>on==='camp'?feat:null,rest:sendRest,drop:setDown,ledger:openLedger,active:()=>on,wanted,resize(){size='';if(on)paint();}};
+  return {art:TILE,sky:SKY,hud,draw,press,again,short,aside:()=>{if(!paused())other?.();},levy:recruit,vend,mend,hand,line:redo,show:()=>on==='camp'?feat:null,rest:sendRest,drop:setDown,ledger:openLedger,active:()=>on,wanted,resize(){size='';if(on)paint();}};
 })();

@@ -19,7 +19,7 @@ test('여덟째 날부터 큰 버튼은 출전 전에 부족 약재 구매, 무�
   assert.ok(game.run('S.wall')>wall,'성벽을 고친다');
   // Then each press hires or builds directly until the purse keeps no spare half; the run of offers must end.
   const labels=game.run('(()=>{const seen=[];for(let i=0;i<30;i++){const n=MobilePlay.campNudge();if(!n)break;seen.push(n.label);n.act();}return seen.join("|")})()');
-  for(const l of labels.split('|').filter(Boolean))assert.match(l,/영웅 (모집|합성)|시설 증축/);
+  for(const l of labels.split('|').filter(Boolean))assert.match(l,/영웅 (모집|합성)|시설 증축|성벽 쌓기 맡기기/);
   assert.equal(game.run('MobilePlay.campNudge()'),null,'권유는 끝나고 그다음엔 출전한다');
   assert.ok(game.run('S.gold')>=0);
 });
@@ -55,7 +55,7 @@ test('운용 화면의 테스트용 전체 해금 단추는 출시판에서 보�
 test('큰 버튼은 엽전이 넉넉하면 패널을 열지 않고 가장 싼 시설을 바로 증축한다',()=>{
   const game=openGame();
   enterCamp(game);
-  game.run("S.wave=12;S.day.number=12;S.gold=5000;S.recruitOffers=[];S.day.nudged={herbs:true,wall:true}");
+  game.run("S.wave=12;S.day.number=12;S.gold=5000;S.recruitOffers=[];S.day.nudged={herbs:true,wall:true};S.meta.byMyself={sell:true,wall:true}");
   const levels=()=>game.run('Object.values(S.meta.facilities||{}).reduce((a,b)=>a+b,0)');
   const before=levels(),label=game.run('MobilePlay.campNudge()?.label||""');
   assert.match(label,/시설 증축/);
