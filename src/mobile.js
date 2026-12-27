@@ -60,45 +60,44 @@ const MobilePlay=(()=>{
       }
       case 'weather':return !S.day.sky?.tier?['윷 던지기','sprout',false]:S.day.sky.rolling>0?['결과 바로 보기','sprout',false]:['밭으로 가기','sprout',false];
       case 'harvest':return Weather.preparing()?['수확 준비','sprout',true]:['수확 힌트','hint',false];
-      case 'camp':{const n=campNudge();return n?[n.label,n.glyph,false]:['야간 방어 시작','gate',false];}
+      case 'camp':return Captain.running()?['한꺼번에 마치기','gate',false]:campNudge()?['알아서 채비하기','fusion',false]:['야간 방어 시작','gate',false];
       default:return ['진행','play',true];
     }
   }
   // From day 8 herbs cost coins. Following the big button alone must not send an undosed line into the night
-  // (half damage, +30% taken) while the purse is full, so the button first offers the purchase, and once a
-  // badly damaged wall's repair. Each offer is made once a camp; pressing again starts the night.
+  // (half damage, +30% taken) while the purse is full. One offer at a time, in the order it helps tonight; the
+  // big button takes them all in a row (Captain.prepare), and only then starts the night.
   function campNudge(){
-    if(typeof Dosing==='undefined'||typeof Purse==='undefined'||S.phase!=='prep'||S.day?.stage!=='camp')return null;
-    const seen=S.day.nudged||(S.day.nudged={});
-    if(!seen.herbs&&(typeof Unlocks==='undefined'||Unlocks.open('market'))){
+    if(S.phase!=='prep'||S.day?.stage!=='camp')return null;
+    const seen=S.day.nudged||(S.day.nudged={}),open=k=>Unlocks.open(k);
+    const line=S.units.filter(u=>u.slot>=0&&u.slot<9).length;
+    // Asked again only when somebody has joined the line since.
+    if(open('market')&&seen.herbs!==true&&!(seen.herbs>=line)){
       const p=Dosing.plan();
       if(p.list.length&&!p.aid&&p.cost>0&&S.gold>=Math.min(...p.list.map(r=>Dosing.priceOf(r.id,r.n,r.special))))
-        return {label:'약재 사기 · '+Math.min(p.cost,S.gold)+'냥',glyph:'market',act(){seen.herbs=true;Dosing.buy();}};
+        return {kind:'herbs',label:'약재 사기 · '+Math.min(p.cost,S.gold)+'냥',act(){seen.herbs=line;Dosing.buy();}};
     }
     if(!seen.wall&&S.wall<S.maxWall*.6&&Purse.canRepair()&&S.gold>=Purse.repairCost())
-      return {label:'성벽 수리 · '+Purse.repairCost()+'냥',glyph:'gate',act(){seen.wall=true;Purse.repair();}};
+      return {kind:'wall',label:'성벽 수리 · '+Purse.repairCost()+'냥',act(){seen.wall=true;Purse.repair();}};
     // Coins piling up while the line stays at one star is the quiet way runs die at the first boss.
     // Three of a kind merge for free into a stronger star: offered every time a set is ready.
-    if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('fusion'))){
+    if(open('fusion')){
       const set=Roster.fusible()[0];
-      if(set)return {label:'영웅 합성 · '+Roster.heroes[set[0].type].name+' '+(set[0].star+1)+'성',glyph:'fusion',act(){Roster.fuse(set[0].type,set[0].star);}};
+      if(set)return {kind:'fusion',label:'영웅 합성 · '+Roster.heroes[set[0].type].name+' '+(set[0].star+1)+'성',act(){Roster.fuse(set[0].type,set[0].star);}};
     }
     // Hiring only helps when the recruit can stand in an open seat or completes a set of three.
-    // The button hires the best such offer itself (a set first), one press per recruit, so a thumb player's line
-    // keeps climbing stars instead of the purse filling while a bench of strays waits.
-    if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('heroes'))){
+    if(open('heroes')){
       const pair=t=>S.units.filter(u=>!u.contractEnd&&u.type===t&&u.star===1).length===2;
-      const open=S.units.filter(u=>u.slot>=0&&u.slot<9).length<Roster.cap()&&Roster.roomForHire();
-      const offers=(S.recruitOffers||[]).map(t=>({t,combine:pair(t),price:Roster.recruitPrice(t,true)}))
-        .filter(o=>(o.combine||open)&&S.gold>=Math.ceil(o.price*1.5)).sort((a,b)=>b.combine-a.combine||a.price-b.price);
-      const o=offers[0];
-      if(o)return {label:'영웅 모집 · '+Roster.heroes[o.t].name+(o.combine?' 2성':'')+' · '+o.price+'냥',glyph:'heroes',act(){seen.heroes=true;Roster.recruit(o.t,true,o.combine);}};
+      const room=line<Roster.cap()&&Roster.roomForHire();
+      const o=(S.recruitOffers||[]).map(t=>({t,combine:pair(t),price:Roster.recruitPrice(t,true)}))
+        .filter(o=>(o.combine||room)&&S.gold>=Math.ceil(o.price*1.5)).sort((a,b)=>b.combine-a.combine||a.price-b.price)[0];
+      if(o)return {kind:o.combine?'fusion':'hire',label:'영웅 모집 · '+Roster.heroes[o.t].name+(o.combine?' 2성':'')+' · '+o.price+'냥',act(){seen.heroes=true;Roster.recruit(o.t,true,o.combine);}};
     }
     // Later the coins go into permanent facilities, the long-term sink that also carries into the next run.
     // The press builds the cheapest one itself while half again its price stays in the purse.
-    if(typeof Economy!=='undefined'&&Economy.cheapestFacility&&(typeof Unlocks==='undefined'||Unlocks.open('research'))){
+    if(open('research')){
       const c=Economy.cheapestFacility();
-      if(c&&S.gold>=Math.ceil(c.cost*1.5))return {label:'시설 증축 · '+c.name+' · '+c.cost+'냥',glyph:'research',act(){seen.build=true;Economy.act('up:'+c.id);}};
+      if(c&&S.gold>=Math.ceil(c.cost*1.5))return {kind:'build',label:'시설 증축 · '+c.name+' · '+c.cost+'냥',act(){seen.build=true;Economy.act('up:'+c.id);}};
     }
     return null;
   }
@@ -169,7 +168,11 @@ const MobilePlay=(()=>{
       }
       case 'weather':!S.day.sky?.tier?Weather.spin():S.day.sky.rolling>0?Weather.skip():Weather.beginHarvest();break;
       case 'harvest':showHint();break;
-      case 'camp':{const n=campNudge();if(n){n.act();break;}startWave();break;}
+      case 'camp':{
+        if(!campNudge()){startWave();break;}
+        const done=Captain.prepare(DayStage.show());if(done?.tally)toast(Captain.summary(done)+' · 전투력 '+Captain.might());
+        break;
+      }
     }
   }
   function opening(next){

@@ -88,11 +88,11 @@ test('단지 기록이 없는 옛 저장도 밤을 끝까지 치르고 남은 �
   assert.equal(day.run('Jars.dawn()'),0,'한 번만 나눠 마신다');
 });
 
-test('자동 운용은 적이 셋 이상 몰리면 스스로 던지고 손으로 하는 밤에는 던지지 않는다',()=>{
-  for(const [mode,used] of [['auto',true],['manual',false]]){
+test('자동 운용과 밤 맡기기는 적이 몰리면 스스로 던지고, 맡기기를 끈 밤에는 던지지 않는다',()=>{
+  for(const [mode,used,delegate] of [['auto',true,true],['manual',true,true],['manual',false,false]]){
     const game=openGame();
     game.run('S.cleared=5;nextWave()');beginNight(game);jars(game,42);
-    game.run(`S.mode='${mode}';S.wall=S.maxWall=1e6`);
+    game.run(`S.mode='${mode}';S.meta.delegate=${delegate};S.wall=S.maxWall=1e6`);
     game.run("globalThis.__d=S.day;for(let i=0;i<300&&S.phase==='combat'&&S.day===__d;i++)tick(.05)");
     assert.equal(game.run('__d.jars.used>0&&__d.jars.used<=3&&!!(S.battle.jarHits||S.phase!=="combat")'),used,mode);
   }

@@ -111,7 +111,7 @@ def without_echoes(records):
     """Leave out empty lists, a key equal to the name, and in a nested record the values it shares with the record around it.
 
     Only a field that every record of its kind has may be left out; "empty" and "echo" name those fields for each kind,
-    and `src/shell.html` puts them back.
+    and `src/shell.html` puts them back. The formulas themselves then go column by column, which compresses better.
     """
     kinds = {"": [({"key": record["name"]}, record) for record in records]}
     for record in records:
@@ -130,7 +130,7 @@ def without_echoes(records):
         return {name: [lean(child) if isinstance(child, dict) and id(child) in left_out else child for child in value] if isinstance(value, list) else value
                 for name, value in row.items() if name not in left_out[id(row)]}
 
-    return {"rows": [lean(record) for record in records], "empty": empty, "echo": echo}
+    return {"rows": by_column([lean(record) for record in records]), "empty": empty, "echo": echo}
 
 
 class Bundle:

@@ -21,7 +21,6 @@ const Muster=(()=>{
   };
   const ORDER=['legend','elite','merc','common'];
   const MERC_TYPES=['hunter','swordsman','cannon','exorcist','marksman'];
-  const MELEE=['guard','swordsman'];
   /* 확률. 운 점수 L = 윷 끗 순위(백도 0 … 모 5) + 밭 빙고 줄 수(최대 5) → 0~10.
      정예 6% + 2.5%×L, 용병 12% 고정, 명장은 L이 8 이상일 때 (L−7)%, 나머지는 장정. */
   function odds(score){
@@ -84,10 +83,11 @@ const Muster=(()=>{
   // On the phone's camp screen the cards turn over one by one and bring their own sound.
   const dealt=()=>typeof DayStage!=='undefined'&&DayStage.wanted()==='camp';
   function sound(k){if(typeof sfx==='function'&&!dealt())sfx(k);}
-  /* 한 사람을 확률대로 뽑아 들인다. 자리가 없으면 절반 값을 엽전으로 돌려준다. */
+  /* 한 사람을 확률대로 뽑아 들인다. 대기석이 가득하면 합칠 짝이 가장 먼 사람이 노자를 받고 돌아가 자리를 낸다. */
   function enlist(o,where){
     const tier=pickTier(o),type=pickType(tier),spec=TIERS[tier];
-    const u=Roster.give(type);
+    let u=Roster.give(type),left=null;
+    if(!u){left=Captain.makeRoom();u=Roster.give(type);}
     if(!u){
       const refund=Math.max(2,Math.floor(Roster.heroes[type].price*Math.pow(3,spec.star-1)/4));
       if(typeof Purse!=='undefined')Purse.earn('muster',refund);else S.gold+=refund;
@@ -97,7 +97,7 @@ const Muster=(()=>{
     if(tier==='merc')u.contractEnd=S.wave+1;
     u.hp=Roster.stats(u).hp;
     if(where==='night')joinBattle(u);
-    return {tier,type,uid:u.uid};
+    return {tier,type,uid:u.uid,...(left?{left}:{})};
   }
   /* 같은 병종·같은 성급 상비병 셋을 저절로 합친다. 2성 셋은 3성으로 이어진다. */
   function autoFuse(){
@@ -111,29 +111,13 @@ const Muster=(()=>{
     }
     return merged;
   }
-  /* 자동 진형: 근접병은 앞줄, 나머지는 뒷줄. 성급·용병·몸값 순으로 출전 한도까지 세운다. */
-  function arrange(){
-    const cap=Roster.cap(),rank=u=>u.star*100+(u.contractEnd?5:0)+Roster.heroes[u.type].price+(u.hp>0?0:-1000);
-    const all=[...S.units].sort((a,b)=>rank(b)-rank(a)),team=[];
-    const frontWanted=cap>=5?2:1,isMelee=u=>MELEE.includes(u.type);
-    for(const u of all)if(isMelee(u)&&team.filter(isMelee).length<frontWanted&&team.length<cap)team.push(u);
-    for(const u of all)if(!team.includes(u)&&!isMelee(u)&&team.length<cap)team.push(u);
-    for(const u of all)if(!team.includes(u)&&team.length<cap)team.push(u);
-    const front=[5,2,8],back=[4,1,7,3,0,6],free=[...front,...back],seat=new Map();
-    for(const u of team.filter(isMelee)){const s=front.find(i=>free.includes(i))??free[0];seat.set(u,s);free.splice(free.indexOf(s),1);}
-    for(const u of team.filter(u=>!isMelee(u))){const s=back.find(i=>free.includes(i))??free[0];seat.set(u,s);free.splice(free.indexOf(s),1);}
-    const bench=[9,10,11,12,13,14];let b=0;
-    for(const u of S.units)u.slot=seat.has(u)?seat.get(u):bench[b++]??u.slot;
-    S.rosterSelected=null;
-    return team.length;
-  }
   /* 해질녘 자동 징집. 하루 한 번. */
   function muster(){
     if(S.phase!=='prep'||S.day?.stage!=='camp')return null;
     if(S.day.muster)return S.day.muster;
     const l=luck(),draws=[];
     for(let i=0;i<Math.max(1,DRAWS+Plans.mod('draw'));i++)draws.push(enlist(l.odds,'camp'));
-    const merged=autoFuse();arrange();
+    const merged=autoFuse();Captain.arrange();
     S.day.muster={score:l.score,plan:l.plan,yut:l.yut,bingo:l.bingo,field:l.field,draws,merged};
     const best=draws.map(d=>d.tier).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))[0];
     sound(best==='legend'||best==='elite'?'relic':'recruit');
@@ -144,13 +128,13 @@ const Muster=(()=>{
   const EXTRA_MAX=4;
   function extraUsed(){return Number(S.day?.muster?.extra)||0;}
   function extraCost(){return 8+5*extraUsed()+Math.floor((S.wave||1)/4);}
-  function canExtra(){return S.phase==='prep'&&S.day?.stage==='camp'&&!!S.day.muster&&extraUsed()<EXTRA_MAX&&S.units.filter(u=>u.slot>=9).length<6;}
+  function canExtra(){return S.phase==='prep'&&S.day?.stage==='camp'&&!!S.day.muster&&extraUsed()<EXTRA_MAX;}
   function extra(){
     if(!canExtra())return false;
     const c=extraCost();
     if(!Purse.pay('muster',c)){toast('징집비 '+c+'냥이 모자랍니다.');return false;}
     const m=S.day.muster,got=enlist(odds(m.score),'camp');
-    m.extra=extraUsed()+1;m.draws.push(got);m.merged=(m.merged||0)+autoFuse();arrange();
+    m.extra=extraUsed()+1;m.draws.push(got);const merged=autoFuse();m.merged=(m.merged||0)+merged;Captain.seat(S.units.find(u=>u.uid===got.uid));got.merged=merged;
     sound(got.tier==='legend'||got.tier==='elite'?'relic':'recruit');
     if(!dealt())toast('한 번 더 징집 · '+TIERS[got.tier].name+' '+Roster.heroes[got.type].name);
     if(typeof refresh==='function')refresh();if(typeof saveGame==='function')saveGame();
@@ -182,7 +166,6 @@ const Muster=(()=>{
     if(!night()||paused_())return false;
     const c=rushCost();
     if(S.gold<c){toast('긴급 징집비 '+c+'냥이 모자랍니다.');return false;}
-    if(S.units.filter(u=>u.slot>=9).length>=6){toast('대기석이 가득 차 긴급 징집을 받을 수 없습니다.');return false;}
     if(!pay('rush',c,'긴급 징집비'))return false;
     const l=S.day?.muster?odds(S.day.muster.score):luck().odds;
     const seat=openSeat(),got=enlist(l,'night');
@@ -235,5 +218,5 @@ const Muster=(()=>{
     const o=[0,4,7,10].map(L=>'운 '+L+': '+oddsLine(odds(L))).join('<br>');
     return '<p>해질녘마다 고을 장정 '+DRAWS+'명이 저절로 모입니다. 운 점수는 아침 윷 끗(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)에 낮 수확판 빙고 줄 수(가로·세로·대각선 일곱 칸을 모두 거둔 줄, '+BINGO_STEP+'줄마다 1점, 최대 5점)를 더한 값입니다.</p><p>'+o+'</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 밤에는 엽전으로 화포·믿음의 방패·긴급 징집·성벽 수리를 부를 수 있습니다. 엽전으로 병종을 골라 고용하는 상인은 약재 장터와 같은 날 열립니다.</p>';
   }
-  return {LINES,lines,fresh,fieldLuck,TIERS,DRAWS,EXTRA_MAX,extra,extraCost,canExtra,odds,luck,bingo,stamp,stamped,muster,arrange,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
+  return {LINES,lines,fresh,fieldLuck,TIERS,DRAWS,EXTRA_MAX,extra,extraCost,canExtra,odds,luck,bingo,stamp,stamped,muster,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
 })();

@@ -59,7 +59,9 @@ const NightStage=(()=>{
     const b=n.querySelector('em');if(b._t!==k){b._t=k;b.textContent=k?k+'개':'없음';n.setAttribute('aria-label','탕약 단지 '+k+'개 던지기');}
     text('nsJarTip',tip);flag(n,'held',held);flag(n,'idle',!k);flag(n,'hot',k>0&&!held);flag(n,'fresh',k>0&&!S.meta.jarThrown&&!held);
   }
-  const drumsOpen=()=>S.wave>=2||!Unlocks.enabled();
+  // While the night is left to the helper, the drums and the cards it handles make room for the four paid calls.
+  const drumsOpen=()=>!Captain.free()&&(S.wave>=2||!Unlocks.enabled());
+  function help(){Captain.toggle();if(typeof sfx==='function')sfx('paper');size='';paint();}
 
   /* ── 뼈대 ── */
   function mount(){
@@ -74,7 +76,7 @@ const NightStage=(()=>{
       '<div class="nsBoss" id="nsBoss" hidden><i class="nsBossFace" id="nsBossFace"></i><div><span class="nsBossName"><b id="nsBossName"></b><small id="nsBossNote"></small></span><span class="nsBossBar"><i class="lag" id="nsBossLag"></i><i class="hp" id="nsBossHp"></i><i class="sh" id="nsBossSh"></i></span></div></div>'+
       '<div class="nsSignal" id="nsSignal"><b id="nsSigTitle"></b><span id="nsSigText"></span><em id="nsSigClock"></em></div>'+
       '<div class="nsIntro" id="nsIntro" aria-hidden="true"></div>'+
-      '<div class="nsStreak" id="nsStreak" aria-hidden="true"><b></b><span>연속 퇴치</span></div>'+
+      '<div class="nsStreak" id="nsStreak" aria-hidden="true"><b></b><span>연속 퇴치</span></div><div class="nsSurge" id="nsSurge" aria-hidden="true"><b>기세!</b><span>공격 +30%</span></div>'+
       '<div class="nsLanes" id="nsLanes">'+['윗길','가운뎃길','아랫길'].map((n,i)=>'<button type="button" id="nsLane'+i+'" onclick="NightStage.drum('+i+')" aria-label="'+n+' 집중 공격 북"><span>'+art.drum+'</span></button>').join('')+'</div>'+
       '<div class="nsRest" id="nsRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="nsRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속 지키기</button>'+
       '<div class="nsRestRow"><button type="button" id="nsSnd" onclick="NightStage.sound(\'sound\')"></button><button type="button" id="nsMus" onclick="NightStage.sound(\'music\')"></button></div>'+
@@ -85,7 +87,8 @@ const NightStage=(()=>{
       '<div class="nsHeroes" id="nsHeroes"></div>'+
       '<div class="nsActs" id="nsActs"><button type="button" class="nsAct" id="nsJar" onclick="NightStage.jar()" hidden><span class="nsArt">'+Jars.icon+'</span><b>탕약</b><small><em></em></small><i id="nsJarTip"></i></button>'+SKILLS.map(s=>'<button type="button" class="nsAct" id="nsAct-'+s.id+'" onclick="NightStage.use(\''+s.id+'\')"><span class="nsArt">'+art[s.id]+'</span><b>'+s.name+'</b><small><i class="nsCoin"></i><em></em></small></button>').join('')+
       '<button type="button" class="nsAct" id="nsAct-orders" onclick="openPanel(\'orders\')"><span class="nsArt">'+art.orders+'</span><b>군령</b><small><em></em></small></button>'+
-      '<button type="button" class="nsAct" id="nsRite" onclick="NightStage.rite()" hidden><span class="nsArt nsPastor" style="'+face('pastor',.5,46,38)+'"></span><b>축귀</b><small><em></em></small></button></div>';
+      '<button type="button" class="nsAct" id="nsRite" onclick="NightStage.rite()" hidden><span class="nsArt nsPastor" style="'+face('pastor',.5,46,38)+'"></span><b>축귀</b><small><em></em></small></button>'+
+      '<button type="button" class="nsAct" id="nsHelp" onclick="NightStage.help()"><span class="nsArt nsPastor" style="'+face('healer',.5,46,38)+'"></span><b>맡기기</b><small><em></em></small></button></div>';
     frame.append(hudEl,deckEl);
     return true;
   }
@@ -205,18 +208,22 @@ const NightStage=(()=>{
       if((u.skillCasts||0)>n._c){n._c=u.skillCasts;kick(n,'cast',700);}
     }
   }
+  let tip='',tipAt=-1;
   function skills(b){
+    const free=Captain.free();
+    if(!(Math.abs(b.elapsed-tipAt)<.4)){tipAt=b.elapsed;tip=Captain.advice();}
     for(const s of SKILLS){
       const n=el('nsAct-'+s.id),idle=s.idle?.(),cost=idle?0:s.cost(),em=n.querySelector('em');
       const label=idle||cost;if(em._t!==label){em._t=label;em.textContent=label;n.setAttribute('aria-label',s.full+(idle?' · '+idle:' '+cost+'냥'));}
-      flag(n,'poor',!idle&&S.gold<cost);flag(n,'idle',idle);
+      flag(n,'poor',!idle&&S.gold<cost);flag(n,'idle',idle);flag(n,'now',tip===s.id);if(s.id==='repair'){const whole=free&&idle;if(n.hidden!==!!whole)n.hidden=!!whole;}
       const run=clamp(s.run?.(b)||0,0,1);flag(n,'run',run>0);
       const v=Math.round(run*100);if(n._r!==v){n._r=v;n.style.setProperty('--run',v+'%');}
     }
     const t=S.tactics||{},ready=(t.reserve||[]).length,cards=Math.max(0,Math.min(3,1+(t.earned||0))-(t.draws||0))+(t.offer?1:0),o=el('nsAct-orders'),em=o.querySelector('em');
     const label=ready?'발령 '+ready:cards?'패 '+cards+'장':'없음';if(em._t!==label){em._t=label;em.textContent=label;o.setAttribute('aria-label','군령 지휘 · '+label);}
-    flag(o,'hot',ready>0);flag(o,'idle',!ready&&!cards);
-    const r=Battle.riteStatus(),rn=el('nsRite');if(rn.hidden===r.visible)rn.hidden=!r.visible;
+    flag(o,'hot',ready>0);flag(o,'idle',!ready&&!cards);if(o.hidden!==free)o.hidden=free;
+    const h=el('nsHelp'),hm=h.querySelector('em');if(hm._t!==free){hm._t=free;hm.textContent=free?'켜짐':'꺼짐';h.setAttribute('aria-pressed',String(free));h.setAttribute('aria-label','기도 · 북 · 탕약 맡기기 '+(free?'켜짐':'꺼짐'));}flag(h,'lit',free);
+    const r=Battle.riteStatus(),rn=el('nsRite'),rv=r.visible&&!free;if(rn.hidden===rv)rn.hidden=!rv;
     if(r.visible){const e=rn.querySelector('em'),v=r.ready?'사용':r.wait>0?Math.ceil(r.wait)+'초':'대기';if(e._t!==v){e._t=v;e.textContent=v;}rn.disabled=!r.ready;flag(rn,'hot',r.ready);}
   }
   function drums(b){
@@ -283,7 +290,14 @@ const NightStage=(()=>{
     const box=el('nsStreak');box.children[0].textContent=n;
     box.className='nsStreak';void box.offsetWidth;box.className='nsStreak show '+(n>=30?'t3':n>=15?'t2':n>=7?'t1':'t0');
     clearTimeout(streakTimer);streakTimer=setTimeout(hideStreak,2300);
-    if(n===7||n===15||n===30)if(typeof sfx==='function')sfx('streak',n>15?2:n>7?1:0);
   }
-  return {hud,active:()=>on,wanted,use,drum,rite,jar,sound,coin,expect,streak,face,crop,head:HEAD,art,resize(){size='';if(on)paint();}};
+  // 기세: seconds of harder shots that a run of kills has brought.
+  let surgeTimer=0;
+  function surge(sec){
+    if(typeof sfx==='function')sfx('streak',sec>5?2:sec>3?1:0);if(typeof haptic==='function')haptic('combo');
+    if(!on)return;
+    const n=el('nsSurge');n.className='nsSurge';void n.offsetWidth;n.className='nsSurge show';flag(hudEl,'surge',true);
+    clearTimeout(surgeTimer);surgeTimer=setTimeout(()=>{n.className='nsSurge';flag(hudEl,'surge',false);},sec*1000/(S.speed||1));
+  }
+  return {hud,active:()=>on,wanted,use,drum,rite,jar,help,surge,sound,coin,expect,streak,face,crop,head:HEAD,art,resize(){size='';if(on)paint();}};
 })();

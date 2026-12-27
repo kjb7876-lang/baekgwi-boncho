@@ -18,6 +18,9 @@
  *   keen    steady, plus facility upgrades, gun parts, mercenaries, buying herbs to the last coin and repairs below 80%.
  *   thumb   the phone's big button and nothing else: the entrusted formula, just under thirty harvest swaps, then every offer the
  *           button makes at the camp (herbs, repair, merge, hire, facility). Throws nothing at night.
+ *   player  thumb with better matches: picks what the formula lacks, 42 swaps, throws its own jars and spends what is left on extra draws.
+ *   hands   player with quick fingers: 86 swaps.
+ * Whatever the night's helper does by itself (Captain.night: prayers, drums, rite, order cards, jars) happens for every policy.
  * Every morning one of the three plan cards (src/plans.js) is taken: the doctor's pick, or with PICK=field|brew|gun|camp a card of that
  * family whenever one lies there, PICK=random any of the three, PICK=card:<id> that card whenever it lies there, PICK=none no card power at all.
  * Every policy gets the free evening muster (two soldiers, odds from the yut throw and the field bingo) and its
@@ -32,8 +35,8 @@ process.env.GAME_HTML=process.env.GAME_HTML||path.resolve(__dirname,'..','dist',
 const {openGame}=require(path.resolve(__dirname,'..','tests','game-runtime.cjs'));
 
 const POLICIES={
-  hands:{thumb:true,rank:true,jars:true,swaps:86,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  player:{thumb:true,rank:true,jars:true,swaps:42,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  hands:{thumb:true,rank:true,jars:true,draws:true,swaps:86,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  player:{thumb:true,rank:true,jars:true,draws:true,swaps:42,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   thumb:{thumb:true,swaps:28,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   idle:{scout:false,swaps:13,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   steady:{scout:true,swaps:38,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
@@ -124,7 +127,11 @@ globalThis.SimPlayer=(()=>{
     }
   }
   function camp(p){
-    if(p.thumb){for(let n=0;n<40;n++){const offer=MobilePlay.campNudge();if(!offer)break;offer.act();}return 0;}
+    if(p.thumb){
+      for(let n=0;n<60;n++){const offer=MobilePlay.campNudge();if(!offer)break;offer.act();}
+      if(p.draws)while(Muster.canExtra()&&S.gold>=Muster.extraCost())Muster.extra();
+      return 0;
+    }
     Economy.act('herb:감초');Economy.act('buy');Campaign.act('supply');
     const copies=t=>S.units.filter(u=>u.type===t&&u.star===1&&!u.contractEnd).length;
     const regulars=()=>S.units.filter(u=>!u.contractEnd).length;
@@ -236,13 +243,14 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
     game.run('Weather.tick(200)');
     const goldBefore=game.run('Math.floor(S.gold)'),field=game.read('({moves:S.day.harvest.moves,coins:S.day.purse?.in?.field||0,joys:S.day.harvest.joys,bingo:S.day.harvest.bingo||0,jars:Jars.made()})');
     const fed=game.run('SimPlayer.camp(__p)');
+    const odds=game.read('typeof Captain==="undefined"?null:({ours:Captain.might(),foe:Battle.forecast().hp,p:Captain.odds(),stars:S.units.map(u=>u.star),jars:Jars.left()})');
     const before=game.read('({day:S.wave,gold:Math.floor(S.gold),wall:S.wall,maxWall:S.maxWall,node:Campaign.nodeId(),field:Battlefields.current().id,fields:Battlefields.total(),level:S.level,score:S.day.formula?.score??null,squad:SimPlayer.squad()})');
     if(!game.run('startWave()'))throw Error('night did not start on day '+days);
     const threat=game.run('S.battle.threat'),kind=game.run('Battle.status().kind'),doses=game.read('S.battle.doses||null');
     const fight=game.read('SimPlayer.night(__p)');
     if(fight.stuck)throw Error('night did not end on day '+days);
     const after=game.read('({phase:S.phase,wall:S.wall,gold:Math.floor(S.gold),dead:S.units.filter(u=>u.slot<9&&u.hp<=0).length,fields:Battlefields.total()})');
-    nights.push({n:days,run,...before,goldAtCamp:goldBefore,harvest:field,threat,kind,fed,doses,...fight,won:after.phase!=='loss',wallLost:Math.round((before.wall-after.wall)*10)/10,
+    nights.push({n:days,run,...before,odds,merged:game.run('S.day?.muster?.merged||0'),goldAtCamp:goldBefore,harvest:field,threat,kind,fed,doses,...fight,won:after.phase!=='loss',wallLost:Math.round((before.wall-after.wall)*10)/10,
       wallAfter:after.wall,dead:after.dead,cleared:after.fields>before.fields});
   }
   return {seed,difficulty,policy,finished:!!game.run('S.meta.campaign.finished'),days,losses,nights};

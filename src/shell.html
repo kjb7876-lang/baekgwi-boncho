@@ -164,13 +164,13 @@ d.addEventListener('DOMContentLoaded',show);w.addEventListener('load',show);
 <script>@@text(src/relic-art.js)@@</script>
 <script type="application/json" id="hanyak-reference-data">{"entries":@@recipes(src/data/formulas.json)@@,"base18":@@json(src/data/base-formulas.json)@@,"productIndex":@@table(src/data/product-index.json)@@}</script>
 <script>const HanyakReferenceData=JSON.parse(document.getElementById('hanyak-reference-data').textContent);
-/* scripts/build.py packs the product list by column; turn it back into one record per product. */
-HanyakReferenceData.productIndex=(({rows,columns,same})=>{
+/* scripts/build.py packs the products and the formulas by column; turn them back into one record each. */
+[HanyakReferenceData.productIndex,HanyakReferenceData.entries.rows]=[HanyakReferenceData.productIndex,HanyakReferenceData.entries.rows].map(({rows,columns,same})=>{
   const list=Array.from({length:rows},()=>({}));
   for(const name in columns)columns[name].forEach((value,i)=>{if(value!==null)list[i][name]=value;});
   for(const name in same){const [other,prefix]=same[name];for(const row of list)if(other in row)row[name]=prefix+row[other];}
   return list;
-})(HanyakReferenceData.productIndex);
+});
 /* It leaves out of a formula what only repeats: empty lists, a key equal to the name, and what a nested record shares with the formula. */
 HanyakReferenceData.entries=(({rows,empty,echo})=>{
   const fill=(row,kind,around)=>{for(const name of empty[kind])if(!(name in row))row[name]=[];for(const name of echo[kind])if(!(name in row))row[name]=around[name];};
@@ -216,6 +216,7 @@ HanyakReferenceData.entries=(({rows,empty,echo})=>{
 <script>@@text(src/masonry.js)@@</script>
 <script>@@text(src/core-loops.js)@@</script>
 <script>@@text(src/jars.js)@@</script>
+<script>@@text(src/captain.js)@@</script>
 <script>@@text(src/plans.js)@@</script>
 <script>@@text(src/first-day.js)@@</script>
 <script>@@text(src/mobile.js)@@</script>

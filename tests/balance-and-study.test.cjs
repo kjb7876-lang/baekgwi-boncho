@@ -123,7 +123,7 @@ test('난이도 셋은 적의 체력·걸음·수·타격과 굶은 병사의 �
 test('가운데 날들의 적은 더 단단해지고 입문은 그 몫을 조금만 받는다',()=>{
   // The first enemy of the same night, without the difficulty's own health multiplier.
   const hp=(id,day)=>{const g=openGame();g.run(`setDifficulty('${id}');S.cleared=${day-1};nextWave()`);beginNight(g);return g.run('S.battle.enemies[0].maxHp/Battle.curve().vitality');};
-  const plain=day=>{const g=openGame();g.run(`Battle.tune.swell=[[1,1]];S.cleared=${day-1};nextWave()`);beginNight(g);return g.run('S.battle.enemies[0].maxHp');};
+  const plain=day=>{const g=openGame();g.run(`Battle.tune.swell=[[1,1]];S.cleared=${day-1};nextWave()`);beginNight(g);return g.run('S.battle.enemies[0].maxHp/Battle.curve().vitality');};
   const push=(id,day)=>hp(id,day)/plain(day);
   assert.ok(Math.abs(push('standard',1)-1)<.001,'첫 밤은 그대로다');
   assert.ok(push('standard',17)>push('standard',7)&&push('standard',7)>1);
@@ -159,7 +159,8 @@ test('온전한 성문은 웬만한 하룻밤에 통째로 무너지지 않고, 
   assert.ok(story[1]>standard[1]&&standard[1]>hard[1]&&hard[1]>0,[story,standard,hard].map(a=>a[1]).join(' > '));
   // A big single blow is cut only for the part past the line.
   const g=openGame();beginNight(g);g.run('S.wall=S.maxWall=100;S.battle.wallDamage=0;hurtWall(60)');
-  assert.equal(Math.round(g.run('S.wall')),100-30-Math.round(30*.4));
+  const {from,share}=g.read('Battle.curve().brace');
+  assert.equal(Math.round(g.run('S.wall')),Math.round(100-100*from-(60-100*from)*share));
   // A gate that was already broken down gets no such promise.
   const worn=openGame();beginNight(worn);worn.run('S.maxWall=100;S.wall=30;S.battle.wallDamage=0;hurtWall(30)');
   assert.equal(worn.run('S.phase'),'loss');

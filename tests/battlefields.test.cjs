@@ -71,7 +71,7 @@ test('진입로는 전투 계획을 바꾸되 난수를 소모하거나 원본 �
 test('지형의 실제 사거리·받는 피해·재생은 해당 행에만 적용되며 죽은 영웅은 부활하지 않는다',()=>{
   // A ranged enemy is forced to fire once against one otherwise identical defender.
   function incoming(slot){
-    const g=openGame();beginNight(g);
+    const g=openGame();g.run('S.meta.delegate=false');beginNight(g);
     return g.run(`(()=>{const u=S.units[0];u.slot=${slot};u.hp=Roster.stats(u).hp;u._cd=99;S.units=[u];
       const e=S.battle.enemies[0],p=Battle.cell(u.slot);Object.assign(e,{key:'ranged',secondaryKey:'',x:p.x+100,y:p.y,cool:0,skillClock:99,speed:0,boss:false});S.battle.enemies=[e];
       const hp=u.hp;Battle.step(.05);return hp-u.hp;})()`);

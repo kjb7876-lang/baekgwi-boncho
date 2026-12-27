@@ -165,7 +165,7 @@ const Roster = (() => {
     const cost=levyPrice(type);
     if(S.gold<cost)return fail('징집비가 부족합니다.');
     const u=give(type);if(!u)return fail('대기석이 가득 찼습니다.');
-    S.gold-=cost;S.levyDay=S.wave;u.levy=true;
+    S.gold-=cost;S.levyDay=S.wave;u.levy=true;Captain.seat(u);
     toast(H[type].name+' 상비병 징집 · 진형에서 배치하세요.');sound('recruit');commit();return u;
   }
   function hireMerc(){
@@ -173,7 +173,7 @@ const Roster = (() => {
     if(!levyWindow()||S.mercDay===S.wave)return false;
     const type=mercType(),cost=mercPrice();if(S.gold<cost)return fail('용병 계약금이 부족합니다.');
     const u=give(type);if(!u)return fail('대기석이 가득 찼습니다.');
-    S.gold-=cost;S.mercDay=S.wave;u.contractEnd=S.wave+1;u.hp=stats(u).hp;
+    S.gold-=cost;S.mercDay=S.wave;u.contractEnd=S.wave+1;u.hp=stats(u).hp;Captain.seat(u);
     toast(H[type].name+' 용병 도착 · 두 번의 밤을 방어합니다.');sound('recruit');commit();return u;
   }
   function levyPanel(){
@@ -185,12 +185,14 @@ const Roster = (() => {
   function cap(){return Math.min(9,3+Math.floor(((S.level||1)-1)/2)+Math.floor(Math.max(0,trainingFacility()-1)/2)+mod('slots'));}
   function trainingFacility(){return Number(S.meta.facilities?.training)||1;}
   function canHire(t,wave=S.wave){return ['gunner','guard','marksman','healer','hunter'].includes(t)||trainingFacility()>=2||(wave||1)>=4;}
-  function stats(u){
-    const d=H[u.type], jobs=synergies(), tagged=j=>d.tags.includes(j)?jobBonus(j,jobs[j]):0;
+  // What a line of these soldiers would share; the captain weighs lines that are not standing yet.
+  function company(team){const types=team.map(u=>u.type);return {jobs:teamCounts(types),kinds:new Set(types).size};}
+  function stats(u,line=company(deployed())){
+    const d=H[u.type], jobs=line.jobs, tagged=j=>d.tags.includes(j)?jobBonus(j,jobs[j]):0;
     const st=([1,1.65,2.95][(u.star||1)-1]||1)*(u.contractEnd?1.2:1), lv=trainingLv(u.type);
     const goods=typeof Economy!=='undefined'&&Economy.warSupply?Economy.warSupply():null;
     const training=1+.035*Math.sqrt(lv)*(1+(u.star===3?mod('mastery'):0));
-    const diversity=new Set((S.units||[]).filter(a=>a.slot>=0&&a.slot<9).map(a=>a.type)).size>=5?mod('diverse'):0;
+    const diversity=line.kinds>=5?mod('diverse'):0;
     const atk=d.atk*st*training*(1+tagged('포수'))*(1+tagged('믿음'))*(1+(d.tags.includes('포수')?mod('gunPower'):0))*(1+(u.star>=2?mod('starPower'):0)+diversity);
     const hp=Math.round(d.hp*st*training*(1+mod('hp')));
     const gunLevel=covered(u)?familyCount('gun'):0;
@@ -247,6 +249,7 @@ const Roster = (() => {
     if(!fromList){if(S.directHireWave!==S.wave){S.directHireWave=S.wave;S.directHires={};}S.directHires[t]=(S.directHires[t]||0)+1;}
     if(fromList){S.recruitOffers=S.recruitOffers.filter(x=>x!==t);S.recruitDiscountUsed=true;if(!S.recruitOffers.length)S.recruitLocked=false;}
     if(combine){promote(pair);return true;}
+    Captain.seat(u);
     toast(`${H[t].name} 고용 · ${u.slot>=9?'대기석':'전장'} 배치`);sound('recruit');commit();return true;
   }
   function reroll(){
@@ -263,7 +266,7 @@ const Roster = (() => {
     if(!preparing()||!picked||from===to||!Number.isInteger(to)||to<0||to>14)return false;
     if(from>=9&&to<9&&!dest&&deployed().length>=cap())return fail(`현재 출전 한도는 ${cap()}명입니다. 출전 병사와 교대하세요.`);
     if(dest)dest.slot=from;
-    picked.slot=to;S.rosterSelected=null;dismissTarget=null;sound('move');
+    picked.slot=to;S.rosterSelected=null;dismissTarget=null;Captain.byHand();sound('move');
     if(gestureElement){
       // Keep the original touch target through touchend. Commit the move now so
       // an immediate save, scene switch or second pointer cannot replay it.
@@ -298,7 +301,7 @@ const Roster = (() => {
   }
   function promote(same){
     const [keep,...fuel]=same,type=keep.type,ids=new Set(fuel.map(u=>u.uid));
-    S.units=S.units.filter(u=>!ids.has(u.uid));keep.star++;train(type,mod('fusionXP'));keep.hp=stats(keep).hp;keep.energy=skills[type].start;S.gold+=mod('fusionGold');S.rosterSelected=null;
+    S.units=S.units.filter(u=>!ids.has(u.uid));keep.star++;train(type,mod('fusionXP'));keep.hp=stats(keep).hp;keep.energy=skills[type].start;S.gold+=mod('fusionGold');S.rosterSelected=null;Captain.seat(keep);
     const voucher=familyCount('camp')>=4;
     if(voucher)S.relicCampRefresh=true;
     toast(`${H[type].name} ${keep.star}성 합성 · ${H[type].ability} 강화${voucher?' · 명단 무료 갱신 1회':''}`);sound('fusion');commit();
@@ -576,6 +579,6 @@ const Roster = (() => {
     return style+'<div class="ro-ui">'+contents+'</div>';
   }
   const relics=Object.fromEntries(Object.entries(R).map(([id,[name,group,desc,key,value]])=>[id,{id,name,group,desc,key,value}]));
-  return {heroes:H,skills,relics,jobs:JOBS,journeyFamily,journeyCounts,journeyNext,chooseAutoRelic,relicHarvest,relicDose,init,cap,stats,combatStats,inspect,inspectType,compareType,live,mod,synergies,bonus,portrait,panel,slot,slotClick,grab,drag,touchDrag,drop,cancelDrag,tab,setPreview,toggleLock,projection,give,randomHire,canHire,recruit,recruitPrice,roomForHire,draft,hireMerc,reroll,fusible,fuse,dismiss,drill,trainingXP,trainingLv,onWave,relicChoices,relicInfo,relicFamilies,takeRelic,freeRelic};
+  return {heroes:H,skills,relics,jobs:JOBS,journeyFamily,journeyCounts,journeyNext,chooseAutoRelic,relicHarvest,relicDose,init,cap,company,stats,combatStats,inspect,inspectType,compareType,live,mod,synergies,bonus,portrait,panel,slot,slotClick,grab,drag,touchDrag,drop,cancelDrag,tab,setPreview,toggleLock,projection,give,randomHire,canHire,recruit,recruitPrice,roomForHire,draft,hireMerc,reroll,fusible,fuse,dismiss,drill,trainingXP,trainingLv,onWave,relicChoices,relicInfo,relicFamilies,takeRelic,freeRelic};
 })();
 if(typeof window!=='undefined')window.Roster=Roster;
