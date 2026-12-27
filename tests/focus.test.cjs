@@ -52,6 +52,16 @@ test('게임 이름은 원작 한약BANG!이고 속편 숫자가 붙지 않는�
   assert.match(read('dist/index.html'),/<title>[^<]*한약BANG![^<2]*<\/title>/);
 });
 
+test('스토어와 기기에 보이는 앱 이름은 백귀본초이고 게임 안 로고만 한약BANG!이다',()=>{
+  const read=f=>fs.readFileSync(path.resolve(f),'utf8');
+  assert.equal(JSON.parse(read('app/capacitor.config.json')).appName,'백귀본초');
+  assert.match(read('app/android/app/src/main/res/values-ko/strings.xml'),/"app_name">백귀본초</);
+  for(const f of ['app/android/app/src/main/res/values/strings.xml','app/android/app/src/main/res/values-ko/strings.xml'])assert.doesNotMatch(read(f),/BANG/,f);
+  assert.match(read('dist/index.html'),/name="application-name" content="백귀본초"/);
+  assert.match(read('dist/privacy.html'),/<h1>백귀본초 개인정보처리방침/);
+  assert.match(read('src/title.js'),/alt="한약BANG!"/);
+});
+
 test('넓은 화면의 새벽도 맡기기 단추가 먼저이고 서찰은 접혀 있다가 한 번 물으면 펼쳐진다',()=>{
   const game=openGame();
   game.run('Daybook.board(true)');

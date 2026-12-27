@@ -25,7 +25,7 @@ GitHub → 이 저장소 Settings → Secrets and variables → Actions 에 4개
 - 스토어 그림: 512×512 아이콘이 필요하다. 지금 원본은 180px 뿐이라 더 큰 원본이 있어야 선명하다.
 
 ## 4. 남은 일
-- [ ] 스토어 제목 확정(앱 이름은 지금 `한약BANG!`, `app/android/app/src/main/res/values-ko/strings.xml`).
+- [x] 스토어 제목과 앱 이름: **백귀본초**(2026-12-27 결정). 게임 안 로고는 한약BANG! 그대로 둔다. 스토어 제목·소개글·검색어에 「BANG!」을 넣지 않는다.
 - [x] 실제 약 이름: 웹판과 앱판 모두 제품명·제조사를 싣지 않는다(2026-12-27).
 - [x] 공개 소프트웨어 사용권: 게임 정보 화면과 `licenses.txt`(원본 `src/licenses.txt`). Capacitor·Cordova·AndroidX 판을 올리면 함께 고친다.
 - [ ] 320px 폭에서 수확판 마지막 줄 겹침 이력: 실제 화면으로 다시 확인.
