@@ -192,7 +192,9 @@ class Bundle:
         worker = WORKER.read_text(encoding="utf-8").replace("@@release@@", manifest).encode("utf-8")
         # A public privacy policy page for the app stores; it is plain HTML with no game code.
         privacy = (SOURCE / "privacy.html").read_bytes()
-        return {"index.html": page, "sw.js": worker, "privacy.html": privacy, **self.files}
+        # Full licence texts of the bundled font and the Android libraries; the credits panel opens them.
+        licenses = (SOURCE / "licenses.txt").read_bytes()
+        return {"index.html": page, "sw.js": worker, "privacy.html": privacy, "licenses.txt": licenses, **self.files}
 
 
 def main():
