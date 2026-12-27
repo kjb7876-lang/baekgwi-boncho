@@ -103,7 +103,7 @@ const Dosing=(()=>{
   }
   function factor(u){
     if(S.phase!=='combat')return null;
-    const s=state(u);return s==='fed'?FED:s==='hungry'?hunger():null;
+    const s=state(u),more=s==='fed'?Plans.mod('dose'):0;return more?{damage:FED.damage+more,incoming:FED.incoming}:s==='fed'?FED:s==='hungry'?hunger():null;
   }
   // Special herbs: from a set day the sealed formula needs herbs the field cannot grow.
   // The first seven days never need a purchase: no special herbs, and the town covers any shortfall.

@@ -18,6 +18,8 @@
  *   keen    steady, plus facility upgrades, gun parts, mercenaries, buying herbs to the last coin and repairs below 80%.
  *   thumb   the phone's big button and nothing else: the entrusted formula, just under thirty harvest swaps, then every offer the
  *           button makes at the camp (herbs, repair, merge, hire, facility). Throws nothing at night.
+ * Every morning one of the three plan cards (src/plans.js) is taken: the doctor's pick, or with PICK=field|brew|gun|camp a card of that
+ * family whenever one lies there, PICK=random any of the three, PICK=card:<id> that card whenever it lies there, PICK=none no card power at all.
  * Every policy gets the free evening muster (two soldiers, odds from the yut throw and the field bingo) and its
  * automatic merges and formation, and buys extra draws while it keeps its hiring reserve. Hiring from the merchant only works from day 7. steady and keen also spend
  * coins at night (cannon, ward, emergency levy) while they keep 30 / 10 coins in reserve, and build the wall from day 5.
@@ -53,6 +55,7 @@ globalThis.SimPlayer=(()=>{
       if(v.nodeId==='baekdu'&&Battle.nightThreat){const now=Battle.nightThreat();S.meta.campaign.armed=true;const full=Battle.nightThreat();S.meta.campaign.armed=false;ready=now>=full;}
       if(ready)Campaign.act('advance');
     }
+    plan(p.pick);
     if(p.thumb){if(!Rx.entrust())return false;Weather.spin();Weather.tick(4);return Weather.beginHarvest();}
     let pick='쌍화탕';
     if(p.scout){
@@ -65,6 +68,11 @@ globalThis.SimPlayer=(()=>{
     if(!Rx.lockFormula())return false;
     Weather.spin();Weather.tick(4);
     return Weather.beginHarvest();
+  }
+  function plan(pick){
+    const t=typeof Plans==='undefined'?null:Plans.today();if(!pick||!t||pick==='none')return;
+    const id=pick==='random'?t.offer[(S.wave*7+S.seed)%3]:t.offer.find(id=>pick==='card:'+id||Plans.card(id).fam.includes(pick));
+    if(id)Plans.choose(id);
   }
   function harvestMove(p){
     // A ranking player looks for the match that fills tonight's formula; the others take the first one they see.
@@ -202,7 +210,9 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
   game.run('saveGame=()=>true;hud=()=>{};setHTML=()=>{};setText=()=>{};renderPanel=()=>{}');
   game.run(PLAYER);
   const p={...POLICIES[policy],...(process.env.POLICY?JSON.parse(process.env.POLICY):{})};
+  if(process.env.PICK)p.pick=process.env.PICK;
   game.run(`globalThis.__p=${JSON.stringify(p)}`);
+  if(p.pick==='none')game.run('Plans.mod=()=>0');
   if(process.env.TUNE)game.run(`Object.assign(Battle.tune,${process.env.TUNE})`);
   if(process.env.CURVE)game.run(`if(Battle.curves)Object.assign(Battle.curves[${JSON.stringify(difficulty)}],${process.env.CURVE})`);
   if(difficulty!=='standard')game.run(`setDifficulty(${JSON.stringify(difficulty)})`);

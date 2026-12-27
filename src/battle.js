@@ -575,7 +575,7 @@ const Battle = (() => {
   // What a blow on the gate really costs, after the help for a run of defeats and the brace of a bad night.
   function gateHarm(n){
     const {from,share}=curve().brace,room=Math.max(0,S.maxWall*from-(S.battle?.wallDamage||0));
-    n*=1-mercy();return n<=room?n:room+(n-room)*share;
+    n*=(1-mercy())*(1-Math.min(.7,Plans.mod('gate')));return n<=room?n:room+(n-room)*share;
   }
   const laneName=['윗길','가운뎃길','아랫길'];
   const fairWeather={id:'clear',label:'맑음',ally:1,enemy:1};
@@ -637,7 +637,8 @@ const Battle = (() => {
     // [day of this run, share of health]: a squad that eats and hires outgrows plain growth between the first and the third
     // boss, so the middle nights carry more than the ends. It follows the day, not the threat: after a restart the threat
     // runs ahead of the days, and a ten-day squad must not meet the weight meant for a twenty-day one.
-    swell:[[1,1],[6,1.1],[13,1.3],[21,1.3],[30,1.1]],
+    // The morning cards (plans.js) add up over a run, so the weight grows with them: without cards it peaked at 1.3.
+    swell:[[1,1],[6,1.18],[13,1.6],[21,1.85],[30,1.7]],
     grudgePay:3,                                    // coins each step of the grudge pays at dawn
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
@@ -728,7 +729,7 @@ const Battle = (() => {
   function makeEnemy(spec,x,y,small=false){
     const b=S.battle,w=threatWave(),stage=Math.min(w,100000);
     const hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-    const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(spec.boss?1:1+curve().grudge.step*grudge())*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell);
+    const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(spec.boss?1:1+curve().grudge.step*grudge())*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell)*(1+Plans.mod('foe'));
     const secondary=w>=16&&!small&&!spec.pack?FOES[(w+Math.floor(y/20)+3)%cohortSize(w)]:null;
     const rxs=[spec.rx];if(secondary&&!rxs.includes(secondary.rx))rxs.push(secondary.rx);
     const e={...spec,id:++b.seq,x,y,hp,maxHp:hp,tiny:small,rxs,secondaryKey:secondary?.key||'',shield:0,age:0,
@@ -767,7 +768,7 @@ const Battle = (() => {
       u.energy=Roster.skills?.[u.type]?.start||0;u.skillCasts=0;u.skillShield=0;u._skillGlow=0;
     }
     b.pastor=CampaignEnemies.active()&&Campaign.stageIndex()>=1;
-    b.charms=CHARM_MAX;b.charmClock=0;
+    b.charms=charmMax();b.charmClock=0;
     b.riteAt=1.2;spawnWave(0);b.spawned=1;
   }
   // A live v2 wave keeps its existing enemies, pending count and next spawn on first load.
@@ -1202,8 +1203,8 @@ const Battle = (() => {
     while(b.spawned<b.total&&b.plan[b.spawned].at<=b.elapsed)spawnWave(b.spawned++);
     const weather=climate();
     if((S.mode==='auto'||S.mode==='semi')&&b.pastor&&b.elapsed>=(b.riteAt||0))exorcise(true);
-    if((b.charms??CHARM_MAX)<CHARM_MAX){b.charmClock=(b.charmClock||0)+dt;if(b.charmClock>=CHARM_TIME){b.charmClock=0;b.charms=(b.charms??0)+1;}}
-    Battlefields.step(dt);supportTurn(b,dt);Jars.auto();jarTurn(b);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
+    if((b.charms??CHARM_MAX)<charmMax()){b.charmClock=(b.charmClock||0)+dt;if(b.charmClock>=CHARM_TIME){b.charmClock=0;b.charms=(b.charms??0)+1;}}
+    Battlefields.step(dt);supportTurn(b,dt);Jars.auto();jarTurn(b);Plans.salvo(b);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
     const next=b.plan[b.spawned];
     const signaled=b.plan.slice(b.spawned).find(ev=>ev.first);
     if(signaled&&signaled.at-b.elapsed<=4.5&&signaled.noticeAt==null)signaled.noticeAt=b.elapsed;
@@ -1708,8 +1709,8 @@ const Battle = (() => {
     return {x,y:207+(y-top)/step};
   }
   // Prayer: tap a foe on the field and light falls on it. Three charges, one back every 1.4 seconds.
-  const CHARM_MAX=3,CHARM_TIME=1.4;
-  function charms(){const b=S.battle;return {n:S.phase==='combat'&&b?(b.charms??CHARM_MAX):CHARM_MAX,max:CHARM_MAX,next:b?.charmClock?b.charmClock/CHARM_TIME:0};}
+  const CHARM_MAX=3,CHARM_TIME=1.4,charmMax=()=>CHARM_MAX+Plans.mod('charm');
+  function charms(){const b=S.battle,max=charmMax();return {n:S.phase==='combat'&&b?(b.charms??max):max,max,next:b?.charmClock?b.charmClock/CHARM_TIME:0};}
   function strike(canvas,ev){
     const b=S.battle;if(S.phase!=='combat'||!b)return false;
     const {l,x,y}=tapPoint(canvas,ev);

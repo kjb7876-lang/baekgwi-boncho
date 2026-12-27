@@ -1,0 +1,58 @@
+/* 오늘의 방책(src/plans.js): 새벽 서안의 카드 석 장, 갈래 인장, 뒤 단계 화면의 꼬리표. 뒤집히는 틀은 dawn-desk.css의 처방 카드와 같이 쓴다. */
+#dayStage,.plWide,.rbEnd,.rbBook{--field:#2f7a4a;--brew:#b06f16;--gun:#ad3522;--camp:#54469a}
+.field{--fam:var(--field)}.brew{--fam:var(--brew)}.gun{--fam:var(--gun)}.camp{--fam:var(--camp)}
+#dayStage .plMark,.plWide .plMark{flex:none;display:grid;place-items:center;width:25px;height:25px;border-radius:7px;background:var(--fam);color:#fff4d8;font:900 15px/1 var(--serif);font-style:normal;box-shadow:inset 0 0 0 1.5px #ffe6b059,0 0 0 1px #2a150b}
+.plTop{display:flex;align-items:center;justify-content:space-between;pointer-events:auto}
+.plTop h2{margin:0;padding-left:3px;font:900 21px/1 var(--serif);letter-spacing:-.05em;color:#ffe6ae;text-shadow:0 2px 3px #1a0702}
+#dayStage .plTop button{display:flex;align-items:center;gap:6px;height:31px;padding:0 11px;border-radius:16px;border:1px solid #b98a4a;background:#2a140ad9;color:#ffe6ae;font:700 13px/1 var(--serif)}
+.plTop small{font-size:12px;color:#d6b887}
+/* 카드 */
+[data-desk=quick] .dsMain{gap:10px}
+[data-desk=quick] .dsAdvice{order:3}
+.dsRx.plans{--tall:206px;margin-top:3px}
+.dsRx .plan,.dsRx .plan.on{flex:1 1 0;max-width:37%}
+#dayStage .plan .ft{width:100%;height:100%;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 5px 8px;border:2px solid #4a2a12;color:#3a1c0b;text-align:center;background:repeating-linear-gradient(90deg,#0000 0 15px,#b3482a10 15px 16px),linear-gradient(#fffaea,#f0dcab)}
+.plHead{align-self:stretch;margin:0 -5px;display:flex;align-items:center;gap:3px;padding:4px 6px 4px 4px;background:var(--fam);border-bottom:1.5px solid #4a2a12}
+#dayStage .plHead .plMark{width:22px;height:22px;font-size:14px;background:#0000002e;box-shadow:none}
+#dayStage .plHead em{flex:1;text-align:right;color:#fff1d2;font:800 12.5px/1 var(--serif);letter-spacing:-.04em;white-space:nowrap}
+.plArt{flex:1;min-height:0;display:grid;place-items:center}.plArt svg{display:block;width:74px;height:74px;max-height:100%;filter:drop-shadow(0 3px 2px #4a2a1259)}
+.plan .ft>b{font:900 16.5px/1.12 var(--serif);letter-spacing:-.06em;color:#3a1708;text-wrap:balance;word-break:keep-all}
+.plan .ft>small{display:grid;gap:1px;font-size:12px;font-weight:700;line-height:1.24;letter-spacing:-.045em;color:#7a3a12;word-break:keep-all}
+.plan .then{color:var(--fam)}
+.plan.k-gold .ft{border-color:#a86a10;background:linear-gradient(160deg,#fffdf0,#ffe9a4 55%,#f3c65a);box-shadow:inset 0 0 0 2px #fff6cf,0 0 0 2px #ffd35c,0 0 20px #ffcb5a9c,0 8px 12px -2px #1a0702b0}
+.plan.k-gold .plHead{background:linear-gradient(90deg,var(--fam),#a86a10)}
+.plan.k-risk .ft{border-color:#5a1408;background:linear-gradient(#fbe5d2,#dfa58a)}.plan.k-risk .plHead{background:linear-gradient(90deg,var(--fam),#4a0f0a)}
+.plan.on .ft{box-shadow:inset 0 0 0 1.5px #fff8,0 0 0 3px #ffe08a,0 0 26px #ffc65ad0,0 14px 16px -2px #1a0702c0}
+.dsRx .plan.on{transform:translateY(-9px) scale(1.035)}.dsRx .plan.off,.dsRx .plan.off:not(.top){filter:brightness(.7) saturate(.75)}
+.plan .rxTop{top:-10px;right:-2px;z-index:1}.plan.shut .rxTop{display:none!important}
+/* 고른 카드의 뜻 */
+.plPlate{width:100%;box-sizing:border-box;pointer-events:auto;display:grid;gap:5px;align-content:center;min-height:84px;padding:9px 12px 10px;border-radius:9px;border-left:6px solid var(--fam);color:#3b2412;background:repeating-linear-gradient(93deg,#0000 0 4px,#9a6f3210 4px 5px),radial-gradient(120% 160% at 0 0,#fffbee,#f6e7c2 62%,#e5cc98);box-shadow:0 0 0 1px #8d642f80,0 7px 12px -3px #1a0702b8}
+.plPlate p{display:flex;align-items:baseline;justify-content:space-between}.plPlate b{font:900 16.5px/1.1 var(--serif);letter-spacing:-.05em;color:#3a1708}
+#dayStage .plPlate p i{font:800 12.5px/1 var(--serif);color:var(--fam)}
+.plPlate ul{margin:0;padding:0;list-style:none;display:grid;gap:3px;font-size:13.5px;font-weight:700;line-height:1.25;letter-spacing:-.03em}
+.plPlate u{display:inline-block;margin-right:6px;padding:2px 6px 3px;border-radius:5px;background:var(--fam);color:#fff4d8;font:800 12px/1 var(--serif);text-decoration:none}
+.plPlate small{font-size:12.5px;font-weight:600;line-height:1.35;letter-spacing:-.03em;color:#6b4a28;word-break:keep-all}.plPlate small b{font:800 13px/1 var(--sans);color:#a42f18}
+/* 갈래 인장 */
+#dayStage .dsRxFoot .plSeals{flex:1;height:32px;padding:0 6px;border-radius:16px}
+.plSeals ul{margin:0;padding:0;list-style:none;display:flex;justify-content:space-between}
+.plSeals li{display:flex;align-items:center;gap:5px;opacity:.72}.plSeals li.lit{opacity:1}
+#dayStage .plSeals .plMark{width:21px;height:21px;border-radius:6px;font-size:13px}
+.plSeals b{font:800 14px/1 var(--sans);color:#ffe6ae;font-variant-numeric:tabular-nums}.plSeals s{text-decoration:none;font-size:12px;color:#c9a873}.plSeals .lit b{color:#ffd35c}
+[data-desk=quick] .dsRxFoot button:not(.plSeals){height:32px}#dayStage .dsRxFoot .poor{opacity:.6}
+#dayStage .plRoad{display:grid;gap:7px}
+.plRoad li{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:8px;align-items:center;padding-bottom:7px;border-bottom:1px solid #a77c4359}
+#dayStage .plRoad .plMark{width:28px;height:28px;font-size:17px}
+.plRoad b{display:block;font:900 15px/1.2 var(--serif)}.plRoad span{display:block;font-size:12.5px;font-weight:600;line-height:1.4;letter-spacing:-.03em;color:#8d7450}.plRoad .on{color:#3b2412;font-weight:800}
+.plRoad u{display:inline-block;min-width:19px;margin-right:5px;text-align:center;text-decoration:none;border-radius:4px;background:#c9ad7a;color:#fff8e4;font-size:12px}.plRoad .on u{background:var(--fam)}
+.plRoad em{text-align:center;font-size:12px;font-weight:800;line-height:1.35;color:#6b4a28}
+/* 뒤 단계의 꼬리표와 봉인 */
+#dayStage .plChip{justify-self:center;display:inline-flex;align-items:center;gap:7px;margin-top:8px;padding:4px 12px 4px 5px;border-radius:16px;background:#2a140ae0;border:1px solid #c99a55;color:#ffe9b8;font-size:13px;font-weight:700;letter-spacing:-.03em;text-align:left}
+#dayStage .plChip .plMark{width:22px;height:22px;font-size:14px}
+#dsVeil strong{font:800 15.5px/1.35 var(--sans);color:#7a3a12;text-align:center;word-break:keep-all}#dsVeil .up{color:#a42f18}
+/* 넓은 화면 */
+.plWide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 8px 10px}
+.plWide button{display:flex;align-items:center;gap:9px;padding:9px;text-align:left}.plWide [aria-pressed=true]{outline:3px solid #d99a2b}.plWide b,.plWide small{display:block}.plWide em{color:#a42f18;font-style:normal}
+.nsCharms.many{gap:2px}.nsCharms.many i{width:11px;height:21px}
+@media(max-height:760px){.dsRx.plans{--tall:184px}.plArt svg{width:54px;height:54px}}
+@media(max-height:660px){.dsRx.plans{--tall:158px}.plArt svg{width:40px;height:40px}.plTop h2{font-size:19px}.plPlate{min-height:72px;padding-block:6px 7px;gap:3px}.plan .ft>b{font-size:15.5px}#dayStage .plan .ft{gap:2px;padding-bottom:5px}[data-desk=quick] .dsMain{gap:7px}.plRoad span{font-size:12px;line-height:1.3}}
+@media(max-width:345px){.plan .ft>b{font-size:15px}.plan .ft>small{font-size:11.5px}.plSeals li{gap:3px}}

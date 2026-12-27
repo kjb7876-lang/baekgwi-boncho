@@ -45,6 +45,12 @@ def without_notes(text):
     return re.sub(r"^[ \t]+", "", text, flags=re.M)
 
 
+def packed(css):
+    """Close up the gaps of a style sheet: line ends, the last semicolon of a rule and the spaces round its braces."""
+    css = re.sub(r"(?<=[,;{}])\n+", "", css.strip())
+    return re.sub(r"\s*([{}])\s*", r"\1", re.sub(r";\s*}", "}", css)) + "\n"
+
+
 def drawing(text):
     """An SVG as a data: URI that may stand inside double quotes in HTML, CSS or JavaScript."""
     text = re.sub(r"\s+", " ", re.sub(r">\s+<", "><", text.strip())).replace('"', "'")
@@ -129,7 +135,9 @@ class Bundle:
                 raise ValueError(f"Include must stay in src: {name}")
             if kind == "text":
                 text = self.render(child, (*parents, path))
-                return without_notes(text) if child.suffix in (".js", ".css") else text
+                if child.suffix == ".css":
+                    return packed(without_notes(text))
+                return without_notes(text) if child.suffix == ".js" else text
             if kind == "base64":
                 return base64.b64encode(child.read_bytes()).decode("ascii")
             if kind == "svg":

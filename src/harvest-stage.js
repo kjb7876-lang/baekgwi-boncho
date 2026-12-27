@@ -4,7 +4,7 @@
 const HarvestStage=(()=>{
   const TALL=1.3,VALLEY="@@asset(src/assets/harvest/valley.webp)@@";
   const CALLS=['','','좋다!','얼쑤!','얼씨구!','지화자!','지화자!','대풍이로다!'];
-  let scene=null,hud=null,deck=null,call=null,on=false,size='',chipKey='',shown={},held={},goldShown=0,goldHold=0,secs=-1,callTimer=0,noteTimer=0,flying=0,air=[],airAt=0,airSize='',lastBingo=0,turnWish=0,told='',loudUntil=0,duskTold=null,taught=null,seenBoard=null;
+  let planUntil=0,scene=null,hud=null,deck=null,call=null,on=false,size='',chipKey='',shown={},held={},goldShown=0,goldHold=0,secs=-1,callTimer=0,noteTimer=0,flying=0,air=[],airAt=0,airSize='',lastBingo=0,turnWish=0,told='',loudUntil=0,duskTold=null,planTold=null,taught=null,seenBoard=null;
   const el=id=>document.getElementById(id);
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const thrifty=()=>typeof CombatFX!=='undefined'&&CombatFX.thrifty();
@@ -126,6 +126,8 @@ const HarvestStage=(()=>{
   }
   // Until the player has merged two powers once, say so the first time two of them are out on the field.
   function teach(){
+    if(planTold!==S.day.harvest&&!Weather.preparing()){planTold=S.day.harvest;const n=Plans.note('h');if(n){ribbon(n,2600);planUntil=performance.now()+2800;}}
+    if(performance.now()<planUntil)return;
     if(S.meta.powersMerged||taught===S.day.harvest||Puzzle.busy()||S.puzzle===seenBoard||Weather.preparing())return;
     seenBoard=S.puzzle;if(S.puzzle.filter(p=>p.s).length<2)return;
     taught=S.day.harvest;ribbon('빛나는 약재끼리 맞바꾸면 힘이 합쳐집니다',2600);

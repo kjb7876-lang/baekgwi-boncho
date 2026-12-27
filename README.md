@@ -48,6 +48,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 효과음·배경음 합성, 상황 따라 두꺼워지는 음악 | `src/audio.js` (`heat()`가 긴박함을 0~1로 읽는다) |
 | 출처별 처방 및 제제 목록 | `src/data/` |
 | 실제 구성과 게임용 재료 연결 | `src/ingredients.js`, `src/prescription.js` |
+| 새벽마다 고르는 방책 카드: 카드 38장, 갈래의 인장, 나올 확률, 다시 뽑기 값 | `src/plans.js`의 `DECK`, `LEVELS`, `weight()`, `goldChance()`. 다른 파일은 `Plans.mod(이름)`으로 힘만 읽는다. 겉모습은 `src/plans.css`, 새벽 화면은 `src/dawn-desk.js` |
 | 넘친 약재를 달인 탕약 단지: 개수, 던지기, 남은 단지의 새벽 회복 | `src/jars.js`. 터지는 자리와 세기는 `src/battle.js`의 `hurl()`과 `tune.jar*` |
 | 밤마다 우두머리 뒤에 붙는 졸개 떼의 수와 세기 | `src/battle.js`의 `addPacks()`와 `tune.pack*` |
 | 약재 퍼즐, 군영, 장터 | `src/puzzle.js`, `src/roster.js`, `src/economy.js` |

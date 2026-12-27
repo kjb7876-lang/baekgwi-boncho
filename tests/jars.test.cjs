@@ -114,5 +114,5 @@ test('단지가 없던 저장과 값이 망가진 저장도 열리고, 남은 �
   assert.deepEqual(game.read('S.day.jars'),{spare:0,used:0});
   load('{spare:21,used:1}');
   assert.equal(game.run('Jars.left()'),1);
-  assert.equal(game.run('S.revision'),15);
+  assert.equal(game.run('S.revision'),16);
 });
