@@ -21,12 +21,12 @@ const RunBook=(()=>{
     return '<details class="rbPrev"><summary>지난 도전 기록</summary><p>'+number(a.cleared)+'일 방어 · '+number(a.kills)+'마리 퇴치 · 의뢰 성공 '+number(a.success)+'/'+number(a.attempted)+'건</p><p>'+familyLine(a.families||{})+'</p></details>';
   }
   function panel(){
-    return '<div class="rbBook">'+overview()+(isDecision()?Journey.panel():'')+Journey.ledger()+
+    return '<div class="rbBook">'+overview()+(isDecision()?Journey.panel():'')+Journey.ledger()+Plans.recap()+
       '<button class="rbCollection" onclick="openPanel(&quot;relics&quot;)">'+icon('relics')+'<span>'+(S.phase==='relic'?'이번 유물 선택':'보유 유물과 조합')+'</span></button>'+previous()+'</div>';
   }
   function result(){
     const t=Journey.totals();
-    return '<div class="rbEnd"><p><b>이번 판의 유물</b> '+familyLine(Roster.journeyCounts())+'</p><p>완료한 의뢰 '+t.success+' / '+t.attempted+'건</p>'+Journey.brief()+'<button onclick="openPanel(&quot;journey&quot;)">장정 기록 펼치기</button></div>';
+    return '<div class="rbEnd"><p><b>이번 판의 유물</b> '+familyLine(Roster.journeyCounts())+'</p>'+Plans.recap()+'<p>완료한 의뢰 '+t.success+' / '+t.attempted+'건</p>'+Journey.brief()+'<button onclick="openPanel(&quot;journey&quot;)">장정 기록 펼치기</button></div>';
   }
   function remember(){
     if(!S.launched&&!S.day.formula&&!S.cleared)return;

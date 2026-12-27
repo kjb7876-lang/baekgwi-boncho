@@ -7,7 +7,7 @@ const Joy=(()=>{
   // Eleven cleared tiles make one root, so a longer day brings home about as much as the short one did.
   const NEED=137,MORE=177,LAST=7,KINDS=5,REST=5,MEALS=[.2,.45,.7],MEAL_SECONDS=3,DUSK=13,PER_ROOT=11,LAST_YIELD=6;
   const field=()=>S.phase==='prep'&&S.day?.stage==='harvest'&&S.day.harvest||null;
-  function begin(h){Object.assign(h,{joy:0,joys:0,fever:0,served:0,merged:0,laps:0});plant(h);}
+  function begin(h){Object.assign(h,{joy:Plans.mod('joy')?NEED-1:0,joys:0,fever:0,served:0,merged:0,laps:0});plant(h);}
   function plant(h){h.grow=h.pool.slice(0,KINDS);h.sown=h.grow.slice();h.sproutAt=h.moves||0;}
   const need=h=>NEED+MORE*(h?.joys||0);
   const fever=()=>(field()?.fever||0)>0;

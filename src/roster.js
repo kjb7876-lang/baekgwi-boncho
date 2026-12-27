@@ -136,7 +136,7 @@ const Roster = (() => {
     return `<svg class="ro-portrait" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 52 53" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round"><path d="M3 51l2-7 7-6 9-3 7-2 9 2 8 9 4 7z" fill="${cloth}" stroke="${ink}" stroke-width="1.7"/><path d="M10 49l3-8m26 0 3 7" fill="none" stroke="#e0d0a1" opacity=".45"/><path d="M18 36l5 8 9-10 3 2-11 15-9-13z" fill="${collar}"/><path d="M19 33l1 5 4 4 7-7-1-5z" fill="#bf936a"/><path d="M16 19q5-9 15-5l5 7-1 6-3 7-7 3-6-3-2-6-3-2 1-4z" fill="#dec198" stroke="${ink}" stroke-width="1.35"/><path d="M16 21q7 1 13-5l6 5-3-8-10-2-6 5z" fill="${ink}"/>${hats[d.hat]}<path d="M21 25l3-.6m4-1.1 3.1-.7" fill="none" stroke="${ink}" stroke-width="1.5"/><path d="M26 25l-.1 3 2-.7" fill="none" stroke="#9e7554" stroke-width=".9"/>${faces[type]||'<path d="M24 31l5-1" stroke="#835c41"/>'}<path d="M7 50l36-1" stroke="${ink}" stroke-width="1.4" opacity=".65"/>${star>1?`<path d="M10 42l5-2 1 2-5 2zm25-3 5 1-1 3-5-2z" fill="${star>2?'#eeb85e':'#d3cead'}"/>`:''}</g></svg>`;
   }
   const modIndex=Object.fromEntries(Object.entries(R).map(([id,r])=>[r[3],id]));
-  function mod(key){const id=modIndex[key];return id ? (S.relics?.[id]||0)*R[id][4]:0;}
+  function mod(key){const id=modIndex[key];return (id?(S.relics?.[id]||0)*R[id][4]:0)+Plans.mod(key);}
   function synergies(){
     return teamCounts((S.units||[]).filter(u=>u.slot>=0&&u.slot<9).map(u=>u.type));
   }
@@ -314,8 +314,9 @@ const Roster = (() => {
     const deck=shuffle(Object.keys(R)),counts=journeyCounts();
     const reward=typeof Journey!=='undefined'?Journey.rewardFamily():null;
     S.relicDraftFamily=Object.prototype.hasOwnProperty.call(collections,reward)?reward:null;
-    const max=Math.max(...Object.values(counts));
-    const focus=S.relicDraftFamily||journeyFamily(deck.find(id=>counts[journeyFamily(id)]===max));
+    // The road the morning cards have taken counts too, so the chest leans the way this run is going.
+    const pull=f=>counts[f]+Plans.level(f),max=Math.max(...Object.keys(counts).map(pull));
+    const focus=S.relicDraftFamily||journeyFamily(deck.find(id=>pull(journeyFamily(id))===max));
     const lead=deck.find(id=>journeyFamily(id)===focus&&!S.relics?.[id])||deck.find(id=>journeyFamily(id)===focus);
     const branch=deck.find(id=>journeyFamily(id)!==focus);
     const mixed=deck.filter(id=>id!==lead&&id!==branch);

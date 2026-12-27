@@ -18,10 +18,10 @@ const Captain=(()=>{
   function strength(team){const line=Roster.company(team);return team.reduce((sum,u)=>sum+worth(u,line),0);}
   // Tonight's line as it will stand after the evening dose.
   function might(){
-    const team=standing(),line=Roster.company(team);let doses=team.length;
+    const team=standing(),line=Roster.company(team),fed={...Dosing.FED,damage:Dosing.FED.damage+Plans.mod('dose')};let doses=team.length;
     if(S.phase==='prep'){const p=Dosing.plan();doses-=p.want-p.have;}
     return Math.round(SCALE*team.map(u=>worth(u,line)).sort((a,b)=>b-a).reduce((sum,v,i)=>{
-      const d=i<doses?Dosing.FED:Dosing.hunger();return sum+v*d.damage/d.incoming;},0));
+      const d=i<doses?fed:Dosing.hunger();return sum+v*d.damage/d.incoming;},0));
   }
   /* 오늘 밤 성문이 무사할 확률. 미리 수천 번 치러 본 밤을 로지스틱 회귀로 맞춘 식이다(docs/easy-camp-2026-12-27.md). */
   const ODDS={slope:3.47,foe:2.24,base:-6.96,boss:-1.01,judgment:-.34};

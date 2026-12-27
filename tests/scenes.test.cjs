@@ -80,11 +80,12 @@ test('캔버스가 없는 곳에서는 장면이 서지 않고 예전 흐름이 
   const game=openGame();
   assert.deepEqual(game.read("['night','harvest','relic','loss','victory','home'].map(k=>Ceremony[k]({number:1,damage:0,kills:0,reward:0},false))"),[false,false,false,false,false,false]);
   assert.equal(game.run("Ceremony.curtain('night')"),false);
+  assert.equal(game.run('S.battle.doses={fed:1,hungry:0};Ceremony.brew()'),false);
   assert.equal(game.run('Ceremony.open()||Ceremony.covers()'),false);
 });
 
 test('장면을 그리는 모듈은 시드 난수를 쓰지 않는다',()=>{
-  for(const name of ['title','ceremony','homeward','night-scene','night-stage','camp-scene','day-stage','desk-scene','dawn-desk','yut-scene','harvest-board','harvest-stage','combat-fx','combat-sprites','herb-art','relic-art']){
+  for(const name of ['title','ceremony','brew-scene','homeward','night-scene','night-stage','camp-scene','day-stage','desk-scene','dawn-desk','yut-scene','harvest-board','harvest-stage','combat-fx','combat-sprites','herb-art','relic-art']){
     const code=fs.readFileSync('src/'+name+'.js','utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*\/\/.*$/gm,'');
     assert.ok(!/\brngn?\(|rngState/.test(code),name);
   }
@@ -99,4 +100,36 @@ test('a sheet reopened and closed in a hurry takes one step back, never two, so 
     openPanel('settings');closePanel();openPanel('settings');closePanel();return back;
   })()`);
   assert.equal(steps,1);
+});
+
+// The brewing scene on a stand-in canvas: what is under test is its clock, not its paint.
+function kitchen(team,{calm=false,wave=1}={}){
+  const {context}=stage({calm}),log=[];
+  Object.assign(context,{S:{wave,speed:1},Path2D:class{},IngredientStock:{hash:()=>7},FieldBoard:{icon:()=>({ready:true})},NightStage:{head:{}},NightScene:{glow(){}},CampScene:{flame(){},steam:()=>({})}});
+  vm.runInContext(fs.readFileSync('src/brew-scene.js','utf8')+';this.BrewScene=BrewScene;',context);
+  const canvas={width:0,height:0,clientWidth:390,clientHeight:844,getContext:()=>new Proxy({},{get:(t,k)=>k in t?t[k]:()=>({addColorStop(){}}),set:(t,k,v)=>{t[k]=v;return true;}})};
+  context.document.createElement=()=>({width:0,height:0,getContext:canvas.getContext});
+  const Brew=context.BrewScene;
+  Brew.begin(canvas,{team,name:'쌍화탕',drink:true,herbs:team.some(u=>u.state!=='hungry')?['작약','황기','당귀']:[]},
+    {say:i=>log.push('say'+i),count:n=>log.push(n),result:()=>log.push('result'),done(){log.push('done');Brew.stop();}});
+  const play=(press=()=>false)=>{let ms=0;for(;ms<30000&&!log.includes('done');ms+=50){if(press(ms))Brew.hurry();Brew.draw(1000+ms);}return ms/1000;};
+  return {Brew,log,play};
+}
+const row=(...states)=>states.map(state=>({type:'guard',state}));
+
+test('약 달이는 장면은 누르지 않아도 넣기, 달이기, 나누기를 지나 저절로 끝난다',()=>{
+  const first=kitchen(row('fed','hungry','fed')),seconds=first.play();
+  assert.deepEqual(first.log,['say0','say1','say2',1,2,'result','done'],'빈속인 병사는 세지 않는다');
+  assert.ok(seconds>4&&seconds<8,'첫날 '+seconds+'초');
+  const later=kitchen(row(...Array(9).fill('fed')),{wave:12}),short=later.play();
+  assert.ok(short<6,'아홉 명이 마셔도 '+short+'초');assert.equal(later.log.filter(Number.isInteger).at(-1),9);
+  const empty=kitchen(row('hungry','hungry')),brief=empty.play();
+  assert.deepEqual(empty.log,['result','done']);assert.ok(brief<3,'약이 없으면 '+brief+'초');
+});
+
+test('약 달이는 장면은 한 번 누르면 모두 함께 마시고 두 번 누르면 밤으로 간다',()=>{
+  const once=kitchen(row('fed','fed','fed','hungry')),seconds=once.play(ms=>ms===800);
+  assert.deepEqual(once.log.filter(x=>x!=='say0'),[1,2,3,'result','done']);assert.ok(seconds<3.2,seconds+'초');
+  const twice=kitchen(row('fed','fed'));assert.ok(twice.play(ms=>ms===800||ms===1800)<2);assert.equal(twice.log.filter(x=>x==='done').length,1);
+  const still=kitchen(row('fed','fed'),{calm:true});still.play();assert.deepEqual(still.log,[2,'result','done']);
 });

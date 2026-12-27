@@ -567,9 +567,9 @@ const Battle = (() => {
   // 2026-12-27: one press now places, merges and builds as well as a patient hand did, so 표준 and 악몽 were set again
   // (docs/easy-camp-2026-12-27.md).
   const curves={
-    story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4,from:7}},
-    standard:{vitality:1.2,swell:2.4,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.35},grudge:{step:.32,max:6,from:7}},
-    hard:{vitality:1.35,swell:2.6,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.3,max:6,from:4}}
+    story:{vitality:.8,swell:.48,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4,from:7}},
+    standard:{vitality:1.25,swell:2.2,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.35},grudge:{step:.32,max:6,from:7}},
+    hard:{vitality:1.35,swell:1.9,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.3,max:6,from:4}}
   };
   const MERCY_CAP=5;
   // Falling again and again makes the gate a little sturdier, until a run is won. 악몽 gives nothing away.
@@ -577,7 +577,7 @@ const Battle = (() => {
   // What a blow on the gate really costs, after the help for a run of defeats and the brace of a bad night.
   function gateHarm(n){
     const {from,share}=curve().brace,room=Math.max(0,S.maxWall*from-(S.battle?.wallDamage||0));
-    n*=1-mercy();return n<=room?n:room+(n-room)*share;
+    n*=(1-mercy())*(1-Math.min(.7,Plans.mod('gate')));return n<=room?n:room+(n-room)*share;
   }
   const laneName=['윗길','가운뎃길','아랫길'];
   const fairWeather={id:'clear',label:'맑음',ally:1,enemy:1};
@@ -639,7 +639,8 @@ const Battle = (() => {
     // [day of this run, share of health]: a squad that eats and hires outgrows plain growth between the first and the third
     // boss, so the middle nights carry more than the ends. It follows the day, not the threat: after a restart the threat
     // runs ahead of the days, and a ten-day squad must not meet the weight meant for a twenty-day one.
-    swell:[[1,1],[6,1.1],[13,1.3],[21,1.3],[30,1.1]],
+    // The morning cards (plans.js) add up over a run, so the weight grows with them: without cards it peaked at 1.3.
+    swell:[[1,1],[6,1.18],[13,1.65],[21,2],[30,1.8]],
     grudgePay:3,                                    // coins each step of the grudge pays at dawn
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
@@ -740,7 +741,7 @@ const Battle = (() => {
   }
   function foeHealth(spec,small,w){
     const stage=Math.min(w,100000),hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-    return hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(spec.boss?1:1+curve().grudge.step*grudge())*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell);
+    return hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(spec.boss?1:1+curve().grudge.step*grudge())*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell)*(1+Plans.mod('foe'));
   }
   function makeEnemy(spec,x,y,small=false){
     const b=S.battle,w=threatWave(),hp=foeHealth(spec,small,w);
@@ -782,7 +783,7 @@ const Battle = (() => {
       u.energy=Roster.skills?.[u.type]?.start||0;u.skillCasts=0;u.skillShield=0;u._skillGlow=0;
     }
     b.pastor=CampaignEnemies.active()&&Campaign.stageIndex()>=1;
-    b.charms=CHARM_MAX;b.charmClock=0;
+    b.charms=charmMax();b.charmClock=0;
     b.riteAt=1.2;spawnWave(0);b.spawned=1;
   }
   // A live v2 wave keeps its existing enemies, pending count and next spawn on first load.
@@ -1225,9 +1226,9 @@ const Battle = (() => {
     if(S.phase!=='combat')return false;
     while(b.spawned<b.total&&b.plan[b.spawned].at<=b.elapsed)spawnWave(b.spawned++);
     const weather=climate();
-    if((b.charms??CHARM_MAX)<CHARM_MAX){b.charmClock=(b.charmClock||0)+dt;if(b.charmClock>=CHARM_TIME){b.charmClock=0;b.charms=(b.charms??0)+1;}}
+    if((b.charms??CHARM_MAX)<charmMax()){b.charmClock=(b.charmClock||0)+dt;if(b.charmClock>=CHARM_TIME){b.charmClock=0;b.charms=(b.charms??0)+1;}}
     Captain.night();
-    Battlefields.step(dt);supportTurn(b,dt);jarTurn(b);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
+    Battlefields.step(dt);supportTurn(b,dt);jarTurn(b);Plans.salvo(b);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
     const next=b.plan[b.spawned];
     const signaled=b.plan.slice(b.spawned).find(ev=>ev.first);
     if(signaled&&signaled.at-b.elapsed<=4.5&&signaled.noticeAt==null)signaled.noticeAt=b.elapsed;
@@ -1732,8 +1733,8 @@ const Battle = (() => {
     return {x,y:207+(y-top)/step};
   }
   // Prayer: tap a foe on the field and light falls on it. Three charges, one back every 1.4 seconds.
-  const CHARM_MAX=3,CHARM_TIME=1.4;
-  function charms(){const b=S.battle;return {n:S.phase==='combat'&&b?(b.charms??CHARM_MAX):CHARM_MAX,max:CHARM_MAX,next:b?.charmClock?b.charmClock/CHARM_TIME:0};}
+  const CHARM_MAX=3,CHARM_TIME=1.4,charmMax=()=>CHARM_MAX+Plans.mod('charm');
+  function charms(){const b=S.battle,max=charmMax();return {n:S.phase==='combat'&&b?(b.charms??max):max,max,next:b?.charmClock?b.charmClock/CHARM_TIME:0};}
   function strike(canvas,ev){
     const b=S.battle;if(S.phase!=='combat'||!b)return false;
     const {l,x,y}=tapPoint(canvas,ev);

@@ -69,8 +69,8 @@ const Daybook=(()=>{
   }
   // Untouched mornings offer one button; the letters and formula tables wait under a fold for those who read them.
   function desk(){
-    if(!Rx.untouched())return Rx.intelPanel();
-    return '<div class="rx-quick"><button type="button" class="dayPrimary rx-entrust" onclick="Rx.entrust()"><b>처방 맡기고 밭으로</b><small>약방 의원이 증후를 읽고 유력한 처방을 골라 봉인합니다</small></button>'+
+    if(!Rx.untouched())return Plans.panel()+Rx.intelPanel();
+    return Plans.panel()+'<div class="rx-quick"><button type="button" class="dayPrimary rx-entrust" onclick="Rx.entrust()"><b>처방 맡기고 밭으로</b><small>약방 의원이 증후를 읽고 유력한 처방을 골라 봉인합니다</small></button>'+
       '<details class="rx-byhand"><summary>서찰을 직접 읽고 고르기</summary>'+Rx.intelPanel()+'</details></div>';
   }
   function camp(){
@@ -143,7 +143,7 @@ const Daybook=(()=>{
 function enterWeather(){if(S.phase==='prep'&&S.day.stage==='intel'&&S.day.formula){dismissToast();Daybook.begin('weather');}}
 function enterCamp(){
   if(S.phase!=='prep'||S.day.stage!=='harvest')return false;
-  S.day.stage='camp';Economy.enterCamp();Economy.autoSupplies();if(typeof Muster!=='undefined')Muster.muster();Daybook.begin('camp');Joy.record();if(!Ceremony.harvest())fieldMessage('수확 종료 · 약방으로 귀환');return true;
+  S.day.stage='camp';Plans.dusk();Economy.enterCamp();Economy.autoSupplies();if(typeof Muster!=='undefined')Muster.muster();Daybook.begin('camp');Joy.record();if(!Ceremony.harvest())fieldMessage('수확 종료 · 약방으로 귀환');return true;
 }
 function openChronicle(replay=true){
   if(!ready)return;

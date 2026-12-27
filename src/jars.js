@@ -14,6 +14,8 @@ const Jars=(()=>{
   const cost=n=>STEP*n*(n+1)/2;
   function made(){const s=book().spare;let n=0;while(n<MAX&&s>=cost(n+1))n++;return n;}
   const left=()=>Math.max(0,made()-book().used);
+  // Whole jars from this morning's card, on top of what the field filled.
+  function gift(n){const m=made();if(n>0)book().spare+=cost(Math.min(MAX,m+n))-cost(m);}
   function progress(){const n=made(),need=STEP*(n+1);return n>=MAX?{n,have:need,need,full:true}:{n,have:Math.floor(book().spare-cost(n)),need,full:false};}
   // How many of this herb tonight's doses still lack; a dose already brewed asks for none.
   // Read before the harvest goes into the cabinet.
@@ -89,5 +91,5 @@ const Jars=(()=>{
     const n=document.getElementById('clJar');if(!n)return;
     const k=left();n.textContent=holding()?'던질 곳을 누르세요':k?'탕약 단지 '+k+'개':'탕약 단지 없음';n.disabled=!k;n.setAttribute('aria-pressed',String(holding()));
   }
-  return {MAX,init,cost,made,left,progress,lack,gather,ready,toss,press,drop,holding,auto,dawn,icon,fieldLine,campLine,live};
+  return {MAX,init,cost,made,left,gift,progress,lack,gather,ready,toss,press,drop,holding,auto,dawn,icon,fieldLine,campLine,live};
 })();

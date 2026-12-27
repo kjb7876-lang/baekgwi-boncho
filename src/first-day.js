@@ -21,13 +21,16 @@ const FirstDay=(()=>{
       why:'해질녘마다 병사 둘이 저절로 징집되고 진형도 저절로 섭니다. 오늘부터 <b>편성</b>이 운영 메뉴에 열려 진형을 직접 손볼 수 있습니다. 솔재현의 네 전장을 지키고 지도에서 격리 표본을 정화하면 나루로 떠날 수 있습니다. 화면 위 <b>지도</b>에서 목표를 확인하세요. 사흘째 밤을 넘기면 유물 하나를 고릅니다.',
       last:true};
     if(st==='intel'){
+      if(typeof DayStage!=='undefined'&&DayStage.active()==='intel'&&!DawnDesk.manual())return {id:'intel',label:'정찰',
+        todo:'카드 <b>한 장</b>을 누르고 큰 버튼을 누르세요. 오늘 고른 금빛 카드는 <b>이번 판 끝까지</b> 힘이 됩니다.',
+        why:'처방은 약방 의원이 맡습니다. 증후를 직접 읽고 고르고 싶을 때만 <b>처방</b> 단추를 누르면 됩니다.'};
       if(d.draft?.base)return {id:'intel',label:'정찰',
         todo:'아래 큰 버튼 <b>이 처방으로 결정</b>을 누르면 오늘 쓸 처방이 정해집니다.',
         why:'낮에는 이 처방의 약재를 밭에서 거두고, 저녁에 달여 영웅에게 먹입니다. 봉인한 뒤에는 바꿀 수 없습니다.'};
       if(Object.keys(d.scoutNotes||{}).length)return {id:'intel',label:'정찰',
         todo:'아래에 나온 <b>처방 후보</b> 가운데 하나를 누르세요. 처음이라면 점수 범위의 위쪽 숫자가 큰 처방이 무난합니다.',
         why:'점수는 그 처방이 오늘 밤 주술귀에게 얼마나 잘 듣는지를 나타냅니다. 다른 곳에 한 번 더 물으면 후보를 더 가릴 수 있지만 돈이 듭니다.'};
-      if(!(typeof DayStage!=='undefined'&&DayStage.active()==='intel'&&typeof DawnDesk!=='undefined'&&DawnDesk.manual()))return {id:'intel',label:'정찰',
+      if(!(typeof DayStage!=='undefined'&&DayStage.active()==='intel'))return {id:'intel',label:'정찰',
         todo:'아래 큰 버튼 <b>처방 맡기고 밭으로</b>를 누르세요. 약방 의원이 오늘 밤 주술귀에 맞는 처방을 골라 줍니다.',
         why:'처방은 밤에 영웅이 먹을 약입니다. 증후를 직접 읽고 고르고 싶을 때만 서찰을 펼치면 됩니다.'};
       return {id:'intel',label:'정찰',

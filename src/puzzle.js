@@ -580,6 +580,7 @@ globalThis.Puzzle = (() => {
     S.puzzle=sow();
     // A new furrow keeps the powers and the meal that were already waiting on the old one.
     if(kept)S.puzzle.forEach((p,i)=>{S.puzzle[i]=cell(p.h,kept[i].s,kept[i].t);});
+    else for(let n=Math.min(SIZE,Plans.mod('power'));n>0;){const i=Math.floor(randomUnit()*SIZE),p=S.puzzle[i];if(p.s)continue;S.puzzle[i]=cell(p.h,['burst','row','col'][n--%3],p.t);}
     shown=S.puzzle;if(painted())FieldBoard.sow(S.puzzle);paint(S.puzzle);return S.puzzle;
   }
   function attach(host) {

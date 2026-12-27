@@ -181,7 +181,10 @@ const NightStage=(()=>{
     wallSeen=S.wall;
   }
   function charms(){
-    const c=Battle.charms(),list=el('nsCharms').querySelectorAll('i');
+    const c=Battle.charms(),box=el('nsCharms');
+    // A vigil card adds flames beside the usual three.
+    while(box.children.length-1<c.max)box.append(document.createElement('i'));while(box.children.length-1>c.max)box.lastChild.remove();flag(box,'many',c.max>4);
+    const list=box.querySelectorAll('i');
     list.forEach((n,i)=>{flag(n,'on',i<c.n);const v=i===c.n?Math.round(c.next*100)+'%':i<c.n?'100%':'0%';if(n._v!==v){n._v=v;n.style.setProperty('--fill',v);}});
   }
   function heroes(){
@@ -257,7 +260,8 @@ const NightStage=(()=>{
     if(!on)return;
     const b=S.battle||{};
     setPhase(S.phase==='combat'?'fight':'after');
-    if(S.phase==='combat'&&battle!==b){battle=b;wallSeen=S.wall;goldShown=S.gold;intro(b);}
+    // The scene before the night covers the field; the greeting waits until it is gone.
+    if(S.phase==='combat'&&battle!==b&&!Ceremony.open()){battle=b;wallSeen=S.wall;goldShown=S.gold;intro(b);}
     layout();
     text('nsDay',Daybook.dayName(S.wave).replace(/날$/,'밤'));text('nsPlace',Battlefields.current().name+' · '+(DayClimate.current()?.label||'맑음'));
     text('nsSpeed',S.speed+'×');flag(el('nsSpeed'),'fast',S.speed===2);
@@ -295,5 +299,5 @@ const NightStage=(()=>{
     const n=el('nsSurge');n.className='nsSurge';void n.offsetWidth;n.className='nsSurge show';flag(hudEl,'surge',true);
     clearTimeout(surgeTimer);surgeTimer=setTimeout(()=>{n.className='nsSurge';flag(hudEl,'surge',false);},sec*1000/(S.speed||1));
   }
-  return {hud,active:()=>on,wanted,use,drum,rite,jar,help,surge,sound,coin,expect,streak,face,crop,art,resize(){size='';if(on)paint();}};
+  return {hud,active:()=>on,wanted,use,drum,rite,jar,help,surge,sound,coin,expect,streak,face,crop,head:HEAD,art,resize(){size='';if(on)paint();}};
 })();

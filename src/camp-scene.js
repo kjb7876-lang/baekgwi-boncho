@@ -183,5 +183,5 @@ const CampScene=(()=>{
     fire(g,l,t);flares(g,l,t);
     if(!thrifty())NightScene.glow(g,FIRE.x-86,l.gy(FIRE.y)-30,150,'#ff8c3c',.17+.03*Math.sin(t*9.1),110);
   }
-  return {under,over,held,carry,FIRE};
+  return {under,over,held,carry,flame,steam,FIRE};
 })();

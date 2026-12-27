@@ -149,6 +149,7 @@ async function play(browser, base) {
   const shop = await busy(8);
   // Same first night as tests/support.cjs beginNight, then real time.
   const phase = await page.evaluate(() => {
+    S.meta.brewOff = true; // measure the battle, not the brewing scene before it
     Rx.writeDraft('base', '쌍화탕'); Rx.lockFormula(); Weather.spin(); Weather.tick(4); Weather.beginHarvest();
     tick(1); tick(1); tick(1); Weather.tick(200); startWave(); return S.phase;
   });
