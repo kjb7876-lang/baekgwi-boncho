@@ -50,7 +50,20 @@ function validateSave(obj){
 }
 function readSave(key){try{const str=localStorage.getItem(key);if(!str)return null;const obj=JSON.parse(str);return validateSave(obj)?obj:null}catch{return null}}
 function saveGame(){if(!ready)return false;try{localStorage.setItem(AUTO_KEY,JSON.stringify(S));return true}catch{if(!saveIssue)toast('브라우저 저장 공간을 사용할 수 없습니다.');saveIssue=true;return false}}
+// 실제 제품명과 같던 처방 이름 여덟을 2026-12-27에 바꿨다. 예전 저장에 남은 이름(값과 열쇠)을 새 이름으로 옮긴다.
+const renamedFormulas={용각산:'길경행인산',감비산:'시호택사산',담청환:'오가피용안환',윤장환:'당귀속미환',이명래고약:'연교금은화고',됴고약:'황금대황고',정로환:'향부자황련환',익수영진고:'지황구기고'};
+function renameFormulas(node){
+ const fresh=name=>typeof name==='string'&&Object.hasOwn(renamedFormulas,name)?renamedFormulas[name]:name;
+ if(!node||typeof node!=='object')return fresh(node);
+ for(const key of Object.keys(node)){
+  const value=renameFormulas(node[key]),name=Array.isArray(node)?key:fresh(key);
+  if(name!==key)delete node[key];
+  node[name]=value;
+ }
+ return node;
+}
 function initState(old=null,seed=18210321,meta={}){
+ renameFormulas(old);
  ready=false;S=old||base(seed,meta);lastSquad='';heroStatusKey='';warnedEvent='';nextAuto=1.5;userPaused=old?.userPaused===true;pendingSeed='';clearTimeout(comboTimer);if(!old)S.battle=Battle.fresh();
  if(!Object.prototype.hasOwnProperty.call(difficultyNames,S.difficulty))S.difficulty='standard';
  const previousRevision=Number.isFinite(S.revision)?S.revision:0;

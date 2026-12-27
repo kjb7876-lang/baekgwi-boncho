@@ -26,7 +26,8 @@ GitHub → 이 저장소 Settings → Secrets and variables → Actions 에 4개
 
 ## 4. 남은 일
 - [ ] 스토어 제목 확정(앱 이름은 지금 `한약BANG!`, `app/android/app/src/main/res/values-ko/strings.xml`).
-- [x] 실제 약 이름: 앱판에서는 제품명·제조사를 뺀다(`scripts/app_www.cjs`). 웹판에만 남는다.
+- [x] 실제 약 이름: 웹판과 앱판 모두 제품명·제조사를 싣지 않는다(2026-12-27).
+- [x] 공개 소프트웨어 사용권: 게임 정보 화면과 `licenses.txt`(원본 `src/licenses.txt`). Capacitor·Cordova·AndroidX 판을 올리면 함께 고친다.
 - [ ] 320px 폭에서 수확판 마지막 줄 겹침 이력: 실제 화면으로 다시 확인.
 - [x] 개인정보처리방침 공개 주소: `https://kjb7876-lang.github.io/baekgwi-boncho/privacy.html` (원본 `src/privacy.html`). 게임 안에는 설정 → 게임 정보 · 개인정보. 광고를 넣는 판을 내기 전에 광고 회사가 받는 정보를 먼저 적는다.
 - [x] 안드로이드 뒤로 버튼: 열린 창을 닫고, 첫 화면에서는 저장 뒤 두 번 눌러야 닫힘. 앱판에서는 시험용 자동화 해금 버튼을 숨김.

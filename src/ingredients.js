@@ -43,7 +43,7 @@ const IngredientStock=(()=>{
       'https://info.mediclassics.kr/bookshelf/books/eBook/20201211_geububang_2/book.pdf');
     for(const p of entry.products)register(key,'product-'+p.id,'허가 주성분 · '+p.name,(p.ingredientText||'').split('/'),[],p.url);
     for(const ref of entry.productSources)if(!formulas.get(key)?.some(row=>row.id==='product-'+ref.representativeId))
-      register(key,'product-'+ref.representativeId,'대표 품목 주성분 · '+(ref.representativeName||ref.name),ref.ingredients||[],[],ref.url);
+      register(key,'product-'+ref.representativeId,'대표 품목 주성분 · 허가 품목 '+ref.representativeId,ref.ingredients||[],[],ref.url);
   }
   const ids=[...core,...[...listed].filter(x=>!core.includes(x)).sort((a,b)=>a.localeCompare(b,'ko'))];
   const forms=key=>formulas.get(key)||[];

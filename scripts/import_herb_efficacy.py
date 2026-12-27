@@ -44,7 +44,7 @@ for line in lines:
         k, v = line.split(': ', 1); terms[k.strip()] = v.strip()
 head = re.search(r'편집일: (\S+) \| 버전: (\S+)', text)
 source = {
-    'title': '본초학 효능 총정리 — 확장 학습용 본초 데이터 v' + head.group(2) + ' (' + head.group(1) + ', 사용자 제공 자료)',
+    'title': '본초학 효능 총정리 — 확장 학습용 본초 데이터 v' + head.group(2) + ' (' + head.group(1) + ', 제작자가 여러 본초학 자료를 모아 정리)',
     'file': 'docs/sources/herb-efficacy-v1.0.txt',
     'scope': '전통 한의학 용어로 정리한 학습용 요약입니다. 처방·자가 조제 지침이나 허가 효능이 아니며, 현대 임상 효과가 입증되었다는 뜻이 아닙니다. 용량·전탕·포제·해독법은 원자료에서 제외되었습니다.',
     'tags': {'원문명': '원자료(본초학 한글버전)에서 이름이 검색된 항목. 모든 내용이 원문과 같거나 외부 검증되었다는 뜻은 아닙니다.',

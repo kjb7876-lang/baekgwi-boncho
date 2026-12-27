@@ -1,6 +1,6 @@
 const MateriaCatalogue=(()=>{
   'use strict';
-  const {entries,base18,productIndex}=HanyakReferenceData,productListHidden=!!HanyakReferenceData.productListHidden;
+  const {entries,base18,productIndex}=HanyakReferenceData;
   const normalized=value=>String(value??'').normalize('NFKC').toLowerCase().replace(/\s+/g,'');
   const words=query=>String(query??'').normalize('NFKC').toLowerCase().trim().split(/\s+/).filter(Boolean);
   const join=items=>normalized(items.filter(Boolean).join('|'));
@@ -8,7 +8,6 @@ const MateriaCatalogue=(()=>{
   const names=new Map();
   const aliases=new Map();
   const documents=new Map();
-  const productTerms=productIndex.map(row=>join([row.id,row.name,row.company,row.form,row.formula,row.key,row.status,row.permit]));
   const scopeTerms={official:'고시100방',classic:'방약합편',common:'표준한약처방',insured:'건강보험기준처방',product:'한약제제'};
   function remember(map,name,entry){
     if(!name)return;
@@ -19,8 +18,7 @@ const MateriaCatalogue=(()=>{
   for(const e of entries){
     remember(names,e.name,e);
     for(const n of e.aliases)remember(aliases,n,e);
-    const pids=e.products;
-    e.products=pids.map(index=>productIndex[index]);
+    e.products=e.products.map(index=>productIndex[index]);
     const terms=[e.name,e.key,e.hanja,...e.aliases,...e.sources.map(s=>scopeTerms[s])];
     if(e.official){
       const o=e.official;terms.push(o.heading,o.classic,'제'+o.number+'번','고시'+o.number,'별표'+o.number);
@@ -28,8 +26,8 @@ const MateriaCatalogue=(()=>{
     for(const ed of e.editions)terms.push(ed.name,ed.hanja,ed.section,ed.number!=null?ed.section+ed.number:'',...(ed.aliases||[]));
     for(const c of e.common)terms.push(c.section,c.classic);
     for(const i of e.insured)terms.push(i.sourceLabel,i.authority,i.number!=null?'보험'+i.number+'번':'');
-    for(const p of pids)terms.push(productTerms[p]);
-    for(const p of e.productSources)terms.push(p.sourceLabel,p.representativeName,p.representativeId);
+    for(const p of e.products)terms.push(p.id);
+    for(const p of e.productSources)terms.push(p.sourceLabel,p.representativeId);
     documents.set(e,join(terms));
   }
   function get(key){return keys.get(key)||names.get(normalized(key))||aliases.get(normalized(key))||null;}
@@ -52,10 +50,6 @@ const MateriaCatalogue=(()=>{
     const i=['상통','중통','하통'].indexOf(row.section);
     return (i<0?9:i)*10000+(Number(row.number)||0);
   }
-  function lookupProducts(query=''){
-    const tokens=words(query);
-    return tokens.length?productIndex.filter((p,i)=>tokens.every(token=>productTerms[i].includes(token))):productIndex;
-  }
   // Index only the indication wording attached to one source. Two editions never supply
   // different halves of a match. Korean readings and printed Chinese characters share a key.
   let indicationRows=null,readingPattern=null,readings=null;
@@ -77,14 +71,11 @@ const MateriaCatalogue=(()=>{
       if(o)add(entry,'official','고시 별표 2 · 제'+o.number+'번',o.indication);
       for(const ed of entry.editions){
         const source='방약합편 · '+ed.section+' '+(ed.number??'');
-        add(entry,'classic',source+' · 주치·용도',ed.indication);
+        add(entry,'classic',source+' · 원문 풀이',ed.indication);
         add(entry,'classic',source+' · 원문',ed.indicationOriginal);
       }
       for(const p of entry.productSources){
-        if(p.representativeName){
-          const identity=[p.representativeName,p.representativeId].filter(Boolean).join(' · ');
-          add(entry,'product','대표 품목 허가 효능·효과 · '+identity,p.productLabelIndication,identity);
-        }
+        if(p.representativeId)add(entry,'product','대표 품목 허가 효능·효과 · 품목기준코드 '+p.representativeId,p.productLabelIndication,p.representativeId);
       }
     }
     readingPattern=new RegExp([...readings.keys()].sort((a,b)=>b.length-a.length).join('|'),'gu');
@@ -125,5 +116,5 @@ const MateriaCatalogue=(()=>{
     }
     return [...matches.values()].sort((a,b)=>a.entry.name.localeCompare(b.entry.name,'ko'));
   }
-  return {entries,base18,productIndex,productListHidden,search,get,lookupProducts,searchIndications,indicationCount};
+  return {entries,base18,productIndex,search,get,searchIndications,indicationCount};
 })();
