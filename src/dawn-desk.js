@@ -1,5 +1,6 @@
-/* 새벽 정찰: 서안 위의 서찰 두 통과 처방 카드 석 장.
-   증후와 점수 범위는 prescription.js가 정한다. 여기서는 그대로 보여 주고, 묻기와 고르기를 부르기만 한다. */
+/* 새벽 정찰: 서안 위에 오늘의 방책 석 장이 엎어져 있다가 뒤집힌다. 카드와 그 힘은 plans.js가 정한다.
+   처방은 의원이 맡고, 직접 고르려는 사람만 서찰 두 통과 처방 카드를 펼친다. 증후와 점수 범위는 prescription.js가 정한다.
+   여기서는 그대로 보여 주고, 묻기와 고르기를 부르기만 한다. */
 const DawnDesk=(()=>{
   const el=id=>document.getElementById(id);
   const MAIL={neighbor:['고을 서찰','필사본'],outside:['나루 전갈','장부']};
@@ -20,12 +21,29 @@ const DawnDesk=(()=>{
   // Most days the formula is left to the pharmacy's doctor in one press; the letters and the formula
   // cards stay one tap away for anyone who wants to read the symptoms and choose by hand.
   const today=()=>S.seed+'|'+S.wave;
-  const manual=v=>hands===today()||!!v.asked||!!v.chosen||!!v.report.ordered;
-  function quick(){
-    return '<div class="dsQuick"><span class="dsQuickSeal" aria-hidden="true">方</span><div><small>새벽 서찰 두 통</small><b>오늘 밤 주술귀의 증후가 도착했습니다</b>'+
-      '<p>큰 버튼을 누르면 약방 의원이 증후를 읽고 가장 유력한 처방을 골라 봉인합니다.</p>'+
-      '<button type="button" onclick="DawnDesk.hands()">서찰을 직접 읽고 고르기 ›</button></div></div>';
+  const manual=()=>hands===today();
+  const quick=v=>'<div class="plTop"><h2>오늘의 방책</h2><button type="button" onclick="DawnDesk.hands()"><small>처방</small><b>'+esc(v.chosen||(v.report.ordered?v.report.name:'의원에게 맡김'))+'</b> ›</button></div>';
+  /* ── 방책 석 장: 엎어져 있다가 차례로 뒤집히고, 누르면 떠오른다 ── */
+  let table='',flipped=false;
+  function plans(){
+    const box=el('dsRx'),t=Plans.today();if(!t)return;
+    const key=today()+'|'+t.offer;
+    if(table!==key||shown!=='plan'){
+      if(table!==key)flipped=t.rolls>0;
+      table=key;shown='plan';chosenWas='';box.innerHTML=t.offer.map(Plans.face).join('');if(flipped)for(const li of box.children)li.className=li.className.replace('shut','deal');
+    }
+    if(!flipped&&!veiled()){
+      flipped=true;
+      [...box.children].forEach((li,i)=>{li.className=li.className.replace('shut','deal');setTimeout(()=>{if(li.isConnected)play(li.classList.contains('k-gold')?'glint':'paper');},120+i*170);});
+    }
+    const best=Plans.advice();
+    for(const li of box.children){
+      const on=li.dataset.plan===t.pick;
+      li.classList.toggle('on',on);li.classList.toggle('off',!!t.pick&&!on);li.classList.toggle('top',li.dataset.plan===best);li.querySelector('.ft').setAttribute('aria-pressed',on);
+    }
   }
+  function plan(id){if(Plans.today()?.pick!==id&&Plans.choose(id)){play('glint');buzz('tap');}}
+  function reroll(){if(S.gold<Plans.FEE)DayStage.short();if(Plans.reroll())play('whoosh');else play('refuse');}
   const span=e=>e.low===e.high?String(e.low):e.low+'–'+e.high;
   // Archive nights quote a source or an ingredient; the word before the dot says which.
   function sign(id){const m=/^(증후 범주|증후|출전|구성) · (.*)$/.exec(id);return m?[m[1].startsWith('증후')?'':m[1],m[2]]:['',id];}
@@ -66,6 +84,7 @@ const DawnDesk=(()=>{
   }
   function spread(v){
     const box=el('dsRx');
+    if(shown==='plan'){shown='';box.innerHTML='';}
     if(!v.order.length&&!v.chosen){
       if(shown!=='back'){shown='back';box.innerHTML='<li class="shut"><div class="rxTurn"><span class="bk">方</span></div></li>'.repeat(3);}
       return;
@@ -98,7 +117,7 @@ const DawnDesk=(()=>{
   function foot(v){
     const n=v.order.length,pages=Math.ceil(n/3);
     return '<span>'+(n?'처방 후보 <b>'+n+'</b>종':v.asked?'겹치는 처방이 없습니다':'증후를 물으면 후보가 펼쳐집니다')+'</span>'+(pages>1?'<button type="button" onclick="DawnDesk.turn()">다른 후보 '+(page+1)+'/'+pages+'</button>':'')+
-      (v.report.ordered?'':'<button type="button" onclick="RxLibrary.open(\'base\')">이름으로 찾기</button>');
+      (v.report.ordered?'':'<button type="button" onclick="RxLibrary.open(\'base\')">이름으로 찾기</button>')+'<button type="button" onclick="DawnDesk.hands(false)">방책으로</button>';
   }
 
   /* ── 한 화면 ── */
@@ -111,8 +130,12 @@ const DawnDesk=(()=>{
       day=today;shown='';chosenWas='';DeskScene.sunrise(0,true);
     }
     const v=look();
-    root(main).dataset.desk=manual(v)?'hands':'quick';
-    if(!manual(v)){setHTML('dsMail',quick());setHTML('dsAdvice',coach);spread({order:[],chosen:''});setHTML('dsRxFoot','');DeskScene.sunrise(0);if(open)sheet();return v;}
+    root(main).dataset.desk=manual()?'hands':'quick';el('dsRx').classList.toggle('plans',!manual());
+    if(!manual()){
+      // The words under the cards sit where the coach stands on the first morning.
+      setHTML('dsMail',quick(v));plans();setHTML('dsAdvice',Plans.today()?.pick?Plans.plate():coach||Plans.plate());setHTML('dsRxFoot',Plans.foot());
+      DeskScene.sunrise(Plans.today()?.pick?1:0);if(open)sheet();return v;
+    }
     if(!arrived&&!veiled()){arrived=true;main.classList.add('arrive');play('paper');setTimeout(()=>play('paper'),240);setTimeout(()=>main.classList.remove('arrive'),1100);}
     main.classList.toggle('wait',!arrived);
     setHTML('dsMail',mail(v));setHTML('dsAdvice',coach);spread(v);setHTML('dsRxFoot',foot(v));
@@ -121,7 +144,7 @@ const DawnDesk=(()=>{
     return v;
   }
   function gold(v){
-    if(!manual(v))return ['처방 맡기고 밭으로','의원이 골라 봉인합니다'];
+    if(!manual()){const t=Plans.today(),c=Plans.card(t?.pick||(t?Plans.advice():''));return [t?.pick?'이 방책으로 밭으로':'추천대로 밭으로',c?c.name+' · 처방 '+(v.chosen||'의원에게'):''];}
     if(v.chosen)return ['이 처방으로 결정',v.chosen+' · '+Rx.forecastLabel(Rx.estimate(v.chosen,S.day.draft?.guide||v.chosen,v.report))];
     const first=Object.keys(v.report.visit)[0];
     if(!v.asked&&first&&!v.report.fee)return [v.report.archive?'기록 확인하기':(first==='neighbor'?'고을에':'나루에')+' 묻기','첫 질문은 무료'];
@@ -131,8 +154,9 @@ const DawnDesk=(()=>{
   function press(){
     const v=look(),now=performance.now();
     if(open){read('');return true;}
-    if(!manual(v)){if(Rx.entrust()){play('stamp');buzz('success');}return true;}
-    if(v.chosen)return now-pickedAt<420;
+    if(!manual()){if(Rx.entrust()){play('stamp');buzz('success');}return true;}
+    // The formula is settled; the plan for the day is still to be taken.
+    if(v.chosen){if(now-pickedAt>=420){hands='';play('stamp');DayStage.hud();}return true;}
     const first=Object.keys(v.report.visit)[0];
     if(!v.asked&&first&&!v.report.fee){ask(first);return true;}
     const b=best(v);if(b){choose(b.name);return true;}
@@ -156,6 +180,7 @@ const DawnDesk=(()=>{
   /* ── 펼친 서찰 ── */
   function sheet(){
     const box=el('dsSheet');if(!box)return;
+    if(open==='plans'){setHTML('dsSheet',Plans.sheet());return;}
     if(open==='journey'){
       setHTML('dsSheet','<h2>사흘 장정</h2><ol class="dsTrips">'+Journey.options().map(o=>'<li><button type="button" class="'+(S.gold<o.fee?'poor':'')+'" aria-pressed="'+o.on+'" onclick="Journey.select(\''+o.id+'\');DayStage.hud()"><i>'+o.seal+'</i><span><b>'+o.name+'</b><small>'+o.goal+'</small></span><em>'+(o.fee?'경비 '+o.fee+'냥<br><u>완수 '+o.pay+'냥</u><br>'+o.kind+' 유물':'경비 없음')+'</em></button></li>').join('')+'</ol>'+
         '<small>처방을 정할 때 경비를 한 번 냅니다. 셋째 밤까지 이루면 사례금과 유물 후보를 받고, 못 이루면 경비는 돌아오지 않습니다.</small><button type="button" class="nsGo" onclick="DawnDesk.read(\'\')">정했습니다</button>');return;
@@ -174,9 +199,10 @@ const DawnDesk=(()=>{
   function seal(root){
     const f=S.day.formula;if(!f||still())return;
     el('dsVeil')?.remove();
-    const v=document.createElement('div');v.id='dsVeil';v.innerHTML='<i class="l"></i><i class="r"></i><div><small>오늘의 처방</small><b'+(f.base.length>5?' class="long"':'')+'>'+esc(f.base)+'</b><em>'+f.stance+' 진형 · '+Rx.forecastLabel(f)+'</em><u>封</u></div>';
+    const v=document.createElement('div');v.id='dsVeil';const p=Plans.seal(),name=p?p.name:f.base;
+    v.innerHTML='<i class="l"></i><i class="r"></i><div><small>오늘의 '+(p?'방책':'처방')+'</small><b'+(name.length>5?' class="long"':'')+'>'+esc(name)+'</b>'+(p?'<strong>'+p.text+'</strong>'+(p.up?'<strong class="up">'+p.up+'</strong>':''):'')+'<em>'+(p?'처방 '+esc(f.base):f.stance+' 진형')+' · '+Rx.forecastLabel(f)+'</em><u>封</u></div>';
     v.onclick=()=>v.remove();root.append(v);play('whoosh');
     setTimeout(()=>{if(v.isConnected){play('stamp');buzz('success');}},330);setTimeout(()=>{if(v.isConnected)play('stage');},1040);setTimeout(()=>v.remove(),1620);
   }
-  return {paint,gold,press,ask,choose,turn,read,seal,manual:()=>manual(look()),hands(){hands=today();play('paper');DayStage.hud();},close(){open='';const o=el('dsOpen');if(o)o.hidden=true;}};
+  return {paint,gold,press,ask,choose,turn,read,seal,plan,reroll,manual,hands(on=true){hands=on?today():'';play('paper');DayStage.hud();},close(){open='';const o=el('dsOpen');if(o)o.hidden=true;}};
 })();

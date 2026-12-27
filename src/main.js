@@ -40,7 +40,7 @@ function sfx(key,n){return Sound.play(key,n)}
 function enableAudio(){Sound.unlock()}
 function base(seed,meta={}){
  const wall=100+15*(meta.facilities?.wall||0);
- return {version:SAVE_VERSION,revision:15,difficulty:meta.defaultDifficulty||'standard',prepExtensionUsed:0,seed,rngState:seed,meta:{best:0,...meta},gold:90,wave:1,phase:'prep',prepLeft:8,launched:false,speed:1,wall,maxWall:wall,level:1,xp:0,kills:0,cleared:0,volleyBoost:0,chain:0,chainBest:0,tickets:0,mode:'manual',units:[],relics:{},inventory:{당귀:4,황기:2,홍화:3,감초:3,작약:2,진피:1,생강:2},seeded:true};
+ return {version:SAVE_VERSION,revision:16,difficulty:meta.defaultDifficulty||'standard',prepExtensionUsed:0,seed,rngState:seed,meta:{best:0,...meta},gold:90,wave:1,phase:'prep',prepLeft:8,launched:false,speed:1,wall,maxWall:wall,level:1,xp:0,kills:0,cleared:0,volleyBoost:0,chain:0,chainBest:0,tickets:0,mode:'manual',units:[],relics:{},inventory:{당귀:4,황기:2,홍화:3,감초:3,작약:2,진피:1,생강:2},seeded:true};
 }
 function validateSave(obj){
  if(!obj||obj.version!==SAVE_VERSION||!obj.meta||!obj.inventory||!Array.isArray(obj.units)||!Array.isArray(obj.puzzle)||obj.puzzle.length!==49||!Number.isFinite(obj.gold)||!Number.isFinite(obj.wall)||!Number.isInteger(obj.wave)||obj.wave<1||!['prep','combat','relic','loss','victory'].includes(obj.phase))return false;
@@ -58,11 +58,11 @@ function initState(old=null,seed=18210321,meta={}){
  const legacyJourney=!!old&&previousRevision<7;
  const legacyDeck=!!old&&previousRevision<8;
  const legacyEighteen=!!old&&previousRevision===8;
- S.revision=15;MobilePlay.reset();
+ S.revision=16;MobilePlay.reset();
  if(old&&!S.day&&S.meta.readChronicle==null&&S.phase!=='prep')S.meta.readChronicle=true;
  $('chronicleWrap').hidden=true;Daybook.init(preserveOutbreak,legacyDeck,legacyEighteen);Jars.init();
  if(old&&previousRevision<12&&S.day.formula)S.day.legacyMaterials=true;
- Campaign.init(!!old);Economy.init();if(!old)Roster.init();Rx.init();Weather.initDay();Puzzle.init();Tactics.init();Tactics.enterWave(S.wave);Journey.init(legacyJourney);ready=true;
+ Campaign.init(!!old);Economy.init();if(!old)Roster.init();Rx.init();Weather.initDay();Puzzle.init();Tactics.init();Tactics.enterWave(S.wave);Journey.init(legacyJourney);Plans.init();ready=true;
 }
 const BACKUP_KEY='hanyakbang2_sinsa_before_import_v2';
 /* 저장 코드 복사. 붙여 넣은 코드를 받는 일은 save-room.js가 한다. */
@@ -118,7 +118,7 @@ function startWave(){
  if(S.phase!=='prep'||S.day.stage!=='camp'||paused())return false;
  if(!S.units.some(u=>u.slot<9&&u.hp>0)){toast('살아 있는 영웅을 한 명 이상 배치하세요.');return false}
  S.launched=true;S.day.stage='night';S.phase='combat';S.rosterSelected=null;
- Battle.start();Dosing.nightfall();Tactics.enterWave(S.wave);S.volleyBoost=S.day.nightVolley||0;
+ Battle.start();Dosing.nightfall();Tactics.enterWave(S.wave);S.volleyBoost=(S.day.nightVolley||0)+Plans.mod('volley');
  if(S.day.nightBarrage)Battle.barrage(S.day.nightBarrage);
  sfx('wave');closePanel(true);refresh();saveGame();Ceremony.curtain('night');return true;
 }
@@ -148,7 +148,7 @@ function showCampaignEnding(){
  if(!Ceremony.home()){openPanel('atlas');CampaignAtlas.tab('lore');}
  return true;
 }
-function nextWave(){S.wave=S.cleared+1;S.phase='prep';S.prepLeft=8;S.prepExtensionUsed=0;S.battle=Battle.fresh();Daybook.reset();Journey.init();Tactics.enterWave(S.wave);S.volleyBoost=0;closePanel(true);refresh();showCampaignEnding()}
+function nextWave(){S.wave=S.cleared+1;S.phase='prep';S.prepLeft=8;S.prepExtensionUsed=0;S.battle=Battle.fresh();Plans.resize(Daybook.reset);Journey.init();Plans.dawn();Tactics.enterWave(S.wave);S.volleyBoost=0;closePanel(true);refresh();showCampaignEnding()}
 // Every third dawn a chest is opened; where it cannot be drawn, the same three stand in the sheet.
 function offerRelic(){if(!Ceremony.relic())openPanel('relics');}
 function finishRelic(){if(S.phase!=='relic')return;if(S.cleared===30&&!S.endless){S.phase='victory';S.meta.falls=0;openPanel('result');Ceremony.victory()}else{nextWave();Ceremony.curtain('dawn');}saveGame()}

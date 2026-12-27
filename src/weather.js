@@ -54,7 +54,7 @@ const Weather = (() => {
     return ['','','gae','geol','yut'][flats];
   }
   /* 첫날은 기본 흐름을 끝까지 겪어 보도록 걸·윷·모(맑음·단비·풍년)만 나온다. */
-  const gentle=()=>typeof S!=='undefined'&&S.wave===1;
+  const gentle=()=>typeof S!=='undefined'&&(S.wave===1||Plans.mod('gentle')>0);
   const GENTLE_RANK=3;
   function oddsToday(){
     const o=odds();if(!gentle())return o;
@@ -118,7 +118,7 @@ const Weather = (() => {
     const s=initDay();if(!s.tier||s.rolling>0)return false;
     const d=day(),id=s.weather;
     d.weather=id;
-    const skill=farmSkill(),base=(SUN[S.difficulty]||SUN.standard)+(S.wave===1?7:0)+skill;
+    const skill=farmSkill(),base=(SUN[S.difficulty]||SUN.standard)+(S.wave===1?7:0)+skill+Plans.mod('sun');
     d.stage='harvest';d.harvest={base,work:base,readyLeft:prepSeconds,moves:0,stored:0,byHerb:{},marks:marks(id),skillUsed:false,skillBonus:skill,weather:id,tier:s.tier};
     d.harvest.pool=IngredientStock.fieldPool(Rx.materialCost(d.formula.base),S.inventory,S.meta.garden.crop);
     d.harvest.turned=false;Joy.begin(d.harvest);
@@ -244,7 +244,7 @@ const Weather = (() => {
   function weatherNames(t){return t.weathers.map(id=>specs[id].name).join('·');}
   function oddsTable(current){
     const o=oddsToday();
-    return (gentle()?'<p class="wxNudge">첫날은 하늘이 돕습니다. 걸·윷·모만 나와 맑음·단비·풍년 가운데 하나입니다.</p>':'')+'<ol class="yutOdds" aria-label="끗별 확률">'+tiers.map(t=>'<li'+(t.id===current?' aria-current="true"':'')+' data-rank="'+t.rank+'"><b>'+t.name+'</b><span>'+weatherNames(t)+'</span><small>'+pct(o[t.id])+'</small></li>').join('')+'</ol>';
+    return (gentle()?'<p class="wxNudge">'+(S.wave===1?'첫날은':'오늘은')+' 하늘이 돕습니다. 걸·윷·모만 나와 맑음·단비·풍년 가운데 하나입니다.</p>':'')+'<ol class="yutOdds" aria-label="끗별 확률">'+tiers.map(t=>'<li'+(t.id===current?' aria-current="true"':'')+' data-rank="'+t.rank+'"><b>'+t.name+'</b><span>'+weatherNames(t)+'</span><small>'+pct(o[t.id])+'</small></li>').join('')+'</ol>';
   }
   function rethrowPanel(s){
     if(s.throws>=2)return '<p class="wxNudge">오늘 다시 던지기를 썼습니다. 이 날씨로 갑니다.</p>';

@@ -175,7 +175,7 @@ const Ceremony=(()=>{
     const picked=Object.entries(h.byHerb||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),total=picked.reduce((a,[,v])=>a+Math.floor(v),0);
     const need=Math.max(1,S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length),doses=Math.min(need,Dosing.ready()),coins=S.day.purse?.in?.field||0,lines=h.bingo||0,best=S.meta.fieldBest||0;
     const pile=[];for(let i=0;pile.length<Math.min(15,total)&&i<60;i++){const p=picked[i%picked.length];if(p&&(i<picked.length||p[1]>i))pile.push(p[0]);}
-    const came=(m?.draws||[]).slice(0,2).map((d,i)=>{const t=Muster.TIERS[d.tier],name=Roster.heroes[d.type].name;
+    const came=(m?.draws||[]).slice(0,4).map((d,i)=>{const t=Muster.TIERS[d.tier],name=Roster.heroes[d.type].name;
       return '<div class="cmComer '+t.tone+'" style="--i:'+i+'"><i style="'+url(sprite(d.type))+'"></i><b>'+t.name+' '+esc(name)+'</b><small>'+(d.refund?'자리 없음 · +'+d.refund+'냥':'★'.repeat(t.star))+'</small></div>';}).join('');
     return raise('harvest',{label:Daybook.dayName(S.wave)+' 수확 정산',back:'<div class="cmDusk"><i class="cmSky"></i><i class="cmSun"></i><i class="cmHills" style="'+url(HarvestStage.pictures[0])+'"></i><i class="cmGround"></i></div>',auto:1100,
       body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘</small>'+title('오늘의 수확')+'</header>'+

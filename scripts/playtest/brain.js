@@ -140,8 +140,9 @@ window.__bot=(()=>{
       const b=document.querySelector('#board [data-index="'+m.b+'"]');return done(tap(b,'cellB',700));
     }
     if(stage==='intel'){
-      const cards=Rx.hasDraft()||S.wave%2?[]:btns('#dayStage .rxPick');
-      if(cards.length)return done(tap(cards[S.wave%cards.length],'candidate'));
+      // Two mornings of three the player takes one of the three cards; on the third the big button leaves it to the doctor.
+      const cards=S.day.plan?.pick||S.wave%3===0?[]:btns('#dayStage .plan .ft');
+      if(cards.length)return done(tap(cards[S.wave%cards.length],'plan'));
       if(/후보에서/.test(label(big()))){const b=btns('#dayWorkbench .rx-compare');if(b.length)return done(tap(b[0],'candidate'));}
     }
     if(stage==='camp'&&mode==='manual'&&S.wave%3===1&&!S.day._botOrders){
