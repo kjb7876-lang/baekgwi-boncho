@@ -63,7 +63,7 @@ const Economy = (() => {
   const slots=s=>1+Math.floor(level(s,'brew')/2);
   const cabinet=s=>40+level(s,'cabinet')*18+Math.floor(relic(s,'storage'));
   // Only work handed over pays this (src/agency.js); trading by hand is free.
-  const PURSE=7,RARE=1.6;
+  const PURSE=7,RARE=1.9;
   const fee=s=>Math.max(.025,.13/(1+.13*level(s,'exchange'))*(brokerActive(s) ? .55 : 1));
   function add(s,id,n){
     if(!IngredientStock.known(id)||!Number.isFinite(n)||n<=0)return 0;
