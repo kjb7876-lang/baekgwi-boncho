@@ -469,7 +469,8 @@ const Battle = (() => {
     if(ghost){
       // Common foes are thrown onto their backs. A boss shudders in place and sinks into the ground.
       if(boss){g.translate(Math.sin(t*64)*3.2*(1-fall),7*fall);g.scale(1+.1*fall,1-.34*fall*fall);}
-      else{g.translate(17*fall,3*fall);g.rotate(.62*fall);}
+      // Small ones are swept off their feet and tumble through the air.
+      else{const far=CombatFX.calm()?17:e.tiny?58:34;g.translate(far*fall,3*fall-Math.sin(Math.PI*fall)*(far-8)*.7);g.rotate(fall*far/27);}
     }else{
       if(gait){
         // The whole body rises a little on each step; legs, lean and the lunge are posed on the sprite.
@@ -1667,7 +1668,7 @@ const Battle = (() => {
       NightScene.apply(g,lens,dpr,jolt);v=NightScene.view(lens);
       fieldInverse=g.getTransform?.()?.inverse?.()||null;g.lineCap='round';g.lineJoin='round';
       Battlefields.relief(g,path,line,lens.gy(207+Battlefields.current().lane*47),lens.k,lens.f.left+lens.f.span);
-      if(camp)CampScene.under(g,lens,t);
+      if(camp)CampScene.under(g,lens,t);else if(live&&b)Fray.paint(g,lens,t,b);
     }else{
       lens=FLAT;const w=view(rect.width,rect.height);
       v={x:w.x,y:w.y,w:rect.width/w.sx,h:rect.height/w.sy,scale:w.sx};
