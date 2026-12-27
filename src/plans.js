@@ -185,9 +185,10 @@ const Plans=(()=>{
   function art(c){const [set,id]=c.art.split(':');return set==='R'?RelicArt.svg(id):set==='N'?NightStage.art[id]:set==='S'?DayStage.sky[id]:Jars.icon;}
   const mark=f=>'<i class="plMark '+f+'">'+FAM[f][1]+'</i>';
   const tag=c=>c.fam.length>1?'두 갈래':KIND[c.kind];
+  // The whole card listens, so a tap while it is still turning over counts too.
   function face(id,i){
     const c=DECK[id];
-    return '<li class="shut plan '+c.fam[0]+(c.kind?' k-'+c.kind:'')+'" data-plan="'+id+'" style="--i:'+i+'"><div class="rxTurn"><span class="bk" aria-hidden="true">方</span><button type="button" class="ft" onclick="DawnDesk.plan(\''+id+'\')">'+
+    return '<li class="shut plan '+c.fam[0]+(c.kind?' k-'+c.kind:'')+'" data-plan="'+id+'" style="--i:'+i+'" onclick="DawnDesk.plan(\''+id+'\')"><div class="rxTurn"><span class="bk" aria-hidden="true">方</span><button type="button" class="ft">'+
       '<span class="plHead">'+c.fam.map(mark).join('')+'<em>'+tag(c)+'</em></span><span class="plArt">'+art(c)+'</span><b>'+c.name+'</b><small>'+words(c.mods).map(w=>'<span>'+w+'</span>').join('')+(c.later?'<span class="then">사흘 뒤 '+words(c.later)[0]+'</span>':'')+'</small></button></div><em class="rxTop">추천</em></li>';
   }
   const chips=m=>stages(m).map(s=>'<li><u>'+STAGE[s]+'</u>'+Object.entries(m).filter(([k])=>KEY[k][0]===s).map(([k,v])=>say(k,v)).join(' · ')+'</li>').join('');
