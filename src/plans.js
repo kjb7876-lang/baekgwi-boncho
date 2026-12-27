@@ -12,8 +12,8 @@ const Plans=(()=>{
     areaDamage:['n','폭발 피해 %'],hp:['n','병사 체력 %'],gate:['n','성문 방비 %'],foe:['n','주술귀 체력 %']};
   // Seals of one family open these for the rest of the run.
   const STEPS=[3,7,14],LEVELS={
-    field:[{sun:3},{power:3},{sun:7,power:3}],
-    brew:[{jar:1},{dose:.07},{dose:.07,charm:3}],
+    field:[{sun:3,gold:3},{power:3,gold:7},{sun:7,gold:7}],
+    brew:[{jar:1},{jar:1,dose:.07},{dose:.17,charm:3}],
     gun:[{gunPower:.07},{barrage:1},{attackSpeed:.07,areaDamage:.17}],
     camp:[{hp:.07},{luck:1},{volley:7,gate:.17}]};
   const WAIT=3,FEE=7,FOE=.24;
@@ -25,16 +25,16 @@ const Plans=(()=>{
     ['pungmul','field','N:drum','새벽 풍물',{joy:1}],
     ['sow','field','R:seeds','씨 뿌리기',{sun:-7},'seed',{sun:17,power:7}],
     ['deep','field','R:hoe','깊은 산 약초밭',{sun:17,power:3,foe:FOE},'risk'],
-    ['hill','field','S:bumper','볕 드는 언덕',{sun:7},'gold'],
-    ['heir','field','R:bunch','대물림 씨앗',{power:3},'gold'],
+    ['hill','field','S:bumper','볕 드는 언덕',{sun:7,gold:3},'gold'],
+    ['heir','field','R:bunch','대물림 씨앗',{power:3,gold:3},'gold'],
     ['pot','brew','R:kettle','넉넉한 약솥',{jar:3}],
-    ['thick','brew','J','진하게 달인 탕약',{dose:.17}],
+    ['thick','brew','J','진하게 달인 탕약',{dose:.27}],
     ['dawnpray','brew','R:pendant','맑은 아침 기도',{gentle:1,luck:1}],
     ['vigil','brew','R:elite','밤샘 기도',{charm:4}],
     ['alms','brew','R:stock','구휼',{draw:-1},'seed',{draw:2,gold:17}],
     ['visit','brew','R:manifold','역병 마을 왕진',{jar:3,dose:.17,foe:FOE},'risk'],
     ['spring','brew','R:cabinet','마르지 않는 약솥',{jar:1},'gold'],
-    ['hands','brew','R:dongui','손에 익은 탕약',{dose:.07},'gold'],
+    ['hands','brew','R:dongui','손에 익은 탕약',{dose:.13},'gold'],
     ['salvo','gun','N:cannon','첫 포성',{barrage:3}],
     ['oil','gun','R:gloves','기름 먹인 화승',{attackSpeed:.17}],
     ['eye','gun','R:scope','멀리 보는 눈',{range:.17,eliteDamage:.37}],
@@ -52,11 +52,11 @@ const Plans=(()=>{
     ['banner','camp','R:summons','의병 깃발',{hp:.13},'gold'],
     ['keeper','camp','R:badge','든든한 문지기',{gate:.13},'gold'],
     ['fb','field brew','J','약초 넘치는 솥',{jar:2},'gold'],
-    ['fg','field gun','R:powder','풍년 화약',{barrage:1,power:3},'gold'],
+    ['fg','field gun','R:bamboo','풍년 화약',{barrage:1,power:3},'gold'],
     ['fc','field camp','R:auto','두레 군영',{sun:7,luck:1},'gold'],
-    ['bg','brew gun','R:firearms','약 바른 탄환',{dose:.07,gunPower:.07},'gold'],
-    ['bc','brew camp','R:pendant','기도하는 군영',{charm:2,hp:.13},'gold'],
-    ['gc','gun camp','R:twins','선봉대',{volley:7,attackSpeed:.07},'gold']
+    ['bg','brew gun','R:triple','약 바른 탄환',{dose:.07,gunPower:.07},'gold'],
+    ['bc','brew camp','R:stars','기도하는 군영',{charm:2,hp:.13},'gold'],
+    ['gc','gun camp','R:fusion','선봉대',{volley:7,attackSpeed:.07},'gold']
   ].map(([id,fam,art,name,mods,kind='',later=null])=>[id,{id,fam:fam.split(' '),art,name,mods,kind,later}]));
   const card=id=>Object.prototype.hasOwnProperty.call(DECK,id)?DECK[id]:null;
 
@@ -75,6 +75,8 @@ const Plans=(()=>{
       Object.assign(S.plans,{kept:[...new Set(ids(p.kept))].filter(id=>DECK[id].kind==='gold'),last:ids(p.last),dry:Math.max(0,Math.floor(p.dry)||0),
         due:(Array.isArray(p.due)?p.due:[]).filter(d=>card(d?.id)?.later&&Number.isInteger(d.day)),log:(Array.isArray(p.log)?p.log:[]).filter(d=>card(d?.id)&&Number.isInteger(d.day))});
     }
+    // A run begun before there were cards gets the seals its days would have brought, spread over the four roads.
+    else for(const f of ORDER){const n=Math.min(7,Math.floor((S.wave-1)/4));if(n>0)S.plans.seals[f]=n;}
     const t=today();if(t){t.offer=ids(t.offer);t.back=ids(t.back).filter(id=>DECK[id].later);if(!card(t.pick))t.pick='';if(t.offer.length!==3)delete S.day.plan;}
     dawn();
   }
@@ -89,7 +91,6 @@ const Plans=(()=>{
     const p=book(),back=p.due.filter(d=>d.day<=S.wave).map(d=>d.id);
     p.due=p.due.filter(d=>d.day>S.wave);
     resize(()=>{S.day.plan={offer:[],pick:'',back,rolls:0,done:false};});
-    const coins=back.reduce((n,id)=>n+(DECK[id].later.gold||0),0);if(coins)Purse.earn('plan',coins);
     today().offer=deal();
   }
 
@@ -225,6 +226,8 @@ const Plans=(()=>{
     const up=today().opened||[];
     return {name:c.name,text:words(c.mods).join(' · '),up:up.map(f=>FAM[f][0]+' 인장 '+STEPS[level(f)-1]+'개 · '+words(LEVELS[f][level(f)-1]).join(' · ')).join('<br>')};
   }
+  // Coins and jars a card brings home with the harvest.
+  function dusk(){Jars.gift(mod('jar'));if(mod('gold')>0)Purse.earn('plan',mod('gold'));}
   // The wide page has no desk, so the same three stand there as plain buttons.
   function panel(){
     if(!open())return '';
@@ -234,5 +237,5 @@ const Plans=(()=>{
     const p=book();if(!p.log.length)return '';
     return '<p><b>이번 판의 방책</b> '+ORDER.filter(seals).sort((a,b)=>seals(b)-seals(a)).map(f=>FAM[f][0]+' '+seals(f)).join(' · ')+(p.kept.length?'<br>'+p.kept.map(id=>DECK[id].name).join(' · '):'')+'</p>';
   }
-  return {init,dawn,resize,lock,choose,reroll,open,mod,level,seals,chance,advice,salvo,today,card,face,plate,foot,sheet,note,chip,seal,panel,recap,words,deck:DECK,LEVELS,STEPS,FEE};
+  return {init,dawn,resize,lock,choose,reroll,open,mod,level,seals,chance,advice,salvo,dusk,today,card,face,plate,foot,sheet,note,chip,seal,panel,recap,words,deck:DECK,LEVELS,STEPS,FEE};
 })();

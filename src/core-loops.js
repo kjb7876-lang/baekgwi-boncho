@@ -60,7 +60,7 @@ const Purse=(()=>{
   }
   function ledgerLine(){
     const p=book(),i=sum(p.in),o=sum(p.out);
-    const parts=[['field','밭'],['kill','퇴치'],['night','방어'],['quiz','배움']].filter(([k])=>p.in[k]).map(([k,l])=>l+' '+p.in[k]);
+    const parts=[['field','밭'],['kill','퇴치'],['night','방어'],['quiz','배움'],['plan','방책']].filter(([k])=>p.in[k]).map(([k,l])=>l+' '+p.in[k]);
     return '<div class="cl-ledger"><b>오늘 엽전</b><span class="cl-plus">+'+i+'</span><span class="cl-minus">−'+o+'</span><small>'+(parts.join(' · ')||'아직 수입 없음')+'</small></div>';
   }
   function nightPanel(){

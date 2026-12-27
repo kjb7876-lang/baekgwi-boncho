@@ -163,7 +163,7 @@ const Daybook=(()=>{
 function enterWeather(){if(S.phase==='prep'&&S.day.stage==='intel'&&S.day.formula){dismissToast();Daybook.begin('weather');}}
 function enterCamp(){
   if(S.phase!=='prep'||S.day.stage!=='harvest')return false;
-  S.day.stage='camp';Jars.gift(Plans.mod('jar'));Economy.enterCamp();Economy.autoSupplies();if(typeof Muster!=='undefined')Muster.muster();Daybook.begin('camp');Joy.record();if(!Ceremony.harvest())fieldMessage('수확 종료 · 약방으로 귀환');return true;
+  S.day.stage='camp';Plans.dusk();Economy.enterCamp();Economy.autoSupplies();if(typeof Muster!=='undefined')Muster.muster();Daybook.begin('camp');Joy.record();if(!Ceremony.harvest())fieldMessage('수확 종료 · 약방으로 귀환');return true;
 }
 function openChronicle(replay=true){
   if(!ready)return;

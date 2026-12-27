@@ -68,6 +68,12 @@ test('고른 카드는 그날의 밭과 야영과 밤을 바꾼다',()=>{
   assert.ok(guns.run('S.battle.planned||0')<=3);
 });
 
+test('약초밭 인장은 저녁마다 엽전을 벌어 온다',()=>{
+  const game=openGame();later(game,2);seals(game,{field:7});deal(game,'horn');enterCamp(game);
+  assert.equal(game.run('S.day.purse.in.plan'),10);
+  assert.ok(game.run('Purse.ledgerLine()').includes('방책 10'));
+});
+
 test('포격 카드는 밤마다 정한 수만큼만 저절로 쏜다',()=>{
   const game=openGame();later(game,2);deal(game,'salvo');beginNight(game);
   const shots=game.read(`(()=>{const b=S.battle,real=Battle.barrage;let n=0;Battle.barrage=x=>{n+=1;};
@@ -146,12 +152,20 @@ test('방책이 없던 저장과 값이 망가진 저장도 열리고, 고른 �
   assert.equal(game.run('S.day.plan.offer.length'),3);
 });
 
+test('방책이 생기기 전에 시작한 판은 지나온 날만큼 인장을 받고 이어진다',()=>{
+  const game=openGame();
+  game.run("S.cleared=20;nextWave();{const old=JSON.parse(JSON.stringify(S));old.revision=15;delete old.plans;delete old.day.plan;initState(old)}");
+  assert.deepEqual(game.read('S.plans.seals'),{field:5,brew:5,gun:5,camp:5});
+  assert.ok(game.run("S.day.plan.offer.every(id=>Plans.deck[id].kind==='gold')"));
+  assert.equal(game.run("Plans.mod('jar')"),1);
+});
+
 test('카드의 수는 행운의 셋과 일곱으로만 적고, 모든 카드가 말로 읽힌다',()=>{
   const game=openGame(),cards=game.read('Object.values(Plans.deck).map(c=>[c.id,c.kind,Plans.words(c.mods).concat(c.later?Plans.words(c.later):[]),Plans.face(c.id,0)])');
   assert.equal(cards.length,38);
   for(const [id,kind,words,face] of cards){
     assert.ok(words.length&&words.every(w=>!/[#%]$|undefined|NaN/.test(w.replace(/\d%$/,''))),id+' '+words);
     assert.ok(!/undefined|NaN/.test(face),id);
-    for(const n of words.join(' ').match(/\d+/g)||[])assert.ok(/^(1|2|4|7|13|17|3|37|24)$/.test(n),id+' '+n+' '+kind);
+    for(const n of words.join(' ').match(/\d+/g)||[])assert.ok(/^(1|2|3|4|7|13|17|24|27|37)$/.test(n),id+' '+n+' '+kind);
   }
 });
