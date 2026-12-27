@@ -82,6 +82,12 @@ const Masonry=(()=>{
     if(typeof toast==='function')toast('성벽 쌓기 · '+r.courses+'단 · 보수 +'+m.repaired+(r.guard<1?' · 오늘 밤 성벽 피해 −'+Math.round((1-r.guard)*100)+'%':''));
     save();return r;
   }
+  /* 삯을 받은 석수가 대신 쌓는다: 빈칸 없이 아래에서부터 rows단 (src/agency.js). */
+  function hire(rows){
+    if(!available()||state())return null;
+    S.day.masonry={grid:'1'.repeat(W*rows)+'0'.repeat(W*(H-rows)),kind:'block',next:'block',rot:0,x:0,left:0,done:false,placed:0,hired:true};
+    return finish('hired');
+  }
   /* 그날 밤 성벽 피해 배율. 낮과 같은 날의 기록만 쓴다. */
   function guard(){const m=state();return m?.done&&Number(m.guard)>0?m.guard:1;}
   /* 남은 돌을 버리고 지금까지 쌓은 대로 마친다. */
@@ -122,7 +128,7 @@ const Masonry=(()=>{
     const c=courses(m.grid),h=holes(m.grid),r=grade(c,h);
     const info='<div class="ms-info"><span>남은 성돌 <b>'+m.left+'</b></span><span>완성 <b>'+c+'단</b></span><span>막힌 빈칸 <b>'+h+'</b></span>'+(m.done?'':'<span>다음 '+mini(m.next)+'</span>')+'</div>';
     if(m.done){
-      return '<div class="ms-ui">'+info+board(m)+'<p class="ms-result"><b>오늘 성벽 '+m.courses+'단</b> · 보수 +'+m.repaired+(m.guard<1?' · 오늘 밤 성벽 피해 −'+Math.round((1-m.guard)*100)+'%':' · 피해 감소 없음 (4단부터)')+'</p></div>';
+      return '<div class="ms-ui">'+info+board(m)+'<p class="ms-result"><b>'+(m.hired?'석수가 쌓은 ':'오늘 ')+'성벽 '+m.courses+'단</b> · 보수 +'+m.repaired+(m.guard<1?' · 오늘 밤 성벽 피해 −'+Math.round((1-m.guard)*100)+'%':' · 피해 감소 없음 (4단부터)')+'</p></div>';
     }
     return '<div class="ms-ui">'+info+board(m)+
       '<p class="ms-now">지금 돌 · '+KINDS[m.kind].name+' · 지금 놓으면 '+r.courses+'단 기준 보수 +'+Math.round(S.maxWall*r.repairPct)+'</p>'+
@@ -135,5 +141,5 @@ const Masonry=(()=>{
     const tip=!m?'하루 한 번 · 단마다 보수, 4단부터 밤 피해 감소':m.done?m.courses+'단 완성 · '+(m.guard<1?'밤 피해 −'+Math.round((1-m.guard)*100)+'%':'피해 감소 없음'):'쌓는 중 · 남은 성돌 '+m.left+'개';
     return '<button class="campAction" onclick="openPanel(\'masonry\')">'+(typeof icon==='function'?icon('gate'):'')+'<span><b>성벽 쌓기</b><small>'+tip+'</small></span><i>›</i></button>';
   }
-  return {W,H,STONES,KINDS,shape,landing,courses,holes,grade,start,move,rotate,moveTo,drop,stop,finish,guard,available,panel,campButton};
+  return {W,H,STONES,KINDS,shape,landing,courses,holes,grade,start,move,rotate,moveTo,drop,stop,finish,hire,guard,available,panel,campButton};
 })();

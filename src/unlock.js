@@ -3,8 +3,8 @@
 const Unlocks=(()=>{
   // One or two new doors every day or two through the first fortnight, so something fresh arrives
   // just as the last thing becomes routine. Pacing shows each opening as a card.
-  const at={formation:2,heroes:3,journey:3,fusion:4,farm:4,masonry:5,store:6,books:6,market:7,research:9,catalogue:11,auto:13};
-  const names={heroes:'상인 고용',formation:'편성',market:'약재 장터',fusion:'합성',journey:'장정·유물',store:'약장',farm:'약밭',books:'의서 서고',catalogue:'처방 총람',masonry:'성벽 쌓기',research:'시설·연구',auto:'자동화'};
+  const at={formation:2,heroes:3,journey:3,fusion:4,farm:4,masonry:5,store:6,books:6,market:7,agency:7,research:9,catalogue:11,auto:13};
+  const names={heroes:'상인 고용',formation:'편성',market:'약재 장터',agency:'맡기기',fusion:'합성',journey:'장정·유물',store:'약장',farm:'약밭',books:'의서 서고',catalogue:'처방 총람',masonry:'성벽 쌓기',research:'시설·연구',auto:'자동화'};
   const days=['','첫째','둘째','셋째','넷째','다섯째','여섯째','일곱째','여덟째','아홉째','열째','열하루째','열이틀째','열사흘째'];
   // Reading rooms on the menu's folded study shelf open on their day without a card or a teaser.
   const quiet=new Set(['store','books','catalogue']);

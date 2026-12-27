@@ -9,7 +9,7 @@ const Economy = (() => {
     {id:'library',name:'본초서고',mark:'書',desc:'서고에 처방을 더 들이고 연구한 처방의 지속시간을 늘립니다.',base:20},
     {id:'training',name:'포수 훈련소',mark:'武',desc:'훈련된 인재와 영웅 배치 자리를 확충합니다.',base:22},
     {id:'arsenal',name:'군기방',mark:'工',desc:'총포 숙련을 올려 포수의 사격이 강해집니다.',base:20},
-    {id:'exchange',name:'교역소',mark:'市',desc:'거래 수수료가 줄고 장꾼 매입금과 희귀 행상 도착률이 오릅니다. Lv.2에 지정 수입을 엽니다.',base:15},
+    {id:'exchange',name:'교역소',mark:'市',desc:'맡긴 장사의 수수료가 줄고 장꾼 주머니와 희귀 행상 도착률이 커집니다. Lv.2에 지정 수입을 엽니다.',base:15},
     {id:'wall',name:'약방 성벽',mark:'城',desc:'약방의 최대 내구도가 늘어납니다.',base:16}
   ];
   const tiers=['시골 약방','나루 약방','대형 약재 상단','군영 부속 약방','역병 방어 요새'];
@@ -46,7 +46,7 @@ const Economy = (() => {
   const labelTag=s=>`<span class="eco-tag">${s}</span>`;
   let tradeView='spot', chosenHerb=null, tradeQty=1;
   const css=`<style>
-  .eco-panel{display:grid;gap:9px;font:inherit;color:inherit}.eco-row,.eco-actions,.eco-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.eco-row{justify-content:space-between}.eco-box{border:1.5px solid #8f673f;background:#1d0a0547;border-radius:12px;padding:12px}.eco-box strong{font:800 17px/1.25 var(--serif,serif);letter-spacing:-.03em;color:#ffe3ab}.eco-note{margin:5px 0;font-size:12px;line-height:1.55;opacity:.83}.eco-tag{color:#ffdfae;background:#1d0a0580;border-radius:9px;font-size:12px;padding:3px 9px;white-space:nowrap}.eco-btn,.eco-panel select{border:1.5px solid #a87c48;border-radius:9px;padding:7px 11px;background:linear-gradient(#6b4029,#43210f);box-shadow:0 2px 0 #1a0a05;color:#fdeecb;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.eco-btn.sel{background:linear-gradient(#fff3d0,#ecc987);color:#4a1d0a;border-color:#5d3413}.eco-btn.major{background:linear-gradient(#ffe9ab,#eab95c 48%,#cd8d37 54%,#e2ac55);color:#38190a;border-color:#5d3413}.eco-btn:disabled{opacity:.5;cursor:auto;box-shadow:none}.eco-tabs .eco-btn{flex:1}.eco-actions{margin-top:7px}.eco-list{display:grid;gap:7px}.eco-item{display:flex;align-items:center;gap:10px;margin-top:7px;padding:8px 10px;border:1.5px solid #6b4219;border-radius:11px;background:linear-gradient(#fdf4da,#ecd6a4);box-shadow:0 2.5px 0 #1a0a05,inset 0 0 0 1.5px #fff9;color:#3a2410}.eco-list .eco-item{margin:0}.eco-item b{font:900 16px/1.2 var(--serif,serif);letter-spacing:-.03em}.eco-item b em{font:800 13px/1 var(--sans,sans-serif);color:#b0660a}.eco-item .eco-tag{background:#e5cd9a;color:#5b3416}.eco-item>div{flex:1;min-width:0}.eco-item small,.eco-note small{display:block;font-size:12px}#sheetContent .eco-item small{color:#6b4a28;line-height:1.35}.eco-mark{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:10px;background:radial-gradient(circle at 50% 38%,#fffdf0,#e3c78c);box-shadow:0 0 0 1.5px #6b4219;font:900 21px/1 var(--serif,serif);color:#8a2f12}.eco-mark svg{width:36px;height:36px}.eco-bid{color:#ad7442;font-weight:700}.eco-title{font-weight:bold;font-size:13px}.eco-bar{height:5px;border-radius:3px;background:#866f4e40;overflow:hidden;margin:7px 0}.eco-bar i{display:block;height:100%;background:linear-gradient(90deg,#41705a,#b2a757)}.eco-herbs{display:flex;gap:5px;flex-wrap:wrap}.eco-herbs .eco-btn{padding:5px 7px}.eco-log{padding:4px 0;border-top:1px dashed #96826070;font-size:11px;opacity:.83}.eco-stats{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:5px}.eco-price{font-variant-numeric:tabular-nums}.eco-warn{color:inherit;background:#b5984924;border-radius:4px;margin:0;padding:6px 8px;font-size:12px}.eco-panel select{max-width:100%;background:#eee4cd;color:#4c2e1f}.eco-book{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:4px}.eco-book span{padding:5px;border:1px solid #93846444;border-radius:4px;font-size:11px}
+  .eco-panel{display:grid;gap:9px;font:inherit;color:inherit}.eco-row,.eco-actions,.eco-tabs{display:flex;align-items:center;gap:6px;flex-wrap:wrap}.eco-row{justify-content:space-between}.eco-box{border:1.5px solid #8f673f;background:#1d0a0547;border-radius:12px;padding:12px}.eco-box strong{font:800 17px/1.25 var(--serif,serif);letter-spacing:-.03em;color:#ffe3ab}.eco-note{margin:5px 0;font-size:12px;line-height:1.55;opacity:.83}.eco-tag{color:#ffdfae;background:#1d0a0580;border-radius:9px;font-size:12px;padding:3px 9px;white-space:nowrap}.eco-btn,.eco-panel select{border:1.5px solid #a87c48;border-radius:9px;padding:7px 11px;background:linear-gradient(#6b4029,#43210f);box-shadow:0 2px 0 #1a0a05;color:#fdeecb;font:inherit;font-size:13px;font-weight:700;cursor:pointer}.eco-btn.sel{background:linear-gradient(#fff3d0,#ecc987);color:#4a1d0a;border-color:#5d3413}.eco-btn.major{background:linear-gradient(#ffe9ab,#eab95c 48%,#cd8d37 54%,#e2ac55);color:#38190a;border-color:#5d3413}.eco-btn:disabled{opacity:.5;cursor:auto;box-shadow:none}.eco-tabs .eco-btn{flex:1}.eco-actions{margin-top:7px}.eco-list{display:grid;gap:7px;margin-top:9px}.eco-box>.eco-btn{margin-top:10px}.eco-box>.eco-btn.major{width:100%;min-height:44px;font-size:15px}.eco-item{display:flex;align-items:center;gap:10px;margin-top:7px;padding:8px 10px;border:1.5px solid #6b4219;border-radius:11px;background:linear-gradient(#fdf4da,#ecd6a4);box-shadow:0 2.5px 0 #1a0a05,inset 0 0 0 1.5px #fff9;color:#3a2410}.eco-list .eco-item{margin:0}.eco-item b{font:900 16px/1.2 var(--serif,serif);letter-spacing:-.03em}.eco-item b em{font:800 13px/1 var(--sans,sans-serif);color:#b0660a}.eco-item .eco-tag{background:#e5cd9a;color:#5b3416}.eco-item>div{flex:1;min-width:0}.eco-item small,.eco-note small{display:block;font-size:12px}#sheetContent .eco-item small{color:#6b4a28;line-height:1.35}.eco-mark{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:10px;background:radial-gradient(circle at 50% 38%,#fffdf0,#e3c78c);box-shadow:0 0 0 1.5px #6b4219;font:900 21px/1 var(--serif,serif);color:#8a2f12}.eco-mark svg{width:36px;height:36px}.eco-bid{color:#ad7442;font-weight:700}.eco-title{font-weight:bold;font-size:13px}.eco-bar{height:5px;border-radius:3px;background:#866f4e40;overflow:hidden;margin:7px 0}.eco-bar i{display:block;height:100%;background:linear-gradient(90deg,#41705a,#b2a757)}.eco-herbs{display:flex;gap:5px;flex-wrap:wrap}.eco-herbs .eco-btn{padding:5px 7px}.eco-log{padding:4px 0;border-top:1px dashed #96826070;font-size:11px;opacity:.83}.eco-stats{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;margin-top:5px}.eco-price{font-variant-numeric:tabular-nums}.eco-warn{color:inherit;background:#b5984924;border-radius:4px;margin:0;padding:6px 8px;font-size:12px}.eco-panel select{max-width:100%;background:#eee4cd;color:#4c2e1f}.eco-book{display:grid;grid-template-columns:repeat(auto-fit,minmax(96px,1fr));gap:4px}.eco-book span{padding:5px;border:1px solid #93846444;border-radius:4px;font-size:11px}
   .eco-panel .eco-markethead,.eco-quotes,.eco-pickers{display:grid;grid-template-columns:1fr 1fr;gap:8px}.eco-markethead{padding:0 3px;text-wrap:balance}.eco-markethead>span:last-child{text-align:right}.eco-markethead small,.eco-quotes small,.eco-quotes span,.eco-picker span{display:block;color:#d3c3a6;font-size:11px}.eco-markethead b{color:#e1ce9f;font-size:13px}.eco-quotes{margin-top:8px}.eco-quotes>div{border:1px solid #987b5e4d;padding:7px;border-radius:4px}.eco-quotes strong{font:700 20px var(--serif);color:#efdaab}.eco-quotes .eco-btn,.eco-picker select{width:100%;margin-top:3px}.eco-pickers{grid-template-columns:2fr 1fr}.eco-picker{min-width:0}.eco-fold>summary{cursor:pointer;color:#d5cba8;font-size:12px;padding:5px 0}.eco-fold>summary:focus-visible{outline:1px solid currentColor}.eco-stockline{font-size:11px;display:flex;gap:2px 8px;flex-wrap:wrap;margin-top:6px}.eco-receipt{border-left:2px solid #bfa989;padding-left:7px;color:#e4d6b9;font-size:11px;margin:6px 0}.eco-markethead,.eco-quotes{font-variant-numeric:tabular-nums}
   </style>`;
   const freshLedger=()=>({
@@ -62,6 +62,8 @@ const Economy = (() => {
   const duration=s=>Math.max(6,23/(1+.075*level(s,'farm')))/factor('farm');
   const slots=s=>1+Math.floor(level(s,'brew')/2);
   const cabinet=s=>40+level(s,'cabinet')*18+Math.floor(relic(s,'storage'));
+  // Only work handed over pays this (src/agency.js); trading by hand is free.
+  const PURSE=7,RARE=1.6;
   const fee=s=>Math.max(.025,.13/(1+.13*level(s,'exchange'))*(brokerActive(s) ? .55 : 1));
   function add(s,id,n){
     if(!IngredientStock.known(id)||!Number.isFinite(n)||n<=0)return 0;
@@ -81,26 +83,19 @@ const Economy = (() => {
     if(l.prices[id])return l.prices[id];
     const noise=.9+.20*(IngredientStock.hash(s.seed+'|'+s.wave+'|'+id)/4294967296);
     const demand=desired(s).includes(id)?1.27:1;
-    return Math.max(2,Math.round(basePrice(id)*factor('trade')*noise*demand*(1+.035*clamp(l.flow[id]||0,-6,6))));
+    // What changes hands today moves tomorrow's price, so nothing bought here can be sold back dearer the same evening.
+    return Math.max(2,Math.round(basePrice(id)*factor('trade')*noise*demand*(1+.035*clamp((l.open||l.flow)[id]||0,-6,6))));
   }
-  const budget=s=>26+Math.min(16,Math.floor(2*Math.sqrt(s.wave)))+Math.min(15,Math.floor(4*Math.sqrt(level(s,'exchange'))));
+  // The travelling buyer's purse for one evening. It fattens and thins with the day's prices.
+  const budget=s=>Math.round((PURSE+Math.min(16,Math.floor(2*Math.sqrt(s.wave)))+Math.min(15,Math.floor(4*Math.sqrt(level(s,'exchange')))))*factor('trade'));
   function stall(s){
     const l=ledger(s);
-    if(l.stall?.day!==s.wave){
-      const allowance=budget(s);
-      l.stall={day:s.wave,initial:allowance,left:allowance,sold:{}};
-    }
-    if(!l.stall.credit)l.stall.credit={buy:{},sell:{}};
+    if(l.stall?.day!==s.wave)l.stall={day:s.wave,used:0,sold:{}};
+    // A save from before the purse was counted this way kept what was left of it.
+    if(!Number.isFinite(l.stall.used))l.stall.used=Math.max(0,(l.stall.initial||0)-(l.stall.left||0));
     return l.stall;
   }
-  function commission(s,id,side,gross){
-    // Advance fractional overpayment to the next transaction for this item and side.
-    // Integer basis points keep a split order and a single order identical through save/load.
-    const scale=10000,rate=Math.round(fee(s)*scale),credit=stall(s).credit[side][id]||0;
-    const due=gross*rate-credit,amount=Math.max(0,Math.ceil(due/scale));
-    return {amount,next:amount*scale-due};
-  }
-  function payFee(s,id,side,gross){stall(s).credit[side][id]=commission(s,id,side,gross).next;}
+  const purse=s=>Math.max(0,budget(s)-stall(s).used);
 
   function reserved(s,id){
     const plan=s.day?.formula?.base;
@@ -112,12 +107,12 @@ const Economy = (() => {
     const full=orderSize(s,id),rate=ordinal<full?1:ordinal<full+3?.8:.5;
     return Math.max(2,Math.round(price(s,id)*rate));
   }
+  // What the field cannot grow today costs more, whoever does the buying.
+  const markup=id=>typeof Dosing!=='undefined'&&Dosing.isSpecial(id)?RARE:1;
   function quoteQty(s,id,qty=1){
-    const sold=stall(s).sold[id]||0,base=price(s,id),retail=base*qty;
-    let gross=0;
-    for(let i=0;i<qty;i++)gross+=offerPrice(s,id,sold+i);
-    const buyFee=commission(s,id,'buy',retail).amount,sellFee=commission(s,id,'sell',gross).amount;
-    return {qty,price:base,buy:retail+buyFee,sell:gross-sellFee,buyFee,sellFee,discount:retail-gross,gross};
+    const sold=stall(s).sold[id]||0,base=price(s,id),rare=markup(id);
+    let sell=0;for(let i=0;i<qty;i++)sell+=offerPrice(s,id,sold+i);
+    return {qty,price:base,rare:rare>1,buy:Math.ceil(base*qty*rare),sell,discount:base*qty-sell};
   }
   function setMarket(s,wave){
     const l=ledger(s),ids=allIds(), previous={...l.prices}, need=desired(s);
@@ -127,8 +122,9 @@ const Economy = (() => {
       const flow=clamp(l.flow[id]||0,-6,6);
       const pressure=(need.includes(id)?1.27:1)*(l.focus===id?1.30:1);
       l.base[id]=basePrice(id)*pressure*(.9+.20*rnd())*(1+flow*.035);
-      l.flow[id]=flow*.3;
     }
+    for(const id of Object.keys(l.flow))l.flow[id]*=.3;
+    l.open={...l.flow};
     l.prev=previous;onWeather();
   }
   const moveFlow=(s,id,delta)=>{const l=ledger(s);l.flow[id]=clamp((l.flow[id]||0)+delta,-6,6)};
@@ -148,7 +144,7 @@ const Economy = (() => {
   function marketReport(s){
     const l=ledger(s),w=climate();
     const demand=l.day===s.wave&&l.focus?l.focus:'개장 때 공시';
-    return `<div class="eco-markethead"><span><b>내 금고 ${nfmt(cash(s))}냥</b><small>${marketOpen(s)?'장시 개장':'해질녘에 개장'} · ${w?.label||'평온'} 시세 ×${factor('trade').toFixed(2)}</small></span><span><b>장꾼 매입금 ${stall(s).left}냥</b><small>오늘 큰 주문 · ${demand}</small></span></div>`;
+    return `<div class="eco-markethead"><span><b>내 금고 ${nfmt(cash(s))}냥</b><small>${marketOpen(s)?'장시 개장':'해질녘에 개장'} · ${w?.label||'평온'} 시세 ×${factor('trade').toFixed(2)}</small></span><span><b>장꾼 주머니 ${purse(s)}냥</b><small>오늘 큰 주문 · ${demand}</small></span></div>`;
 
   }
   function chances(s){
@@ -190,35 +186,43 @@ const Economy = (() => {
   }
   function hireBroker(s){
     if(brokerActive(s)||cash(s)<10)return false;
-    changeCash(s,-10);ledger(s).travel.brokerUntil=s.wave+2;tell('객주 서기 고용 · 오늘부터 세 장날 동안 수수료 할인');return true;
+    changeCash(s,-10);ledger(s).travel.brokerUntil=s.wave+2;tell('객주 서기 고용 · 오늘부터 세 장날 동안 맡긴 일의 수수료 할인');return true;
   }
-  function basket(s){
-    const held=stocks(s),orders=desired(s),counter=stall(s),lines={};
-    let amount=0,count=0;
-    const choices=ids.map(id=>({id,used:0,gross:0,net:0,limit:Math.min(5,Math.max(0,(held[id]||0)-Math.max(3,reserved(s,id),orders.includes(id)?4:0)))}));
-    for(let i=0;i<65;i++){
-      let best=null;
-      for(const row of choices){
-        if(row.used>=row.limit)continue;
-        const gross=row.gross+offerPrice(s,row.id,(counter.sold[row.id]||0)+row.used);
-        const net=gross-commission(s,row.id,'sell',gross).amount,unit=net-row.net;
-        if(unit<=counter.left-amount&&(!best||unit>best.unit))best={row,unit,gross,net};
-      }
+  // Tonight's doses for every seat, and a handful besides, never go to market.
+  const KEEP=7;
+  function spare(s){
+    const cost=s.day?.formula?.base&&typeof Rx!=='undefined'?Rx.materialCost(s.day.formula.base,s)||{}:{},line=Roster.cap(),sold=stall(s).sold;
+    const rows=Object.entries(stocks(s)).map(([id,n])=>({id,free:Math.floor(n)-Math.max(KEEP,(cost[id]||0)*line),n:0,sum:0})).filter(r=>r.free>0&&IngredientStock.known(r.id));
+    for(const r of rows){r.base=price(s,r.id);r.full=orderSize(s,r.id);}
+    const unit=r=>{const i=(sold[r.id]||0)+r.n;return Math.max(2,Math.round(r.base*(i<r.full?1:i<r.full+3?.8:.5)));};
+    // The dearest first, as long as the buyer can still pay.
+    let left=purse(s),sum=0,count=0;
+    while(left>1){
+      let best=null,top=0;
+      for(const r of rows)if(r.n<r.free){const v=unit(r);if(v<=left&&v>top){best=r;top=v;}}
       if(!best)break;
-      const r=best.row;r.used++;r.gross=best.gross;r.net=best.net;lines[r.id]=r.used;amount+=best.unit;count++;
+      best.n++;best.sum+=top;left-=top;sum+=top;count++;
     }
-    return {amount,count,lines};
+    return {sum,count,lines:rows.filter(r=>r.n).sort((a,b)=>b.sum-a.sum)};
   }
-  function postSale(s,id,n){payFee(s,id,'sell',quoteQty(s,id,n).gross);stocks(s)[id]-=n;const v=stall(s);v.sold[id]=(v.sold[id]||0)+n;moveFlow(s,id,-n);}
+  function deliver(s,lines){
+    let sum=0;
+    for(const r of lines){
+      const got=quoteQty(s,r.id,r.n).sell,v=stall(s);
+      stocks(s)[r.id]-=r.n;v.sold[r.id]=(v.sold[r.id]||0)+r.n;v.used+=got;moveFlow(s,r.id,-r.n);sum+=got;
+    }
+    if(sum)Purse.earn('sale',sum);
+    return sum;
+  }
   function receipt(s,msg){ledger(s).receipt=msg;Campaign.onTrade();tell(msg);}
-  function surplus(s){
-    if(!brokerActive(s))return false;
-    const batch=basket(s);
-    if(!batch.count){tell(stall(s).left<1?'장꾼의 오늘 매입금이 소진됐습니다.':'남겨둘 처방 몫과 비축분을 빼면 매각할 물량이 없습니다.');return false;}
-    for(const [id,n] of Object.entries(batch.lines))postSale(s,id,n);
-    stall(s).left-=batch.amount;changeCash(s,batch.amount);
-    ledger(s).travel.lastSale=`잉여 약재 ${batch.count}개 · ${batch.amount}냥 수령`;
-    receipt(s,ledger(s).travel.lastSale);return true;
+  // Sells by hand what lies ready: one herb, or all of it.
+  function handSale(s,id){
+    const lines=spare(s).lines.filter(r=>!id||r.id===id);
+    if(!lines.length){tell(purse(s)<2?'장꾼이 오늘 가져온 엽전을 다 썼습니다.':'오늘 밤 약첩 몫을 남기면 팔 약재가 없습니다.');return false;}
+    const sum=deliver(s,lines);
+    receipt(s,(id||'약재')+' '+lines.reduce((a,r)=>a+r.n,0)+'개를 직접 팔아 '+sum+'냥 · 수수료 0냥');
+    if(typeof sfx==='function')sfx('chink',3);
+    return true;
   }
   function kit(s){
     const base=s.day?.formula?.base,cost=base&&typeof Rx!=='undefined'?Rx.materialCost(base,s):{};
@@ -228,18 +232,8 @@ const Economy = (() => {
   }
   function fillKit(s){
     const b=kit(s);if(!b.lines.length||!b.fits||cash(s)<b.amount)return false;
-    for(const r of b.lines){payFee(s,r.id,'buy',price(s,r.id)*r.n);add(s,r.id,r.n);moveFlow(s,r.id,r.n);}
+    for(const r of b.lines){add(s,r.id,r.n);moveFlow(s,r.id,r.n);}
     changeCash(s,-b.amount);receipt(s,`${b.base} 부족분 매입 · ${b.amount}냥 결제`);return true;
-  }
-  function autoSupplies(){
-    if(S.mode!=='auto'||!marketOpen(S)||S.day.autoSupplies)return;
-    S.day.autoSupplies=true;
-    const request=kit(S), allowance=Math.min(18+4*level(S,'exchange'),Math.floor(cash(S)*.24));
-    if(request.lines.length&&request.amount<=allowance)fillKit(S);
-  }
-  function basketAction(s){
-    const batch=basket(s),open=marketOpen(s);
-    return btn(batch.count?`잉여 ${batch.count}개 팔고 ${batch.amount}냥 받기`:'매각할 잉여 없음','surplus',!open||!batch.count,'major');
   }
   function caravan(s){
     const t=ledger(s).travel,open=marketOpen(s),arrived=t.day===s.wave,p=arrived?t.chances:chances(s);
@@ -253,8 +247,8 @@ const Economy = (() => {
     if(carried.length||t.equipped?.day===s.wave)html+=box('야간 보급',carried.map(id=>`<div class="eco-item"><div><b>${goods[id].name} ×${t.stocks[id]}</b><small>${goods[id].desc}</small></div>${btn('오늘 지급','useGood:'+id,!open||t.equipped?.day===s.wave)}</div>`).join('')+note(t.equipped?.day===s.wave?'오늘 지급 · '+goods[t.equipped.id].name:'하루 한 품목만 지급합니다.'));
     if(typeof Rx!=='undefined'&&Rx.bookPanel)html+=Rx.bookPanel('market');
     html+=box('객주 서기',brokerActive(s)?
-      note(`제${t.brokerUntil}일까지 수수료 ${pct(fee(s))}. 처방 몫과 약재별 비축분 3개 이상을 남깁니다.`)+basketAction(s):
-      note('3일간 거래 수수료 45% 할인 · 잉여 묶음 판매 · 다음 장날부터 희귀 상인 도착률 상승.')+
+      note(`제${t.brokerUntil}일까지 맡긴 장사의 수수료가 ${pct(fee(s))}입니다.`):
+      note('사흘 동안 맡긴 장사의 수수료 45% 할인 · 다음 장날부터 희귀 상인 도착률 상승.')+
       btn('서기 3일 고용 · 10냥','broker',!open||cash(s)<10));
     const g=garden(s),routeCost=12+6*(g.routes||0);
     html+='<details class="eco-fold"><summary>교역소·연락망·지정 수입</summary>'+box('행상 연락망',note(`연락망 Lv.${g.routes||0} · 맥광 분석기 Lv.${g.timeTech||0}. 연락망과 교역소를 키울수록 서역과 미래 상인을 만날 확률이 오릅니다.`)+
@@ -418,11 +412,7 @@ const Economy = (() => {
     if(!f)return false;
     const amount=cost(s,id);
     if(cash(s)<amount){tell('시설을 증축할 엽전이 부족합니다.');return false}
-    const oldBudget=id==='exchange'?budget(s):0;
     changeCash(s,-amount);s.meta.facilities[id]=level(s,id)+1;
-    if(id==='exchange'&&ledger(s).stall?.day===s.wave){
-      const v=stall(s),extra=budget(s)-oldBudget;v.initial+=extra;v.left+=extra;
-    }
     if(id==='wall'){s.maxWall+=15;s.wall=Math.min(s.maxWall,s.wall+15)}
     tell(`${f.name} ${level(s,id)}단계 증축`);return true;
   }
@@ -431,13 +421,13 @@ const Economy = (() => {
     const qty=tradeQty,q=quoteQty(s,id,qty);
     if(side==='buy'){
       if(cash(s)<q.buy||stockRoom(s,id)<qty){tell('금고 잔액이나 약장 여유를 확인하세요.');return false;}
-      payFee(s,id,'buy',q.price*qty);add(s,id,qty);changeCash(s,-q.buy);moveFlow(s,id,qty);
-      receipt(s,`${id} ${qty}개 매입 · ${q.buy}냥 결제 (수수료 ${q.buyFee}냥 포함)`);return true;
+      add(s,id,qty);changeCash(s,-q.buy);moveFlow(s,id,qty);
+      receipt(s,`${id} ${qty}개 매입 · ${q.buy}냥 결제`);return true;
     }
     if(available(s,id)<qty){tell('오늘 처방 한 첩 몫을 남겨야 합니다. 판매 가능 수량을 확인하세요.');return false;}
-    if(q.sell>stall(s).left){tell('장꾼의 남은 매입금보다 큽니다. 수량을 줄이거나 경매에 위탁하세요.');return false;}
-    postSale(s,id,qty);stall(s).left-=q.sell;changeCash(s,q.sell);
-    receipt(s,`${id} ${qty}개 판매 · 수수료 ${q.sellFee}냥 공제 후 ${q.sell}냥 수령`);return true;
+    if(q.sell>purse(s)){tell('장꾼 주머니보다 큽니다. 수량을 줄이거나 경매에 위탁하세요.');return false;}
+    deliver(s,[{id,n:qty}]);
+    receipt(s,`${id} ${qty}개 판매 · ${q.sell}냥 수령`);return true;
   }
   function openLot(s,mine){
     const l=ledger(s);
@@ -513,37 +503,33 @@ const Economy = (() => {
     return inner;
   }
   const lDemand=s=>ledger(s).demand||[];
+  // What to buy for tonight and what lies spare, ready for one tap each.
+  function chores(s){
+    const open=marketOpen(s),p=Dosing.plan(),lots=open?spare(s):{lines:[]};
+    const can=Dosing.within(cash(s));let out='';
+    if(p.list.length&&!p.aid)out+=box('오늘 밤 모자란 약재',note(p.list.map(r=>r.id+' '+r.n).join(' · '))+btn(can?'직접 사기 · '+can+'냥'+(can<p.cost?' · 살 수 있는 만큼':''):'엽전이 '+p.cost+'냥 듭니다','dose',!open||!can,'major'),labelTag((p.want-p.have)+'명분'));
+    out+=box('팔 만한 약재',(lots.count?`<div class="eco-list">${lots.lines.map(r=>`<div class="eco-item"><div><b>${r.id} <em>${r.n}개</em></b><small>시세 ${r.base}냥${ledger(s).focus===r.id?' · 오늘 큰 주문':''}</small></div>${btn('+'+r.sum+'냥','lot:'+r.id)}</div>`).join('')}</div>`+(lots.lines.length>1?btn('모두 직접 팔기 · +'+lots.sum+'냥','lots',false,'major'):''):
+      note(!open?'해질녘 장이 열리면 남는 약재를 시세대로 팝니다.':purse(s)<2?'장꾼이 오늘 가져온 엽전을 다 썼습니다.':'오늘 밤 약첩 몫을 남기면 팔 약재가 없습니다.')),labelTag('수수료 0냥'));
+    return out+Agency.line();
+  }
   function spot(s){
     const id=chosenHerb||ledger(s).focus||ids[0],qty=tradeQty,q=quoteQty(s,id,qty);
-    const local=stall(s),open=marketOpen(s),spare=available(s,id),keep=reserved(s,id),request=kit(s);
-    const needed=request.lines.map(r=>r.id+' '+r.n+'개').join(' · ');
-    let next='';
-    if(request.lines.length){
-      next=box(request.base+' 한 첩 부족분',note(needed)+btn('부족분 모두 사기 · '+request.amount+'냥','fillKit',!open||cash(s)<request.amount||!request.fits,'major'));
-    }else if(brokerActive(s)){
-      next=box('잉여 약재 매각',note('서기가 처방 몫과 비축분을 남기고 단가가 높은 물량부터 팝니다.')+basketAction(s));
-    }else if(request.base){
-      const plan=basket(s);
-      const headline=`${request.base} 한 첩분을 확보했습니다.`;
-      if(open&&plan.amount>10&&plan.count>=5){
-        next=box('잉여 약재가 있습니다',note(headline+` 비축분을 남긴 뒤 약재 ${plan.count}개를 팔 수 있습니다. 여럿을 한 번에 팔려면 객주 서기를 3일간 10냥에 고용하세요.`)+btn('서기 고용 조건 보기','tabCaravan'));
-      }else next=note(headline+' 판매할 때 이 재료는 약장에 남깁니다.');
-    }
+    const local=stall(s),open=marketOpen(s),spare=available(s,id),keep=reserved(s,id);
     const leftAtFull=Math.max(0,orderSize(s,id)-(local.sold[id]||0));
     const causes=[(climate()?.label||'평온')+' 시세 ×'+factor('trade').toFixed(2)];
     if(ledger(s).focus===id)causes.push('큰 주문 ×1.30');
     if(lDemand(s).includes(id))causes.push('처방 주문 ×1.27');
+    if(q.rare)causes.push('특수약재 살 때 ×'+RARE);
     const picks='<label class="eco-picker"><span>거래 약재</span>'+herbSelect(s,'herb',id)+'</label>'+
       '<label class="eco-picker"><span>수량</span><select aria-label="거래 수량" onchange="Economy.act(&quot;qty:&quot;+this.value)">'+Array.from({length:10},(_,i)=>`<option value="${i+1}" ${i+1===qty?'selected':''}>${i+1}개</option>`).join('')+'</select></label>';
-    const buyOK=open&&cash(s)>=q.buy&&stockRoom(s,id)>=qty,sellOK=open&&spare>=qty&&local.left>=q.sell;
+    const buyOK=open&&cash(s)>=q.buy&&stockRoom(s,id)>=qty,sellOK=open&&spare>=qty&&purse(s)>=q.sell;
     const receiptLine=ledger(s).receipt?'<p class="eco-receipt">'+ledger(s).receipt+'</p>':'';
-    return next+box('약재 직거래',
+    return chores(s)+box('약재 골라 사고팔기',
       '<div class="eco-pickers">'+picks+'</div>'+
       `<div class="eco-stockline">${priceRow(s,id)} <span>보유 ${stocks(s)[id]||0} · 처방 몫 ${keep} · 판매 가능 <b>${spare}개</b></span></div>`+
-      `<div class="eco-quotes"><div><small>내가 살 때</small><strong>${q.buy}냥</strong><span>물값 ${q.price*qty} + 수수료 ${q.buyFee}</span>${btn('사기 · '+q.buy+'냥 결제','buy',!buyOK,'major')}</div><div><small>내가 팔 때</small><strong>${q.sell}냥</strong><span>매입가 ${q.gross} − 수수료 ${q.sellFee}</span>${btn('팔기 · '+q.sell+'냥 수령','sell',!sellOK)}</div></div>`+
-      (q.discount?note('이 물량에는 수요 감소 '+q.discount+'냥이 반영됩니다.'):'')+
-      (open&&!sellOK&&spare>=qty&&local.left<q.sell?note('장꾼의 매입금이 부족합니다. 수량을 줄이거나 경매로 위탁하세요.'):'')+
-      `<details class="eco-fold"><summary>단가와 수수료</summary>${note(causes.join(' · '))}${note(`오늘 ${id} 정상가 매입 ${leftAtFull}개 남음. 이후 3개는 시세의 80%, 그다음은 50%에 매입합니다. 매입 원가는 개당 최소 2냥입니다. 수수료 ${(fee(s)*100).toFixed(1)}%는 약재별로 누적합니다. 먼저 올림한 잔돈을 다음 동종 거래에서 공제하므로 여러 번 나눠도 총액은 같습니다.`)}${note('장꾼은 남은 매입금 안에서 사들입니다. 직접 팔거나 서기에게 맡겨도 실수령액만큼 같은 예산에서 차감합니다. 매입금과 약재별 수요는 다음 장날에 갱신됩니다.')}</details>`+receiptLine)+
+      `<div class="eco-quotes"><div><small>내가 살 때</small><strong>${q.buy}냥</strong><span>${q.rare?'특수약재 ×'+RARE:'시세 그대로'}</span>${btn('사기','buy',!buyOK,'major')}</div><div><small>내가 팔 때</small><strong>${q.sell}냥</strong><span>${q.discount?'많이 팔아 −'+q.discount:'시세 그대로'}</span>${btn('팔기','sell',!sellOK)}</div></div>`+
+      (open&&!sellOK&&spare>=qty?note('장꾼 주머니가 모자랍니다. 수량을 줄이거나 경매로 위탁하세요.'):'')+
+      `<details class="eco-fold"><summary>오늘 값이 정해진 까닭</summary>${note(causes.join(' · '))}${note(`장꾼은 주머니에 있는 만큼만 사고, 시세가 높은 날에는 더 많이 가져옵니다. 오늘 ${id} 제값 ${leftAtFull}개 남음. 이후 3개는 시세의 80%, 그다음은 50%입니다. 오늘 사고판 물량은 내일 시세에 반영됩니다.`)}</details>`+receiptLine,labelTag('수수료 0냥'))+
       '<details class="eco-fold"><summary>주요 약재 시세</summary><div class="eco-book">'+IngredientView.preferred(s,id).map(x=>`<span>${x} <b>${price(s,x)}냥</b></span>`).join('')+'</div></details>';
 
   }
@@ -632,7 +618,7 @@ const Economy = (() => {
   }
   function act(command){
     const [key,param]=command.split(':'),s=S,g=garden(s),l=ledger(s),id=chosenHerb||l.focus||ids[0];
-    if(['buy','sell','fillKit','auctionNPC','auctionMine','bid','broker','surplus','good','import','useGood','routes'].includes(key)){
+    if(['buy','sell','fillKit','auctionNPC','auctionMine','bid','broker','dose','lot','lots','good','import','useGood','routes'].includes(key)){
       if(!marketOpen(s)){tell('수확을 마치고 저녁 채비를 시작하면 장이 열립니다.');return false}
       enterCamp();
     }
@@ -642,7 +628,9 @@ const Economy = (() => {
       case 'fillKit':fillKit(s);break;
       case 'tabCaravan':tradeView='caravan';break;
       case 'broker':hireBroker(s);break;
-      case 'surplus':surplus(s);break;
+      case 'dose':Dosing.buy();break;
+      case 'lot':handSale(s,param);break;
+      case 'lots':handSale(s);break;
       case 'good':buyGood(s,param);break;
       case 'useGood':useGood(s,param);break;
       case 'import':importGood(s,param);break;
@@ -681,14 +669,15 @@ const Economy = (() => {
     if(typeof saveGame==='function'&&!['qty','herb','tabCaravan','tabAuction','tabSpot','tabCard','booksTab','facTab','studyTab','studySel'].includes(key))saveGame();
   }
   function cheapestFacility(){return facilities.map(f=>({id:f.id,name:f.name,cost:cost(S,f.id)})).sort((a,b)=>a.cost-b.cost)[0]||null;}
-  return {cheapestFacility,facilities,traders,herbs:ids,init,step,onWave,onWeather,enterCamp,live,act,panel,modeAllowed,autoSupplies,
+  return {cheapestFacility,facilities,traders,herbs:ids,init,step,onWave,onWeather,enterCamp,live,act,panel,modeAllowed,
+    price:(id,n)=>Math.ceil(price(S,id)*n*markup(id)),fee:()=>fee(S),spare:()=>spare(S),deliver:lines=>{const sum=deliver(S,lines);if(sum)Campaign.onTrade();return sum;},
     tradeSummary:()=>{const t=ledger(S)?.travel;if(!t||t.day!==S.wave)return '장시 개장 전';const names=Object.keys(visitorDefs).filter(id=>t.arrivals[id]).map(id=>visitorDefs[id].name);return ['고을 장꾼',...names].join(' · ')},
     visitorChances:()=>chances(S),warSupply:()=>ledger(S)?.travel?.equipped?.day===S.wave?ledger(S).travel.equipped.id:null,
     inspectHerb:id=>{if(IngredientStock.known(id)){chosenHerb=id;openPanel('store');}},
     pickHerb:id=>{if(IngredientStock.known(id)){chosenHerb=id;tradeView='spot';openPanel('market');}},
     add:(id,n)=>add(S,id,n),
-    // A herb bought outside the market sheet (night dosing). The caller has priced it; fees and flow follow the market.
-    purchase:(id,n,total)=>{n=Math.floor(n);if(!(n>0)||!IngredientStock.known(id)||stockRoom(S,id)<n||cash(S)<total)return false;payFee(S,id,'buy',price(S,id)*n);add(S,id,n);moveFlow(S,id,n);changeCash(S,-total);return true;},room:id=>stockRoom(S,id),capacity:()=>cabinet(S),weights:()=>weights(S),
+    // A herb bought outside the market sheet (night dosing). The caller has priced it; the flow follows the market.
+    purchase:(id,n,total)=>{n=Math.floor(n);if(!(n>0)||!IngredientStock.known(id)||stockRoom(S,id)<n||cash(S)<total)return false;add(S,id,n);moveFlow(S,id,n);changeCash(S,-total);return true;},room:id=>stockRoom(S,id),capacity:()=>cabinet(S),weights:()=>weights(S),
     level:id=>level(S,id),stage:()=>tiers[stage(S)],slots:()=>slots(S),studyBonus,gunBonus,
     quote:(id,n=1)=>quoteQty(S,id,clamp(Math.floor(Number(n)||1),1,10)),
     bookOutlet:()=>{const t=ledger(S).travel,arrived=t.day===S.wave;return {open:marketOpen(S),west:arrived&&!!t.arrivals.west,future:arrived&&!!t.arrivals.future,exchange:level(S,'exchange'),broker:brokerActive(S)};},

@@ -46,7 +46,7 @@
 .mobileOpsGrid i{display:block;width:46px;height:46px;filter:drop-shadow(0 3px 2px #0007)}.mobileOpsGrid svg{width:46px;height:46px}
 .mobileOpsGrid span{text-shadow:0 1px 2px #000}
 /* One colour to a room: the menu tile here, and the medal on the card that announces it. */
-.op-atlas,.op-farm{--c1:#5d8f6a;--c2:#17301f}.op-heroes,.op-formation{--c1:#4a7fa6;--c2:#142a3c}.op-fusion,.op-brew{--c1:#c0743a;--c2:#3f1c0e}.op-store,.op-market{--c1:#a08449;--c2:#33260f}.op-research,.op-auto{--c1:#6d8a86;--c2:#1c2c2b}.op-books,.op-catalogue{--c1:#a5503a;--c2:#391510}.op-learning,.op-journey{--c1:#7a5aa6;--c2:#251a3c}
+.op-atlas,.op-farm{--c1:#5d8f6a;--c2:#17301f}.op-heroes,.op-formation{--c1:#4a7fa6;--c2:#142a3c}.op-fusion,.op-brew{--c1:#c0743a;--c2:#3f1c0e}.op-store,.op-market,.op-agency{--c1:#a08449;--c2:#33260f}.op-research,.op-auto{--c1:#6d8a86;--c2:#1c2c2b}.op-books,.op-catalogue{--c1:#a5503a;--c2:#391510}.op-learning,.op-journey{--c1:#7a5aa6;--c2:#251a3c}
 #sheetContent .opsSoon{margin:12px 2px 2px;padding:9px 12px;border:1.5px dashed #a87c48;border-radius:10px;color:#ffe0a8;font-size:14px}
 
 /* 군령패: 서랍 안에서는 세 줄 패판이 주인공이다 */

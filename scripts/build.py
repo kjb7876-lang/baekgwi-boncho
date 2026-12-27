@@ -45,6 +45,11 @@ def without_notes(text):
     return re.sub(r"^[ \t]+", "", text, flags=re.M)
 
 
+def joined(js):
+    """Close up the lines that end inside a statement list. A line with "//" keeps its end: that may be where a note stops."""
+    return re.sub(r"^(?!.*//)(.*[;{,])\n", r"\1", js, flags=re.M)
+
+
 def packed(css):
     """Close up the gaps of a style sheet: line ends, the last semicolon of a rule and the spaces round its braces."""
     css = re.sub(r"(?<=[,;{}])\n+", "", css.strip())
@@ -163,7 +168,7 @@ class Bundle:
                 text = self.render(child, (*parents, path))
                 if child.suffix == ".css":
                     return packed(without_notes(text))
-                return without_notes(text) if child.suffix == ".js" else text
+                return joined(without_notes(text)) if child.suffix == ".js" else text
             if kind == "base64":
                 return base64.b64encode(child.read_bytes()).decode("ascii")
             if kind == "svg":

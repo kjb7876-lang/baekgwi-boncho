@@ -118,7 +118,7 @@ const Captain=(()=>{
     beat();return true;
   }
   function hurry(){const show=run.show,done=finish();dismissToast();show?.(null,done);return done;}
-  const NAMES={hire:['고용','명'],fusion:['합치기','번'],herbs:['약재 마련',''],wall:['성벽 수리',''],build:['시설 증축','번']};
+  const NAMES={sell:['약재 판매',''],town:['고을 심부름','건'],mason:['성벽 쌓기',''],hire:['고용','명'],fusion:['합치기','번'],herbs:['약재 마련',''],wall:['성벽 수리',''],build:['시설 증축','번']};
   const summary=done=>Object.entries(done.tally).map(([k,n])=>NAMES[k][0]+(NAMES[k][1]?' '+n+NAMES[k][1]:'')).join(' · ');
 
   /* ── 밤: 맡기기 ── */
