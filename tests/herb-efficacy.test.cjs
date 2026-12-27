@@ -38,7 +38,7 @@ test('본초 카드와 재료 기록은 효능을 제공 자료로 밝히고 창
   const html=game.run(`StudyUI.efficacyBlock(HerbEfficacy.find('마황','麻黃'))`);
   assert.match(html,/발한산한·선폐평천·이수소종/);
   assert.match(html,/에페드린류/);
-  assert.match(html,/사용자 제공 자료/);
+  assert.match(html,/제작자가 여러 본초학 자료를 모아 정리/);
   assert.match(html,/임상 효과가 입증되었다는 뜻이 아닙니다/);
   assert.match(html,/전투 효과는 이 내용과 별개인 창작/);
   const quiz=game.read(`StudyCore.cards().filter(c=>c.id.startsWith('herb:분류:')).map(c=>({id:c.id,right:c.options[c.correct]}))`);
