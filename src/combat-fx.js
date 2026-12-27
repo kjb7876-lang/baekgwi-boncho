@@ -64,10 +64,10 @@ const CombatFX=(()=>{
   }
   function kill(e){
     if(ghosts.length>=MAX_GHOSTS)ghosts.shift();
-    const life=e.boss?1.25:e.elite?.7:e.tiny?.3:.44;
+    const life=e.boss?1.25:e.elite?.7:.5;
     ghosts.push({e:{...e,hit:0,shield:0},life,max:life,burst:.16});
     spatter(e.x,e.y-26,e.color||'#af6b57',e.boss?16:e.elite?9:e.tiny?3:5,e.boss?1.5:1);
-    drop(e);if(!e.tiny||e.pack)chain();
+    drop(e);Fray.fall(e);if(!e.tiny||e.pack)chain();
     if(e.boss){fallen={key:CombatSprites.enemyKey(e),name:e.name||''};shake(.95);flash=.5;if(!calm())slow=.5;buzz([40,50,90]);}
     else if(e.elite){shake(.5);buzz(26);}
   }
@@ -233,6 +233,6 @@ const CombatFX=(()=>{
     if(flash>0){g.fillStyle='rgba(255,243,214,'+(.4*Math.min(1,flash/.5)).toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);}
     if(banner)paintBanner(g,v);
   }
-  return {reset,shake,spatter,number,tally,credit,credits,felled:()=>fallen,kill,wall,allyHit,hurtOf,announce,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
+  return {reset,calm,shake,spatter,number,tally,credit,credits,felled:()=>fallen,kill,wall,allyHit,hurtOf,announce,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
     thrifty,ghosts:()=>ghosts,setPurse(x,y){purse=x==null?null:[x,y];},state:()=>({ghosts:ghosts.length,splats:splats.length,numbers:numbers.length,trauma,flash,slow,banner:banner?{title:banner.title,detail:banner.detail}:null})};
 })();
