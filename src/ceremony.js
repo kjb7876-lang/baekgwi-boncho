@@ -65,6 +65,7 @@ const Ceremony=(()=>{
   function rush(){
     if(!root||done||performance.now()-born<650)return false;
     if(kind==='home'&&Homeward.hurry())return true;
+    if(kind==='brew')return BrewScene.hurry();
     root.classList.add('rush');for(const t of timers.splice(0))clearTimeout(t);
     for(const step of steps.slice())act(step);
     for(const c of counts)c.t0=-1e9;
@@ -72,7 +73,7 @@ const Ceremony=(()=>{
   }
   function drop(){
     for(const t of timers.splice(0))clearTimeout(t);
-    clearTimeout(autoTimer);cancelAnimationFrame(raf);if(kind==='home')Homeward.stop();root?.remove();root=null;kind='';steps=[];counts=[];motes=[];delete document.body.dataset.ceremony;
+    clearTimeout(autoTimer);cancelAnimationFrame(raf);if(kind==='home')Homeward.stop();if(kind==='brew')BrewScene.stop();root?.remove();root=null;kind='';steps=[];counts=[];motes=[];delete document.body.dataset.ceremony;
   }
   function close(after){
     if(!root||root.classList.contains('bye'))return false;
@@ -92,7 +93,7 @@ const Ceremony=(()=>{
       if(s!==c.seen){c.seen=s;c.node.textContent=s;}
       if(k>=1){counts.splice(i,1);c.node.closest('div')?.classList.add('hit');}
     }
-    if(kind==='home')Homeward.draw(t);else if(!still())air(t);
+    if(kind==='home')Homeward.draw(t);else if(kind==='brew')BrewScene.draw(t);else if(!still())air(t);
   }
   const TINT={night:['#ffe9a8','#ffd36e','#fff6d8'],harvest:['#ffd98a','#c7e07a','#ff9d5a'],loss:['#ff7a3a','#ffb068','#7b6a66'],victory:['#e4493d','#ffd35c','#3f97f0','#fffbe8','#3fae72']};
   let airAt=0;
@@ -187,6 +188,31 @@ const Ceremony=(()=>{
         [1180,()=>{show('s3')();count('cmCoins',coins,480,v=>'+'+won(v));count('cmLines',lines,480);play('chink',3);if(doses>=need||h.laps||h.joys)play('stamp');}],...(h.newBest?[[1300,()=>play('star',2)]]:[]),...(came?[[1560,()=>{show('s4')();play('drum');}],[1880,()=>play((m?.draws||[]).some(d=>d.tier==='elite'||d.tier==='legend')?'fusion':'recruit')]]:[]),[2150,show('s6')]]});
   }
 
+  /* ── 밤을 맞기 전: 오늘 처방을 달여 나눠 마신다. 그림은 brew-scene.js가 그리고, 누르지 않아도 밤으로 넘어간다 ── */
+  function brew(){
+    const d=S.battle?.doses,name=S.day?.formula?.base||Rx.current();if(!d||!name||S.meta.brewOff||!able())return false;
+    const team=S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).sort((a,b)=>a.slot-b.slot).map(u=>({type:u.type,state:Dosing.state(u)}));
+    const v=Rx.verbs(name),drink=!/external|aromatic/.test(v.route),use=drink?'복용':v.use,bad=d.backlash||0,all=!d.hungry,well=d.fed>bad,pct=n=>Math.round(Math.abs(100*n-100)),low=Dosing.hunger();
+    const cost=d.fed?Object.keys(Rx.materialCost(name)):[],list=cost.slice(0,7),names=list.slice(0,4).join(' · ')+(cost.length>4?' 외 '+(cost.length-4)+'가지':'');
+    const lines=[names||'오늘 약재를 넣습니다',drink?'은근한 불에 정성껏 달입니다':'정성껏 고아 냅니다',drink?'한 사발씩 돌립니다':'한 사람씩 '+use+'합니다'];
+    const up=raise('brew',{label:'약 달이기',back:'<canvas class="bwArt" id="bwArt" aria-hidden="true"></canvas>',
+      body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘 · 오늘의 처방</small><div id="bwTitle">'+title(d.fed?name:'빈 약탕기')+'</div><p class="bwSay" id="bwSay" aria-live="polite"></p></header>'+
+        '<footer><div class="cmCard"><div class="'+(all?'clean':'hurt')+'"><small>'+use+'</small><p><b id="bwFed">0</b><em>/ '+team.length+'명</em></p></div>'+
+        (well?'<div class="gold"><small>공격</small><p><b>+'+pct(Dosing.FED.damage)+'</b><em>%</em></p></div><div class="clean"><small>받는 피해</small><p><b>−'+pct(Dosing.FED.incoming)+'</b><em>%</em></p></div>':
+          bad?'<div><small>공격</small><p><b>그대로</b></p></div><div><small>받는 피해</small><p><b>그대로</b></p></div>':
+          '<div class="hurt"><small>공격</small><p><b>−'+pct(low.damage)+'</b><em>%</em></p></div><div class="hurt"><small>받는 피해</small><p><b>+'+pct(low.incoming)+'</b><em>%</em></p></div>')+'</div>'+
+        (all&&!bad?'':'<p class="cmNews">'+[d.hungry?'빈속 '+d.hungry+'명은 오늘 밤 약해집니다':'',bad?'약이 맞지 않아 '+bad+'명은 힘을 얻지 못했습니다':''].filter(Boolean).join(' · ')+'</p>')+
+        '</footer><button type="button" class="tsSkip hwSkip" onclick="BrewScene.finish()">건너뛰기</button>',
+      steps:[],leave:()=>nightCall()});
+    if(up)BrewScene.begin(el('bwArt'),{team,name,drink,herbs:list},{
+      say(i){el('bwSay').innerHTML='<span>'+esc(lines[i])+'</span>';},
+      count(n){const b=el('bwFed');b.textContent=n;b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');},
+      result(){el('bwTitle').innerHTML=title(bad&&!well?'약기 역류':all?'전원 '+use:d.fed?d.fed+'명 '+use:'약이 없습니다');el('bwSay').innerHTML='';play('stamp');root.classList.add('told','s4','s5');},
+      done:()=>close()});
+    if(up)timers.push(setTimeout(show('s1'),60));
+    return up;
+  }
+
   /* ── 무너진 밤 ── */
   function loss(){
     const art=TitleScreen.art,record=S.cleared>0&&S.cleared>=(S.meta.best||0);
@@ -277,5 +303,5 @@ const Ceremony=(()=>{
     play(k==='night'?'drum':'whoosh');
     return true;
   }
-  return {night,harvest,relic:treasure,choose,loss,victory,home,curtain,able,go:pick,rush,open:()=>!!root,covers:()=>kind==='home'&&!root.classList.contains('bye'),kind:()=>kind,ready:()=>done};
+  return {night,harvest,brew,relic:treasure,choose,loss,victory,home,curtain,able,go:pick,rush,open:()=>!!root,covers:()=>(kind==='home'||kind==='brew')&&!root.classList.contains('bye'),kind:()=>kind,ready:()=>done};
 })();

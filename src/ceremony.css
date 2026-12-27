@@ -178,6 +178,16 @@
 .cm-loss .cmCard b{color:#ffe1b0}.cm-loss .cmCard :is(small,em){color:#c9ab93}.cm-loss .cmCard>div{border-color:#7a544880}
 .cm-loss .cmNews{background:none;color:#e6cdb0;font-size:13px;line-height:1.45}.cm-loss .cmNews b{color:#ffd98a}
 
+/* 약 달이기 */
+.bwArt{position:absolute;inset:0;width:100%;height:100%;z-index:2}
+.cm-brew .cmAir,.cm-brew .cmFlash{display:none}.cm-brew .cmBody{pointer-events:none}.cm-brew .cmBody button{pointer-events:auto}
+.cm-brew .cmTitle{font-size:min(15vw,8vh,70px,calc(min(100vw,620px)*.88/var(--len,5)))}
+.cm-brew .hwSkip{top:calc(12px + env(safe-area-inset-top,0px));bottom:auto}
+.bwSay{min-height:30px;margin-top:10px!important}
+.bwSay span{display:inline-block;padding:4px 14px 5px;border-radius:14px;background:#1a0f08c7;font:700 15px/1.25 var(--serif);color:#ffe9b8;word-break:keep-all;animation:cmPop .28s ease-out both}
+.cm-brew .cmCard{max-width:360px;opacity:1;animation:none!important}.cm-brew .cmCard .hit{animation:cmHit .26s ease-out}
+.cm-brew .cmCard>div+div{opacity:.28;transition:opacity .2s}.cm-brew.told .cmCard>div+div{opacity:1}
+
 /* 먹 장막: 해나 달이 뜬 두루마리가 화면을 덮었다가 왼쪽으로 찢기듯 걷힌다 */
 .cmVeil{--ink:#07080d;--glow:#5b1a1c;--orb:radial-gradient(circle at 40% 34%,#ffd9a8 0 12%,#f0713f 46%,#a81f16 88%);--halo:#ff5a3a70;--word:#fff3d2;--line:#1a0405;position:fixed;inset:0;z-index:105;overflow:hidden;pointer-events:none;color:var(--word)}
 .cmVeil.field{--ink:#12321d;--glow:#4f8a3a;--orb:radial-gradient(circle at 40% 34%,#fffdf0 0 14%,#ffe07a 48%,#f2a024 90%);--halo:#ffe08a80;--line:#4a2706}

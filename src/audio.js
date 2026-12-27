@@ -273,6 +273,7 @@ const Sound=(()=>{
     if(typeof S==='undefined'||!S||!S.day||!musicOn())return null;
     if(typeof TitleScreen!=='undefined'&&TitleScreen.open()||typeof Ceremony!=='undefined'&&Ceremony.kind()==='home')return 'title';
     if(S.phase==='loss')return null;
+    if(typeof Ceremony!=='undefined'&&Ceremony.kind()==='brew')return 'dusk';
     if(S.phase==='combat')return (S.battle?.enemies||[]).some(e=>e.boss&&e.hp>0&&!e.gone)?'boss':'night';
     if(S.phase==='prep')return S.day.stage==='harvest'?'harvest':S.day.stage==='camp'?'dusk':'day';
     return 'day';

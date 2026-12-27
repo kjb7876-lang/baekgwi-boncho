@@ -250,7 +250,8 @@ const NightStage=(()=>{
     if(!on)return;
     const b=S.battle||{};
     setPhase(S.phase==='combat'?'fight':'after');
-    if(S.phase==='combat'&&battle!==b){battle=b;wallSeen=S.wall;goldShown=S.gold;intro(b);}
+    // The scene before the night covers the field; the greeting waits until it is gone.
+    if(S.phase==='combat'&&battle!==b&&!Ceremony.open()){battle=b;wallSeen=S.wall;goldShown=S.gold;intro(b);}
     layout();
     text('nsDay',Daybook.dayName(S.wave).replace(/날$/,'밤'));text('nsPlace',Battlefields.current().name+' · '+(DayClimate.current()?.label||'맑음'));
     text('nsSpeed',S.speed+'×');flag(el('nsSpeed'),'fast',S.speed===2);
@@ -281,5 +282,5 @@ const NightStage=(()=>{
     clearTimeout(streakTimer);streakTimer=setTimeout(hideStreak,2300);
     if(n===7||n===15||n===30)if(typeof sfx==='function')sfx('streak',n>15?2:n>7?1:0);
   }
-  return {hud,active:()=>on,wanted,use,drum,rite,jar,sound,coin,expect,streak,face,crop,art,resize(){size='';if(on)paint();}};
+  return {hud,active:()=>on,wanted,use,drum,rite,jar,sound,coin,expect,streak,face,crop,head:HEAD,art,resize(){size='';if(on)paint();}};
 })();
