@@ -68,5 +68,5 @@ test('글로 묶어 보낸 처방 재료표는 게임이 읽지 않는 번호만
   const html=fs.readFileSync(page,'utf8');
   const block=/id="hanyak-reference-data">([\s\S]*?)<\/script>/.exec(html)[1],reader=/<script>(const HanyakReferenceData=[\s\S]*?)<\/script>/.exec(html)[1];
   const entries=vm.runInNewContext(reader+';JSON.stringify(HanyakReferenceData.entries)',{document:{getElementById:()=>({textContent:block})}});
-  assert.equal(entries,JSON.stringify(JSON.parse(fs.readFileSync('src/data/formulas.json','utf8')).map(({id,...entry})=>entry)));
+  assert.deepEqual(JSON.parse(entries),JSON.parse(fs.readFileSync('src/data/formulas.json','utf8')).map(({id,...entry})=>entry));
 });

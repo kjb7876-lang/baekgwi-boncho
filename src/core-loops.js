@@ -60,7 +60,7 @@ const Purse=(()=>{
   }
   function ledgerLine(){
     const p=book(),i=sum(p.in),o=sum(p.out);
-    const parts=[['field','밭'],['kill','퇴치'],['night','방어'],['quiz','배움']].filter(([k])=>p.in[k]).map(([k,l])=>l+' '+p.in[k]);
+    const parts=[['field','밭'],['kill','퇴치'],['night','방어'],['quiz','배움'],['plan','방책']].filter(([k])=>p.in[k]).map(([k,l])=>l+' '+p.in[k]);
     return '<div class="cl-ledger"><b>오늘 엽전</b><span class="cl-plus">+'+i+'</span><span class="cl-minus">−'+o+'</span><small>'+(parts.join(' · ')||'아직 수입 없음')+'</small></div>';
   }
   function nightPanel(){
@@ -103,7 +103,7 @@ const Dosing=(()=>{
   }
   function factor(u){
     if(S.phase!=='combat')return null;
-    const s=state(u);return s==='fed'?FED:s==='hungry'?hunger():null;
+    const s=state(u),more=s==='fed'?Plans.mod('dose'):0;return more?{damage:FED.damage+more,incoming:FED.incoming}:s==='fed'?FED:s==='hungry'?hunger():null;
   }
   // Special herbs: from a set day the sealed formula needs herbs the field cannot grow.
   // The first seven days never need a purchase: no special herbs, and the town covers any shortfall.

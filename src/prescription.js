@@ -352,7 +352,7 @@ const Rx = (() => {
     result.materialVariant=draft.materialVariant||null;
     result.studyClues=StudyBridge.observations(report);
     result.studyCommission=!!report.ordered;
-    S.day.formula=result;S.rx.selected=result.base;Journey.lock();
+    S.day.formula=result;S.rx.selected=result.base;Journey.lock();Plans.lock();
     if(typeof enterWeather==='function')enterWeather();
     return true;
   }

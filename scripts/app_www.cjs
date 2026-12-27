@@ -27,7 +27,7 @@ function dropProductList(html){
   }
   kept.same.name=['id','허가 품목 '];
   data.productIndex=kept;
-  for(const e of data.entries)for(const ref of e.productSources||[]){
+  for(const e of data.entries.rows)for(const ref of e.productSources||[]){
     delete ref.representativeName;
     if(ref.ingredientNote)ref.ingredientNote='대표 품목의 허가 주성분 표기. 다른 품목은 각 상세정보에서 확인.';
   }

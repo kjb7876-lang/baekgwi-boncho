@@ -12,7 +12,7 @@ Source directives:
     @@text(src/x.js)@@       include another source file
     @@json(src/x.json)@@     compact JSON
     @@table(src/x.json)@@    a long list of flat records stored by column, which compresses a third smaller
-    @@recipes(src/x.json)@@  JSON whose ingredient lists are written as short lines of text, without the record ids
+    @@recipes(src/x.json)@@  the formula list: ingredients as short lines of text, no record ids, nothing a record only repeats
     @@base64(src/x.bin)@@    raw base64, always inline
     @@svg(src/x.svg)@@       data: URI of a small drawing kept as text, which compresses far better than base64
     @@asset(src/x.webp)@@    a URL: assets/x.<hash>.webp on the web, a data: URI in the single file
@@ -43,6 +43,12 @@ def without_notes(text):
     """Drop indentation and comment lines, except a comment that carries a licence notice."""
     text = NOTE.sub(lambda note: note[0] if LICENCE.search(note[0]) else "", text)
     return re.sub(r"^[ \t]+", "", text, flags=re.M)
+
+
+def packed(css):
+    """Close up the gaps of a style sheet: line ends, the last semicolon of a rule and the spaces round its braces."""
+    css = re.sub(r"(?<=[,;{}])\n+", "", css.strip())
+    return re.sub(r"\s*([{}])\s*", r"\1", re.sub(r";\s*}", "}", css)) + "\n"
 
 
 def drawing(text):
@@ -101,6 +107,32 @@ def without_ids(records):
     return [{name: value for name, value in record.items() if name != "id"} for record in records]
 
 
+def without_echoes(records):
+    """Leave out empty lists, a key equal to the name, and in a nested record the values it shares with the record around it.
+
+    Only a field that every record of its kind has may be left out; "empty" and "echo" name those fields for each kind,
+    and `src/shell.html` puts them back.
+    """
+    kinds = {"": [({"key": record["name"]}, record) for record in records]}
+    for record in records:
+        for name, value in record.items():
+            if isinstance(value, list) and value and all(isinstance(row, dict) for row in value):
+                kinds.setdefault(name, []).extend((record, row) for row in value)
+    empty, echo, left_out = {}, {}, {}
+    for kind, pairs in kinds.items():
+        always = [name for name in pairs[0][1] if all(name in row for _, row in pairs)]
+        empty[kind] = [name for name in always if any(row[name] == [] for _, row in pairs)]
+        echo[kind] = [name for name in always if name not in empty[kind] and any(name in around and around[name] == row[name] for around, row in pairs)]
+        for around, row in pairs:
+            left_out[id(row)] = {name for name in empty[kind] if row[name] == []} | {name for name in echo[kind] if name in around and around[name] == row[name]}
+
+    def lean(row):
+        return {name: [lean(child) if isinstance(child, dict) and id(child) in left_out else child for child in value] if isinstance(value, list) else value
+                for name, value in row.items() if name not in left_out[id(row)]}
+
+    return {"rows": [lean(record) for record in records], "empty": empty, "echo": echo}
+
+
 class Bundle:
     def __init__(self, single):
         self.single = single
@@ -129,7 +161,9 @@ class Bundle:
                 raise ValueError(f"Include must stay in src: {name}")
             if kind == "text":
                 text = self.render(child, (*parents, path))
-                return without_notes(text) if child.suffix in (".js", ".css") else text
+                if child.suffix == ".css":
+                    return packed(without_notes(text))
+                return without_notes(text) if child.suffix == ".js" else text
             if kind == "base64":
                 return base64.b64encode(child.read_bytes()).decode("ascii")
             if kind == "svg":
@@ -140,7 +174,7 @@ class Bundle:
             if kind == "table":
                 data = by_column(data)
             if kind == "recipes":
-                data = as_lines(without_ids(data))
+                data = as_lines(without_echoes(without_ids(data)))
             if kind == "actors":
                 data = {entry["id"]: self.asset((ROOT / entry["path"]).resolve()) for entry in data if entry["group"] != "herb"}
             # JSON is embedded inside a script element; a record may contain HTML text.

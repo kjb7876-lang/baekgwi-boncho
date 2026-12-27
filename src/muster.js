@@ -64,8 +64,8 @@ const Muster=(()=>{
   }
   function luck(){
     const yut=yutRank(),field=fieldLuck(bingo());
-    const score=(yut??2)+field;
-    return {yut,yutName:yut==null?'':Weather.tiers.find(t=>t.rank===yut)?.name||'',bingo:bingo(),field,score,odds:odds(score)};
+    const plan=Plans.mod('luck'),score=Math.max(0,Math.min(10,(yut??2)+field+plan));
+    return {plan,yut,yutName:yut==null?'':Weather.tiers.find(t=>t.rank===yut)?.name||'',bingo:bingo(),field,score,odds:odds(score)};
   }
   function pickTier(o){
     let r=rng();
@@ -132,9 +132,9 @@ const Muster=(()=>{
     if(S.phase!=='prep'||S.day?.stage!=='camp')return null;
     if(S.day.muster)return S.day.muster;
     const l=luck(),draws=[];
-    for(let i=0;i<DRAWS;i++)draws.push(enlist(l.odds,'camp'));
+    for(let i=0;i<Math.max(1,DRAWS+Plans.mod('draw'));i++)draws.push(enlist(l.odds,'camp'));
     const merged=autoFuse();arrange();
-    S.day.muster={score:l.score,yut:l.yut,bingo:l.bingo,field:l.field,draws,merged};
+    S.day.muster={score:l.score,plan:l.plan,yut:l.yut,bingo:l.bingo,field:l.field,draws,merged};
     const best=draws.map(d=>d.tier).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))[0];
     sound(best==='legend'||best==='elite'?'relic':'recruit');
     if(typeof toast==='function'&&!dealt())toast('저녁 징집 · '+draws.map(d=>TIERS[d.tier].name+' '+Roster.heroes[d.type].name).join(' · ')+(merged?' · 합성 '+merged+'회':''));
@@ -202,7 +202,7 @@ const Muster=(()=>{
   function oddsLine(o){return ORDER.filter(id=>o[id]>0).map(id=>TIERS[id].name+' '+pct(o[id])).join(' · ');}
   function luckLine(m){
     const yut=m.yut==null?'윷 없음(개 기준)':'윷 '+(Weather.tiers.find(t=>t.rank===m.yut)?.name||'')+' +'+m.yut;
-    return yut+' · 밭 빙고 '+m.bingo+'줄 +'+m.field+' → 운 '+m.score+'/10';
+    return yut+' · 밭 빙고 '+m.bingo+'줄 +'+m.field+(m.plan?' · 방책 '+(m.plan>0?'+':'−')+Math.abs(m.plan):'')+' → 운 '+m.score+'/10';
   }
   function campCard(){
     const m=S.day?.muster;if(!m)return '';
