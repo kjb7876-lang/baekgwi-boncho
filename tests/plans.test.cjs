@@ -68,10 +68,10 @@ test('고른 카드는 그날의 밭과 야영과 밤을 바꾼다',()=>{
   assert.ok(guns.run('S.battle.planned||0')<=3);
 });
 
-test('약초밭 인장은 저녁마다 엽전을 벌어 온다',()=>{
-  const game=openGame();later(game,2);seals(game,{field:7});deal(game,'horn');enterCamp(game);
-  assert.equal(game.run('S.day.purse.in.plan'),10);
-  assert.ok(game.run('Purse.ledgerLine()').includes('방책 10'));
+test('약초밭의 금빛 카드는 저녁마다 엽전을 벌어 오고 장부에 적힌다',()=>{
+  const game=openGame();later(game,2);game.run("S.plans.kept=['hill','heir']");deal(game,'horn');enterCamp(game);
+  assert.equal(game.run('S.day.purse.in.plan'),6);
+  assert.ok(game.run('Purse.ledgerLine()').includes('방책 6'));
 });
 
 test('포격 카드는 밤마다 정한 수만큼만 저절로 쏜다',()=>{

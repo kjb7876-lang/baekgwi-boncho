@@ -171,6 +171,12 @@ HanyakReferenceData.productIndex=(({rows,columns,same})=>{
   for(const name in same){const [other,prefix]=same[name];for(const row of list)if(other in row)row[name]=prefix+row[other];}
   return list;
 })(HanyakReferenceData.productIndex);
+/* It leaves out of a formula what only repeats: empty lists, a key equal to the name, and what a nested record shares with the formula. */
+HanyakReferenceData.entries=(({rows,empty,echo})=>{
+  const fill=(row,kind,around)=>{for(const name of empty[kind])if(!(name in row))row[name]=[];for(const name of echo[kind])if(!(name in row))row[name]=around[name];};
+  for(const row of rows){fill(row,'',{key:row.name});for(const kind in empty)for(const child of kind&&row[kind]||[])fill(child,kind,row);}
+  return rows;
+})(HanyakReferenceData.entries);
 /* It also writes ingredient lists as text; every list becomes records again wherever it stands in an entry. */
 (function unpack(node){
   if(!node||typeof node!=='object')return;
