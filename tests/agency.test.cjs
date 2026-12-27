@@ -93,6 +93,10 @@ test('직접 하기로 돌린 일은 누구도 대신하지 않고 밤으로 바
   const gold=game.run('S.gold');
   game.run('Agency.dusk()');
   assert.ok(game.run('S.gold')>gold,'맡겨 두면 밤으로 바로 나가도 팔려 있다');
+  const night=evening();
+  assert.ok(night.run('startWave()'));
+  assert.ok(night.run('S.day.agency.sold')>0,'밤으로 나가는 길에 팔린다');
+  assert.ok(night.run('S.gold')>300);
 });
 
 test('심부름꾼은 이 고을 과업에 드는 납품을 삯 석 냥에 대신한다',()=>{
