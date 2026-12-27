@@ -50,7 +50,7 @@ const DayStage=(()=>{
       '<div class="dsPath"><ol class="dsTrail" id="dsTrail" aria-label="하루의 순서"></ol><button type="button" class="dsBook" onclick="DayStage.ledger(true)">장부</button></div>'+
       '<div class="dsMain" id="dsMain"></div><div class="dsCoach" id="dsCoach" hidden></div>'+
       '<div class="dsBench" id="dsBench" hidden></div>'+
-      '<div class="dsDeck" id="dsDeck"><div class="dsSlot"><div class="dsRow" id="dsRow"></div><div class="dsSide" id="dsSide"></div></div><div class="dsGoRow"><button type="button" class="dsSkip" id="dsSkip" onclick="DayStage.aside()" hidden></button><button type="button" class="dsGo" id="dsGo" onclick="DayStage.press()"><b id="dsGoLabel"></b><small id="dsGoNote" hidden></small></button></div></div>'+
+      '<div class="dsDeck" id="dsDeck"><div class="dsMight" id="dsMight" hidden><div class="dsTug"><p><b id="dsOurs"></b><strong id="dsMood"></strong><b class="foe" id="dsFoe"></b></p><span><i id="dsRope"></i></span><small id="dsChance"></small></div><button type="button" id="dsHand" onclick="DayStage.hand()"><b></b><small></small></button></div><div class="dsSlot"><div class="dsRow" id="dsRow"></div><div class="dsSide" id="dsSide"></div></div><div class="dsGoRow"><button type="button" class="dsSkip" id="dsSkip" onclick="DayStage.aside()" hidden></button><button type="button" class="dsGo" id="dsGo" onclick="DayStage.press()"><b id="dsGoLabel"></b><small id="dsGoNote" hidden></small></button></div></div>'+
       '<div class="nsRest" id="dsOpen" onclick="if(event.target===this)DawnDesk.read(\'\')" hidden><article class="dsSheet" id="dsSheet"></article></div>'+
       '<div class="nsRest" id="dsRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="dsRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속하기</button><div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div>'+SaveRoom.rest()+'</div></div>';
     const back=document.createElement('button');back.type='button';back.id='dsReturn';back.innerHTML='<i>‹</i> 그림 화면';back.setAttribute('onclick','DayStage.ledger(false)');
@@ -68,7 +68,7 @@ const DayStage=(()=>{
     if(next&&!mount())return;
     const was=on;on=next;size='';
     if(on){document.body.dataset.daystage=on;root.dataset.kind=on;el('dsMain').className='dsMain';el('dsMain').style.transform='';if(on==='weather')YutScene.reset();
-      if(on!=='camp'){el('dsBench').hidden=true;flag(root,'picking',false);}
+      if(on!=='camp'){el('dsBench').hidden=el('dsMight').hidden=true;flag(root,'picking',false);flag(root,'busy',false);}
       if(on!=='intel'){DawnDesk.close();DeskScene.rest();if(was==='intel'&&on==='weather')DawnDesk.seal(root);}
     }
     else delete document.body.dataset.daystage;
@@ -83,6 +83,7 @@ const DayStage=(()=>{
   /* ── 값 옮겨 적기 ── */
   function text(id,v){const n=el(id);v=String(v);if(n._t!==v){n._t=v;n.textContent=v;return true;}return false;}
   function flag(node,name,value){value=!!value;const k='_f'+name;if(node&&node[k]!==value){node[k]=value;node.classList.toggle(name,value);}}
+  function text2(n,v){if(n._t!==v){n._t=v;n.textContent=v;}}
   function kick(node,name,ms){
     if(!node?.classList)return;node.classList.remove(name);void node.offsetWidth;node.classList.add(name);
     clearTimeout(node['_k'+name]);node['_k'+name]=setTimeout(()=>node.classList.remove(name),ms);
@@ -171,11 +172,12 @@ const DayStage=(()=>{
   }
   function cards(m){
     const from=deal(m);if(from<0)return '';
-    return '<div class="dsLevy"><p><b>저녁 징집</b> 운수 '+m.score+'/10'+(m.merged?' · <em>합성 '+m.merged+'번</em>':'')+'</p><ol class="dsCards" data-n="'+m.draws.length+'">'+m.draws.map((d,i)=>{
+    return '<div class="dsLevy"><p><b>저녁 징집</b> 운수 '+m.score+'/10'+(m.merged?' · <em>합치기 '+m.merged+'번</em>':'')+leavers(m)+'</p><ol class="dsCards" data-n="'+m.draws.length+'">'+m.draws.map((d,i)=>{
       const t=Muster.TIERS[d.tier];
       return '<li class="'+d.tier+(i>=from?' deal':'')+'" style="--i:'+Math.max(0,i-from)+'"><div><span class="bk" aria-hidden="true">徵</span><span class="ft"><i style="'+NightStage.face(d.type,.5,60,50)+'"></i><small>'+t.name+(d.refund?'':' '+'★'.repeat(t.star))+'</small><b>'+(d.refund?'+'+d.refund+'냥':Roster.heroes[d.type].name.split(' ').pop())+'</b></span></div></li>';
     }).join('')+'</ol></div>';
   }
+  function leavers(m){const gone=m.draws.filter(d=>d.left);return gone.length?' · 귀향 '+gone.length+'명 +'+gone.reduce((a,d)=>a+d.left.pay,0)+'냥':'';}
   const line=()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length;
   function tiles(){
     const list=[],add=(...a)=>list.push(tile(...a));
@@ -183,7 +185,7 @@ const DayStage=(()=>{
     if(shop)add('dose','약 '+able+'/'+n,p.cost,'Dosing.buy()',{cost:1,short:1,poor:S.gold<p.cost,full:'약첩 '+able+'명분, 모자란 약재 사기'});
     else add('dose','약첩',able+'/'+n+'명',"openPanel('brew')",{short:lack>0,full:'오늘 밤 약첩'});
     const more=Muster.canExtra(),price=Muster.extraCost();
-    add('levy','징집',more?price:(S.day.muster?.extra||0)<Muster.EXTRA_MAX?'자리 없음':'마침','DayStage.levy()',{cost:more,idle:!more,poor:more&&S.gold<price,full:'한 번 더 징집'});
+    add('levy','징집',more?price:'마침','DayStage.levy()',{cost:more,idle:!more,poor:more&&S.gold<price,full:'한 번 더 징집'});
     if(Unlocks.open('heroes'))add('hire','고용',(S.recruitOffers||[]).length?(S.recruitOffers||[]).length+'명 옴':'빈 명단',"openPanel('heroes')",{full:'상인에게 영웅 고용'});
     const hurt=S.wall<S.maxWall,build=typeof Masonry!=='undefined'&&Masonry.available();
     if(hurt||!build)add('wall','성벽',hurt?Purse.repairCost():'온전','DayStage.mend()',{cost:hurt,idle:!hurt,poor:hurt&&S.gold<Purse.repairCost(),full:hurt?'성벽 수리':'성벽'});
@@ -202,19 +204,73 @@ const DayStage=(()=>{
   function bench(){
     const box=el('dsBench'),list=S.units.filter(u=>u.slot>=9).sort((a,b)=>a.slot-b.slot);
     if(box.hidden===!!list.length)box.hidden=!list.length;
-    setHTML('dsBench',list.length?'<small>대기</small>'+list.map(u=>'<button type="button" class="'+(S.rosterSelected===u.slot?'on':'')+'" onclick="Roster.slot('+u.slot+')" aria-label="대기석 '+Roster.heroes[u.type].name+' '+u.star+'성" style="'+NightStage.face(u.type,.42,40,40)+'"><em>'+'★'.repeat(u.star)+'</em></button>').join(''):'');
+    const pair=u=>!u.contractEnd&&u.star<3&&Captain.kin(u)>0;
+    setHTML('dsBench',list.length?'<small>대기</small>'+list.map(u=>'<button type="button" class="'+(S.rosterSelected===u.slot?'on':'')+(pair(u)?' pair':'')+'" onclick="Roster.slot('+u.slot+')" aria-label="대기석 '+Roster.heroes[u.type].name+' '+u.star+'성'+(pair(u)?' · 한 명 더 오면 합치기':'')+'" style="'+NightStage.face(u.type,.42,40,40)+'"><em>'+'★'.repeat(u.star)+'</em></button>').join('')+(Captain.held()?'<button type="button" class="auto" onclick="DayStage.line()" aria-label="자동 배치로 되돌리기">자동</button>':''):'');
+  }
+  /* 줄다리기: 우리 힘과 오늘 밤 주술귀의 힘. 줄이 넘어간 만큼이 성문이 무사할 확률이다. */
+  const MOODS=[[.9,'든든해요','safe'],[.7,'할 만해요','good'],[.5,'아슬아슬해요','close'],[0,'위험해요','risk']];
+  let ours={day:null,at:0,to:0,odds:.5};
+  function might(){
+    const now=Captain.might(),them=Captain.foe(),p=Captain.odds(now,them),mood=MOODS.find(m=>p>=m[0]);
+    if(ours.day!==S.day)ours={day:S.day,at:now,to:now};
+    ours.to=now;ours.odds=p;const plan=Dosing.plan(),lack=plan.want-plan.have;
+    text('dsFoe',them.toLocaleString('ko-KR'));text('dsMood',mood[1]);
+    text('dsChance','성문이 무사할 확률 '+Math.round(p*100)+'%'+(lack>0?' · 약 '+lack+'명분 부족':''));
+    const box=el('dsMight');if(box._m!==mood[2]){box._m=mood[2];box.dataset.mood=mood[2];}
+    const rope=(p*100).toFixed(1)+'%',n=el('dsRope');if(n._w!==rope){n._w=rope;n.style.width=rope;}
+    if(still()||thrifty())ours.at=now;
+    text('dsOurs',Math.round(ours.at).toLocaleString('ko-KR'));
+  }
+  // The number runs up to its new value instead of jumping there.
+  function climb(dt){
+    if(ours.at===ours.to||ours.day!==S.day)return;
+    const gap=ours.to-ours.at;ours.at=Math.abs(gap)<1?ours.to:ours.at+gap*Math.min(1,dt*9)+Math.sign(gap)*.5;
+    if((ours.to-ours.at)*gap<0)ours.at=ours.to;
+    text('dsOurs',Math.round(ours.at).toLocaleString('ko-KR'));
+  }
+  const handy=()=>!!S.meta.campHand;
+  function hand(){if(handy())delete S.meta.campHand;else S.meta.campHand=true;if(typeof sfx==='function')sfx('paper');hud();saveGame();}
+  function redo(){Captain.arrange();if(typeof sfx==='function')sfx('move');refresh();saveGame();}
+
+  /* 알아서 채비: 한 일이 하늘에 하나씩 찍히고 힘이 오른다 */
+  const FEAT={hire:['hire','고용'],fusion:['hire','합치기'],herbs:['dose','약재'],wall:['wall','성벽 수리'],build:['menu','시설 증축']};
+  let feats={day:null,list:[],gain:0,done:false,draws:0};
+  function feat(got,done){
+    if(on!=='camp')return;
+    if(feats.day!==S.day||feats.done)feats={day:S.day,list:[],gain:0,done:false,draws:S.day.muster?.draws.length||0};
+    if(got){
+      const last=feats.list.find(f=>f.kind===got.kind);if(last)last.n++;else feats.list.push({kind:got.kind,n:1});
+      feats.gain+=got.gain;
+      if(typeof sfx==='function')sfx(got.kind==='fusion'?'streak':got.kind==='build'?'match':'recruit',Math.min(7,got.times));
+      if(typeof haptic==='function')haptic(got.kind==='fusion'?'combo':'match');
+    }
+    if(done){
+      for(const [kind,n] of Object.entries(done.tally)){const f=feats.list.find(o=>o.kind===kind);if(f)f.n=n;else feats.list.push({kind,n});}
+      feats.gain=done.gain;feats.done=true;
+      if(typeof sfx==='function')sfx('fusion');if(typeof haptic==='function')haptic('success');
+    }
+    hud();if(got?.gain>0||done)kick(el('dsMight'),'up',420);
+  }
+  function deeds(){
+    return '<div class="dsFeats'+(feats.done?' done':'')+'"><b>'+(feats.done?'채비 끝':'채비하는 중')+'</b><ol>'+feats.list.map(f=>'<li class="'+f.kind+'"><span>'+TILE[FEAT[f.kind][0]]+'</span>'+FEAT[f.kind][1]+(f.n>1?' <em>×'+f.n+'</em>':'')+'</li>').join('')+'</ol>'+(feats.done&&feats.gain>Captain.might()*.02?'<strong>전투력 +'+feats.gain.toLocaleString('ko-KR')+'</strong>':'')+'</div>';
   }
   function camp(){
     const s=Battle.status(),nudge=MobilePlay.campNudge(),boss=/보스|결전/.test(s.label);
     root.dataset.sky='dusk';root.dataset.step='';
     text('dsPlace',Battlefields.current().name+' · '+(DayClimate.current()?.label||'맑음'));
-    setHTML('dsMain','<div class="dsRibbon'+(boss?' boss':'')+'"><i>'+(boss?'鬼':/심판/.test(s.label)?'判':'夜')+'</i><div><b>'+s.label+'</b><small>'+s.detail+'</small></div></div>'+cards(S.day.muster));
-    const pick=chosen();flag(root,'picking',!!pick);
-    setHTML('dsRow',pick||tiles());setHTML('dsSide','');bench();
-    // '영웅 모집 · 산포수 2성 · 14냥' reads as a name with its particulars underneath.
-    const [name,...more]=nudge?nudge.label.split(' · '):['야간 방어 시작'];
-    text('dsGoLabel',name);goNote(more.join(' · '));flag(el('dsGo'),'calm',false);
-    skip(nudge?'밤으로':'',startWave);
+    // The deeds hang in the sky until another card is drawn.
+    const busy=feats.day===S.day&&feats.list.length>0&&feats.draws===(S.day.muster?.draws.length||0);flag(root,'busy',busy);
+    setHTML('dsMain',busy?deeds():'<div class="dsRibbon'+(boss?' boss':'')+'"><i>'+(boss?'鬼':/심판/.test(s.label)?'判':'夜')+'</i><div><b>'+s.label+'</b><small>'+s.detail+'</small></div></div>'+cards(S.day.muster));
+    const pick=chosen(),open=handy();flag(root,'picking',!!pick);
+    el('dsMight').hidden=!!pick&&!open;might();
+    const wall=Unlocks.open('masonry')&&Masonry.available()&&!S.day.masonry;
+    const h=el('dsHand');text2(h.children[0],open?'접기':'직접');text2(h.children[1],open?'맡길게요':wall?'성벽 쌓기':'꾸미기');h.setAttribute('aria-expanded',String(open));flag(h,'hot',wall&&!open);
+    setHTML('dsRow',pick||(open?tiles():''));setHTML('dsSide','');bench();
+    const run=Captain.running(),price=Muster.extraCost();
+    text('dsGoLabel',run?'한꺼번에 마치기':nudge?'알아서 채비하기':'야간 방어 시작');goNote(run||!nudge?'':'고용 · 합치기 · 약재 · 수리까지');flag(el('dsGo'),'calm',run);
+    // Beside it: straight into the night while there is something to prepare, one more card once there is not.
+    if(run)skip('');else if(nudge)skip('바로\n밤으로',startWave);
+    else skip(Muster.canExtra()&&S.gold>=price?'한 명 더\n'+price+'냥':'',recruit);
   }
   const short=()=>kick(el('dsPurse'),'short',420);
   function recruit(){if(paused())return;if(Muster.canExtra()&&S.gold<Muster.extraCost())short();if(Muster.extra())hud();}
@@ -308,6 +364,7 @@ const DayStage=(()=>{
     if(gap<want-2)return;
     const dt=lastMs?Math.min(.08,(ms-lastMs)/1000):0;lastMs=drawnAt=ms;
     if(paused())return;
+    if(on==='camp')climb(dt);
     if(on==='weather')YutScene.draw(dt,ms/1000);else if(on==='intel')DeskScene.draw(dt,ms/1000);
     else if(on==='camp'&&ms>crackle){crackle=ms+260+Math.random()*1500;if(typeof sfx==='function'&&typeof Ceremony!=='undefined'&&!Ceremony.open())sfx('crackle');}
   }
@@ -317,5 +374,5 @@ const DayStage=(()=>{
     if(on==='intel'&&!userPaused&&DawnDesk.press())return;
     MobilePlay.press();
   }
-  return {art:TILE,hud,draw,press,again,short,aside:()=>{if(!paused())other?.();},levy:recruit,mend,rest:sendRest,drop:setDown,ledger:openLedger,active:()=>on,wanted,resize(){size='';if(on)paint();}};
+  return {art:TILE,hud,draw,press,again,short,aside:()=>{if(!paused())other?.();},levy:recruit,mend,hand,line:redo,show:()=>on==='camp'?feat:null,rest:sendRest,drop:setDown,ledger:openLedger,active:()=>on,wanted,resize(){size='';if(on)paint();}};
 })();

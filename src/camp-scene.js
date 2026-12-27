@@ -135,15 +135,52 @@ const CampScene=(()=>{
     g.fillStyle=r;g.fillRect(0,0,48,48);puff=c;return c;
   }
 
-  // A soldier being dragged follows the finger until the finger lifts.
-  let hold=null;
-  const held=slot=>hold&&hold.slot===slot?{x:hold.x,y:hold.y}:null;
+  // A soldier being dragged follows the finger until the finger lifts. Anybody the captain seats walks to the new mat,
+  // a newcomer steps out from behind the wall, and a merged soldier flares up.
+  let hold=null,men=new Map(),day=null;
+  const WALK=.36,FLARE=.85,ease=q=>1-(1-q)*(1-q)*(1-q);
+  function track(l,t){
+    if(day!==S.day){day=S.day;men=new Map();}
+    const fresh=!men.size;
+    for(const u of S.units){
+      const home=u.slot<9?Battle.cell(u.slot):null,m=men.get(u.uid);
+      if(!m){men.set(u.uid,{slot:u.slot,star:u.star,from:fresh?null:{x:150,y:home?.y||254},at:t,flare:fresh?-9:t});continue;}
+      if(m.slot!==u.slot){const old=m.slot<9?Battle.cell(m.slot):{x:150,y:home?.y||254};m.from=hold?null:old;m.slot=u.slot;m.at=t;}
+      if(m.star!==u.star){m.star=u.star;m.flare=t+.05;m.merged=true;}
+    }
+  }
+  function walking(u,l,t){
+    const m=men.get(u?.uid),q=m?.from?(t-m.at)/WALK:1;if(!(q<1)||calm())return null;
+    const p=Battle.cell(u.slot),e=ease(Math.max(0,q)),y0=l.gy(m.from.y),y1=l.gy(p.y);
+    return {x:m.from.x+(p.x-m.from.x)*e,y:y0+(y1-y0)*e-Math.sin(Math.PI*e)*16*l.k};
+  }
+  let view=null,now=0;
+  const held=slot=>hold&&hold.slot===slot?{x:hold.x,y:hold.y}:view?walking(S.units.find(u=>u.slot===slot),view,now):null;
+  function flares(g,l,t){
+    for(const u of S.units){
+      if(u.slot>8)continue;
+      const m=men.get(u.uid),q=(t-(m?.flare??-9))/FLARE,p=Battle.cell(u.slot),y=l.gy(p.y),k=l.k;
+      if(q>=0&&q<1){
+        const big=m.merged?1.5:1,a=1-q;
+        NightScene.glow(g,p.x,y-34*k,90*big*(.5+.5*q),m.merged?'#ffd45e':'#ffe9b0',.85*a,96*big*k);
+        g.save();g.globalAlpha=a;g.strokeStyle=m.merged?'#fff0b0':'#ffe2a0';g.lineWidth=3*a+1;
+        g.beginPath();g.ellipse(p.x,y+2*k,(16+46*ease(q))*big,(7+17*ease(q))*big*k,0,0,TAU);g.stroke();
+        if(m.merged)for(let i=0;i<10;i++){const s=i/10*TAU,r=(14+58*ease(q))*big;NightScene.glow(g,p.x+Math.cos(s)*r,y-36*k+Math.sin(s)*r*.8,7*a+2,'#ffe27a',a);}
+        g.restore();
+      }else if(m?.merged&&q>=1)m.merged=false;
+      // Two of a kind are one short of a merge: say so under their feet.
+      if(u.contractEnd||u.star>2||!(Captain.kin(u)>0)||walking(u,l,t))continue;
+      g.save();g.textAlign='center';g.textBaseline='middle';g.font='800 12px sans-serif';
+      const x=p.x-29,yy=y+7*k;g.fillStyle='#17300f';g.beginPath();g.ellipse(x,yy,15,9.5,0,0,TAU);g.fill();g.fillStyle='#4d8a35';g.beginPath();g.ellipse(x,yy,13.5,8,0,0,TAU);g.fill();
+      g.fillStyle='#f1ffe2';g.fillText('2/3',x,yy+.5);g.restore();
+    }
+  }
   function carry(next){hold=next;}
 
-  function under(g,l,t){lurkers(g,l,t);pads(g,l,t);}
+  function under(g,l,t){view=l;now=t;track(l,t);lurkers(g,l,t);pads(g,l,t);}
   // The hearth stands in front of the line, so its light falls over the soldiers too.
   function over(g,l,t){
-    fire(g,l,t);
+    fire(g,l,t);flares(g,l,t);
     if(!thrifty())NightScene.glow(g,FIRE.x-86,l.gy(FIRE.y)-30,150,'#ff8c3c',.17+.03*Math.sin(t*9.1),110);
   }
   return {under,over,held,carry,FIRE};

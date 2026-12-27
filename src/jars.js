@@ -3,7 +3,7 @@
    약장 재고는 줄지 않는다. 터지는 힘과 느려짐은 지어낸 전투 효과이며 실제 약효와는 무관하다. */
 const Jars=(()=>{
   // The player's side counts in threes and sevens: the n-th jar takes 7n more herbs.
-  const MAX=7,STEP=7,GAP=.7,HEAL=.07,AUTO_CROWD=3,AUTO_WAIT=3;
+  const MAX=7,STEP=7,GAP=.7,HEAL=.07,AUTO_CROWD=3,AUTO_WAIT=3,OWN=7;
   let armed=false,armedNight=null;
   function book(){const d=S.day;if(!d)return {spare:0,used:0};return d.jars||(d.jars={spare:0,used:0});}
   // A save from before the jars has none, and a save file can carry anything.
@@ -48,22 +48,24 @@ const Jars=(()=>{
     if(!holding()){armed=true;armedNight=S.battle;show();return true;}
     const spot=Battle.crowd();
     if(!spot){toast('아직 던질 주술귀가 없습니다.');return false;}
-    const ok=toss(spot.x,spot.y);if(ok)done();return ok;
+    const ok=toss(spot.x,spot.y);if(ok)done(true);return ok;
   }
   function drop(canvas,ev){
     if(!holding())return false;
     const p=Battle.spot(canvas,ev);
-    if(toss(p.x,p.y))done();
+    if(toss(p.x,p.y))done(true);
     return true;
   }
   function holding(){if(armed&&(armedNight!==S.battle||!night()||!left()))armed=false;return armed;}
   function show(){if(typeof hud==='function')hud();}
-  function done(){show();if(typeof haptic==='function')haptic('match');if(typeof saveGame==='function')saveGame();}
-  // Full auto throws by itself once a few foes stand together, or when one is already at the gate.
+  function done(hand){if(hand)S.battle.jarHand=S.battle.elapsed;show();if(typeof haptic==='function')haptic('match');if(typeof saveGame==='function')saveGame();}
+  // Thrown without a hand: once enough foes stand together, or when one is already at the gate. Full auto is quick about it;
+  // the night's delegate waits for a thicker crowd and leaves the jars to a hand that is throwing them.
   function auto(){
     const b=S.battle;
-    if(S.mode!=='auto'||!ready()||b.elapsed<(b.jarAuto||0))return false;
-    const spot=Battle.crowd();if(!spot||spot.n<AUTO_CROWD&&spot.x>230)return false;
+    const full=S.mode==='auto';
+    if(!Captain.free()||!ready()||b.elapsed<(b.jarAuto||0)||holding()||!full&&b.elapsed<(b.jarHand??-OWN)+OWN)return false;
+    const spot=Battle.crowd();if(!spot||spot.x>230&&(spot.n<(full?AUTO_CROWD:AUTO_CROWD+3)||!full&&spot.x>520))return false;
     b.jarAuto=b.elapsed+AUTO_WAIT;return toss(spot.x,spot.y);
   }
   // What was not thrown is shared out among the soldiers in the morning.

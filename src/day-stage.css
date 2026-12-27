@@ -95,7 +95,7 @@ body[data-panel-open] #dsReturn{visibility:hidden}
 .dsRow:empty,.dsSide:empty{display:none}
 .dsGo{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:6px 18px 8px;border:0;border-radius:14px;overflow:hidden;background:linear-gradient(#ffeab0,#ecb95c 46%,#cf8f38 54%,#e2ac55);color:#38190a;box-shadow:0 0 0 1.5px #5d3413,0 0 0 4px #e8bf6b,0 0 0 5.5px #3b2210,0 7px 14px #0008,inset 0 2px 0 #fff6d4;margin-top:4px}
 .dsGoRow{display:flex;align-items:stretch;gap:14px;padding:0 6px}.dsGoRow .dsGo{flex:1;min-width:0}
-.dsSkip{flex:none;margin-top:4px;min-width:76px;padding:0 10px;border-radius:14px;border:0;background:linear-gradient(#4a3a5e,#251a38);color:#f3e3ff;font:800 16px/1.1 var(--serif);box-shadow:0 0 0 1.5px #20132e,0 0 0 4px #9a86b8,0 0 0 5.5px #20132e,0 7px 14px #0008,inset 0 2px 0 #ffffff2e}
+.dsSkip{white-space:pre-line;flex:none;margin-top:4px;min-width:76px;padding:0 10px;border-radius:14px;border:0;background:linear-gradient(#4a3a5e,#251a38);color:#f3e3ff;font:800 16px/1.1 var(--serif);box-shadow:0 0 0 1.5px #20132e,0 0 0 4px #9a86b8,0 0 0 5.5px #20132e,0 7px 14px #0008,inset 0 2px 0 #ffffff2e}
 .dsSkip:active{transform:translateY(2px)}
 .dsGo b{font:900 22px/1.15 var(--serif);letter-spacing:.01em;white-space:nowrap}
 .dsGo small{font-size:13.5px;font-weight:800;line-height:1.2;color:#6b3410;white-space:nowrap}
@@ -145,7 +145,7 @@ body[data-daystage=camp] #dayStage{background:none;pointer-events:none}
 [data-kind=camp]>:is(.dsTop,.dsPath,.dsCoach,.dsBench,.dsDeck,.nsRest),[data-kind=camp] .dsBench button{pointer-events:auto}
 [data-kind=camp] .dsMain{left:10px;right:10px;height:auto;justify-content:flex-start;gap:9px}
 [data-kind=camp] .dsDeck{background:linear-gradient(#ffcf8a47,#0000 2px),repeating-linear-gradient(0deg,#0000 0 30px,#0004 30px 31.5px,#ffffff0a 31.5px 33px),linear-gradient(#5a3426,#381d17 55%,#200f0d);box-shadow:0 -3px 0 #1c0d0a,0 -5px 0 #a86a3c,0 -6px 0 #1c0d0a,0 -12px 20px #0007}
-[data-kind=camp] .dsSlot{min-height:67px}
+[data-kind=camp] .dsSlot{min-height:0;gap:0}[data-kind=camp] .dsSlot:not(:has(.dsRow>*)){display:none}
 .dsRibbon{display:flex;align-items:center;gap:9px;max-width:100%;padding:5px 15px 6px 6px;border-radius:22px;border:1.5px solid #c79a63;background:linear-gradient(90deg,#2b1626f2,#3c2032e8);box-shadow:0 3px 10px #0008;color:#ffe6c0;text-align:left}
 #dayStage .dsRibbon i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#6d5a9a,#33235a);border:1.5px solid #cdb6f0;font:900 18px/1 var(--serif);color:#f4eaff}
 #dayStage .dsRibbon.boss i{background:radial-gradient(circle at 36% 28%,#f0643f,#8f1d0e);border-color:#ffc79a;color:#fff0d8}
@@ -179,6 +179,35 @@ body[data-daystage=camp] #dayStage{background:none;pointer-events:none}
 .dsBench button{position:relative;width:42px;height:42px;padding:0;border-radius:50%;border:2px solid #d9b071;background-color:#5b4a4a;background-repeat:no-repeat;box-shadow:0 2px 6px #000a}
 .dsBench button em{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);padding:1px 4px;border-radius:6px;background:#2a1520;color:#ffd96e;font:700 10px/1 var(--sans);letter-spacing:-1px;white-space:nowrap}
 .dsBench .on{border-color:#fff3c0;box-shadow:0 0 0 2px #ffcf6a,0 0 16px #ffcf6a}
+.dsBench .pair{border-color:#a9e07f;box-shadow:0 0 0 2px #4d8a35,0 0 12px #a9e07fa0}
+.dsBench .pair:after{content:"2/3";position:absolute;right:-9px;top:-6px;padding:2px 4px;border-radius:7px;background:#3f7a2b;color:#f1ffe2;font:800 10px/1 var(--sans);box-shadow:0 0 0 1px #17300f}
+.dsBench .auto{height:28px;border-radius:14px;background:linear-gradient(#ffe39a,#d69a40);border-color:#fff0bd;color:#3b1d08;font:800 13px/1 var(--serif)}
+/* 줄다리기 */
+.dsMight{display:flex;align-items:stretch;gap:9px;min-height:67px}.dsMight[hidden]{display:none}
+[data-kind=camp] .dsMight .dsTug{flex:1;min-width:0;display:grid;gap:7px;align-content:center;padding:5px 11px 6px;border-radius:12px;border:1.5px solid #c79a63;background:linear-gradient(#2b1721,#1a0d13);box-shadow:inset 0 2px 8px #000a,0 3px 0 #140807}
+.dsTug p{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.dsTug b{font:900 23px/1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#ffe08a;transform-origin:0 100%}
+.dsTug b.foe{font-size:18px;color:#c9b2ee}
+.dsTug b:before,.dsTug b:after{font:700 11.5px/1 var(--sans);letter-spacing:-.03em}
+.dsTug b:not(.foe):before{content:"우리 ";color:#ffd9a0}.dsTug .foe:after{content:" 주술귀";color:#c9b2ee}
+.dsTug strong{font:800 14px/1 var(--serif);color:#bdeb9c;white-space:nowrap}
+.dsTug>span{position:relative;display:block;height:13px;border-radius:7px;background:linear-gradient(#8a68c4,#4d2f7f);box-shadow:0 0 0 1.5px #12080c,inset 0 2px 3px #0006}
+.dsTug>span i{position:relative;display:block;height:100%;border-radius:7px 0 0 7px;background:linear-gradient(#ffe58d,#e79a2c);transition:width .5s cubic-bezier(.2,1.3,.4,1)}
+.dsTug>span i:after{content:"";position:absolute;right:-8px;top:-3px;width:16px;height:19px;border-radius:5px;background:radial-gradient(circle at 40% 30%,#ff8c66,#b52f18);box-shadow:0 0 0 1.5px #fff0c4,0 2px 5px #000a}
+.dsTug small{font-size:12px;font-weight:700;color:#ecd2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-mood=close] strong{color:#ffd36b}[data-mood=risk] strong{color:#ff9a7c}[data-mood=risk] .dsTug{border-color:#f0805a}
+#dsHand{flex:none;width:66px;padding:0 4px;display:grid;align-content:center;justify-items:center;gap:5px;border-radius:12px;border:1.5px solid #cfa861;background:linear-gradient(#55382a,#2a160f);color:#ffe9b4;box-shadow:0 3px 0 #140807}
+#dsHand b{font:800 17px/1 var(--serif)}#dsHand small{font-size:11.5px;font-weight:700;color:#e6cba4;white-space:nowrap;letter-spacing:-.04em}
+#dsHand.hot{border-color:#fff0bd;box-shadow:0 3px 0 #140807,0 0 15px #ffc861a8}#dsHand:active{transform:translateY(2px)}
+.dsMight.up #dsOurs{animation:dsLift .4s cubic-bezier(.2,1.6,.4,1)}.dsMight.up .dsTug{border-color:#fff0bd}
+/* 채비한 일 */
+.dsFeats{display:grid;justify-items:center;gap:9px;padding-top:4px}
+.dsFeats>b{font:900 25px/1.1 var(--serif);color:#fff3cf;-webkit-text-stroke:5px #3a1711;paint-order:stroke fill}
+.dsFeats ol{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:350px}
+.dsFeats li{display:flex;align-items:center;gap:5px;padding:4px 11px 5px 6px;border-radius:19px;border:1.5px solid #c79a63;background:linear-gradient(#fffaea,#edd6a4);color:#3a2410;font:800 14.5px/1 var(--serif);white-space:nowrap;box-shadow:0 3px 9px #0007;animation:dsPop .3s cubic-bezier(.2,1.6,.4,1)}
+.dsFeats li.fusion{border-color:#fff0bd;background:linear-gradient(#fff2b8,#f2b548);box-shadow:0 0 18px #ffcf5cb0}
+.dsFeats li em{color:#b3341d;font-weight:900}.dsFeats span,.dsFeats svg{display:block;width:25px;height:25px}
+.dsFeats strong{font:900 32px/1.1 var(--serif);color:#ffe27a;-webkit-text-stroke:6px #5a2208;paint-order:stroke fill;animation:dsSlam .36s cubic-bezier(.2,.85,.3,1.2)}
 /* 야영 단추 */
 .dsTiles{display:flex;gap:6px}
 #dayStage .nsAct{border-color:#dcae6c;box-shadow:0 3px 0 #140807,0 4px 9px #0009,inset 0 0 0 2px #1d0f0c,inset 0 8px 10px -6px #ffffff55}
@@ -211,14 +240,16 @@ body[data-daystage=camp] #toast{top:auto;bottom:calc(var(--camp,200px) + 12px)}
   [data-kind=camp] .dsMain{gap:5px;top:calc(var(--top) + 5px)}.dsCards{zoom:.82}.dsCards:is([data-n="5"],[data-n="6"]){zoom:.68}
   .dsLevy{gap:4px}.dsRibbon{padding-block:3px 4px}.dsRibbon small{font-size:11.5px}#dayStage .dsRibbon i{width:28px;height:28px;font-size:15px}
   .coached[data-kind=camp] .dsRibbon{display:none}.coached[data-kind=camp] .dsMain{top:calc(var(--top) + 82px)}
-  .dsBench button{width:36px;height:36px}[data-kind=camp] .dsSlot,.dsPick{min-height:61px}.dsPick .dsGuide{width:56px;height:56px}#dayStage .nsAct b{font-size:13px}
+  .dsBench button{width:36px;height:36px}.dsPick,.dsMight{min-height:61px}.dsPick .dsGuide{width:56px;height:56px}#dayStage .nsAct b{font-size:13px}
 }
-@media(max-height:600px){[data-kind=camp] .dsSlot,.dsPick{min-height:54px}.dsPick .dsGuide{width:50px;height:50px}.dsPick>button{height:44px}}
+@media(max-height:600px){.dsPick,.dsMight{min-height:54px}.dsPick .dsGuide{width:50px;height:50px}.dsPick>button{height:44px}}
 @media(max-width:345px){
   .dsTiles{gap:4px}.dsPick{gap:6px}.dsPick>button{min-width:46px;padding:0 6px;font-size:13px}.dsPick b{font-size:16px}.dsSkip{min-width:64px;padding:0 6px;font-size:14.5px}.dsGoRow{gap:12px}
   .dsOdds{gap:4px}.dsOdds small{font-size:11px;letter-spacing:-.08em}.dsChips small{font-size:11px}.dsChips span,.dsChips svg{width:28px;height:28px}.dsChips b{font-size:17px}
   .dsTrail li{font-size:11px;gap:3px}.dsTrail .now{font-size:12px}.dsBook{padding:0 8px}.dsAgain b{font-size:14.5px}.dsAgain small{font-size:11px;gap:3px;letter-spacing:-.04em}
 }
+@keyframes dsLift{40%{transform:scale(1.42);color:#fff}}
+@keyframes dsPop{from{transform:scale(.3);opacity:0}}
 @keyframes dsDeal{from{transform:translateY(-70px) scale(.9);opacity:0}}
 @keyframes dsFlip{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
 @keyframes dsWant{to{filter:brightness(1.22);box-shadow:0 3px 0 #140807,0 0 14px #ff7a45b0,inset 0 0 0 2px #1d0f0c}}

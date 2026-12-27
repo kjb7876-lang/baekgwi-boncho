@@ -127,25 +127,24 @@ const Tactics = (() => {
     }
     return best;
   }
+  // Full auto runs the cards all day; the night's delegate only in the night, and never while the sheet is open under a finger.
+  const handed=()=>S.mode==='auto'||S.phase==='combat'&&Captain.free()&&activePanel!=='orders';
   function step(dt){
-    if(!active()||!(dt>0)||S.mode!=='auto')return;
+    if(!active()||!(dt>0)||!handed())return;
     const t=enterWave(S.wave),b=S.battle;
-    if(S.phase==='combat'&&b&&b.elapsed>=(b.drumReady||0)){
-      const raid=Battle.raidStatus(),lead=b.enemies.filter(e=>e.hp>0&&!e.gone).sort((a,c)=>a.x-c.x)[0];
-      if(raid&&raid.open)Battle.commandLane(raid.lane);
-      else if(!raid&&lead&&lead.x<590)Battle.commandLane(Math.max(0,Math.min(2,Math.round((lead.y-210)/47))));
-    }
     t.autoWait-=dt;
     if(t.autoWait>0)return;
-    if(S.phase==='combat'&&t.reserve.length){
+    if(S.phase==='combat'){
       const live=b?.enemies?.filter(e=>e.hp>0&&!e.gone)||[];
       if(!live.length)return;
       // Hold reserves while the gate is quiet, but don't let the final attack pass unused.
       const pressured=live.some(e=>e.channel>0||e.x<535)||b.spawned>=b.total||live.length>=3;
       if(!pressured)return;
-      const chooseWard=live.some(e=>e.channel>0||e.x<350);
-      const best=t.reserve.findIndex(r=>chooseWard?r.ward:r.gun);
-      use(Math.max(0,best));return;
+      if(t.reserve.length){
+        const chooseWard=live.some(e=>e.channel>0||e.x<350);
+        const best=t.reserve.findIndex(r=>chooseWard?r.ward:r.gun);
+        use(Math.max(0,best));return;
+      }
     }
     if(!t.offer){if(stock(t)>0)draw();return;}
     t.selected=bestShift(t);activate();

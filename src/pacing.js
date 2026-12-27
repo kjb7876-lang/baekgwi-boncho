@@ -36,7 +36,7 @@ const Pacing=(()=>{
     const m=MILESTONES[w];if(m&&S.difficulty!=='story')push({glyph:m.glyph,title:m.title,lines:m.lines});
   }
   function levelUp(level,seatsBefore,seatsAfter){
-    if(seatsAfter>seatsBefore)push({glyph:'陣',title:'약방 주인 '+level+'레벨',lines:['출전 자리가 하나 늘었습니다 ('+seatsAfter+'명).','편성에서 대기 영웅을 전장에 세우세요.'],open:'formation'});
+    if(seatsAfter>seatsBefore)push({glyph:'陣',title:'약방 주인 '+level+'레벨',lines:['출전 자리가 하나 늘었습니다 ('+seatsAfter+'명).','오늘 저녁 야영에서 대기 병사가 알아서 나섭니다.'],open:'formation'});
   }
   function teaser(w){
     if(typeof Unlocks==='undefined'||!Unlocks.enabled())return '';

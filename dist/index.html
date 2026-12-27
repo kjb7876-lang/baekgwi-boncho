@@ -1548,6 +1548,12 @@ body[data-nightstage=after] :is(.nsWave,.nsSignal,.nsBoss,.nsLanes,.nsPurse,.nsB
 .nsStreak{display:none;position:absolute;right:12px;top:31%;text-align:right;line-height:1;text-shadow:0 2px 0 #26130a,0 0 14px #000a;transform-origin:100% 50%}
 .nsStreak.show{display:block;animation:nsStreak .36s cubic-bezier(.2,1.7,.4,1)}
 .nsStreak b{display:block;font:900 52px/.95 var(--serif);letter-spacing:-.06em;color:#fff3cf}
+.nsSurge{display:none;position:absolute;left:0;right:0;top:25%;justify-items:center;gap:2px}
+.nsSurge.show{display:grid;animation:nsSurge 1.5s ease-out both}
+.nsSurge b{font:900 58px/1 var(--serif);letter-spacing:-.04em;color:#ffe27a;-webkit-text-stroke:8px #6a1c0a;paint-order:stroke fill}
+.nsSurge span{padding:3px 13px 4px;border-radius:13px;background:#6a1c0ae0;color:#fff0c4;font:800 15px/1.1 var(--serif)}
+#nightHud:after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;box-shadow:inset 0 0 38px #ffb52eb0,inset 0 0 0 2px #ffd679a0;pointer-events:none}
+#nightHud.surge:after{opacity:1}
 .nsStreak span{font:800 14px/1 var(--serif);color:#ffe0a1}
 .nsStreak.t1 b{color:#ffdc7c;font-size:60px}
 .nsStreak.t2 b{color:#ffb24d;font-size:68px}
@@ -1630,6 +1636,10 @@ background:radial-gradient(90% 70% at 50% 18%,var(--c1),var(--c2) 88%);box-shado
 .nsAct small{display:flex;align-items:center;justify-content:center;gap:3px;height:14px;font-size:12px;line-height:1;color:#ffe6a4;text-shadow:0 1px 2px #000;white-space:nowrap}
 .nsAct small em{font:800 12.5px/1 var(--sans);font-style:normal;font-variant-numeric:tabular-nums}
 .nsAct small .nsCoin{width:11px;height:11px}.nsAct small .nsCoin:after{inset:3.5px}
+.nsAct.now{border-color:#fff6d8;animation:nsNow .52s ease-in-out infinite alternate}
+.nsAct.now:before{opacity:0}.nsAct.now:after{content:"지금!";position:absolute;left:50%;top:-13px;transform:translateX(-50%);padding:3px 8px 4px;border-radius:9px;background:#d43d1e;color:#fff6dd;font:800 13px/1 var(--serif);white-space:nowrap;box-shadow:0 0 0 1.5px #fff0c4,0 2px 6px #000a;animation:none}
+#nsHelp{--c1:#5f7f3f;--c2:#1b2a12;flex:0 0 60px}#nsHelp:not(.lit){filter:saturate(.3) brightness(.75)}#nsHelp.lit{border-color:#d6f5a8;box-shadow:0 3px 0 #05090a,0 0 14px #a9e07f90,inset 0 0 0 2px #0a100f}
+.nsAct[hidden]{display:none}
 .nsAct.poor{filter:saturate(.35) brightness(.72)}
 .nsAct.poor small{color:#ff9f86}
 .nsAct.idle{filter:saturate(.3) brightness(.62)}
@@ -1686,6 +1696,8 @@ body[data-nightstage] .bossLine{top:calc(142px + var(--ns-top));gap:1px 9px;padd
 @keyframes nsPop{from{opacity:.2;transform:scale(1.35)}}
 @keyframes nsBeat{to{transform:scale(1.18)}}
 @keyframes nsFade{from{opacity:0}}
+@keyframes nsNow{to{transform:translateY(-4px);box-shadow:0 7px 0 #05090a,0 0 20px #ffd06ad0,inset 0 0 0 2px #0a100f}}
+@keyframes nsSurge{0%{transform:scale(2.2);opacity:0}16%{transform:scale(.94);opacity:1}24%{transform:scale(1)}72%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
 @keyframes nsStreak{from{transform:scale(2);opacity:0}}
 @keyframes nsFlash{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(1.35)}}
 @keyframes nsCast{0%{filter:brightness(2.4);transform:translateY(-7px) scale(1.12)}100%{filter:none;transform:none}}
@@ -2322,7 +2334,7 @@ background:linear-gradient(#ffe7b040,#0000 2px),repeating-linear-gradient(0deg,#
 .dsRow:empty,.dsSide:empty{display:none}
 .dsGo{position:relative;display:flex;align-items:center;justify-content:center;gap:8px;min-height:58px;padding:6px 18px 8px;border:0;border-radius:14px;overflow:hidden;background:linear-gradient(#ffeab0,#ecb95c 46%,#cf8f38 54%,#e2ac55);color:#38190a;box-shadow:0 0 0 1.5px #5d3413,0 0 0 4px #e8bf6b,0 0 0 5.5px #3b2210,0 7px 14px #0008,inset 0 2px 0 #fff6d4;margin-top:4px}
 .dsGoRow{display:flex;align-items:stretch;gap:14px;padding:0 6px}.dsGoRow .dsGo{flex:1;min-width:0}
-.dsSkip{flex:none;margin-top:4px;min-width:76px;padding:0 10px;border-radius:14px;border:0;background:linear-gradient(#4a3a5e,#251a38);color:#f3e3ff;font:800 16px/1.1 var(--serif);box-shadow:0 0 0 1.5px #20132e,0 0 0 4px #9a86b8,0 0 0 5.5px #20132e,0 7px 14px #0008,inset 0 2px 0 #ffffff2e}
+.dsSkip{white-space:pre-line;flex:none;margin-top:4px;min-width:76px;padding:0 10px;border-radius:14px;border:0;background:linear-gradient(#4a3a5e,#251a38);color:#f3e3ff;font:800 16px/1.1 var(--serif);box-shadow:0 0 0 1.5px #20132e,0 0 0 4px #9a86b8,0 0 0 5.5px #20132e,0 7px 14px #0008,inset 0 2px 0 #ffffff2e}
 .dsSkip:active{transform:translateY(2px)}
 .dsGo b{font:900 22px/1.15 var(--serif);letter-spacing:.01em;white-space:nowrap}
 .dsGo small{font-size:13.5px;font-weight:800;line-height:1.2;color:#6b3410;white-space:nowrap}
@@ -2369,7 +2381,7 @@ body[data-daystage=camp] #dayStage{background:none;pointer-events:none}
 [data-kind=camp]>:is(.dsTop,.dsPath,.dsCoach,.dsBench,.dsDeck,.nsRest),[data-kind=camp] .dsBench button{pointer-events:auto}
 [data-kind=camp] .dsMain{left:10px;right:10px;height:auto;justify-content:flex-start;gap:9px}
 [data-kind=camp] .dsDeck{background:linear-gradient(#ffcf8a47,#0000 2px),repeating-linear-gradient(0deg,#0000 0 30px,#0004 30px 31.5px,#ffffff0a 31.5px 33px),linear-gradient(#5a3426,#381d17 55%,#200f0d);box-shadow:0 -3px 0 #1c0d0a,0 -5px 0 #a86a3c,0 -6px 0 #1c0d0a,0 -12px 20px #0007}
-[data-kind=camp] .dsSlot{min-height:67px}
+[data-kind=camp] .dsSlot{min-height:0;gap:0}[data-kind=camp] .dsSlot:not(:has(.dsRow>*)){display:none}
 .dsRibbon{display:flex;align-items:center;gap:9px;max-width:100%;padding:5px 15px 6px 6px;border-radius:22px;border:1.5px solid #c79a63;background:linear-gradient(90deg,#2b1626f2,#3c2032e8);box-shadow:0 3px 10px #0008;color:#ffe6c0;text-align:left}
 #dayStage .dsRibbon i{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:radial-gradient(circle at 36% 28%,#6d5a9a,#33235a);border:1.5px solid #cdb6f0;font:900 18px/1 var(--serif);color:#f4eaff}
 #dayStage .dsRibbon.boss i{background:radial-gradient(circle at 36% 28%,#f0643f,#8f1d0e);border-color:#ffc79a;color:#fff0d8}
@@ -2401,6 +2413,33 @@ body[data-daystage=camp] #dayStage{background:none;pointer-events:none}
 .dsBench button{position:relative;width:42px;height:42px;padding:0;border-radius:50%;border:2px solid #d9b071;background-color:#5b4a4a;background-repeat:no-repeat;box-shadow:0 2px 6px #000a}
 .dsBench button em{position:absolute;left:50%;bottom:-5px;transform:translateX(-50%);padding:1px 4px;border-radius:6px;background:#2a1520;color:#ffd96e;font:700 10px/1 var(--sans);letter-spacing:-1px;white-space:nowrap}
 .dsBench .on{border-color:#fff3c0;box-shadow:0 0 0 2px #ffcf6a,0 0 16px #ffcf6a}
+.dsBench .pair{border-color:#a9e07f;box-shadow:0 0 0 2px #4d8a35,0 0 12px #a9e07fa0}
+.dsBench .pair:after{content:"2/3";position:absolute;right:-9px;top:-6px;padding:2px 4px;border-radius:7px;background:#3f7a2b;color:#f1ffe2;font:800 10px/1 var(--sans);box-shadow:0 0 0 1px #17300f}
+.dsBench .auto{height:28px;border-radius:14px;background:linear-gradient(#ffe39a,#d69a40);border-color:#fff0bd;color:#3b1d08;font:800 13px/1 var(--serif)}
+.dsMight{display:flex;align-items:stretch;gap:9px;min-height:67px}.dsMight[hidden]{display:none}
+[data-kind=camp] .dsMight .dsTug{flex:1;min-width:0;display:grid;gap:7px;align-content:center;padding:5px 11px 6px;border-radius:12px;border:1.5px solid #c79a63;background:linear-gradient(#2b1721,#1a0d13);box-shadow:inset 0 2px 8px #000a,0 3px 0 #140807}
+.dsTug p{display:flex;align-items:baseline;justify-content:space-between;gap:6px}
+.dsTug b{font:900 23px/1 var(--serif);font-variant-numeric:tabular-nums;letter-spacing:-.02em;color:#ffe08a;transform-origin:0 100%}
+.dsTug b.foe{font-size:18px;color:#c9b2ee}
+.dsTug b:before,.dsTug b:after{font:700 11.5px/1 var(--sans);letter-spacing:-.03em}
+.dsTug b:not(.foe):before{content:"우리 ";color:#ffd9a0}.dsTug .foe:after{content:" 주술귀";color:#c9b2ee}
+.dsTug strong{font:800 14px/1 var(--serif);color:#bdeb9c;white-space:nowrap}
+.dsTug>span{position:relative;display:block;height:13px;border-radius:7px;background:linear-gradient(#8a68c4,#4d2f7f);box-shadow:0 0 0 1.5px #12080c,inset 0 2px 3px #0006}
+.dsTug>span i{position:relative;display:block;height:100%;border-radius:7px 0 0 7px;background:linear-gradient(#ffe58d,#e79a2c);transition:width .5s cubic-bezier(.2,1.3,.4,1)}
+.dsTug>span i:after{content:"";position:absolute;right:-8px;top:-3px;width:16px;height:19px;border-radius:5px;background:radial-gradient(circle at 40% 30%,#ff8c66,#b52f18);box-shadow:0 0 0 1.5px #fff0c4,0 2px 5px #000a}
+.dsTug small{font-size:12px;font-weight:700;color:#ecd2b4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+[data-mood=close] strong{color:#ffd36b}[data-mood=risk] strong{color:#ff9a7c}[data-mood=risk] .dsTug{border-color:#f0805a}
+#dsHand{flex:none;width:66px;padding:0 4px;display:grid;align-content:center;justify-items:center;gap:5px;border-radius:12px;border:1.5px solid #cfa861;background:linear-gradient(#55382a,#2a160f);color:#ffe9b4;box-shadow:0 3px 0 #140807}
+#dsHand b{font:800 17px/1 var(--serif)}#dsHand small{font-size:11.5px;font-weight:700;color:#e6cba4;white-space:nowrap;letter-spacing:-.04em}
+#dsHand.hot{border-color:#fff0bd;box-shadow:0 3px 0 #140807,0 0 15px #ffc861a8}#dsHand:active{transform:translateY(2px)}
+.dsMight.up #dsOurs{animation:dsLift .4s cubic-bezier(.2,1.6,.4,1)}.dsMight.up .dsTug{border-color:#fff0bd}
+.dsFeats{display:grid;justify-items:center;gap:9px;padding-top:4px}
+.dsFeats>b{font:900 25px/1.1 var(--serif);color:#fff3cf;-webkit-text-stroke:5px #3a1711;paint-order:stroke fill}
+.dsFeats ol{display:flex;flex-wrap:wrap;justify-content:center;gap:7px;max-width:350px}
+.dsFeats li{display:flex;align-items:center;gap:5px;padding:4px 11px 5px 6px;border-radius:19px;border:1.5px solid #c79a63;background:linear-gradient(#fffaea,#edd6a4);color:#3a2410;font:800 14.5px/1 var(--serif);white-space:nowrap;box-shadow:0 3px 9px #0007;animation:dsPop .3s cubic-bezier(.2,1.6,.4,1)}
+.dsFeats li.fusion{border-color:#fff0bd;background:linear-gradient(#fff2b8,#f2b548);box-shadow:0 0 18px #ffcf5cb0}
+.dsFeats li em{color:#b3341d;font-weight:900}.dsFeats span,.dsFeats svg{display:block;width:25px;height:25px}
+.dsFeats strong{font:900 32px/1.1 var(--serif);color:#ffe27a;-webkit-text-stroke:6px #5a2208;paint-order:stroke fill;animation:dsSlam .36s cubic-bezier(.2,.85,.3,1.2)}
 .dsTiles{display:flex;gap:6px}
 #dayStage .nsAct{border-color:#dcae6c;box-shadow:0 3px 0 #140807,0 4px 9px #0009,inset 0 0 0 2px #1d0f0c,inset 0 8px 10px -6px #ffffff55}
 #dayStage .nsAct b{font-size:14.5px}.dsTiles .nsAct small{letter-spacing:-.03em}
@@ -2432,14 +2471,16 @@ body[data-daystage=camp] #toast{top:auto;bottom:calc(var(--camp,200px) + 12px)}
 [data-kind=camp] .dsMain{gap:5px;top:calc(var(--top) + 5px)}.dsCards{zoom:.82}.dsCards:is([data-n="5"],[data-n="6"]){zoom:.68}
 .dsLevy{gap:4px}.dsRibbon{padding-block:3px 4px}.dsRibbon small{font-size:11.5px}#dayStage .dsRibbon i{width:28px;height:28px;font-size:15px}
 .coached[data-kind=camp] .dsRibbon{display:none}.coached[data-kind=camp] .dsMain{top:calc(var(--top) + 82px)}
-.dsBench button{width:36px;height:36px}[data-kind=camp] .dsSlot,.dsPick{min-height:61px}.dsPick .dsGuide{width:56px;height:56px}#dayStage .nsAct b{font-size:13px}
+.dsBench button{width:36px;height:36px}.dsPick,.dsMight{min-height:61px}.dsPick .dsGuide{width:56px;height:56px}#dayStage .nsAct b{font-size:13px}
 }
-@media(max-height:600px){[data-kind=camp] .dsSlot,.dsPick{min-height:54px}.dsPick .dsGuide{width:50px;height:50px}.dsPick>button{height:44px}}
+@media(max-height:600px){.dsPick,.dsMight{min-height:54px}.dsPick .dsGuide{width:50px;height:50px}.dsPick>button{height:44px}}
 @media(max-width:345px){
 .dsTiles{gap:4px}.dsPick{gap:6px}.dsPick>button{min-width:46px;padding:0 6px;font-size:13px}.dsPick b{font-size:16px}.dsSkip{min-width:64px;padding:0 6px;font-size:14.5px}.dsGoRow{gap:12px}
 .dsOdds{gap:4px}.dsOdds small{font-size:11px;letter-spacing:-.08em}.dsChips small{font-size:11px}.dsChips span,.dsChips svg{width:28px;height:28px}.dsChips b{font-size:17px}
 .dsTrail li{font-size:11px;gap:3px}.dsTrail .now{font-size:12px}.dsBook{padding:0 8px}.dsAgain b{font-size:14.5px}.dsAgain small{font-size:11px;gap:3px;letter-spacing:-.04em}
 }
+@keyframes dsLift{40%{transform:scale(1.42);color:#fff}}
+@keyframes dsPop{from{transform:scale(.3);opacity:0}}
 @keyframes dsDeal{from{transform:translateY(-70px) scale(.9);opacity:0}}
 @keyframes dsFlip{from{transform:rotateY(180deg)}to{transform:rotateY(0)}}
 @keyframes dsWant{to{filter:brightness(1.22);box-shadow:0 3px 0 #140807,0 0 14px #ff7a45b0,inset 0 0 0 2px #1d0f0c}}
@@ -3964,7 +4005,7 @@ if(!['guard','gunner'].includes(type)||S.levyDay===S.wave)return fail('오늘 �
 const cost=levyPrice(type);
 if(S.gold<cost)return fail('징집비가 부족합니다.');
 const u=give(type);if(!u)return fail('대기석이 가득 찼습니다.');
-S.gold-=cost;S.levyDay=S.wave;u.levy=true;
+S.gold-=cost;S.levyDay=S.wave;u.levy=true;Captain.seat(u);
 toast(H[type].name+' 상비병 징집 · 진형에서 배치하세요.');sound('recruit');commit();return u;
 }
 function hireMerc(){
@@ -3972,7 +4013,7 @@ if(!merchant())return fail(Unlocks.note('heroes'));
 if(!levyWindow()||S.mercDay===S.wave)return false;
 const type=mercType(),cost=mercPrice();if(S.gold<cost)return fail('용병 계약금이 부족합니다.');
 const u=give(type);if(!u)return fail('대기석이 가득 찼습니다.');
-S.gold-=cost;S.mercDay=S.wave;u.contractEnd=S.wave+1;u.hp=stats(u).hp;
+S.gold-=cost;S.mercDay=S.wave;u.contractEnd=S.wave+1;u.hp=stats(u).hp;Captain.seat(u);
 toast(H[type].name+' 용병 도착 · 두 번의 밤을 방어합니다.');sound('recruit');commit();return u;
 }
 function levyPanel(){
@@ -3984,12 +4025,13 @@ return `<div class="ro-title">군역과 용병 <small>${labels}</small></div><di
 function cap(){return Math.min(9,3+Math.floor(((S.level||1)-1)/2)+Math.floor(Math.max(0,trainingFacility()-1)/2)+mod('slots'));}
 function trainingFacility(){return Number(S.meta.facilities?.training)||1;}
 function canHire(t,wave=S.wave){return ['gunner','guard','marksman','healer','hunter'].includes(t)||trainingFacility()>=2||(wave||1)>=4;}
-function stats(u){
-const d=H[u.type], jobs=synergies(), tagged=j=>d.tags.includes(j)?jobBonus(j,jobs[j]):0;
+function company(team){const types=team.map(u=>u.type);return {jobs:teamCounts(types),kinds:new Set(types).size};}
+function stats(u,line=company(deployed())){
+const d=H[u.type], jobs=line.jobs, tagged=j=>d.tags.includes(j)?jobBonus(j,jobs[j]):0;
 const st=([1,1.65,2.95][(u.star||1)-1]||1)*(u.contractEnd?1.2:1), lv=trainingLv(u.type);
 const goods=typeof Economy!=='undefined'&&Economy.warSupply?Economy.warSupply():null;
 const training=1+.035*Math.sqrt(lv)*(1+(u.star===3?mod('mastery'):0));
-const diversity=new Set((S.units||[]).filter(a=>a.slot>=0&&a.slot<9).map(a=>a.type)).size>=5?mod('diverse'):0;
+const diversity=line.kinds>=5?mod('diverse'):0;
 const atk=d.atk*st*training*(1+tagged('포수'))*(1+tagged('믿음'))*(1+(d.tags.includes('포수')?mod('gunPower'):0))*(1+(u.star>=2?mod('starPower'):0)+diversity);
 const hp=Math.round(d.hp*st*training*(1+mod('hp')));
 const gunLevel=covered(u)?familyCount('gun'):0;
@@ -4046,6 +4088,7 @@ S.gold-=cost;
 if(!fromList){if(S.directHireWave!==S.wave){S.directHireWave=S.wave;S.directHires={};}S.directHires[t]=(S.directHires[t]||0)+1;}
 if(fromList){S.recruitOffers=S.recruitOffers.filter(x=>x!==t);S.recruitDiscountUsed=true;if(!S.recruitOffers.length)S.recruitLocked=false;}
 if(combine){promote(pair);return true;}
+Captain.seat(u);
 toast(`${H[t].name} 고용 · ${u.slot>=9?'대기석':'전장'} 배치`);sound('recruit');commit();return true;
 }
 function reroll(){
@@ -4062,7 +4105,7 @@ const picked=find(from),dest=find(to);
 if(!preparing()||!picked||from===to||!Number.isInteger(to)||to<0||to>14)return false;
 if(from>=9&&to<9&&!dest&&deployed().length>=cap())return fail(`현재 출전 한도는 ${cap()}명입니다. 출전 병사와 교대하세요.`);
 if(dest)dest.slot=from;
-picked.slot=to;S.rosterSelected=null;dismissTarget=null;sound('move');
+picked.slot=to;S.rosterSelected=null;dismissTarget=null;Captain.byHand();sound('move');
 if(gestureElement){
 saveGame();
 requestAnimationFrame(()=>{if(gestureElement.isConnected)refresh();});
@@ -4095,7 +4138,7 @@ return promote(same);
 }
 function promote(same){
 const [keep,...fuel]=same,type=keep.type,ids=new Set(fuel.map(u=>u.uid));
-S.units=S.units.filter(u=>!ids.has(u.uid));keep.star++;train(type,mod('fusionXP'));keep.hp=stats(keep).hp;keep.energy=skills[type].start;S.gold+=mod('fusionGold');S.rosterSelected=null;
+S.units=S.units.filter(u=>!ids.has(u.uid));keep.star++;train(type,mod('fusionXP'));keep.hp=stats(keep).hp;keep.energy=skills[type].start;S.gold+=mod('fusionGold');S.rosterSelected=null;Captain.seat(keep);
 const voucher=familyCount('camp')>=4;
 if(voucher)S.relicCampRefresh=true;
 toast(`${H[type].name} ${keep.star}성 합성 · ${H[type].ability} 강화${voucher?' · 명단 무료 갱신 1회':''}`);sound('fusion');commit();
@@ -4371,7 +4414,7 @@ contents=nav+(activeTab==='formation'?formation():activeTab==='fusion'?fusionPan
 return style+'<div class="ro-ui">'+contents+'</div>';
 }
 const relics=Object.fromEntries(Object.entries(R).map(([id,[name,group,desc,key,value]])=>[id,{id,name,group,desc,key,value}]));
-return {heroes:H,skills,relics,jobs:JOBS,journeyFamily,journeyCounts,journeyNext,chooseAutoRelic,relicHarvest,relicDose,init,cap,stats,combatStats,inspect,inspectType,compareType,live,mod,synergies,bonus,portrait,panel,slot,slotClick,grab,drag,touchDrag,drop,cancelDrag,tab,setPreview,toggleLock,projection,give,randomHire,canHire,recruit,recruitPrice,roomForHire,draft,hireMerc,reroll,fusible,fuse,dismiss,drill,trainingXP,trainingLv,onWave,relicChoices,relicInfo,relicFamilies,takeRelic,freeRelic};
+return {heroes:H,skills,relics,jobs:JOBS,journeyFamily,journeyCounts,journeyNext,chooseAutoRelic,relicHarvest,relicDose,init,cap,company,stats,combatStats,inspect,inspectType,compareType,live,mod,synergies,bonus,portrait,panel,slot,slotClick,grab,drag,touchDrag,drop,cancelDrag,tab,setPreview,toggleLock,projection,give,randomHire,canHire,recruit,recruitPrice,roomForHire,draft,hireMerc,reroll,fusible,fuse,dismiss,drill,trainingXP,trainingLv,onWave,relicChoices,relicInfo,relicFamilies,takeRelic,freeRelic};
 })();
 if(typeof window!=='undefined')window.Roster=Roster;
 </script>
@@ -9231,13 +9274,48 @@ const r=g.createRadialGradient(24,24,0,24,24,24);r.addColorStop(0,'rgba(255,244,
 g.fillStyle=r;g.fillRect(0,0,48,48);puff=c;return c;
 }
 
-let hold=null;
-const held=slot=>hold&&hold.slot===slot?{x:hold.x,y:hold.y}:null;
+let hold=null,men=new Map(),day=null;
+const WALK=.36,FLARE=.85,ease=q=>1-(1-q)*(1-q)*(1-q);
+function track(l,t){
+if(day!==S.day){day=S.day;men=new Map();}
+const fresh=!men.size;
+for(const u of S.units){
+const home=u.slot<9?Battle.cell(u.slot):null,m=men.get(u.uid);
+if(!m){men.set(u.uid,{slot:u.slot,star:u.star,from:fresh?null:{x:150,y:home?.y||254},at:t,flare:fresh?-9:t});continue;}
+if(m.slot!==u.slot){const old=m.slot<9?Battle.cell(m.slot):{x:150,y:home?.y||254};m.from=hold?null:old;m.slot=u.slot;m.at=t;}
+if(m.star!==u.star){m.star=u.star;m.flare=t+.05;m.merged=true;}
+}
+}
+function walking(u,l,t){
+const m=men.get(u?.uid),q=m?.from?(t-m.at)/WALK:1;if(!(q<1)||calm())return null;
+const p=Battle.cell(u.slot),e=ease(Math.max(0,q)),y0=l.gy(m.from.y),y1=l.gy(p.y);
+return {x:m.from.x+(p.x-m.from.x)*e,y:y0+(y1-y0)*e-Math.sin(Math.PI*e)*16*l.k};
+}
+let view=null,now=0;
+const held=slot=>hold&&hold.slot===slot?{x:hold.x,y:hold.y}:view?walking(S.units.find(u=>u.slot===slot),view,now):null;
+function flares(g,l,t){
+for(const u of S.units){
+if(u.slot>8)continue;
+const m=men.get(u.uid),q=(t-(m?.flare??-9))/FLARE,p=Battle.cell(u.slot),y=l.gy(p.y),k=l.k;
+if(q>=0&&q<1){
+const big=m.merged?1.5:1,a=1-q;
+NightScene.glow(g,p.x,y-34*k,90*big*(.5+.5*q),m.merged?'#ffd45e':'#ffe9b0',.85*a,96*big*k);
+g.save();g.globalAlpha=a;g.strokeStyle=m.merged?'#fff0b0':'#ffe2a0';g.lineWidth=3*a+1;
+g.beginPath();g.ellipse(p.x,y+2*k,(16+46*ease(q))*big,(7+17*ease(q))*big*k,0,0,TAU);g.stroke();
+if(m.merged)for(let i=0;i<10;i++){const s=i/10*TAU,r=(14+58*ease(q))*big;NightScene.glow(g,p.x+Math.cos(s)*r,y-36*k+Math.sin(s)*r*.8,7*a+2,'#ffe27a',a);}
+g.restore();
+}else if(m?.merged&&q>=1)m.merged=false;
+if(u.contractEnd||u.star>2||!(Captain.kin(u)>0)||walking(u,l,t))continue;
+g.save();g.textAlign='center';g.textBaseline='middle';g.font='800 12px sans-serif';
+const x=p.x-29,yy=y+7*k;g.fillStyle='#17300f';g.beginPath();g.ellipse(x,yy,15,9.5,0,0,TAU);g.fill();g.fillStyle='#4d8a35';g.beginPath();g.ellipse(x,yy,13.5,8,0,0,TAU);g.fill();
+g.fillStyle='#f1ffe2';g.fillText('2/3',x,yy+.5);g.restore();
+}
+}
 function carry(next){hold=next;}
 
-function under(g,l,t){lurkers(g,l,t);pads(g,l,t);}
+function under(g,l,t){view=l;now=t;track(l,t);lurkers(g,l,t);pads(g,l,t);}
 function over(g,l,t){
-fire(g,l,t);
+fire(g,l,t);flares(g,l,t);
 if(!thrifty())NightScene.glow(g,FIRE.x-86,l.gy(FIRE.y)-30,150,'#ff8c3c',.17+.03*Math.sin(t*9.1),110);
 }
 return {under,over,held,carry,FIRE};
@@ -9775,8 +9853,8 @@ const MAX_ENEMIES=48,MAX_SHOTS=135,MAX_FX=180;
 function fresh(){return {elapsed:0,enemies:[],shots:[],fx:[],fields:[],nextSpawn:1.7,spawned:0,total:5,seq:0,finished:false};}
 const curves={
 story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4,from:7}},
-standard:{vitality:1,swell:1,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.4},grudge:{step:.24,max:6,from:7}},
-hard:{vitality:1.2,swell:1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.24,max:6,from:4}}
+standard:{vitality:1.2,swell:2.4,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.35},grudge:{step:.32,max:6,from:7}},
+hard:{vitality:1.35,swell:2.6,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.3,max:6,from:4}}
 };
 const MERCY_CAP=5;
 function mercy(){return curve().mercy*Math.min(MERCY_CAP,Math.max(0,Math.floor(Number(S.meta?.falls)||0)));}
@@ -9855,10 +9933,20 @@ function threatWave(){const t=Number(S.battle?.threat);return Number.isFinite(t)
 function kind(){return CampaignEnemies.leadBoss()||S.wave%10===0?'boss':S.wave%10===5?'judgment':'normal';}
 function curve(){return curves[S.difficulty]||curves.standard;}
 function rngn(){return rng();}
+function leaders(threat){
+const total=(threat===1?6:tune.countBase+Math.floor(threat*tune.countGrow))+(kind()==='judgment'?4:0)+curve().count;
+return Math.min(tune.countCap,Math.max(4,total));
+}
+function packSize(threat,last){
+return kind()==='boss'?tune.packBoss:Math.min(tune.packCap,tune.packBase+Math.floor(threat*tune.packGrow))+(last?tune.packLast:0)+curve().crowd;
+}
+function forecast(){
+const threat=campaignThreat(),n=leaders(threat);let hp=0;
+for(let i=0;i<n;i++)hp+=foeHealth(wavespec(S.wave,i),false,threat);
+return {hp:hp+(3*packSize(threat)+(kind()==='boss'?0:tune.packLast))*foeHealth({pack:true},true,threat),kind:kind(),threat};
+}
 function planWave(){
-const w=S.wave,mode=kind(),trials=mode==='judgment',diff=curve(),threat=threatWave();
-const total=(threat===1?6:tune.countBase+Math.floor(threat*tune.countGrow))+(trials?4:0)+diff.count;
-const count=Math.min(tune.countCap,Math.max(4,total));
+const w=S.wave,trials=kind()==='judgment',threat=threatWave(),count=leaders(threat);
 const lanes=[Math.floor(rngn()*3),Math.floor(rngn()*3),Math.floor(rngn()*3)];
 const first=Math.max(2,Math.floor(count*.33)),second=Math.max(2,Math.floor(count*.32));
 const groups=[first,second,count-first-second];
@@ -9877,9 +9965,9 @@ events.push({at,lane,group,first:i===0,near,x:x+Math.min(3,i)*19+rngn()*24,n:eve
 return addPacks(Battlefields.plan(events),threat);
 }
 function addPacks(leaders,threat){
-const out=[...leaders],boss=kind()==='boss';
+const out=[...leaders];
 for(const head of leaders.filter(ev=>ev.first)){
-const size=boss?tune.packBoss:Math.min(tune.packCap,tune.packBase+Math.floor(threat*tune.packGrow))+(head.group===2?tune.packLast:0)+curve().crowd;
+const size=packSize(threat,head.group===2);
 const side=head.lane===1?(rngn()<.5?0:2):1;
 for(let i=0;i<size;i++)out.push({at:head.at+.35+.06*i,lane:i<6?head.lane:side,group:head.group,first:false,near:head.near,
 x:Math.min(head.x+16,tune.packEdge)+(i%6>>1)*21+rngn()*12,dy:(i%2?15:-7)+rngn()*7,pack:true});
@@ -9913,10 +10001,12 @@ function between(points,x){
 const i=points.findIndex(p=>p[0]>=x);if(i<0)return points[points.length-1][1];if(!i)return points[0][1];
 const [ax,ay]=points[i-1],[bx,by]=points[i];return ay+(by-ay)*(x-ax)/(bx-ax);
 }
+function foeHealth(spec,small,w){
+const stage=Math.min(w,100000),hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
+return hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(spec.boss?1:1+curve().grudge.step*grudge())*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell);
+}
 function makeEnemy(spec,x,y,small=false){
-const b=S.battle,w=threatWave(),stage=Math.min(w,100000);
-const hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-const hp=hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?5.7:spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(spec.boss?1:1+curve().grudge.step*grudge())*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell);
+const b=S.battle,w=threatWave(),hp=foeHealth(spec,small,w);
 const secondary=w>=16&&!small&&!spec.pack?FOES[(w+Math.floor(y/20)+3)%cohortSize(w)]:null;
 const rxs=[spec.rx];if(secondary&&!rxs.includes(secondary.rx))rxs.push(secondary.rx);
 const e={...spec,id:++b.seq,x,y,hp,maxHp:hp,tiny:small,rxs,secondaryKey:secondary?.key||'',shield:0,age:0,
@@ -10003,7 +10093,7 @@ if(CampaignEnemies.leadBoss())return make('백두산 결전','시근귀 소환 �
 if(lane>=0)return make('잠행 첩보',laneName[lane]+' · 담 바깥에서 발자국을 발견했습니다. 해당 길에 수비병을 두거나 밤에 북을 울리세요.');
 if(k==='judgment')return make('심판 예고','11초 안에 선봉장을 처치해 총돌격을 막으세요.');
 if(k==='boss')return make('보스 예고','대응 처방으로 주술을 끊거나 방패를 준비하세요.');
-return make('행군 예고',S.wave===1?'세 차례 습격 · 출전 전에 전술패를 준비하세요.':'두 번째 습격은 진형 가까이에서 나타납니다.');
+return make('행군 예고',S.wave===1?'오늘 밤 세 차례 몰려옵니다.':'두 번째 습격은 진형 가까이에서 나타납니다.');
 }
 const raid=raidStatus();
 const enemies=(b.enemies||[]).filter(e=>e.hp>0&&!e.gone),boss=enemies.find(e=>e.boss);
@@ -10360,6 +10450,14 @@ fx(142,e.y-26,'explosion','#cc925f',1);
 }
 }
 }
+const MOMENTUM=[[7,3],[17,5],[37,7]],LULL=2.6;
+function momentum(b){
+b.chain=b.elapsed-(b.chainAt??-9)<=LULL?(b.chain||0)+1:1;b.chainAt=b.elapsed;
+const step=MOMENTUM.find(m=>m[0]===b.chain);if(!step)return;
+S.volleyBoost=Math.max(S.volleyBoost||0,step[1]);b.surges=(b.surges||0)+1;
+for(const u of S.units)if(u.slot>=0&&u.slot<9&&u.hp>0){const p=cell(u.slot);fx(p.x,p.y-20,'surge','#ffd679',1.2);}
+NightStage.surge(step[1]);
+}
 function reap(b){
 const dead=b.enemies.filter(e=>e.hp<=0&&!e.gone);b.enemies=b.enemies.filter(e=>e.hp>0&&!e.gone);
 for(const e of dead){
@@ -10369,7 +10467,7 @@ b.verdict='broken';notify(b,'총돌격 저지','선봉장 처치 · 후속 병�
 if(e.commanderNode){S.meta.commanderRecord=S.meta.commanderRecord||{};S.meta.commanderRecord[e.commanderNode]=S.wave;}
 if(e.campaignFinal)for(let j=0;j<8;j++)fx(e.x-16+j*4,e.y-10-j*7,'ash','#c3beb0',1.4);
 BossLines.fall(b,e);
-onKill(e);fx(e.x,e.y-25,'dissolve',e.color,1.1);CombatFX.kill(e);
+onKill(e);fx(e.x,e.y-25,'dissolve',e.color,1.1);CombatFX.kill(e);if(!e.tiny||e.pack)momentum(b);
 if(e.boss)b.bossFell=true;
 if((has(e,'split')||e.key==='ooze')&&!e.tiny){
 for(const off of [-11,11])spawn({...FOES[6],name:'작은 습체귀'},e.x+8,e.y+off,true);
@@ -10383,9 +10481,9 @@ shadowTurn(b);
 if(S.phase!=='combat')return false;
 while(b.spawned<b.total&&b.plan[b.spawned].at<=b.elapsed)spawnWave(b.spawned++);
 const weather=climate();
-if((S.mode==='auto'||S.mode==='semi')&&b.pastor&&b.elapsed>=(b.riteAt||0))exorcise(true);
 if((b.charms??CHARM_MAX)<CHARM_MAX){b.charmClock=(b.charmClock||0)+dt;if(b.charmClock>=CHARM_TIME){b.charmClock=0;b.charms=(b.charms??0)+1;}}
-Battlefields.step(dt);supportTurn(b,dt);Jars.auto();jarTurn(b);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
+Captain.night();
+Battlefields.step(dt);supportTurn(b,dt);jarTurn(b);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
 const next=b.plan[b.spawned];
 const signaled=b.plan.slice(b.spawned).find(ev=>ev.first);
 if(signaled&&signaled.at-b.elapsed<=4.5&&signaled.noticeAt==null)signaled.noticeAt=b.elapsed;
@@ -10860,15 +10958,23 @@ if(d<score){score=d;best=e;}
 }
 if(!best)return false;
 if(!((b.charms??CHARM_MAX)>0)){fx(best.x,best.y-30,'impact','#8d8a7a',.6);return 'empty';}
-b.charms=(b.charms??CHARM_MAX)-1;
+bless(best);if(typeof haptic==='function')haptic('match');
+return true;
+}
+function bless(best){
+const b=S.battle;b.charms=(b.charms??CHARM_MAX)-1;
 const raw=(12+Math.min(threatWave(),150)*1.4)*(1+.08*Math.min(10,S.level-1));
 const dealt=damage(best,raw,.5);best.stun=Math.max(best.stun||0,.3);
 if(best.hp>0&&best.channel>0){best.breakHits=(best.breakHits||0)+1;if(best.breakHits>=2)breakRite(best);}
 fx(160,226,'prayer','#f3d27a',1.25,best.x,best.y-26);const thrown=b.fx[b.fx.length-1];if(thrown?.kind==='prayer')thrown.hand=1;
 CombatFX.number(best.x,best.y-58,dealt,'#ffdf8a',1.25);CombatFX.shake(.16);
-if(typeof sfx==='function')sfx('prayer');if(typeof haptic==='function')haptic('match');
+if(typeof sfx==='function')sfx('prayer');
 b.charmHits=(b.charmHits||0)+1;
-return true;
+}
+function pray(){
+const b=S.battle;if(S.phase!=='combat'||!b||(b.charms??CHARM_MAX)<CHARM_MAX)return false;
+const live=b.enemies.filter(e=>e.hp>0&&!e.gone&&e.x<623);if(!live.length)return false;
+bless(live.find(e=>e.boss&&e.channel>0)||live.reduce((a,e)=>e.x<a.x?e:a));return true;
 }
 function pick(canvas,ev){
 const {l,x,y}=tapPoint(canvas,ev),k=l.tall?l.k:1;
@@ -10882,7 +10988,7 @@ if(onFloor||onHero){const d=Math.hypot(dx,dy+(onHero?26*k:0));if(d<score){score=
 }
 return best;
 }
-return {tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+return {tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();
 </script>
 <script>'use strict';
@@ -11014,24 +11120,22 @@ if(score>bestScore){best=col;bestScore=score;}
 }
 return best;
 }
+const handed=()=>S.mode==='auto'||S.phase==='combat'&&Captain.free()&&activePanel!=='orders';
 function step(dt){
-if(!active()||!(dt>0)||S.mode!=='auto')return;
+if(!active()||!(dt>0)||!handed())return;
 const t=enterWave(S.wave),b=S.battle;
-if(S.phase==='combat'&&b&&b.elapsed>=(b.drumReady||0)){
-const raid=Battle.raidStatus(),lead=b.enemies.filter(e=>e.hp>0&&!e.gone).sort((a,c)=>a.x-c.x)[0];
-if(raid&&raid.open)Battle.commandLane(raid.lane);
-else if(!raid&&lead&&lead.x<590)Battle.commandLane(Math.max(0,Math.min(2,Math.round((lead.y-210)/47))));
-}
 t.autoWait-=dt;
 if(t.autoWait>0)return;
-if(S.phase==='combat'&&t.reserve.length){
+if(S.phase==='combat'){
 const live=b?.enemies?.filter(e=>e.hp>0&&!e.gone)||[];
 if(!live.length)return;
 const pressured=live.some(e=>e.channel>0||e.x<535)||b.spawned>=b.total||live.length>=3;
 if(!pressured)return;
+if(t.reserve.length){
 const chooseWard=live.some(e=>e.channel>0||e.x<350);
 const best=t.reserve.findIndex(r=>chooseWard?r.ward:r.gun);
 use(Math.max(0,best));return;
+}
 }
 if(!t.offer){if(stock(t)>0)draw();return;}
 t.selected=bestShift(t);activate();
@@ -11622,24 +11726,8 @@ function auto(dt){
 if(S.phase!=='prep'||S.mode!=='auto')return;
 S.day.autoClock+=dt;
 if(stage()==='intel'&&S.day.autoClock>2.5)Rx.lockFormula(true);
-else if(stage()==='camp'&&S.day.autoClock>3&&!S.day.autoSpent){S.day.autoSpent=true;autoCamp();}
+else if(stage()==='camp'&&S.day.autoClock>3&&!S.day.autoSpent){S.day.autoSpent=true;Captain.prepare();}
 else if(stage()==='camp'&&S.day.autoClock>8&&(!S.rx.jobs.length||S.day.autoClock>14))startWave();
-}
-function autoCamp(){
-try{
-if(typeof Dosing!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('market'))){const p=Dosing.plan();if(p.list.length&&!p.aid&&p.cost>0)Dosing.buy(Math.floor(S.gold*.6));}
-if(typeof Purse!=='undefined'&&S.wall<S.maxWall*.7&&Purse.canRepair()&&S.gold>=Purse.repairCost()*3)Purse.repair();
-if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('fusion'))){for(let i=0;i<6;i++){const set=Roster.fusible()[0];if(!set||!Roster.fuse(set[0].type,set[0].star))break;}}
-if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('heroes'))){
-const seated=()=>S.units.filter(u=>u.slot>=0&&u.slot<9).length;
-const pair=t=>S.units.filter(u=>!u.contractEnd&&u.type===t&&u.star===1).length===2;
-for(const t of (S.recruitOffers||[]).slice()){
-const combine=pair(t),price=Roster.recruitPrice(t,true);
-if((combine||seated()<Roster.cap()&&Roster.roomForHire())&&S.gold>=price*2)Roster.recruit(t,true,combine);
-}
-}
-if(typeof Economy!=='undefined'&&Economy.cheapestFacility&&(typeof Unlocks==='undefined'||Unlocks.open('research'))){const c=Economy.cheapestFacility();if(c&&S.gold>=c.cost*2)Economy.act('up:'+c.id);}
-}catch(e){if(typeof console!=='undefined')console.warn('auto camp',e);}
 }
 return {init,reset,stage,begin,board,hud,auto,total,comparison,outbreak,dayName,labels,hours};
 })();
@@ -11729,7 +11817,7 @@ for(const k of fresh)push({glyph:'新',title:'새로 열림 · '+Unlocks.name(k)
 const m=MILESTONES[w];if(m&&S.difficulty!=='story')push({glyph:m.glyph,title:m.title,lines:m.lines});
 }
 function levelUp(level,seatsBefore,seatsAfter){
-if(seatsAfter>seatsBefore)push({glyph:'陣',title:'약방 주인 '+level+'레벨',lines:['출전 자리가 하나 늘었습니다 ('+seatsAfter+'명).','편성에서 대기 영웅을 전장에 세우세요.'],open:'formation'});
+if(seatsAfter>seatsBefore)push({glyph:'陣',title:'약방 주인 '+level+'레벨',lines:['출전 자리가 하나 늘었습니다 ('+seatsAfter+'명).','오늘 저녁 야영에서 대기 병사가 알아서 나섭니다.'],open:'formation'});
 }
 function teaser(w){
 if(typeof Unlocks==='undefined'||!Unlocks.enabled())return '';
@@ -11808,7 +11896,6 @@ common:{name:'장정',star:1,tone:'common',note:'1성 상비병'}
 };
 const ORDER=['legend','elite','merc','common'];
 const MERC_TYPES=['hunter','swordsman','cannon','exorcist','marksman'];
-const MELEE=['guard','swordsman'];
 function odds(score){
 const L=Math.max(0,Math.min(10,Math.floor(Number(score)||0)));
 const legend=L>=8?(L-7)/100:0,elite=.06+.025*L,merc=.12;
@@ -11867,7 +11954,8 @@ const dealt=()=>typeof DayStage!=='undefined'&&DayStage.wanted()==='camp';
 function sound(k){if(typeof sfx==='function'&&!dealt())sfx(k);}
 function enlist(o,where){
 const tier=pickTier(o),type=pickType(tier),spec=TIERS[tier];
-const u=Roster.give(type);
+let u=Roster.give(type),left=null;
+if(!u){left=Captain.makeRoom();u=Roster.give(type);}
 if(!u){
 const refund=Math.max(2,Math.floor(Roster.heroes[type].price*Math.pow(3,spec.star-1)/4));
 if(typeof Purse!=='undefined')Purse.earn('muster',refund);else S.gold+=refund;
@@ -11877,7 +11965,7 @@ u.star=spec.star;
 if(tier==='merc')u.contractEnd=S.wave+1;
 u.hp=Roster.stats(u).hp;
 if(where==='night')joinBattle(u);
-return {tier,type,uid:u.uid};
+return {tier,type,uid:u.uid,...(left?{left}:{})};
 }
 function autoFuse(){
 let merged=0;
@@ -11890,27 +11978,12 @@ merged++;
 }
 return merged;
 }
-function arrange(){
-const cap=Roster.cap(),rank=u=>u.star*100+(u.contractEnd?5:0)+Roster.heroes[u.type].price+(u.hp>0?0:-1000);
-const all=[...S.units].sort((a,b)=>rank(b)-rank(a)),team=[];
-const frontWanted=cap>=5?2:1,isMelee=u=>MELEE.includes(u.type);
-for(const u of all)if(isMelee(u)&&team.filter(isMelee).length<frontWanted&&team.length<cap)team.push(u);
-for(const u of all)if(!team.includes(u)&&!isMelee(u)&&team.length<cap)team.push(u);
-for(const u of all)if(!team.includes(u)&&team.length<cap)team.push(u);
-const front=[5,2,8],back=[4,1,7,3,0,6],free=[...front,...back],seat=new Map();
-for(const u of team.filter(isMelee)){const s=front.find(i=>free.includes(i))??free[0];seat.set(u,s);free.splice(free.indexOf(s),1);}
-for(const u of team.filter(u=>!isMelee(u))){const s=back.find(i=>free.includes(i))??free[0];seat.set(u,s);free.splice(free.indexOf(s),1);}
-const bench=[9,10,11,12,13,14];let b=0;
-for(const u of S.units)u.slot=seat.has(u)?seat.get(u):bench[b++]??u.slot;
-S.rosterSelected=null;
-return team.length;
-}
 function muster(){
 if(S.phase!=='prep'||S.day?.stage!=='camp')return null;
 if(S.day.muster)return S.day.muster;
 const l=luck(),draws=[];
 for(let i=0;i<DRAWS;i++)draws.push(enlist(l.odds,'camp'));
-const merged=autoFuse();arrange();
+const merged=autoFuse();Captain.arrange();
 S.day.muster={score:l.score,yut:l.yut,bingo:l.bingo,field:l.field,draws,merged};
 const best=draws.map(d=>d.tier).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b))[0];
 sound(best==='legend'||best==='elite'?'relic':'recruit');
@@ -11920,13 +11993,13 @@ return S.day.muster;
 const EXTRA_MAX=4;
 function extraUsed(){return Number(S.day?.muster?.extra)||0;}
 function extraCost(){return 8+5*extraUsed()+Math.floor((S.wave||1)/4);}
-function canExtra(){return S.phase==='prep'&&S.day?.stage==='camp'&&!!S.day.muster&&extraUsed()<EXTRA_MAX&&S.units.filter(u=>u.slot>=9).length<6;}
+function canExtra(){return S.phase==='prep'&&S.day?.stage==='camp'&&!!S.day.muster&&extraUsed()<EXTRA_MAX;}
 function extra(){
 if(!canExtra())return false;
 const c=extraCost();
 if(!Purse.pay('muster',c)){toast('징집비 '+c+'냥이 모자랍니다.');return false;}
 const m=S.day.muster,got=enlist(odds(m.score),'camp');
-m.extra=extraUsed()+1;m.draws.push(got);m.merged=(m.merged||0)+autoFuse();arrange();
+m.extra=extraUsed()+1;m.draws.push(got);const merged=autoFuse();m.merged=(m.merged||0)+merged;Captain.seat(S.units.find(u=>u.uid===got.uid));got.merged=merged;
 sound(got.tier==='legend'||got.tier==='elite'?'relic':'recruit');
 if(!dealt())toast('한 번 더 징집 · '+TIERS[got.tier].name+' '+Roster.heroes[got.type].name);
 if(typeof refresh==='function')refresh();if(typeof saveGame==='function')saveGame();
@@ -11956,7 +12029,6 @@ function rush(){
 if(!night()||paused_())return false;
 const c=rushCost();
 if(S.gold<c){toast('긴급 징집비 '+c+'냥이 모자랍니다.');return false;}
-if(S.units.filter(u=>u.slot>=9).length>=6){toast('대기석이 가득 차 긴급 징집을 받을 수 없습니다.');return false;}
 if(!pay('rush',c,'긴급 징집비'))return false;
 const l=S.day?.muster?odds(S.day.muster.score):luck().odds;
 const seat=openSeat(),got=enlist(l,'night');
@@ -12007,7 +12079,7 @@ function rules(){
 const o=[0,4,7,10].map(L=>'운 '+L+': '+oddsLine(odds(L))).join('<br>');
 return '<p>해질녘마다 고을 장정 '+DRAWS+'명이 저절로 모입니다. 운 점수는 아침 윷 끗(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)에 낮 수확판 빙고 줄 수(가로·세로·대각선 일곱 칸을 모두 거둔 줄, '+BINGO_STEP+'줄마다 1점, 최대 5점)를 더한 값입니다.</p><p>'+o+'</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 밤에는 엽전으로 화포·믿음의 방패·긴급 징집·성벽 수리를 부를 수 있습니다. 엽전으로 병종을 골라 고용하는 상인은 약재 장터와 같은 날 열립니다.</p>';
 }
-return {LINES,lines,fresh,fieldLuck,TIERS,DRAWS,EXTRA_MAX,extra,extraCost,canExtra,odds,luck,bingo,stamp,stamped,muster,arrange,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
+return {LINES,lines,fresh,fieldLuck,TIERS,DRAWS,EXTRA_MAX,extra,extraCost,canExtra,odds,luck,bingo,stamp,stamped,muster,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
 })();
 </script>
 <script>const Masonry=(()=>{
@@ -12333,7 +12405,7 @@ return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,priceO
 })();
 </script>
 <script>const Jars=(()=>{
-const MAX=7,STEP=7,GAP=.7,HEAL=.07,AUTO_CROWD=3,AUTO_WAIT=3;
+const MAX=7,STEP=7,GAP=.7,HEAL=.07,AUTO_CROWD=3,AUTO_WAIT=3,OWN=7;
 let armed=false,armedNight=null;
 function book(){const d=S.day;if(!d)return {spare:0,used:0};return d.jars||(d.jars={spare:0,used:0});}
 function init(){
@@ -12372,21 +12444,22 @@ if(!left()){toast('남은 탕약 단지가 없습니다. 낮에 약첩 몫보다
 if(!holding()){armed=true;armedNight=S.battle;show();return true;}
 const spot=Battle.crowd();
 if(!spot){toast('아직 던질 주술귀가 없습니다.');return false;}
-const ok=toss(spot.x,spot.y);if(ok)done();return ok;
+const ok=toss(spot.x,spot.y);if(ok)done(true);return ok;
 }
 function drop(canvas,ev){
 if(!holding())return false;
 const p=Battle.spot(canvas,ev);
-if(toss(p.x,p.y))done();
+if(toss(p.x,p.y))done(true);
 return true;
 }
 function holding(){if(armed&&(armedNight!==S.battle||!night()||!left()))armed=false;return armed;}
 function show(){if(typeof hud==='function')hud();}
-function done(){show();if(typeof haptic==='function')haptic('match');if(typeof saveGame==='function')saveGame();}
+function done(hand){if(hand)S.battle.jarHand=S.battle.elapsed;show();if(typeof haptic==='function')haptic('match');if(typeof saveGame==='function')saveGame();}
 function auto(){
 const b=S.battle;
-if(S.mode!=='auto'||!ready()||b.elapsed<(b.jarAuto||0))return false;
-const spot=Battle.crowd();if(!spot||spot.n<AUTO_CROWD&&spot.x>230)return false;
+const full=S.mode==='auto';
+if(!Captain.free()||!ready()||b.elapsed<(b.jarAuto||0)||holding()||!full&&b.elapsed<(b.jarHand??-OWN)+OWN)return false;
+const spot=Battle.crowd();if(!spot||spot.x>230&&(spot.n<(full?AUTO_CROWD:AUTO_CROWD+3)||!full&&spot.x>520))return false;
 b.jarAuto=b.elapsed+AUTO_WAIT;return toss(spot.x,spot.y);
 }
 function dawn(){
@@ -12409,6 +12482,146 @@ const n=document.getElementById('clJar');if(!n)return;
 const k=left();n.textContent=holding()?'던질 곳을 누르세요':k?'탕약 단지 '+k+'개':'탕약 단지 없음';n.disabled=!k;n.setAttribute('aria-pressed',String(holding()));
 }
 return {MAX,init,cost,made,left,progress,lack,gather,ready,toss,press,drop,holding,auto,dawn,icon,fieldLine,campLine,live};
+})();
+</script>
+<script>const Captain=(()=>{
+'use strict';
+const MELEE=['guard','swordsman'],FRONT=[5,2,8],BACK=[4,1,7,3,0,6],BENCH=[9,10,11,12,13,14];
+const melee=u=>MELEE.includes(u.type),benched=()=>S.units.filter(u=>u.slot>=9),standing=()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0);
+const camp=()=>S.phase==='prep'&&S.day?.stage==='camp';
+
+const SWEEP={cannon:1.9,swordsman:1.6,hunter:1.7,marksman:1.2},BEAR=1/12,HEAL=6,SCALE=7;
+function worth(u,line,dose){
+const s=Roster.stats(u,line),hit=s.atk/s.period*(SWEEP[u.type]||1)*(dose?.damage||1);
+const bear=(s.hp*(35+s.def)/35+(u.type==='healer'?s.skillPower*HEAL:0))/(dose?.incoming||1);
+return hit+bear*BEAR;
+}
+function strength(team){const line=Roster.company(team);return team.reduce((sum,u)=>sum+worth(u,line),0);}
+function might(){
+const team=standing(),line=Roster.company(team);let doses=team.length;
+if(S.phase==='prep'){const p=Dosing.plan();doses-=p.want-p.have;}
+return Math.round(SCALE*team.map(u=>worth(u,line)).sort((a,b)=>b-a).reduce((sum,v,i)=>{
+const d=i<doses?Dosing.FED:Dosing.hunger();return sum+v*d.damage/d.incoming;},0));
+}
+const ODDS={slope:3.47,foe:2.24,base:-6.96,boss:-1.01,judgment:-.34};
+function foe(){
+const f=Battle.forecast();
+return Math.max(1,Math.round(Math.exp((ODDS.foe*Math.log(f.hp)-ODDS.base-(ODDS[f.kind]||0))/ODDS.slope)));
+}
+function odds(ours=might(),theirs=foe()){return Math.max(.01,Math.min(.99,1/(1+Math.pow(theirs/Math.max(1,ours),ODDS.slope))));}
+
+function team(){
+const cap=Math.min(Roster.cap(),S.units.length),solo=new Map(S.units.map(u=>[u,strength([u])+(u.hp>0?0:-1e6)]));
+const pool=[...S.units].sort((a,b)=>solo.get(b)-solo.get(a)),front=Math.min(cap>=5?2:1,pool.filter(melee).length);
+const line=pool.filter(melee).slice(0,front);
+for(const u of pool)if(line.length<cap&&!line.includes(u))line.push(u);
+const fits=t=>{const m=t.filter(melee).length;return m>=front&&m<=3||pool.length-pool.filter(melee).length<cap-3;};
+let best=strength(line);
+for(let pass=0;pass<4;pass++){
+let swap=null;
+for(const rest of pool)if(!line.includes(rest)&&rest.hp>0)for(let i=0;i<line.length;i++){
+const next=line.slice();next[i]=rest;if(!fits(next))continue;
+const v=strength(next);if(v>best*1.001){best=v;swap=next;}
+}
+if(!swap)break;line.splice(0,line.length,...swap);
+}
+return line;
+}
+function arrange(){
+const line=team(),seat=new Map(),left=[...line];
+const wide=line.filter(melee).length>3?[...FRONT,...BACK]:FRONT;
+for(const [men,seats] of [[line.filter(melee),wide],[line.filter(u=>!melee(u)),BACK]]){
+const open=seats.slice(0,men.length);
+for(const u of men)if(open.includes(u.slot)&&![...seat.values()].includes(u.slot)){seat.set(u,u.slot);open.splice(open.indexOf(u.slot),1);}
+for(const u of men)if(!seat.has(u)){const s=open.find(i=>![...seat.values()].includes(i))??[...FRONT,...BACK].find(i=>![...seat.values()].includes(i));seat.set(u,s);open.splice(open.indexOf(s),1);}
+}
+const free=BENCH.filter(i=>!S.units.some(u=>!seat.has(u)&&u.slot===i));
+for(const u of S.units)u.slot=seat.has(u)?seat.get(u):u.slot>=9?u.slot:free.shift()??u.slot;
+S.rosterSelected=null;if(S.day)S.day.byHand=false;
+return left.length;
+}
+const held=()=>!!S.day?.byHand;
+function byHand(){if(S.day)S.day.byHand=true;}
+function seat(u){
+if(S.phase!=='prep')return;
+if(!held()){arrange();return;}
+if(u?.slot>=9&&S.units.filter(o=>o.slot<9).length<Roster.cap()){const s=(melee(u)?[...FRONT,...BACK]:[...BACK,...FRONT]).find(i=>!S.units.some(o=>o.slot===i));if(s!==undefined)u.slot=s;}
+}
+
+const kin=(u,star=u.star)=>S.units.filter(o=>o!==u&&!o.contractEnd&&o.type===u.type&&o.star===star).length;
+const promise=u=>u.contractEnd?0:u.star===1?5+kin(u)*9+(kin(u,2)?4:0):u.star===2?20+kin(u)*20:90;
+function makeRoom(){
+const list=held()?benched():(()=>{const line=team();return benched().filter(u=>!line.includes(u));})();
+if(list.length<1||benched().length<BENCH.length)return null;
+const u=list.sort((a,b)=>promise(a)-promise(b)||strength([a])-strength([b]))[0];
+S.units=S.units.filter(o=>o!==u);
+const pay=Math.max(2,Math.floor(Roster.heroes[u.type].price*Math.pow(3,u.star-1)/4));
+Purse.earn('muster',pay);return {type:u.type,star:u.star,pay};
+}
+
+const FIRST=360,LEAST=80,MOST=60;
+let run=null;
+const running=()=>!!run&&run.day===S.day;
+function take(){
+const n=run.count<MOST?MobilePlay.campNudge():null;if(!n)return null;
+const before=might();n.act();run.count++;run.tally[n.kind]=(run.tally[n.kind]||0)+1;
+return {kind:n.kind,label:n.label,gain:might()-before,times:run.tally[n.kind]};
+}
+function close(){
+const done=run;run=null;clearTimeout(done.timer);
+done.gain=might()-done.from;return done;
+}
+function finish(){while(take());const done=close();refresh();saveGame();return done;}
+function prepare(show=null){
+if(!camp()||paused())return null;
+if(running())return hurry();
+if(!MobilePlay.campNudge())return null;
+run={day:S.day,count:0,tally:{},from:might(),show,timer:0};
+if(!show)return finish();
+const beat=()=>{
+if(!running()||!camp()){run=null;return;}
+if(paused()){run.timer=setTimeout(beat,300);return;}
+const got=take();
+if(!got){show(null,close());return;}
+dismissToast();show(got);
+run.timer=setTimeout(beat,got.kind==='fusion'?620:Math.max(LEAST,FIRST*Math.pow(.84,run.count-1)));
+};
+beat();return true;
+}
+function hurry(){const show=run.show,done=finish();dismissToast();show?.(null,done);return done;}
+const NAMES={hire:['고용','명'],fusion:['합치기','번'],herbs:['약재 마련',''],wall:['성벽 수리',''],build:['시설 증축','번']};
+const summary=done=>Object.entries(done.tally).map(([k,n])=>NAMES[k][0]+(NAMES[k][1]?' '+n+NAMES[k][1]:'')).join(' · ');
+
+const PRAY=3.7,DRUM=3,RITE=1.7;
+const full=()=>S.mode==='auto',free=()=>full()||S.meta?.delegate!==false;
+const lag=n=>full()?0:n;
+function night(){
+const b=S.battle;
+if(b.pastor&&(free()||S.mode==='semi')&&b.elapsed>=(b.riteAt||0)+(S.mode==='semi'?0:lag(RITE)))Battle.exorcise(true);
+if(!free())return;
+if(b.elapsed>=(b.prayAt||0)&&Battle.pray())b.prayAt=b.elapsed+PRAY;
+if(b.elapsed>=(b.drumReady||0)+lag(DRUM)){
+const raid=Battle.raidStatus(),lead=b.enemies.filter(e=>e.hp>0&&!e.gone).sort((a,c)=>a.x-c.x)[0];
+if(raid&&raid.open)Battle.commandLane(raid.lane);
+else if(!raid&&lead&&lead.x<590)Battle.commandLane(Math.max(0,Math.min(2,Math.round((lead.y-210)/47))));
+}
+Jars.auto();
+}
+function toggle(){
+if(S.meta.delegate===false)delete S.meta.delegate;else S.meta.delegate=false;
+toast(free()?'기도 · 북 · 탕약을 알아서 씁니다.':'이제 기도와 북, 탕약을 직접 씁니다.');
+refresh();saveGame();return free();
+}
+function advice(){
+const b=S.battle;if(S.phase!=='combat'||!b)return '';
+const live=b.enemies.filter(e=>e.hp>0&&!e.gone),near=live.some(e=>e.x<300||e.boss&&e.channel>0);
+if(S.wall<S.maxWall*.5&&S.gold>=Purse.repairCost())return 'repair';
+if(near&&!((b.wardHP||0)>0)&&S.gold>=Muster.wardCost())return 'ward';
+if(live.filter(e=>e.x<623).length>=9&&!((b.gunStock||0)>0)&&S.gold>=Purse.cannonCost())return 'cannon';
+if(live.length&&S.units.filter(u=>u.slot<9).length<Roster.cap()&&S.gold>=Muster.rushCost())return 'rush';
+return '';
+}
+return {might,foe,odds,strength,team,arrange,seat,byHand,held,makeRoom,kin,prepare,running,summary,night,free,toggle,advice,ODDS};
 })();
 </script>
 <script>const FirstDay=(()=>{
@@ -12456,10 +12669,10 @@ if(st==='harvest')return {id:'harvest',label:'수확',
 todo:'이웃한 약재 두 칸을 맞바꿔 <b>같은 약재 셋</b>을 한 줄로 맞추세요. 맞출 때마다 <b>엽전</b>도 들어옵니다.',
 why:'밭 위의 <b>약첩 ○/○명분</b>이 오늘 밤 약을 먹을 수 있는 병사 수입니다. 아래 <b>신명</b> 막대가 가득 차면 해가 잠시 멈추고, 맞출 때마다 꽃폭죽이 터집니다.'};
 if(st==='camp')return {id:'camp',label:'야영',
-todo:'<b>오늘 밤 약첩</b>을 확인하고 <b>야간 방어 시작</b>을 누르세요. 밤이 오면 약을 자동으로 달여 먹입니다.',
+todo:'<b>오늘 밤 약첩</b>도 병사 자리도 알아서 갖춰집니다. <b>아래 큰 단추</b>만 누르세요.',
 why:'약을 먹은 병사는 공격이 세지고, 못 먹은 병사는 크게 약해집니다. 약재가 모자라면 엽전으로 사 오세요.'};
 return {id:'night',label:'방어',
-todo:'영웅들은 스스로 싸웁니다. 전장의 <b>주술귀를 눌러</b> 기도의 빛을 비추세요.',
+todo:'병사들이 알아서 싸웁니다. <b>주술귀를 눌러</b> 기도의 빛을 더하면 더 빨리 물리칩니다.',
 why:'기도는 세 번까지 모이고 조금씩 다시 찹니다. 급할 때는 엽전으로 <b>화포 지원</b>이나 <b>긴급 수리</b>를 부를 수 있습니다. 약방 내구도가 0이 되면 집니다.'};
 }
 function markup(){
@@ -12551,35 +12764,35 @@ return [document.querySelector('#dayWorkbench .rx-compare')?'후보에서 처방
 }
 case 'weather':return !S.day.sky?.tier?['윷 던지기','sprout',false]:S.day.sky.rolling>0?['결과 바로 보기','sprout',false]:['밭으로 가기','sprout',false];
 case 'harvest':return Weather.preparing()?['수확 준비','sprout',true]:['수확 힌트','hint',false];
-case 'camp':{const n=campNudge();return n?[n.label,n.glyph,false]:['야간 방어 시작','gate',false];}
+case 'camp':return Captain.running()?['한꺼번에 마치기','gate',false]:campNudge()?['알아서 채비하기','fusion',false]:['야간 방어 시작','gate',false];
 default:return ['진행','play',true];
 }
 }
 function campNudge(){
-if(typeof Dosing==='undefined'||typeof Purse==='undefined'||S.phase!=='prep'||S.day?.stage!=='camp')return null;
-const seen=S.day.nudged||(S.day.nudged={});
-if(!seen.herbs&&(typeof Unlocks==='undefined'||Unlocks.open('market'))){
+if(S.phase!=='prep'||S.day?.stage!=='camp')return null;
+const seen=S.day.nudged||(S.day.nudged={}),open=k=>Unlocks.open(k);
+const line=S.units.filter(u=>u.slot>=0&&u.slot<9).length;
+if(open('market')&&seen.herbs!==true&&!(seen.herbs>=line)){
 const p=Dosing.plan();
 if(p.list.length&&!p.aid&&p.cost>0&&S.gold>=Math.min(...p.list.map(r=>Dosing.priceOf(r.id,r.n,r.special))))
-return {label:'약재 사기 · '+Math.min(p.cost,S.gold)+'냥',glyph:'market',act(){seen.herbs=true;Dosing.buy();}};
+return {kind:'herbs',label:'약재 사기 · '+Math.min(p.cost,S.gold)+'냥',act(){seen.herbs=line;Dosing.buy();}};
 }
 if(!seen.wall&&S.wall<S.maxWall*.6&&Purse.canRepair()&&S.gold>=Purse.repairCost())
-return {label:'성벽 수리 · '+Purse.repairCost()+'냥',glyph:'gate',act(){seen.wall=true;Purse.repair();}};
-if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('fusion'))){
+return {kind:'wall',label:'성벽 수리 · '+Purse.repairCost()+'냥',act(){seen.wall=true;Purse.repair();}};
+if(open('fusion')){
 const set=Roster.fusible()[0];
-if(set)return {label:'영웅 합성 · '+Roster.heroes[set[0].type].name+' '+(set[0].star+1)+'성',glyph:'fusion',act(){Roster.fuse(set[0].type,set[0].star);}};
+if(set)return {kind:'fusion',label:'영웅 합성 · '+Roster.heroes[set[0].type].name+' '+(set[0].star+1)+'성',act(){Roster.fuse(set[0].type,set[0].star);}};
 }
-if(typeof Roster!=='undefined'&&(typeof Unlocks==='undefined'||Unlocks.open('heroes'))){
+if(open('heroes')){
 const pair=t=>S.units.filter(u=>!u.contractEnd&&u.type===t&&u.star===1).length===2;
-const open=S.units.filter(u=>u.slot>=0&&u.slot<9).length<Roster.cap()&&Roster.roomForHire();
-const offers=(S.recruitOffers||[]).map(t=>({t,combine:pair(t),price:Roster.recruitPrice(t,true)}))
-.filter(o=>(o.combine||open)&&S.gold>=Math.ceil(o.price*1.5)).sort((a,b)=>b.combine-a.combine||a.price-b.price);
-const o=offers[0];
-if(o)return {label:'영웅 모집 · '+Roster.heroes[o.t].name+(o.combine?' 2성':'')+' · '+o.price+'냥',glyph:'heroes',act(){seen.heroes=true;Roster.recruit(o.t,true,o.combine);}};
+const room=line<Roster.cap()&&Roster.roomForHire();
+const o=(S.recruitOffers||[]).map(t=>({t,combine:pair(t),price:Roster.recruitPrice(t,true)}))
+.filter(o=>(o.combine||room)&&S.gold>=Math.ceil(o.price*1.5)).sort((a,b)=>b.combine-a.combine||a.price-b.price)[0];
+if(o)return {kind:o.combine?'fusion':'hire',label:'영웅 모집 · '+Roster.heroes[o.t].name+(o.combine?' 2성':'')+' · '+o.price+'냥',act(){seen.heroes=true;Roster.recruit(o.t,true,o.combine);}};
 }
-if(typeof Economy!=='undefined'&&Economy.cheapestFacility&&(typeof Unlocks==='undefined'||Unlocks.open('research'))){
+if(open('research')){
 const c=Economy.cheapestFacility();
-if(c&&S.gold>=Math.ceil(c.cost*1.5))return {label:'시설 증축 · '+c.name+' · '+c.cost+'냥',glyph:'research',act(){seen.build=true;Economy.act('up:'+c.id);}};
+if(c&&S.gold>=Math.ceil(c.cost*1.5))return {kind:'build',label:'시설 증축 · '+c.name+' · '+c.cost+'냥',act(){seen.build=true;Economy.act('up:'+c.id);}};
 }
 return null;
 }
@@ -12648,7 +12861,11 @@ break;
 }
 case 'weather':!S.day.sky?.tier?Weather.spin():S.day.sky.rolling>0?Weather.skip():Weather.beginHarvest();break;
 case 'harvest':showHint();break;
-case 'camp':{const n=campNudge();if(n){n.act();break;}startWave();break;}
+case 'camp':{
+if(!campNudge()){startWave();break;}
+const done=Captain.prepare(DayStage.show());if(done?.tally)toast(Captain.summary(done)+' · 전투력 '+Captain.might());
+break;
+}
 }
 }
 function opening(next){
@@ -12817,7 +13034,8 @@ const held=Jars.holding(),tip=held?'던질 곳을 누르세요':S.meta.jarThrown
 const b=n.querySelector('em');if(b._t!==k){b._t=k;b.textContent=k?k+'개':'없음';n.setAttribute('aria-label','탕약 단지 '+k+'개 던지기');}
 text('nsJarTip',tip);flag(n,'held',held);flag(n,'idle',!k);flag(n,'hot',k>0&&!held);flag(n,'fresh',k>0&&!S.meta.jarThrown&&!held);
 }
-const drumsOpen=()=>S.wave>=2||!Unlocks.enabled();
+const drumsOpen=()=>!Captain.free()&&(S.wave>=2||!Unlocks.enabled());
+function help(){Captain.toggle();if(typeof sfx==='function')sfx('paper');size='';paint();}
 
 function mount(){
 if(hudEl)return true;
@@ -12831,7 +13049,7 @@ hudEl.innerHTML='<div class="nsTop"><button type="button" class="nsBtn" id="nsPa
 '<div class="nsBoss" id="nsBoss" hidden><i class="nsBossFace" id="nsBossFace"></i><div><span class="nsBossName"><b id="nsBossName"></b><small id="nsBossNote"></small></span><span class="nsBossBar"><i class="lag" id="nsBossLag"></i><i class="hp" id="nsBossHp"></i><i class="sh" id="nsBossSh"></i></span></div></div>'+
 '<div class="nsSignal" id="nsSignal"><b id="nsSigTitle"></b><span id="nsSigText"></span><em id="nsSigClock"></em></div>'+
 '<div class="nsIntro" id="nsIntro" aria-hidden="true"></div>'+
-'<div class="nsStreak" id="nsStreak" aria-hidden="true"><b></b><span>연속 퇴치</span></div>'+
+'<div class="nsStreak" id="nsStreak" aria-hidden="true"><b></b><span>연속 퇴치</span></div><div class="nsSurge" id="nsSurge" aria-hidden="true"><b>기세!</b><span>공격 +30%</span></div>'+
 '<div class="nsLanes" id="nsLanes">'+['윗길','가운뎃길','아랫길'].map((n,i)=>'<button type="button" id="nsLane'+i+'" onclick="NightStage.drum('+i+')" aria-label="'+n+' 집중 공격 북"><span>'+art.drum+'</span></button>').join('')+'</div>'+
 '<div class="nsRest" id="nsRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="nsRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속 지키기</button>'+
 '<div class="nsRestRow"><button type="button" id="nsSnd" onclick="NightStage.sound(\'sound\')"></button><button type="button" id="nsMus" onclick="NightStage.sound(\'music\')"></button></div>'+
@@ -12842,7 +13060,8 @@ deckEl.innerHTML='<div class="nsGateRow"><span class="nsGateIcon">'+icon('gate')
 '<div class="nsHeroes" id="nsHeroes"></div>'+
 '<div class="nsActs" id="nsActs"><button type="button" class="nsAct" id="nsJar" onclick="NightStage.jar()" hidden><span class="nsArt">'+Jars.icon+'</span><b>탕약</b><small><em></em></small><i id="nsJarTip"></i></button>'+SKILLS.map(s=>'<button type="button" class="nsAct" id="nsAct-'+s.id+'" onclick="NightStage.use(\''+s.id+'\')"><span class="nsArt">'+art[s.id]+'</span><b>'+s.name+'</b><small><i class="nsCoin"></i><em></em></small></button>').join('')+
 '<button type="button" class="nsAct" id="nsAct-orders" onclick="openPanel(\'orders\')"><span class="nsArt">'+art.orders+'</span><b>군령</b><small><em></em></small></button>'+
-'<button type="button" class="nsAct" id="nsRite" onclick="NightStage.rite()" hidden><span class="nsArt nsPastor" style="'+face('pastor',.5,46,38)+'"></span><b>축귀</b><small><em></em></small></button></div>';
+'<button type="button" class="nsAct" id="nsRite" onclick="NightStage.rite()" hidden><span class="nsArt nsPastor" style="'+face('pastor',.5,46,38)+'"></span><b>축귀</b><small><em></em></small></button>'+
+'<button type="button" class="nsAct" id="nsHelp" onclick="NightStage.help()"><span class="nsArt nsPastor" style="'+face('healer',.5,46,38)+'"></span><b>맡기기</b><small><em></em></small></button></div>';
 frame.append(hudEl,deckEl);
 return true;
 }
@@ -12954,18 +13173,22 @@ if(n._c===undefined)n._c=u.skillCasts||0;
 if((u.skillCasts||0)>n._c){n._c=u.skillCasts;kick(n,'cast',700);}
 }
 }
+let tip='',tipAt=-1;
 function skills(b){
+const free=Captain.free();
+if(!(Math.abs(b.elapsed-tipAt)<.4)){tipAt=b.elapsed;tip=Captain.advice();}
 for(const s of SKILLS){
 const n=el('nsAct-'+s.id),idle=s.idle?.(),cost=idle?0:s.cost(),em=n.querySelector('em');
 const label=idle||cost;if(em._t!==label){em._t=label;em.textContent=label;n.setAttribute('aria-label',s.full+(idle?' · '+idle:' '+cost+'냥'));}
-flag(n,'poor',!idle&&S.gold<cost);flag(n,'idle',idle);
+flag(n,'poor',!idle&&S.gold<cost);flag(n,'idle',idle);flag(n,'now',tip===s.id);if(s.id==='repair'){const whole=free&&idle;if(n.hidden!==!!whole)n.hidden=!!whole;}
 const run=clamp(s.run?.(b)||0,0,1);flag(n,'run',run>0);
 const v=Math.round(run*100);if(n._r!==v){n._r=v;n.style.setProperty('--run',v+'%');}
 }
 const t=S.tactics||{},ready=(t.reserve||[]).length,cards=Math.max(0,Math.min(3,1+(t.earned||0))-(t.draws||0))+(t.offer?1:0),o=el('nsAct-orders'),em=o.querySelector('em');
 const label=ready?'발령 '+ready:cards?'패 '+cards+'장':'없음';if(em._t!==label){em._t=label;em.textContent=label;o.setAttribute('aria-label','군령 지휘 · '+label);}
-flag(o,'hot',ready>0);flag(o,'idle',!ready&&!cards);
-const r=Battle.riteStatus(),rn=el('nsRite');if(rn.hidden===r.visible)rn.hidden=!r.visible;
+flag(o,'hot',ready>0);flag(o,'idle',!ready&&!cards);if(o.hidden!==free)o.hidden=free;
+const h=el('nsHelp'),hm=h.querySelector('em');if(hm._t!==free){hm._t=free;hm.textContent=free?'켜짐':'꺼짐';h.setAttribute('aria-pressed',String(free));h.setAttribute('aria-label','기도 · 북 · 탕약 맡기기 '+(free?'켜짐':'꺼짐'));}flag(h,'lit',free);
+const r=Battle.riteStatus(),rn=el('nsRite'),rv=r.visible&&!free;if(rn.hidden===rv)rn.hidden=!rv;
 if(r.visible){const e=rn.querySelector('em'),v=r.ready?'사용':r.wait>0?Math.ceil(r.wait)+'초':'대기';if(e._t!==v){e._t=v;e.textContent=v;}rn.disabled=!r.ready;flag(rn,'hot',r.ready);}
 }
 function drums(b){
@@ -13028,9 +13251,15 @@ if(!on||n<3)return;
 const box=el('nsStreak');box.children[0].textContent=n;
 box.className='nsStreak';void box.offsetWidth;box.className='nsStreak show '+(n>=30?'t3':n>=15?'t2':n>=7?'t1':'t0');
 clearTimeout(streakTimer);streakTimer=setTimeout(hideStreak,2300);
-if(n===7||n===15||n===30)if(typeof sfx==='function')sfx('streak',n>15?2:n>7?1:0);
 }
-return {hud,active:()=>on,wanted,use,drum,rite,jar,sound,coin,expect,streak,face,crop,art,resize(){size='';if(on)paint();}};
+let surgeTimer=0;
+function surge(sec){
+if(typeof sfx==='function')sfx('streak',sec>5?2:sec>3?1:0);if(typeof haptic==='function')haptic('combo');
+if(!on)return;
+const n=el('nsSurge');n.className='nsSurge';void n.offsetWidth;n.className='nsSurge show';flag(hudEl,'surge',true);
+clearTimeout(surgeTimer);surgeTimer=setTimeout(()=>{n.className='nsSurge';flag(hudEl,'surge',false);},sec*1000/(S.speed||1));
+}
+return {hud,active:()=>on,wanted,use,drum,rite,jar,help,surge,sound,coin,expect,streak,face,crop,art,resize(){size='';if(on)paint();}};
 })();
 </script>
 <script>const HarvestStage=(()=>{
@@ -13977,7 +14206,7 @@ root.innerHTML='<div class="dsBack" aria-hidden="true"><i class="dsSky"></i><i c
 '<div class="dsPath"><ol class="dsTrail" id="dsTrail" aria-label="하루의 순서"></ol><button type="button" class="dsBook" onclick="DayStage.ledger(true)">장부</button></div>'+
 '<div class="dsMain" id="dsMain"></div><div class="dsCoach" id="dsCoach" hidden></div>'+
 '<div class="dsBench" id="dsBench" hidden></div>'+
-'<div class="dsDeck" id="dsDeck"><div class="dsSlot"><div class="dsRow" id="dsRow"></div><div class="dsSide" id="dsSide"></div></div><div class="dsGoRow"><button type="button" class="dsSkip" id="dsSkip" onclick="DayStage.aside()" hidden></button><button type="button" class="dsGo" id="dsGo" onclick="DayStage.press()"><b id="dsGoLabel"></b><small id="dsGoNote" hidden></small></button></div></div>'+
+'<div class="dsDeck" id="dsDeck"><div class="dsMight" id="dsMight" hidden><div class="dsTug"><p><b id="dsOurs"></b><strong id="dsMood"></strong><b class="foe" id="dsFoe"></b></p><span><i id="dsRope"></i></span><small id="dsChance"></small></div><button type="button" id="dsHand" onclick="DayStage.hand()"><b></b><small></small></button></div><div class="dsSlot"><div class="dsRow" id="dsRow"></div><div class="dsSide" id="dsSide"></div></div><div class="dsGoRow"><button type="button" class="dsSkip" id="dsSkip" onclick="DayStage.aside()" hidden></button><button type="button" class="dsGo" id="dsGo" onclick="DayStage.press()"><b id="dsGoLabel"></b><small id="dsGoNote" hidden></small></button></div></div>'+
 '<div class="nsRest" id="dsOpen" onclick="if(event.target===this)DawnDesk.read(\'\')" hidden><article class="dsSheet" id="dsSheet"></article></div>'+
 '<div class="nsRest" id="dsRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="dsRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속하기</button><div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div>'+SaveRoom.rest()+'</div></div>';
 const back=document.createElement('button');back.type='button';back.id='dsReturn';back.innerHTML='<i>‹</i> 그림 화면';back.setAttribute('onclick','DayStage.ledger(false)');
@@ -13995,7 +14224,7 @@ function toggle(next){
 if(next&&!mount())return;
 const was=on;on=next;size='';
 if(on){document.body.dataset.daystage=on;root.dataset.kind=on;el('dsMain').className='dsMain';el('dsMain').style.transform='';if(on==='weather')YutScene.reset();
-if(on!=='camp'){el('dsBench').hidden=true;flag(root,'picking',false);}
+if(on!=='camp'){el('dsBench').hidden=el('dsMight').hidden=true;flag(root,'picking',false);flag(root,'busy',false);}
 if(on!=='intel'){DawnDesk.close();DeskScene.rest();if(was==='intel'&&on==='weather')DawnDesk.seal(root);}
 }
 else delete document.body.dataset.daystage;
@@ -14008,6 +14237,7 @@ hud();if(typeof Pager!=='undefined')Pager.update(true);
 
 function text(id,v){const n=el(id);v=String(v);if(n._t!==v){n._t=v;n.textContent=v;return true;}return false;}
 function flag(node,name,value){value=!!value;const k='_f'+name;if(node&&node[k]!==value){node[k]=value;node.classList.toggle(name,value);}}
+function text2(n,v){if(n._t!==v){n._t=v;n.textContent=v;}}
 function kick(node,name,ms){
 if(!node?.classList)return;node.classList.remove(name);void node.offsetWidth;node.classList.add(name);
 clearTimeout(node['_k'+name]);node['_k'+name]=setTimeout(()=>node.classList.remove(name),ms);
@@ -14090,11 +14320,12 @@ return levy.from;
 }
 function cards(m){
 const from=deal(m);if(from<0)return '';
-return '<div class="dsLevy"><p><b>저녁 징집</b> 운수 '+m.score+'/10'+(m.merged?' · <em>합성 '+m.merged+'번</em>':'')+'</p><ol class="dsCards" data-n="'+m.draws.length+'">'+m.draws.map((d,i)=>{
+return '<div class="dsLevy"><p><b>저녁 징집</b> 운수 '+m.score+'/10'+(m.merged?' · <em>합치기 '+m.merged+'번</em>':'')+leavers(m)+'</p><ol class="dsCards" data-n="'+m.draws.length+'">'+m.draws.map((d,i)=>{
 const t=Muster.TIERS[d.tier];
 return '<li class="'+d.tier+(i>=from?' deal':'')+'" style="--i:'+Math.max(0,i-from)+'"><div><span class="bk" aria-hidden="true">徵</span><span class="ft"><i style="'+NightStage.face(d.type,.5,60,50)+'"></i><small>'+t.name+(d.refund?'':' '+'★'.repeat(t.star))+'</small><b>'+(d.refund?'+'+d.refund+'냥':Roster.heroes[d.type].name.split(' ').pop())+'</b></span></div></li>';
 }).join('')+'</ol></div>';
 }
+function leavers(m){const gone=m.draws.filter(d=>d.left);return gone.length?' · 귀향 '+gone.length+'명 +'+gone.reduce((a,d)=>a+d.left.pay,0)+'냥':'';}
 const line=()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length;
 function tiles(){
 const list=[],add=(...a)=>list.push(tile(...a));
@@ -14102,7 +14333,7 @@ const p=Dosing.plan(),n=line(),lack=p.want-p.have,able=n-lack,shop=lack>0&&p.lis
 if(shop)add('dose','약 '+able+'/'+n,p.cost,'Dosing.buy()',{cost:1,short:1,poor:S.gold<p.cost,full:'약첩 '+able+'명분, 모자란 약재 사기'});
 else add('dose','약첩',able+'/'+n+'명',"openPanel('brew')",{short:lack>0,full:'오늘 밤 약첩'});
 const more=Muster.canExtra(),price=Muster.extraCost();
-add('levy','징집',more?price:(S.day.muster?.extra||0)<Muster.EXTRA_MAX?'자리 없음':'마침','DayStage.levy()',{cost:more,idle:!more,poor:more&&S.gold<price,full:'한 번 더 징집'});
+add('levy','징집',more?price:'마침','DayStage.levy()',{cost:more,idle:!more,poor:more&&S.gold<price,full:'한 번 더 징집'});
 if(Unlocks.open('heroes'))add('hire','고용',(S.recruitOffers||[]).length?(S.recruitOffers||[]).length+'명 옴':'빈 명단',"openPanel('heroes')",{full:'상인에게 영웅 고용'});
 const hurt=S.wall<S.maxWall,build=typeof Masonry!=='undefined'&&Masonry.available();
 if(hurt||!build)add('wall','성벽',hurt?Purse.repairCost():'온전','DayStage.mend()',{cost:hurt,idle:!hurt,poor:hurt&&S.gold<Purse.repairCost(),full:hurt?'성벽 수리':'성벽'});
@@ -14121,18 +14352,68 @@ return '<div class="dsPick"><span class="dsGuide" style="'+NightStage.face(u.typ
 function bench(){
 const box=el('dsBench'),list=S.units.filter(u=>u.slot>=9).sort((a,b)=>a.slot-b.slot);
 if(box.hidden===!!list.length)box.hidden=!list.length;
-setHTML('dsBench',list.length?'<small>대기</small>'+list.map(u=>'<button type="button" class="'+(S.rosterSelected===u.slot?'on':'')+'" onclick="Roster.slot('+u.slot+')" aria-label="대기석 '+Roster.heroes[u.type].name+' '+u.star+'성" style="'+NightStage.face(u.type,.42,40,40)+'"><em>'+'★'.repeat(u.star)+'</em></button>').join(''):'');
+const pair=u=>!u.contractEnd&&u.star<3&&Captain.kin(u)>0;
+setHTML('dsBench',list.length?'<small>대기</small>'+list.map(u=>'<button type="button" class="'+(S.rosterSelected===u.slot?'on':'')+(pair(u)?' pair':'')+'" onclick="Roster.slot('+u.slot+')" aria-label="대기석 '+Roster.heroes[u.type].name+' '+u.star+'성'+(pair(u)?' · 한 명 더 오면 합치기':'')+'" style="'+NightStage.face(u.type,.42,40,40)+'"><em>'+'★'.repeat(u.star)+'</em></button>').join('')+(Captain.held()?'<button type="button" class="auto" onclick="DayStage.line()" aria-label="자동 배치로 되돌리기">자동</button>':''):'');
+}
+const MOODS=[[.9,'든든해요','safe'],[.7,'할 만해요','good'],[.5,'아슬아슬해요','close'],[0,'위험해요','risk']];
+let ours={day:null,at:0,to:0,odds:.5};
+function might(){
+const now=Captain.might(),them=Captain.foe(),p=Captain.odds(now,them),mood=MOODS.find(m=>p>=m[0]);
+if(ours.day!==S.day)ours={day:S.day,at:now,to:now};
+ours.to=now;ours.odds=p;const plan=Dosing.plan(),lack=plan.want-plan.have;
+text('dsFoe',them.toLocaleString('ko-KR'));text('dsMood',mood[1]);
+text('dsChance','성문이 무사할 확률 '+Math.round(p*100)+'%'+(lack>0?' · 약 '+lack+'명분 부족':''));
+const box=el('dsMight');if(box._m!==mood[2]){box._m=mood[2];box.dataset.mood=mood[2];}
+const rope=(p*100).toFixed(1)+'%',n=el('dsRope');if(n._w!==rope){n._w=rope;n.style.width=rope;}
+if(still()||thrifty())ours.at=now;
+text('dsOurs',Math.round(ours.at).toLocaleString('ko-KR'));
+}
+function climb(dt){
+if(ours.at===ours.to||ours.day!==S.day)return;
+const gap=ours.to-ours.at;ours.at=Math.abs(gap)<1?ours.to:ours.at+gap*Math.min(1,dt*9)+Math.sign(gap)*.5;
+if((ours.to-ours.at)*gap<0)ours.at=ours.to;
+text('dsOurs',Math.round(ours.at).toLocaleString('ko-KR'));
+}
+const handy=()=>!!S.meta.campHand;
+function hand(){if(handy())delete S.meta.campHand;else S.meta.campHand=true;if(typeof sfx==='function')sfx('paper');hud();saveGame();}
+function redo(){Captain.arrange();if(typeof sfx==='function')sfx('move');refresh();saveGame();}
+
+const FEAT={hire:['hire','고용'],fusion:['hire','합치기'],herbs:['dose','약재'],wall:['wall','성벽 수리'],build:['menu','시설 증축']};
+let feats={day:null,list:[],gain:0,done:false,draws:0};
+function feat(got,done){
+if(on!=='camp')return;
+if(feats.day!==S.day||feats.done)feats={day:S.day,list:[],gain:0,done:false,draws:S.day.muster?.draws.length||0};
+if(got){
+const last=feats.list.find(f=>f.kind===got.kind);if(last)last.n++;else feats.list.push({kind:got.kind,n:1});
+feats.gain+=got.gain;
+if(typeof sfx==='function')sfx(got.kind==='fusion'?'streak':got.kind==='build'?'match':'recruit',Math.min(7,got.times));
+if(typeof haptic==='function')haptic(got.kind==='fusion'?'combo':'match');
+}
+if(done){
+for(const [kind,n] of Object.entries(done.tally)){const f=feats.list.find(o=>o.kind===kind);if(f)f.n=n;else feats.list.push({kind,n});}
+feats.gain=done.gain;feats.done=true;
+if(typeof sfx==='function')sfx('fusion');if(typeof haptic==='function')haptic('success');
+}
+hud();if(got?.gain>0||done)kick(el('dsMight'),'up',420);
+}
+function deeds(){
+return '<div class="dsFeats'+(feats.done?' done':'')+'"><b>'+(feats.done?'채비 끝':'채비하는 중')+'</b><ol>'+feats.list.map(f=>'<li class="'+f.kind+'"><span>'+TILE[FEAT[f.kind][0]]+'</span>'+FEAT[f.kind][1]+(f.n>1?' <em>×'+f.n+'</em>':'')+'</li>').join('')+'</ol>'+(feats.done&&feats.gain>Captain.might()*.02?'<strong>전투력 +'+feats.gain.toLocaleString('ko-KR')+'</strong>':'')+'</div>';
 }
 function camp(){
 const s=Battle.status(),nudge=MobilePlay.campNudge(),boss=/보스|결전/.test(s.label);
 root.dataset.sky='dusk';root.dataset.step='';
 text('dsPlace',Battlefields.current().name+' · '+(DayClimate.current()?.label||'맑음'));
-setHTML('dsMain','<div class="dsRibbon'+(boss?' boss':'')+'"><i>'+(boss?'鬼':/심판/.test(s.label)?'判':'夜')+'</i><div><b>'+s.label+'</b><small>'+s.detail+'</small></div></div>'+cards(S.day.muster));
-const pick=chosen();flag(root,'picking',!!pick);
-setHTML('dsRow',pick||tiles());setHTML('dsSide','');bench();
-const [name,...more]=nudge?nudge.label.split(' · '):['야간 방어 시작'];
-text('dsGoLabel',name);goNote(more.join(' · '));flag(el('dsGo'),'calm',false);
-skip(nudge?'밤으로':'',startWave);
+const busy=feats.day===S.day&&feats.list.length>0&&feats.draws===(S.day.muster?.draws.length||0);flag(root,'busy',busy);
+setHTML('dsMain',busy?deeds():'<div class="dsRibbon'+(boss?' boss':'')+'"><i>'+(boss?'鬼':/심판/.test(s.label)?'判':'夜')+'</i><div><b>'+s.label+'</b><small>'+s.detail+'</small></div></div>'+cards(S.day.muster));
+const pick=chosen(),open=handy();flag(root,'picking',!!pick);
+el('dsMight').hidden=!!pick&&!open;might();
+const wall=Unlocks.open('masonry')&&Masonry.available()&&!S.day.masonry;
+const h=el('dsHand');text2(h.children[0],open?'접기':'직접');text2(h.children[1],open?'맡길게요':wall?'성벽 쌓기':'꾸미기');h.setAttribute('aria-expanded',String(open));flag(h,'hot',wall&&!open);
+setHTML('dsRow',pick||(open?tiles():''));setHTML('dsSide','');bench();
+const run=Captain.running(),price=Muster.extraCost();
+text('dsGoLabel',run?'한꺼번에 마치기':nudge?'알아서 채비하기':'야간 방어 시작');goNote(run||!nudge?'':'고용 · 합치기 · 약재 · 수리까지');flag(el('dsGo'),'calm',run);
+if(run)skip('');else if(nudge)skip('바로\n밤으로',startWave);
+else skip(Muster.canExtra()&&S.gold>=price?'한 명 더\n'+price+'냥':'',recruit);
 }
 const short=()=>kick(el('dsPurse'),'short',420);
 function recruit(){if(paused())return;if(Muster.canExtra()&&S.gold<Muster.extraCost())short();if(Muster.extra())hud();}
@@ -14220,6 +14501,7 @@ const gap=ms-drawnAt,want=thrifty()?48:YutScene.busy()?0:30;
 if(gap<want-2)return;
 const dt=lastMs?Math.min(.08,(ms-lastMs)/1000):0;lastMs=drawnAt=ms;
 if(paused())return;
+if(on==='camp')climb(dt);
 if(on==='weather')YutScene.draw(dt,ms/1000);else if(on==='intel')DeskScene.draw(dt,ms/1000);
 else if(on==='camp'&&ms>crackle){crackle=ms+260+Math.random()*1500;if(typeof sfx==='function'&&typeof Ceremony!=='undefined'&&!Ceremony.open())sfx('crackle');}
 }
@@ -14229,7 +14511,7 @@ if(on==='weather'&&YutScene.busy()){if(S.day.sky.rolling>0)Weather.skip();YutSce
 if(on==='intel'&&!userPaused&&DawnDesk.press())return;
 MobilePlay.press();
 }
-return {art:TILE,hud,draw,press,again,short,aside:()=>{if(!paused())other?.();},levy:recruit,mend,rest:sendRest,drop:setDown,ledger:openLedger,active:()=>on,wanted,resize(){size='';if(on)paint();}};
+return {art:TILE,hud,draw,press,again,short,aside:()=>{if(!paused())other?.();},levy:recruit,mend,hand,line:redo,show:()=>on==='camp'?feat:null,rest:sendRest,drop:setDown,ledger:openLedger,active:()=>on,wanted,resize(){size='';if(on)paint();}};
 })();
 </script>
 <script>const TitleScreen=(()=>{
@@ -16637,7 +16919,7 @@ return {PREFIX,encode,decode};
 </script>
 <script>const SaveRoom=(()=>{
 const NAMES=['첫째 칸','둘째 칸','셋째 칸'];
-const HABITS=['sound','music','volume','mute','haptics','graphics','graphicsChosen','graphicsAuto','thriftNoted','stepUnlock','defaultDifficulty','jarThrown','powersMerged'];
+const HABITS=['sound','music','volume','mute','haptics','graphics','graphicsChosen','graphicsAuto','thriftNoted','stepUnlock','defaultDifficulty','jarThrown','powersMerged','delegate','campHand'];
 let asked=null,direct=false,filed='',news='';
 const key=n=>n==='before'?BACKUP_KEY:MANUAL_KEY+(n?'_'+(n+1):'');
 const label=n=>n==='before'?'바로 전 판':NAMES[n];
@@ -17047,7 +17329,7 @@ function showHint(){if(Puzzle.hint())toast('점선 테두리로 표시한 두 �
 function soundSwitch(key='sound'){Sound.flip(key);refresh();saveGame()}
 function debugAuto(){Economy.act('autoDebug')}
 function describeSettings(){return '<div class="settingsRow"><b>저장</b><button onclick="SaveRoom.open()">저장 · 불러오기</button></div><div class="settingsRow"><b>새로 시작</b><div class="actions"><button onclick="SaveRoom.fresh()">처음부터 하기</button><button onclick="toTitle()">첫 화면으로</button></div></div><div class="settingsRow"><b>전투 난이도</b><button onclick="openPanel(\'difficulty\')">'+difficultyNames[S.difficulty]+' · 변경</button></div><div class="settingsRow"><b>진행 상태</b><span>제'+S.wave+'일 · 주술귀 '+S.kills+'마리 퇴치 · 주인 Lv.'+S.level+' ('+S.xp+'/'+(12+S.level*8)+' 경험치)</span></div>'+Sound.settings()+'<div class="settingsRow"><b>전장 표시</b><button onclick="MobilePlay.setGraphics()">'+(S.meta.graphics==='economy'?'절전 · 30프레임'+(S.meta.graphicsAuto?' (기기에 맞춤)':''):'자동 · 최대 60프레임')+'</button></div>'+FirstDay.settingsRow()+Unlocks.settingsRow()+((typeof navigator.vibrate==='function')?'<div class="settingsRow"><b>터치 진동</b><button onclick="hapticSwitch()">'+(S.meta.haptics?'진동 켜짐':'진동 꺼짐')+'</button></div>':'')+'<div class="actions"><button onclick="openChronicle()">솔재현 읍지</button><button onclick="openPanel(\'help\')">플레이 안내</button><button onclick="openPanel(\'relics\')">보유 유물</button><button onclick="openPanel(\'codex\')">본초도감</button><button onclick="openPanel(\'about\')">게임 정보 · 개인정보</button></div><details><summary>새 도전 · 시험 설정</summary><p>새 도전은 영웅 수련·시설·품종·연구·도감·최고 기록을 이어갑니다. 현재 편성, 약재, 엽전 및 유물은 첫째 날 상태로 돌아갑니다.</p><label>판 번호 <input id="seedEntry" maxlength="32" value="'+S.seed+'"></label> <button onclick="randomizeSeed()">새 번호 뽑기</button><p>같은 번호로 시작하면 날씨와 적이 똑같은 판이 나옵니다.</p><div class="actions"><button onclick="planRestart()">새 도전 준비</button>'+(About.isApp()?'':'<button onclick="debugAuto()">시험용 자동화 해금</button>')+'</div><div id="resetConfirm" hidden><button onclick="SaveRoom.keep();restart()">현재 판을 마치고 새 도전</button></div></details>'}
-function guide(){return '<button class="study-inline" type="button" onclick="StudyUI.open()">약방 배움첩 열기</button><h3>처음이라면 이것만</h3><p>하루는 다섯 단계로 흘러갑니다. 화면 위의 정찰 · 날씨 · 수확 · 야영 · 방어 표시가 지금 단계를 알려 줍니다.</p><ol class="guideStart"><li><b>새벽 정찰.</b> 소문 한 곳에 묻고, 증상에 맞는 처방 하나를 골라 봉인합니다.</li><li><b>아침 날씨.</b> 윷을 던져 오늘 날씨를 정합니다. 백도가 가장 나쁘고 모가 가장 좋습니다.</li><li><b>낮 수확.</b> 이웃한 약재 두 칸을 맞바꿔 셋 이상 맞추고, 봉인한 처방에 드는 약재를 모읍니다. 넷 이상 맞추면 빛나는 약재가 생기고, 빛나는 약재끼리 맞바꾸면 힘이 합쳐집니다. 신명이 가득 차면 해가 잠시 멈춥니다.</li><li><b>해질녘 야영.</b> 약을 달여 영웅에게 먹입니다. 병사 둘이 아침 윷과 낮 밭 빙고로 정한 확률에 따라 저절로 징집되고, 합성과 진형도 저절로 됩니다.</li><li><b>밤 방어.</b> 영웅은 스스로 싸웁니다. 낮에 넘치게 거둔 약재는 탕약 단지가 되어 전장에 던질 수 있고, 엽전으로 화포·믿음의 방패·긴급 징집·성벽 수리를 불러 대처합니다. 약방 내구도가 0이 되기 전에 주술귀를 모두 막으면 하루가 끝납니다.</li></ol><p><b>목표.</b> 밤마다 약방을 지키며 솔재현의 네 전장을 차례로 돌파합니다. 그 뒤에는 화면 위 지도에서 다음 거점으로 떠나, 귀약 유통망을 거슬러 백두산의 백귀무당에게 닿습니다.</p><p>첫째 날에는 화면에 <b>첫날 길잡이</b>가 다음에 누를 곳을 알려 줍니다. 길잡이는 게임 설정에서 다시 켤 수 있습니다.</p><h3>낱말 풀이</h3><dl class="guideWords"><dt>원방</dt><dd>오늘 밤 주술귀에 맞서려고 고르는 기본 처방입니다.</dd><dt>봉인</dt><dd>고른 처방을 그날의 처방으로 확정하는 일입니다. 봉인한 뒤에는 바꿀 수 없습니다.</dd><dt>조응</dt><dd>봉인한 처방이 그날의 주술귀에게 얼마나 잘 듣는지를 나타내는 게임 점수입니다. 실제 약효와는 무관합니다.</dd><dt>전탕</dt><dd>약재를 달여 약첩을 만드는 일입니다.</dd><dt>약첩</dt><dd>달여 낸 약 한 첩입니다. 영웅에게 먹이면 그날 밤 전투에서 효과를 냅니다.</dd><dt>탕약 단지</dt><dd>약첩에 쓸 몫보다 더 거둔 약재로 달인 단지입니다. 밤에 던지면 둘레의 주술귀가 다치고 잠시 느려집니다. 약장 재고는 줄지 않으며, 남은 단지는 아침에 병사들이 나눠 마시고 기운을 조금 되찾습니다.</dd><dt>날씨 윷</dt><dd>아침에 던지는 윷가락 넷입니다. 백도·도·개·걸·윷·모 끗이 그날의 날씨를 정합니다.</dd><dt>군령패</dt><dd>밤에 포격, 수호, 약탕 지원을 부르는 패입니다. 낮에 수확을 잘하면 더 받습니다.</dd><dt>장정</dt><dd>사흘 동안 맡는 의뢰입니다. 마치면 같은 계통의 유물이 후보에 오릅니다.</dd><dt>유물</dt><dd>사흘마다 셋 가운데 하나를 고르는 강화입니다. 새 도전을 시작하면 처음부터 다시 모읍니다.</dd></dl><h3>단계별 자세한 규칙</h3><details class="guideMore"><summary>새벽 정찰</summary><p>옆 고을과 성 밖에서 온 소문이 두루뭉술하면 먼저 한 곳에 다시 물으세요. 첫 문답은 무료입니다. 확인한 증상과 의서의 기록을 대조한 뒤 원방을 직접 골라 봉인하세요. 가진 의서에 따라 읽을 수 있는 단서와 예측 범위가 달라집니다. 서고와 보부상에서 의서를 얻을 수 있습니다. 전날 기상이 남아 있으면 보고의 신뢰도와 추가 정찰비가 달라집니다.</p></details><details class="guideMore"><summary>아침 날씨</summary><p>윷을 던지면 백도 가뭄, 도 폭설이나 홍수, 개 서리, 걸 맑음, 윷 단비, 모 풍년이 옵니다. 결과를 보고 하루 한 번 다시 던질 수 있습니다. 화면에 더 좋아질 확률과 더 나빠질 확률이 나오니 비교해 보고 정하세요. 다시 던진 결과는 되돌릴 수 없습니다.</p></details><details class="guideMore"><summary>낮 수확</summary><p>제한시간 안에 두 이웃 약재를 교환해 셋 이상 맞춥니다. 날씨마다 다른 지형과 두레를 이용하세요. 넷은 줄 수확, 다섯은 같은 종류 수확, T·십자는 주변 수확을 만듭니다. 수동 교환에 성공하고 다음 수를 5초 안에 이어 세 번 맞추면 마지막 교환 방향의 줄 수확 약재가 자랍니다. 약재가 떨어지는 동안에는 속수확 시계가 멈춥니다. 성공 교환 세 번마다 밤 군령패도 한 장씩, 하루 두 장까지 추가됩니다.</p></details><details class="guideMore"><summary>해질녘 야영</summary><p>수확한 약재로 전탕·재탕하고 복용 영웅을 고르세요. 장터에서 부족한 약재를 사거나 처방 몫을 남겨 팔 수 있습니다. 수량과 체결 견적을 확인하세요. 값이 맞지 않으면 경매에 위탁할 수 있습니다. 일곱째 날 상인이 열리면 엽전으로 병종을 골라 고용합니다. 모집 후보에서 승급까지 남은 수와 출전 시너지를 확인하세요. 명단을 잠그면 다음 날에도 남은 자리를 보존합니다. 진형은 병사를 끌거나 출발 칸과 도착 칸을 눌러 바꿉니다.</p></details><details class="guideMore"><summary>저녁 징집 확률</summary>'+(typeof Muster!=='undefined'?Muster.rules():'')+'</details><details class="guideMore"><summary>밤 방어</summary><p>전장의 병사나 출전 명단을 누르면 일곱 능력치와 기력을 볼 수 있습니다. 기력을 모은 병사는 고유 기술을 발동합니다. 진군로를 보고 집중 사격을 지휘하거나 비축한 군령을 발령하세요. 심판 선봉은 5일째부터, 보스는 열흘마다 출현합니다. 사흘마다 유물 셋 중 하나를 고르고 30일을 방어하면 무한 모드가 열립니다.</p></details><details class="guideMore"><summary>사흘 장정과 유물</summary><p>첫날 새벽에 날짜 옆 장정록을 열어 의뢰의 경비와 보상을 비교합니다. 원방을 봉인하면 선택이 확정됩니다. 사흘 동안 의뢰를 마치면 해당 계통 유물이 한 장 이상 후보에 오릅니다. 같은 계통의 서로 다른 유물을 두 종, 네 종 모으면 전투와 약방에서 추가 효과가 생깁니다. 새 도전에서 유물과 의뢰는 처음부터 시작합니다.</p></details><p>기상 장부를 열면 수확·재배·전탕·교역·징집·정찰·전투에 함께 적용되는 시간과 보정값을 볼 수 있습니다. 자리를 비울 때는 일시정지를 사용하세요.</p><p>조총·천보총·화포는 역사적 시각 모티브입니다. 기도의 빛, 미래 행상, 배합의 전투 효과는 백귀본초의 창작 설정입니다.</p>'}
+function guide(){return '<button class="study-inline" type="button" onclick="StudyUI.open()">약방 배움첩 열기</button><h3>처음이라면 이것만</h3><p>하루는 다섯 단계로 흘러갑니다. 화면 위의 정찰 · 날씨 · 수확 · 야영 · 방어 표시가 지금 단계를 알려 줍니다.</p><ol class="guideStart"><li><b>새벽 정찰.</b> 소문 한 곳에 묻고, 증상에 맞는 처방 하나를 골라 봉인합니다.</li><li><b>아침 날씨.</b> 윷을 던져 오늘 날씨를 정합니다. 백도가 가장 나쁘고 모가 가장 좋습니다.</li><li><b>낮 수확.</b> 이웃한 약재 두 칸을 맞바꿔 셋 이상 맞추고, 봉인한 처방에 드는 약재를 모읍니다. 넷 이상 맞추면 빛나는 약재가 생기고, 빛나는 약재끼리 맞바꾸면 힘이 합쳐집니다. 신명이 가득 차면 해가 잠시 멈춥니다.</li><li><b>해질녘 야영.</b> <b>알아서 채비하기</b>를 누르면 약재 마련, 고용, 합치기, 자리 잡기, 수리까지 한 번에 끝납니다. 같은 병사 셋이 모이면 별 하나 높은 병사가 됩니다. 병사 둘은 아침 윷과 낮 밭 빙고로 정한 확률에 따라 저절로 징집됩니다.</li><li><b>밤 방어.</b> 영웅은 스스로 싸우고, <b>맡기기</b>를 켜 두면 기도와 북, 탕약도 알아서 씁니다. 낮에 넘치게 거둔 약재는 탕약 단지가 되어 전장에 던질 수 있고, 엽전으로 화포·믿음의 방패·긴급 징집·성벽 수리를 불러 대처합니다. 약방 내구도가 0이 되기 전에 주술귀를 모두 막으면 하루가 끝납니다.</li></ol><p><b>목표.</b> 밤마다 약방을 지키며 솔재현의 네 전장을 차례로 돌파합니다. 그 뒤에는 화면 위 지도에서 다음 거점으로 떠나, 귀약 유통망을 거슬러 백두산의 백귀무당에게 닿습니다.</p><p>첫째 날에는 화면에 <b>첫날 길잡이</b>가 다음에 누를 곳을 알려 줍니다. 길잡이는 게임 설정에서 다시 켤 수 있습니다.</p><h3>낱말 풀이</h3><dl class="guideWords"><dt>원방</dt><dd>오늘 밤 주술귀에 맞서려고 고르는 기본 처방입니다.</dd><dt>봉인</dt><dd>고른 처방을 그날의 처방으로 확정하는 일입니다. 봉인한 뒤에는 바꿀 수 없습니다.</dd><dt>조응</dt><dd>봉인한 처방이 그날의 주술귀에게 얼마나 잘 듣는지를 나타내는 게임 점수입니다. 실제 약효와는 무관합니다.</dd><dt>전탕</dt><dd>약재를 달여 약첩을 만드는 일입니다.</dd><dt>약첩</dt><dd>달여 낸 약 한 첩입니다. 영웅에게 먹이면 그날 밤 전투에서 효과를 냅니다.</dd><dt>탕약 단지</dt><dd>약첩에 쓸 몫보다 더 거둔 약재로 달인 단지입니다. 밤에 던지면 둘레의 주술귀가 다치고 잠시 느려집니다. 약장 재고는 줄지 않으며, 남은 단지는 아침에 병사들이 나눠 마시고 기운을 조금 되찾습니다.</dd><dt>날씨 윷</dt><dd>아침에 던지는 윷가락 넷입니다. 백도·도·개·걸·윷·모 끗이 그날의 날씨를 정합니다.</dd><dt>전투력</dt><dd>병사가 때리는 힘과 버티는 힘을 한 수로 더한 값입니다. 옆의 줄다리기 막대는 오늘 밤 성문이 무사할 확률입니다.</dd><dt>기세</dt><dd>주술귀를 끊기지 않고 일곱, 열일곱, 서른일곱 물리칠 때마다 한동안 공격이 30% 세집니다.</dd><dt>군령패</dt><dd>밤에 포격, 수호, 약탕 지원을 부르는 패입니다. 낮에 수확을 잘하면 더 받습니다.</dd><dt>장정</dt><dd>사흘 동안 맡는 의뢰입니다. 마치면 같은 계통의 유물이 후보에 오릅니다.</dd><dt>유물</dt><dd>사흘마다 셋 가운데 하나를 고르는 강화입니다. 새 도전을 시작하면 처음부터 다시 모읍니다.</dd></dl><h3>단계별 자세한 규칙</h3><details class="guideMore"><summary>새벽 정찰</summary><p>옆 고을과 성 밖에서 온 소문이 두루뭉술하면 먼저 한 곳에 다시 물으세요. 첫 문답은 무료입니다. 확인한 증상과 의서의 기록을 대조한 뒤 원방을 직접 골라 봉인하세요. 가진 의서에 따라 읽을 수 있는 단서와 예측 범위가 달라집니다. 서고와 보부상에서 의서를 얻을 수 있습니다. 전날 기상이 남아 있으면 보고의 신뢰도와 추가 정찰비가 달라집니다.</p></details><details class="guideMore"><summary>아침 날씨</summary><p>윷을 던지면 백도 가뭄, 도 폭설이나 홍수, 개 서리, 걸 맑음, 윷 단비, 모 풍년이 옵니다. 결과를 보고 하루 한 번 다시 던질 수 있습니다. 화면에 더 좋아질 확률과 더 나빠질 확률이 나오니 비교해 보고 정하세요. 다시 던진 결과는 되돌릴 수 없습니다.</p></details><details class="guideMore"><summary>낮 수확</summary><p>제한시간 안에 두 이웃 약재를 교환해 셋 이상 맞춥니다. 날씨마다 다른 지형과 두레를 이용하세요. 넷은 줄 수확, 다섯은 같은 종류 수확, T·십자는 주변 수확을 만듭니다. 수동 교환에 성공하고 다음 수를 5초 안에 이어 세 번 맞추면 마지막 교환 방향의 줄 수확 약재가 자랍니다. 약재가 떨어지는 동안에는 속수확 시계가 멈춥니다. 성공 교환 세 번마다 밤 군령패도 한 장씩, 하루 두 장까지 추가됩니다.</p></details><details class="guideMore"><summary>해질녘 야영</summary><p>수확한 약재로 전탕·재탕하고 복용 영웅을 고르세요. 장터에서 부족한 약재를 사거나 처방 몫을 남겨 팔 수 있습니다. 수량과 체결 견적을 확인하세요. 값이 맞지 않으면 경매에 위탁할 수 있습니다. 일곱째 날 상인이 열리면 엽전으로 병종을 골라 고용합니다. 모집 후보에서 승급까지 남은 수와 출전 시너지를 확인하세요. 명단을 잠그면 다음 날에도 남은 자리를 보존합니다. 진형은 병사를 끌거나 출발 칸과 도착 칸을 눌러 바꿉니다. 직접 옮긴 날에는 그 자리를 그대로 두고, 대기석 아래 자동 단추를 누르면 다시 알아서 섭니다.</p></details><details class="guideMore"><summary>저녁 징집 확률</summary>'+(typeof Muster!=='undefined'?Muster.rules():'')+'</details><details class="guideMore"><summary>밤 방어</summary><p>전장의 병사나 출전 명단을 누르면 일곱 능력치와 기력을 볼 수 있습니다. 기력을 모은 병사는 고유 기술을 발동합니다. 진군로를 보고 집중 사격을 지휘하거나 비축한 군령을 발령하세요. 심판 선봉은 5일째부터, 보스는 열흘마다 출현합니다. 사흘마다 유물 셋 중 하나를 고르고 30일을 방어하면 무한 모드가 열립니다.</p></details><details class="guideMore"><summary>사흘 장정과 유물</summary><p>첫날 새벽에 날짜 옆 장정록을 열어 의뢰의 경비와 보상을 비교합니다. 원방을 봉인하면 선택이 확정됩니다. 사흘 동안 의뢰를 마치면 해당 계통 유물이 한 장 이상 후보에 오릅니다. 같은 계통의 서로 다른 유물을 두 종, 네 종 모으면 전투와 약방에서 추가 효과가 생깁니다. 새 도전에서 유물과 의뢰는 처음부터 시작합니다.</p></details><p>기상 장부를 열면 수확·재배·전탕·교역·징집·정찰·전투에 함께 적용되는 시간과 보정값을 볼 수 있습니다. 자리를 비울 때는 일시정지를 사용하세요.</p><p>조총·천보총·화포는 역사적 시각 모티브입니다. 기도의 빛, 미래 행상, 배합의 전투 효과는 백귀본초의 창작 설정입니다.</p>'}
 function resultPanel(){return '<div class="major"><h3>'+(S.phase==='victory'?'제30일 밤 약방 방어 성공':'약방 방어선 붕괴')+'</h3><p>밤 '+S.cleared+'번 방어 · 주술귀 '+S.kills+'마리 퇴치 · 최고 '+S.chainBest+'연쇄</p>'+RunBook.result()+StudyBridge.recap(S.phase==='victory'?S.lastNight?.comparison:Daybook.comparison())+(S.phase==='victory'?'<button onclick="enterEndless()">무한 방어 시작 ▸</button>':'<p>시설·연구·수련과 도감 기록은 다음 도전으로 이어집니다.'+(mercyNews()?'<br>'+mercyNews()+'.':'')+'</p><button onclick="RunBook.retry(false)">새 판으로 재도전</button> <button onclick="RunBook.retry(true)">같은 판 재도전</button>')+'</div>'}
 function panelContent(k){if(k==='masonry')return Masonry.panel();if(k==='atlas')return CampaignAtlas.panel();if(k==='learning')return StudyUI.panel();if(k==='catalogue')return RxLibrary.panel();if(k==='journey')return RunBook.panel();if(k==='operations')return MobilePlay.panelMarkup();if(k==='orders')return '<div id="ordersDock"></div>';if(k==='books')return Rx.bookPanel('research');if(['heroes','fusion','formation','relics','soldier'].includes(k))return (k==='relics'&&S.phase==='relic'?Journey.brief():'')+Roster.panel(k)+(k==='relics'&&S.phase==='relic'&&S.mode==='auto'?'<p>완전 자동 운용 중 · <strong id="relicClock">'+Math.ceil(S.relicTimer??5)+'</strong>초 뒤 유물을 선택합니다.</p>':'');if(['brew','codex'].includes(k))return Rx.panel(k);if(['farm','store','research','market','auto'].includes(k))return Economy.panel(k);if(k==='climate')return DayClimate.panel();if(k==='difficulty')return difficultyPanel();if(k==='settings')return describeSettings();if(k==='saves')return SaveRoom.view();if(k==='help')return guide();if(k==='about')return About.panel();if(k==='result')return resultPanel();return ''}
 function renderPanel(reset=false){if(!activePanel)return;if(!reset&&activePanel==='atlas'&&document.querySelector('.at-atlas'))return;if(!reset&&activePanel==='learning'&&document.querySelector('.stg-study'))return;if(!reset&&activePanel==='catalogue'&&document.querySelector('.rxc-library'))return;if(!reset&&document.activeElement?.dataset?.ingredientSearch!==undefined)return;if(!reset&&activePanel==='settings'&&document.activeElement?.id==='seedEntry')return;const el=$('sheetContent'),y=reset?0:el.scrollTop;const details=reset?[]:[...el.querySelectorAll('details')].map(d=>d.open);el.innerHTML=panelContent(activePanel);el.querySelectorAll('details').forEach((d,i)=>{if(details[i]!==undefined)d.open=details[i]});el.scrollTop=y;if(activePanel==='orders')Tactics.hud()}
