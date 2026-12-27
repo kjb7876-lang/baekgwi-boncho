@@ -64,7 +64,7 @@ function probe(minPx){
     for(const stage of ['title','tale',...STAGES]){
       if(stage==='title')await page.waitForFunction(()=>typeof TitleScreen==='undefined'||document.querySelector('#titleScreen.on'),null,{timeout:15000}).then(()=>page.waitForTimeout(2600));
       else if(stage==='tale'){await page.evaluate(()=>{if(typeof TitleScreen!=='undefined')TitleScreen.go();});await page.waitForTimeout(3200);}
-      else await page.evaluate(st=>{try{if(typeof TitleScreen!=='undefined'&&TitleScreen.open())TitleScreen.skip();if(!document.getElementById('chronicleWrap')?.hidden)closeChronicle();if(st==='night'){if(typeof startWave==='function')startWave();}else if(st==='harvest'){Daybook.begin('weather');S.day.sky={v:2,sticks:[true,true,true,false],tier:'geol',weather:'clear',throws:1,rolling:0,idle:9};Weather.beginHarvest();}else Daybook.begin(st);}catch(e){window.__layoutErr=String(e);}},stage);
+      else await page.evaluate(st=>{try{if(typeof TitleScreen!=='undefined'&&TitleScreen.open())TitleScreen.skip();if(!document.getElementById('chronicleWrap')?.hidden)closeChronicle();if(st==='night'){S.meta.brewOff=true;if(typeof startWave==='function')startWave();}else if(st==='harvest'){Daybook.begin('weather');S.day.sky={v:2,sticks:[true,true,true,false],tier:'geol',weather:'clear',throws:1,rolling:0,idle:9};Weather.beginHarvest();}else Daybook.begin(st);}catch(e){window.__layoutErr=String(e);}},stage);
       await page.waitForTimeout(500);
       const r=await page.evaluate(probe,MIN_PX),tiny=Object.entries(r.tiny);
       console.log(`\n=== ${width}px · ${stage} · page width ${r.scrollWidth}${r.scrollWidth>width+1?' (WIDER THAN SCREEN)':''}`);
