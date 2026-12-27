@@ -567,7 +567,7 @@ const Battle = (() => {
   const curves={
     story:{vitality:.8,swell:.4,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4,from:7}},
     standard:{vitality:1,swell:1,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.4},grudge:{step:.24,max:6,from:7}},
-    hard:{vitality:1.2,swell:1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.24,max:6,from:4}}
+    hard:{vitality:1.2,swell:1.1,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.24,max:6,from:4}}
   };
   const MERCY_CAP=5;
   // Falling again and again makes the gate a little sturdier, until a run is won. 악몽 gives nothing away.
@@ -638,7 +638,7 @@ const Battle = (() => {
     // boss, so the middle nights carry more than the ends. It follows the day, not the threat: after a restart the threat
     // runs ahead of the days, and a ten-day squad must not meet the weight meant for a twenty-day one.
     // The morning cards (plans.js) add up over a run, so the weight grows with them: without cards it peaked at 1.3.
-    swell:[[1,1],[6,1.18],[13,1.6],[21,1.85],[30,1.7]],
+    swell:[[1,1],[6,1.18],[13,1.65],[21,2],[30,1.8]],
     grudgePay:3,                                    // coins each step of the grudge pays at dawn
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
