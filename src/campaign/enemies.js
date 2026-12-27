@@ -6,7 +6,7 @@ const CampaignEnemies=(()=>{
   const phases=[
     null,
     {label:'색동의 무당',rx:'산조인탕',trait:'방울 소리 · 시근귀 소환',color:'#cb7672'},
-    {label:'악령의 계약',rx:'사물탕',trait:'계약 두 겹 · 목사의 축귀로 끊으세요',color:'#bc91b2'},
+    {label:'악령의 계약',rx:'사물탕',trait:'계약 두 겹 · 축귀로 끊으세요',color:'#bc91b2'},
     {label:'재가 되는 노파',rx:'이중탕',trait:'끊어진 계약 · 검은 재의 한기',color:'#a8b8a9'}
   ];
   function active(){return typeof Campaign!=='undefined'&&!!S?.day&&Campaign.isJourneyDay();}
@@ -122,7 +122,7 @@ const CampaignEnemies=(()=>{
       p(g,'M-10 -41q1 -12 11 -9l4 9 6 2 -1 3 -22 -1 -4 -3Z','#373e39','#2c332d',1);
       p(g,'M3 -22l7 -5 6 3 -1 8 -7 2 -5 -2Z','#876d50','#3c4238',1);l(g,[[5,-22],[9,-20],[14,-22]],'#e5dbb8',1);
     }
-    if(lit){l(g,[[9,-29],[9,-41]],'#f3deb1',1.7);l(g,[[5,-37],[13,-37]],'#f3deb1',1.5);}
+    if(lit)for(const [r,c] of [[13,'rgba(255,224,150,.16)'],[8,'rgba(255,232,170,.24)'],[4,'rgba(255,246,214,.5)']])oval(g,16,-44,r,r,c);
     g.restore();
   }
   function missionaryArt(g,p,l,oval){

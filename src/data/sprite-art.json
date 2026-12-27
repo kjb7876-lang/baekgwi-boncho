@@ -309,7 +309,7 @@
   },
   {
     "id": "exorcist",
-    "label": "말씀군관",
+    "label": "등불군관",
     "group": "ally",
     "path": "src/assets/sprites/units/exorcist.webp",
     "size": 192

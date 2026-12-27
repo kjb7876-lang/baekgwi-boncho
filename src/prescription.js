@@ -53,7 +53,7 @@ const Rx = (() => {
 
   const builds={
     pierce:{job:'포수',count:4,title:'관통 사격'}, vigor:{job:'군관',count:4,title:'지속 방어'},
-    flame:{job:'믿음',count:4,title:'광역 정화'},earth:{job:'화포',count:2,title:'확산탄'},
+    flame:{job:'등불',count:4,title:'광역 정화'},earth:{job:'화포',count:2,title:'확산탄'},
     qi:{job:'의술',count:2,title:'장기전 지원'}
   };
   const isField=u=>u&&u.slot>=0&&u.slot<9;

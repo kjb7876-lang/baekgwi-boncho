@@ -169,10 +169,10 @@ const Sound=(()=>{
     whoosh:[.2,(o,t)=>{hiss(o,t,{attack:.12,gain:.3,decay:.36,cut:420,sweep:2300,q:.8})}],
     streak:[.3,(o,t,n)=>{const k=clip(n||0,0,2);run(o,[5,7,8,10,12].slice(k,k+3).map(i=>BRIGHT[i]),t,.055,.13,.45);deok(o,t+.11,.1);if(k>1)clang(o,t+.13,.04)}],
     glint:[.12,(o,t)=>{hiss(o,t,{attack:.02,gain:.11,decay:.12,cut:1400,sweep:5200,q:1.4});bell(o,1567.98,t+.05,.055)}],
-    // 기도의 빛: 오르간 두 음과 작은 종. 여러 번 눌러도 귀에 거슬리지 않게 짧고 여리다.
-    prayer:[.12,(o,t)=>{organ(o,587.33,t,.1,.03);organ(o,880,t+.03,.14,.03);bell(o,1760,t+.09,.05)}],
-    // 목사의 축귀: 찬송이 끝나는 아멘 마침꼴(버금딸림화음에서 으뜸화음으로).
-    amen:[1,(o,t)=>{[196,293.66,392,493.88].forEach(f=>organ(o,f,t,.42,.028));[146.83,293.66,369.99,440].forEach(f=>organ(o,f,t+.55,.9,.028));bell(o,1174.66,t+.58,.05)}],
+    // 등불 비추기: 가야금 두 음과 작은 종. 여러 번 눌러도 귀에 거슬리지 않게 짧고 여리다.
+    prayer:[.12,(o,t)=>{pluck(o,587.33,t,.09,.6);pluck(o,880,t+.05,.08,.7);bell(o,1760,t+.09,.045)}],
+    // 축귀와 약 마시기: 옛 노래의 끝 두 화음을 가야금으로 뜯고, 풍금은 뒤에서 여리게 받친다.
+    amen:[1,(o,t)=>{[196,293.66,392,493.88].forEach((f,i)=>{pluck(o,f,t+i*.045,.075,1);organ(o,f,t,.4,.008)});[146.83,293.66,369.99,440].forEach((f,i)=>{pluck(o,f,t+.55+i*.06,.08,1.6);organ(o,f,t+.55,.8,.009)});bell(o,1174.66,t+.72,.04)}],
     drum:[.15,(o,t)=>{kung(o,t,.34);kung(o,t+.13,.24);deok(o,t+.13,.1)}],
     sword:[.13,(o,t)=>{hiss(o,t,{attack:.012,gain:.13,decay:.08,cut:5200,sweep:1700,q:1.1});tone(o,'triangle',1450,t+.03,{from:2100,glide:.05,gain:.034,decay:.09})}],
     shot:[.1,(o,t)=>{hiss(o,t,{gain:.075,decay:.055,filter:'lowpass',cut:3200,sweep:500});tone(o,'sine',95,t,{from:260,glide:.05,gain:.09,decay:.07})}],
