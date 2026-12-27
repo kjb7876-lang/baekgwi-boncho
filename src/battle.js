@@ -606,7 +606,7 @@ const Battle = (() => {
     if(b.elapsed<r.end)return;
     r.done='breach';const before=S.wall;
     strikeWall(r.power);fx(150,206+r.lane*47,'explosion','#c38c93',1.4);
-    notify(b,'잠행 습격',before===S.wall?'믿음의 방패가 성문을 지켰습니다.':laneName[r.lane]+' · 성문 내구 −'+Math.ceil(before-S.wall));
+    notify(b,'잠행 습격',before===S.wall?'빛의 방패가 성문을 지켰습니다.':laneName[r.lane]+' · 성문 내구 −'+Math.ceil(before-S.wall));
   }
   function commandLane(lane){
     const b=S.battle;
@@ -797,7 +797,7 @@ const Battle = (() => {
     const wait=Math.max(0,(b.riteAt||0)-(b.elapsed||0));
     const target=visible&&(b.enemies||[]).some(e=>!e.gone&&e.hp>0);
     const ready=!!target&&wait<=0;
-    return {visible,ready,wait,label:!target?'축귀 대상 대기':wait>0?'기도 준비 · '+Math.ceil(wait)+'초':'목사의 축귀'};
+    return {visible,ready,wait,label:!target?'축귀 대상 대기':wait>0?'축귀 준비 · '+Math.ceil(wait)+'초':'축귀'};
   }
   function advanceMudang(e){
     const next=CampaignEnemies.nextPhase(e);if(!next)return;
@@ -805,7 +805,7 @@ const Battle = (() => {
     if(next===2)S.battle.riteAt=Math.min(S.battle.riteAt||0,S.battle.elapsed+.4);
     fx(e.x,e.y-35,'hex',e.color,2.2);CombatFX.phaseShift(e);CombatFX.announce(name,e.name+' '+next+'단계',e.color,1.9);
     BossLines.phase(S.battle,e,next);
-    notify(S.battle,name,next===2?'계약 두 겹 · 목사의 축귀를 사용하세요.':'계약이 깨졌습니다. 재에 휩싸인 노파를 저지하세요.');
+    notify(S.battle,name,next===2?'계약 두 겹 · 축귀를 사용하세요.':'계약이 깨졌습니다. 재에 휩싸인 노파를 저지하세요.');
   }
   function exorcise(automatic=false){
     const b=S.battle;
@@ -820,7 +820,7 @@ const Battle = (() => {
     CombatFX.number(e.x,e.y-62,damage(e,(11+Math.min(threatWave(),200)*.8)*(supported?1.6:1),.85),'#f1e2b0');
     if(e.campaignFinal)advanceMudang(e);
     fx(155,202,'ray','#e6d5aa',2.5,e.x,e.y-36);fx(e.x,e.y-34,'grace','#fff0bd',1.7);
-    if(altar&&e.phase===2)notify(b,'계약에 금이 가다','남은 계약 '+e.seals+'겹 · '+(supported?'대응 약첩으로 기도 지속':'약방 수비대가 남은 저주를 버팁니다.'));
+    if(altar&&e.phase===2)notify(b,'계약에 금이 가다','남은 계약 '+e.seals+'겹 · '+(supported?'대응 약첩으로 축귀 지속':'약방 수비대가 남은 저주를 버팁니다.'));
     if(!automatic){sfx('amen');if(typeof saveGame==='function')saveGame();}
     return true;
   }
@@ -828,7 +828,7 @@ const Battle = (() => {
     const k=kind(),b=S.battle||{},make=(label,detail,seconds=null,alert=false)=>({kind:k,label,detail,seconds,alert});
     if(S.phase!=='combat'){
       const lane=shadowLane();
-      if(CampaignEnemies.leadBoss())return make('백두산 결전','시근귀 소환 → 축귀로 계약 두 겹 해제 → 재의 한기. 대응 약첩을 지닌 영웅이 기도를 돕습니다.');
+      if(CampaignEnemies.leadBoss())return make('백두산 결전','시근귀 소환 → 축귀로 계약 두 겹 해제 → 재의 한기. 대응 약첩을 지닌 영웅이 축귀를 돕습니다.');
       if(lane>=0)return make('잠행 첩보',laneName[lane]+' · 담 바깥에서 발자국을 발견했습니다. 해당 길에 수비병을 두거나 밤에 북을 울리세요.');
       if(k==='judgment')return make('심판 예고','11초 안에 선봉장을 처치해 총돌격을 막으세요.');
       if(k==='boss')return make('보스 예고','대응 처방으로 주술을 끊거나 방패를 준비하세요.');
@@ -953,7 +953,7 @@ const Battle = (() => {
         e.castAt=e.age+7.8;const power=tune.curseBase+Math.min(tune.curseCap,Math.ceil(threatWave()/3));
         const before=S.wall;strikeWall(power);
         fx(e.x,e.y-38,'ray','#e1987b',4,146,219);
-        notify(b,'성문 저주 발동',before===S.wall?'믿음의 방패가 피해를 흡수했습니다.':'성문 내구 −'+Math.ceil(before-S.wall));
+        notify(b,'성문 저주 발동',before===S.wall?'빛의 방패가 피해를 흡수했습니다.':'성문 내구 −'+Math.ceil(before-S.wall));
       }
       return true;
     }
@@ -1283,10 +1283,10 @@ const Battle = (() => {
     g.restore();
   }
   const light=(g,x,y,r,color,a,ry)=>{if(!CombatFX.thrifty())NightScene.glow(g,x,y,r,color,a,ry);};
-  // A spark of light with a longer foot, so it reads as a small cross while it flies.
+  // A lamp flame in flight: a warm drop with a white heart.
   function gleam(g,color='#ffe9a8'){
-    path(g,'M0 -8.5Q.9 -2.9 6 -2.2 .9 -1.5 0 11 -.9 -1.5 -6 -2.2 -.9 -2.9 0 -8.5Z',color);
-    path(g,'M0 -5.5Q.5 -2.6 3.4 -2.2 .5 -1.8 0 6.5 -.5 -1.8 -3.4 -2.2 -.5 -2.6 0 -5.5Z','#fffdf0');
+    path(g,'M0 -9Q1 -4 4.2 -.6 6.6 5.6 0 6.4 -6.6 5.6 -4.2 -.6 -1 -4 0 -9Z',color);
+    path(g,'M0 -4Q.6 -1 2.4 1 3.6 4.8 0 5.2 -3.6 4.8 -2.4 1 -.6 -1 0 -4Z','#fffdf0');
   }
   // x,y and x2,y2 arrive in drawing coordinates; a flash is ink shapes with light added on top.
   function drawFX(g,f,x,y,x2,y2){
@@ -1330,7 +1330,7 @@ const Battle = (() => {
       line(g,[[0,0],[dx,dy]],NightScene.fade(f.color,.22),7*s);line(g,[[0,0],[dx,dy]],NightScene.fade(f.color,.6),2.8*s);line(g,[[0,0],[dx,dy]],'#fffbe6',1.05*s);
       light(g,dx,dy,24*s,f.color,.9*out);light(g,0,0,16*s,f.color,.6*out);
     }else if(f.kind==='prayer'){
-      // A light rises from the viewer's hand; where it lands, a shaft opens overhead and a cross shines out.
+      // A flame rises from the viewer's hand; where it lands, lamplight spreads and the dark thins overhead.
       const fly=clamp(t/.3,0,1),e=1-(1-fly)*(1-fly);
       if(fly<1){
         g.globalAlpha=1;const px=dx*e,py=dy*e-Math.sin(Math.PI*e)*26*k;
@@ -1339,7 +1339,7 @@ const Battle = (() => {
       }else{
         const q=(t-.3)/.7,o=1-q;g.translate(dx,dy);
         light(g,0,0,(46+22*q)*s,'#ffc65c',1.1*o*o);
-        shaft(g,(12+5*q)*s,(26+8*q)*s,-150*s,22*s,o);
+        shaft(g,(12+5*q)*s,(26+8*q)*s,-150*s,22*s,.55*o);
         radiance(g,(17+15*q)*s,q*.5,'#ffe08f',Math.min(1,1.5*o));
         for(let i=0;i<5;i++){const a=i*2.4,r=(2.2-1.2*q)*s;light(g,Math.cos(a)*(8+22*q)*s,(12+Math.sin(a)*8-34*q)*s,r*3,'#fff1c0',o);}
       }
@@ -1389,13 +1389,12 @@ const Battle = (() => {
     g.scale(z,z);path(g,'M-6 -6Q-12 -3 -12 3Q-11 12 0 12Q11 12 12 3Q12 -3 6 -6Z','#8a4a2a','#1d0f08',1.4);
     path(g,'M-9 1Q-9 7 -4 9',null,'#d08a55',2);path(g,'M-7 -10H7L8 -5Q0 -3 -8 -5Z','#e8d3a2','#1d0f08',1.2);line(g,[[-7,-5.5],[0,-4.4],[7,-5.5]],'#b9432e',1.8);
   }
-  // An upright plain cross with twelve short rays around it. Every grace the defenders receive wears it.
+  // Lamplight: a small flame in a soft ring with twelve short rays. Every help the defenders receive wears it.
   function radiance(g,r,turn,color,alpha){
-    const w=r*.15,arm=r*.46,bar=-r*.24;
     g.save();g.globalAlpha=alpha;g.lineCap='round';
-    line(g,[[0,-r*.72],[0,r*.78]],color,w*2.1);line(g,[[-arm,bar],[arm,bar]],color,w*2.1);
-    line(g,[[0,-r*.7],[0,r*.76]],'#fffbe8',w);line(g,[[-arm*.97,bar],[arm*.97,bar]],'#fffbe8',w);
-    g.translate(0,bar*.4);g.rotate(turn);
+    g.save();g.scale(r*.075,r*.075);gleam(g,color);g.restore();
+    g.globalAlpha=alpha*.5;g.strokeStyle=color;g.lineWidth=Math.max(.7,r*.05);g.beginPath();g.arc(0,0,r*.76,0,TAU);g.stroke();
+    g.globalAlpha=alpha*.8;g.rotate(turn);
     for(let i=0;i<12;i++){const a=(i+.5)*TAU/12,far=i%2?1.12:1.3;line(g,[[Math.cos(a)*r*.92,Math.sin(a)*r*.92],[Math.cos(a)*r*far,Math.sin(a)*r*far]],color,Math.max(.7,r*.06));}
     g.restore();
   }

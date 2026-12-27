@@ -536,12 +536,12 @@ Subject: pharmacy apothecary: wrapped cloth headwrap, beige robe, a medicine bag
 Style: Korean ink-wash (sumukhwa) game sprite, Joseon-era dark folk fantasy around 1821. Hand-painted brush linework with a thick dark ink outline (#1f2724) around the whole silhouette, soft watercolor washes, faint hanji paper grain inside the figure only, muted earthy palette (grey-green, ink black, bone white) plus ONE strong accent color: #a39874. Readability: bold simple silhouette that is still recognizable at 40 pixels tall, oversized head and hat, few large shapes, no tiny details. Pose: full body, single character, side view facing RIGHT (3/4 profile, weapon pointing to the right), feet at the bottom center, floating slightly or standing on nothing. Canvas: square 1024x1024, character fills about 80% of the height, at least 8% empty margin on every side. Background: transparent PNG with alpha. If transparency is not possible, use a perfectly flat solid #FF00FF magenta background with no gradient, no shadow and no texture. Do not draw: text, letters, hanja, signature, watermark, frame, ground, cast shadow, scenery, UI, health bar. Original character design, not based on any existing game, anime or film character.
 ```
 
-#### 말씀군관
+#### 등불군관
 
 - 파일: `src/assets/sprites/units/exorcist.webp` · 내보내기 192×192 WebP
 
 ```text
-Subject: devout military officer: official's black hat (samo-like), deep red coat, holding a short golden-yellow sword and a small black leather Bible with a plain gold cross on the cover (no writing).
+Subject: devout military officer: official's black hat (samo-like), deep red coat, holding a short golden-yellow sword and a small worn brown book tied with a faded red cord (no writing, no symbol).
 
 Style: Korean ink-wash (sumukhwa) game sprite, Joseon-era dark folk fantasy around 1821. Hand-painted brush linework with a thick dark ink outline (#1f2724) around the whole silhouette, soft watercolor washes, faint hanji paper grain inside the figure only, muted earthy palette (grey-green, ink black, bone white) plus ONE strong accent color: #96604f. Readability: bold simple silhouette that is still recognizable at 40 pixels tall, oversized head and hat, few large shapes, no tiny details. Pose: full body, single character, side view facing RIGHT (3/4 profile, weapon pointing to the right), feet at the bottom center, floating slightly or standing on nothing. Canvas: square 1024x1024, character fills about 80% of the height, at least 8% empty margin on every side. Background: transparent PNG with alpha. If transparency is not possible, use a perfectly flat solid #FF00FF magenta background with no gradient, no shadow and no texture. Do not draw: text, letters, hanja, signature, watermark, frame, ground, cast shadow, scenery, UI, health bar. Original character design, not based on any existing game, anime or film character.
 ```
@@ -551,7 +551,7 @@ Style: Korean ink-wash (sumukhwa) game sprite, Joseon-era dark folk fantasy arou
 - 파일: `src/assets/sprites/units/pastor.webp` · 내보내기 192×192 WebP
 
 ```text
-Subject: 19th-century Western missionary pastor: dark long coat, simple collar, holding a small book, a soft warm light cross shape glowing above the hand (prayer of exorcism).
+Subject: 19th-century Western missionary pastor: dark long coat, simple collar, holding a small book, one open hand raised with only a soft warm glow around it (no symbol).
 
 Style: Korean ink-wash (sumukhwa) game sprite, Joseon-era dark folk fantasy around 1821. Hand-painted brush linework with a thick dark ink outline (#1f2724) around the whole silhouette, soft watercolor washes, faint hanji paper grain inside the figure only, muted earthy palette (grey-green, ink black, bone white) plus ONE strong accent color: #444c47. Readability: bold simple silhouette that is still recognizable at 40 pixels tall, oversized head and hat, few large shapes, no tiny details. Pose: full body, single character, side view facing RIGHT (3/4 profile, weapon pointing to the right), feet at the bottom center, floating slightly or standing on nothing. Canvas: square 1024x1024, character fills about 80% of the height, at least 8% empty margin on every side. Background: transparent PNG with alpha. If transparency is not possible, use a perfectly flat solid #FF00FF magenta background with no gradient, no shadow and no texture. Do not draw: text, letters, hanja, signature, watermark, frame, ground, cast shadow, scenery, UI, health bar. Original character design, not based on any existing game, anime or film character.
 ```

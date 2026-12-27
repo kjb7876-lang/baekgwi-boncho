@@ -11,7 +11,7 @@ const NightStage=(()=>{
   const svg=body=>'<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round">'+body+'</g></svg>';
   const art={
     cannon:svg('<g transform="rotate(-20 17 21)"><path d="M7 15.5h19.5l5-2.4v12.6l-5-2.4H7q-4.4-3.9 0-7.8z" fill="#56615c" stroke="#120e0a" stroke-width="1.8"/><path d="M8 17.4h22" stroke="#93a19a" stroke-width="1.5"/><path d="M11 15.8v7.4M18 15.7v7.6M25.4 15.4v8.2" stroke="#dcae5b" stroke-width="2.3" fill="none"/></g><circle cx="15" cy="29" r="7" fill="#8a5730" stroke="#120e0a" stroke-width="1.8"/><path d="M15 22.6v12.8M8.6 29h12.8M10.5 24.5l9 9M19.5 24.5l-9 9" stroke="#2b1a0e" stroke-width="1.5"/><circle cx="15" cy="29" r="2.1" fill="#f0c674"/><path d="m33.4 5.6 1.3 3.5 3.7.2-2.9 2.3 1 3.6-3.1-2-3.1 2 1-3.6-2.9-2.3 3.7-.2z" fill="#ffe08a" stroke="#8c4517" stroke-width="1"/>'),
-    ward:svg('<path d="M20 3.4 34 7.6v11.6c0 9.2-6 14.6-14 17.6C12 33.8 6 28.4 6 19.2V7.6z" fill="#276352" stroke="#0d1a15" stroke-width="2"/><path d="M20 7.2 30.6 10.4v8.9c0 6.9-4.5 11-10.6 13.6z" fill="#5fb890"/><path d="M20 7.2 9.4 10.4v8.9c0 6.9 4.5 11 10.6 13.6z" fill="#3b8a6b"/><path d="M18 10.5h4v5h5v4h-5V29h-4v-9.5h-5v-4h5z" fill="#ffe9a8" stroke="#0d1a15" stroke-width="1.3"/>'),
+    ward:svg('<path d="M20 3.4 34 7.6v11.6c0 9.2-6 14.6-14 17.6C12 33.8 6 28.4 6 19.2V7.6z" fill="#276352" stroke="#0d1a15" stroke-width="2"/><path d="M20 7.2 30.6 10.4v8.9c0 6.9-4.5 11-10.6 13.6z" fill="#5fb890"/><path d="M20 7.2 9.4 10.4v8.9c0 6.9 4.5 11 10.6 13.6z" fill="#3b8a6b"/><path d="M20 9.5c1 4.6 6.2 7 6.2 12.3a6.2 6.2 0 0 1-12.4 0C13.8 16.5 19 14.1 20 9.5z" fill="#ffe9a8" stroke="#0d1a15" stroke-width="1.3"/><path d="M20 18.5c.5 1.9 2.6 2.7 2.6 4.7a2.6 2.6 0 0 1-5.2 0c0-2 2.1-2.8 2.6-4.7z" fill="#f0a94a"/>'),
     rush:svg('<path d="M10.5 37V4" stroke="#120e0a" stroke-width="4"/><path d="M10.5 36.5V4.5" stroke="#b9854a" stroke-width="1.9"/><path d="M12 5.5h22l-5 6.7 5 6.8H12z" fill="#bd4631" stroke="#2a100b" stroke-width="1.7"/><circle cx="20.5" cy="12.2" r="3.9" fill="#f7dd95"/><path d="M15.5 32.2q8.5-4.4 17 0l4.5.9q-1.2 2.6-5 2.6H16q-3.8 0-5-2.6z" fill="#2b3a3d" stroke="#0c1212" stroke-width="1.5"/><path d="M19.5 31.2v-4q0-3.7 4.5-3.7t4.5 3.7v4" fill="#3d5054" stroke="#0c1212" stroke-width="1.5"/><path d="M19.7 29.8h8.6" stroke="#dcae5b" stroke-width="1.7"/>'),
     repair:svg('<path d="M4 25h13v5.6H4zM19 25h17v5.6H19zM4 32h8v5H4zM14 32h13v5H14zM29 32h7v5h-7z" fill="#bda27a" stroke="#2a2118" stroke-width="1.5"/><path d="M5 26.2h10M20 26.2h14" stroke="#e6d2a8" stroke-width="1.1"/><g transform="rotate(34 23 14)"><path d="M21.2 9h3.6v17h-3.6z" fill="#99652f" stroke="#2a1a0e" stroke-width="1.4"/><path d="M13 2.5h19v7.6H13z" fill="#8f9e9b" stroke="#141a1b" stroke-width="1.7"/><path d="M14 3.5h4.2v5.6H14z" fill="#dbe4df"/></g>'),
     orders:svg('<path d="M12 4h16l4 6v26H8V10z" fill="#8a3b2b" stroke="#230e08" stroke-width="1.9"/><circle cx="20" cy="8" r="1.7" fill="#230e08"/><path d="M12 12.5h16v20H12z" fill="#efdcac" stroke="#5e2a1c" stroke-width="1"/><text x="20" y="28" text-anchor="middle" font-family="Seogwan,serif" font-weight="800" font-size="14.5" fill="#5b2115">令</text>'),
@@ -33,7 +33,7 @@ const NightStage=(()=>{
   /* ── 밤 지원 단추 ── */
   const SKILLS=[
     {id:'cannon',name:'화포',full:'화포 지원',cost:()=>Purse.cannonCost(),use:()=>Purse.cannon(),run:b=>(b.gunStock||0)>0?(b.gunTime||0)/6:0},
-    {id:'ward',name:'방패',full:'믿음의 방패',cost:()=>Muster.wardCost(),use:()=>Muster.ward(),run:b=>(b.wardHP||0)>0?(b.wardTime||0)/8:0},
+    {id:'ward',name:'방패',full:'빛의 방패',cost:()=>Muster.wardCost(),use:()=>Muster.ward(),run:b=>(b.wardHP||0)>0?(b.wardTime||0)/8:0},
     {id:'rush',name:'징집',full:'긴급 징집',cost:()=>Muster.rushCost(),use:()=>Muster.rush()},
     {id:'repair',name:'수리',full:'긴급 수리',cost:()=>Purse.repairCost(),use:()=>Purse.repair(),idle:()=>S.wall>=S.maxWall?'온전':''}
   ];
@@ -83,7 +83,7 @@ const NightStage=(()=>{
       '<div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div>'+SaveRoom.rest()+'</div></div>';
     deckEl=document.createElement('div');deckEl.id='nightDeck';
     deckEl.innerHTML='<div class="nsGateRow"><span class="nsGateIcon">'+icon('gate')+'</span><div class="nsGate" id="nsGate"><i class="lag" id="nsWallLag"></i><i class="hp" id="nsWallHp"></i><i class="ward" id="nsWallWard"></i><b id="nsWallNum"></b></div>'+
-      '<div class="nsCharms" id="nsCharms" aria-label="기도의 빛"><small>기도</small><i></i><i></i><i></i></div></div>'+
+      '<div class="nsCharms" id="nsCharms" aria-label="남은 등불"><small>등불</small><i></i><i></i><i></i></div></div>'+
       '<div class="nsHeroes" id="nsHeroes"></div>'+
       '<div class="nsActs" id="nsActs"><button type="button" class="nsAct" id="nsJar" onclick="NightStage.jar()" hidden><span class="nsArt">'+Jars.icon+'</span><b>탕약</b><small><em></em></small><i id="nsJarTip"></i></button>'+SKILLS.map(s=>'<button type="button" class="nsAct" id="nsAct-'+s.id+'" onclick="NightStage.use(\''+s.id+'\')"><span class="nsArt">'+art[s.id]+'</span><b>'+s.name+'</b><small><i class="nsCoin"></i><em></em></small></button>').join('')+
       '<button type="button" class="nsAct" id="nsAct-orders" onclick="openPanel(\'orders\')"><span class="nsArt">'+art.orders+'</span><b>군령</b><small><em></em></small></button>'+
@@ -154,7 +154,7 @@ const NightStage=(()=>{
       if(!same)kick(box,'enter',700);
     }
     text('nsBossName',e.name);
-    text('nsBossNote',e.channel>0?'성문 저주 '+Math.ceil(e.channel)+'초 · 기도로 끊기 '+(e.breakHits||0)+'/2':e.campaignFinal&&e.phase===2&&e.seals>0?'계약 '+e.seals+'겹':'대응 '+e.rx);
+    text('nsBossNote',e.channel>0?'성문 저주 '+Math.ceil(e.channel)+'초 · 등불로 끊기 '+(e.breakHits||0)+'/2':e.campaignFinal&&e.phase===2&&e.seals>0?'계약 '+e.seals+'겹':'대응 '+e.rx);
     flag(box,'channel',e.channel>0);
     const k=e.hp/e.maxHp;width('nsBossHp',k);width('nsBossLag',k);width('nsBossSh',(e.shield||0)/e.maxHp);
   }
@@ -222,7 +222,7 @@ const NightStage=(()=>{
     const t=S.tactics||{},ready=(t.reserve||[]).length,cards=Math.max(0,Math.min(3,1+(t.earned||0))-(t.draws||0))+(t.offer?1:0),o=el('nsAct-orders'),em=o.querySelector('em');
     const label=ready?'발령 '+ready:cards?'패 '+cards+'장':'없음';if(em._t!==label){em._t=label;em.textContent=label;o.setAttribute('aria-label','군령 지휘 · '+label);}
     flag(o,'hot',ready>0);flag(o,'idle',!ready&&!cards);if(o.hidden!==free)o.hidden=free;
-    const h=el('nsHelp'),hm=h.querySelector('em');if(hm._t!==free){hm._t=free;hm.textContent=free?'켜짐':'꺼짐';h.setAttribute('aria-pressed',String(free));h.setAttribute('aria-label','기도 · 북 · 탕약 맡기기 '+(free?'켜짐':'꺼짐'));}flag(h,'lit',free);
+    const h=el('nsHelp'),hm=h.querySelector('em');if(hm._t!==free){hm._t=free;hm.textContent=free?'켜짐':'꺼짐';h.setAttribute('aria-pressed',String(free));h.setAttribute('aria-label','등불 · 북 · 탕약 맡기기 '+(free?'켜짐':'꺼짐'));}flag(h,'lit',free);
     const r=Battle.riteStatus(),rn=el('nsRite'),rv=r.visible&&!free;if(rn.hidden===rv)rn.hidden=!rv;
     if(r.visible){const e=rn.querySelector('em'),v=r.ready?'사용':r.wait>0?Math.ceil(r.wait)+'초':'대기';if(e._t!==v){e._t=v;e.textContent=v;}rn.disabled=!r.ready;flag(rn,'hot',r.ready);}
   }

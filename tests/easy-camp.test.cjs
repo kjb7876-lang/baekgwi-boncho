@@ -83,7 +83,7 @@ test('성문이 무사할 확률은 우리 전투력이 오르면 오르고 적�
   assert.equal(game.run('S.rngState'),seed,'예측은 난수를 쓰지 않는다');
 });
 
-test('밤 맡기기: 기도와 북을 알아서 쓰되 엽전은 쓰지 않고, 끄면 아무것도 대신하지 않는다',()=>{
+test('밤 맡기기: 등불과 북을 알아서 쓰되 엽전은 쓰지 않고, 끄면 아무것도 대신하지 않는다',()=>{
   for(const on of [true,false]){
     const game=openGame();
     if(!on)game.run('S.meta.delegate=false');

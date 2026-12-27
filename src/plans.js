@@ -7,7 +7,7 @@ const Plans=(()=>{
   const STAGE={w:'날씨',h:'수확',c:'야영',n:'방어'};
   // What a card can change: the part of the day that shows it, and its words. # is a signed number, % a signed share.
   const KEY={gentle:['w','나쁜 날씨 없음'],sun:['h','해 #초'],power:['h','빛나는 약재 #개'],specialRadius:['h','꽃폭죽 #칸 넓게'],joy:['h','신명 가득 찬 시작'],
-    luck:['c','징집 운 #'],draw:['c','장정 #명'],gold:['c','엽전 #냥'],jar:['n','탕약 단지 #개'],dose:['n','약 먹은 병사 공격 %'],charm:['n','기도의 빛 #번'],
+    luck:['c','징집 운 #'],draw:['c','장정 #명'],gold:['c','엽전 #냥'],jar:['n','탕약 단지 #개'],dose:['n','약 먹은 병사 공격 %'],charm:['n','등불 #번'],
     barrage:['n','포격 #번'],volley:['n','전군 강화 #초'],gunPower:['n','포수 공격 %'],attackSpeed:['n','공격 속도 %'],range:['n','사거리 %'],eliteDamage:['n','정예·보스 피해 %'],
     areaDamage:['n','폭발 피해 %'],hp:['n','병사 체력 %'],gate:['n','성문 방비 %'],foe:['n','주술귀 체력 %']};
   // Seals of one family open these for the rest of the run.
@@ -29,8 +29,8 @@ const Plans=(()=>{
     ['heir','field','R:bunch','대물림 씨앗',{power:3,gold:3},'gold'],
     ['pot','brew','R:kettle','넉넉한 약솥',{jar:3}],
     ['thick','brew','J','진하게 달인 탕약',{dose:.27}],
-    ['dawnpray','brew','R:pendant','맑은 아침 기도',{gentle:1,luck:1}],
-    ['vigil','brew','R:elite','밤샘 기도',{charm:4}],
+    ['dawnpray','brew','R:pendant','고요한 새벽',{gentle:1,luck:1}],
+    ['vigil','brew','R:elite','꺼지지 않는 등불',{charm:4}],
     ['alms','brew','R:stock','구휼',{draw:-1},'seed',{draw:2,gold:17}],
     ['visit','brew','R:manifold','역병 마을 왕진',{jar:3,dose:.17,foe:FOE},'risk'],
     ['spring','brew','R:cabinet','마르지 않는 약솥',{jar:1},'gold'],
@@ -55,7 +55,7 @@ const Plans=(()=>{
     ['fg','field gun','R:bamboo','풍년 화약',{barrage:1,power:3},'gold'],
     ['fc','field camp','R:auto','두레 군영',{sun:7,luck:1},'gold'],
     ['bg','brew gun','R:triple','약 바른 탄환',{dose:.07,gunPower:.07},'gold'],
-    ['bc','brew camp','R:stars','기도하는 군영',{charm:2,hp:.13},'gold'],
+    ['bc','brew camp','R:stars','등불 켠 군영',{charm:2,hp:.13},'gold'],
     ['gc','gun camp','R:fusion','선봉대',{volley:7,attackSpeed:.07},'gold']
   ].map(([id,fam,art,name,mods,kind='',later=null])=>[id,{id,fam:fam.split(' '),art,name,mods,kind,later}]));
   const card=id=>Object.prototype.hasOwnProperty.call(DECK,id)?DECK[id]:null;

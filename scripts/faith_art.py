@@ -1,5 +1,6 @@
-"""Repaint the 1024px masters so the two sides read at a glance: the defenders carry the Bible, the cross and
-a doctor's bag, and the ghosts wear the paper charms of the sorceress who raised them.
+"""Repaint the 1024px masters so the two sides read at a glance: the defenders carry a worn book, a lamp and
+a doctor's bag, and the ghosts wear the paper charms of the sorceress who raised them. The faith of the defenders
+stays quiet: the one cross in all these pictures is the small one on the missionary's bag.
 
     python3 scripts/faith_art.py <folder with the original masters>
     python3 scripts/prepare_sprite_art.py --only <each id printed>
@@ -89,7 +90,7 @@ def mix(a, b, t):
     return (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t)
 
 
-def bible(image):
+def book(image):
     original, b = image.copy(), Brush(image)
     tl, tr, br, bl = (194, 430), (296, 401), (290, 563), (184, 572)
     # The page block shows along the fore edge and the foot.
@@ -99,10 +100,10 @@ def bible(image):
     b.shape([tl, tr, br, bl], (74, 50, 40))
     b.line([mix(tl, tr, .1), mix(bl, br, .1)], (48, 32, 27), 4)
     b.line([(tl[0] + 22, tl[1] + 3), (tr[0] - 9, tr[1] + 13)], (112, 80, 60), 2.6)
-    top, foot = mix(tl, tr, .56), mix(bl, br, .56)
-    b.line([mix(top, foot, .17), mix(top, foot, .66)], (222, 178, 88), 10)
-    left, right = mix(tl, bl, .335), mix(tr, br, .335)
-    b.line([mix(left, right, .31), mix(left, right, .81)], (222, 178, 88), 10)
+    # Worn brass corners and a faded cord, no title.
+    for a, p, q in ((tr, tl, br), (br, bl, tr)):
+        b.shape([a, mix(a, p, .2), mix(a, q, .13)], (164, 128, 70), 2)
+    b.line([mix(tl, bl, .5), mix(tr, br, .5)], (150, 62, 46), 6)
     b.done(settle=True)
     keep(image, original, [(194, 576), (203, 557), (213, 541), (226, 534), (250, 534), (262, 541), (264, 556),
                            (259, 564), (268, 580), (240, 600), (200, 600)])
@@ -117,19 +118,12 @@ def cross(b, x, y, r, color, tilt=0, width=None):
 
 
 def badge(image, x, y, r, tilt=0):
-    """A round of white cloth with a plain cross: the mark of the shop's own people."""
+    """A round of white cloth with a small plain cross, sewn on the missionary's bag."""
     b = Brush(image)
     ring = [(x + r * np.cos(a), y + r * np.sin(a)) for a in np.linspace(0, 2 * np.pi, 28, endpoint=False)]
     b.shape(ring, (226, 214, 186), 4.5)
     cross(b, x, y + r * .06, r * .62, (52, 92, 84), tilt)
     b.done(settle=True, burn=.25)
-
-
-def shield_cross(image, x, y, r, tilt):
-    b = Brush(image)
-    cross(b, x, y, r + 4, (52, 38, 28), tilt, r * .36 + 9)
-    cross(b, x, y, r, (224, 206, 164), tilt)
-    b.done(settle=True)
 
 
 def charm(image, x, y, tilt, scale=.8, opacity=1.0):
@@ -152,15 +146,34 @@ def charm(image, x, y, tilt, scale=.8, opacity=1.0):
     b.done(settle=True, burn=.5, opacity=opacity)
 
 
+HAND = [(700, 346), (720, 330), (731, 292), (746, 260), (760, 252), (775, 254), (779, 264), (777, 288), (768, 326),
+        (786, 314), (802, 314), (814, 326), (808, 346)]
+
+
+def bare_hand(a):
+    """Clears the shining cross the original held above the hand; the hand itself stays."""
+    yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
+    hand = Image.new("L", (a.shape[1], a.shape[0]))
+    ImageDraw.Draw(hand).polygon(HAND, fill=255)
+    a[..., 3][(xx > 690) & (yy < 346) & (np.asarray(hand) == 0)] = 0
+
+
+def pastor(image):
+    """The pastor lifts an open hand, with only a soft light around it."""
+    a = np.asarray(image).copy()
+    bare_hand(a)
+    glow = Image.new("RGBA", image.size, (255, 222, 150, 0))
+    ImageDraw.Draw(glow).ellipse((704, 206, 836, 338), fill=(255, 222, 150, 120))
+    glow = glow.filter(ImageFilter.GaussianBlur(26))
+    glow.alpha_composite(Image.fromarray(a, "RGBA"))
+    return glow
+
+
 def missionary(image):
     """The Western missionary doctor, painted over the pastor: tan coat, sandy beard, a lamp and a doctor's bag."""
     a = np.asarray(image).astype(np.float32)
     yy, xx = np.mgrid[0:a.shape[0], 0:a.shape[1]]
-    # The shining cross above the hand goes; the hand itself stays.
-    hand = Image.new("L", image.size)
-    ImageDraw.Draw(hand).polygon([(700, 346), (720, 330), (731, 292), (746, 260), (760, 252), (775, 254), (779, 264),
-                                  (777, 288), (768, 326), (786, 314), (802, 314), (814, 326), (808, 346)], fill=255)
-    a[..., 3][(xx > 690) & (yy < 346) & (np.asarray(hand) == 0)] = 0
+    bare_hand(a)
     rgb = a[..., :3]
     light = rgb.mean(-1)
     spread = rgb.max(-1) - rgb.min(-1)
@@ -200,10 +213,7 @@ def missionary(image):
     b.shape([(236, 640), (398, 652), (408, 776), (228, 764)], (134, 80, 46))
     b.shape([(236, 640), (398, 652), (396, 694), (318, 712), (234, 682)], (158, 98, 58))
     b.done(settle=True, burn=.2)
-    badge(image, 318, 716, 37, .06)
-    b = Brush(image)
-    cross(b, 446, 500, 21, (222, 178, 88), -.12)
-    b.done(settle=True)
+    badge(image, 318, 716, 30, .06)
     return image
 
 
@@ -221,8 +231,6 @@ CHARMS = {   # id: x, y, tilt (and size) of the paper on each ghost
 }
 # Ghosts with see-through bodies: the paper shows the body through it a little.
 GLASSY = {"h05-hyeolheo": .82, "h22-hanbing-goewang": .9}
-BADGES = {"cannon": (330, 560, 36, .05), "gunner": (222, 690, 34, 0), "hunter": (350, 640, 36, .1), "marksman": (250, 640, 32, .1),
-          "swordsman": (385, 440, 34, .1), "healer": (356, 722, 44, .06)}
 
 
 def main():
@@ -231,13 +239,9 @@ def main():
     load = lambda name: Image.open(source / (name + ".png")).convert("RGBA")
     done = {}
     done["exorcist"] = load("exorcist")
-    bible(done["exorcist"])
-    done["guard"] = load("guard")
-    shield_cross(done["guard"], 604, 540, 66, .07)
+    book(done["exorcist"])
+    done["pastor"] = pastor(load("pastor"))
     done["missionary"] = missionary(load("pastor"))
-    for name, at in BADGES.items():
-        done[name] = load(name)
-        badge(done[name], *at)
     for name, at in CHARMS.items():
         done[name] = load(name)
         charm(done[name], *at[:3], opacity=GLASSY.get(name, 1.0))

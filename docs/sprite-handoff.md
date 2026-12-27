@@ -27,7 +27,7 @@ node --test tests/*.test.cjs
 
 새로 생성한 PNG의 크기나 여백이 다르면 `python3 scripts/prepare_sprite_art.py --import-from ./incoming --only gunner`로 시작한다. 이 경우 `incoming/gunner.png`를 읽어 편집용 원본, WebP, 발의 가로 기준점을 갱신한다. 일반 캐릭터는 192px, 보스는 288px, 생강은 96px로 내보낸다. 변경한 원본, WebP, 발 위치 JSON, 빌드 결과를 같은 커밋에 넣는다.
 
-아군의 성경·십자 표식·왕진 가방과 적의 부적, 서양인 선교사는 `scripts/faith_art.py`가 처음 원화(커밋 d34cffa) 위에 덧그린 것이다. 적은 부적을 붙인 주술귀, 우리 편은 십자 표식을 단 개신교 의원과 수비대로 구분한다.
+아군의 낡은 책·등불·왕진 가방과 적의 부적, 서양인 선교사는 `scripts/faith_art.py`가 처음 원화(커밋 d34cffa) 위에 덧그린 것이다. 적은 부적을 붙인 주술귀, 우리 편은 등불과 약을 든 의원과 수비대로 구분한다. 신앙은 은은하게만 드러낸다. 십자 표식은 선교사 가방의 작은 것 하나뿐이다.
 
 ## 클로드가 이어서 볼 코드
 

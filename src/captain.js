@@ -140,7 +140,7 @@ const Captain=(()=>{
   }
   function toggle(){
     if(S.meta.delegate===false)delete S.meta.delegate;else S.meta.delegate=false;
-    toast(free()?'기도 · 북 · 탕약을 알아서 씁니다.':'이제 기도와 북, 탕약을 직접 씁니다.');
+    toast(free()?'등불 · 북 · 탕약을 알아서 씁니다.':'이제 등불과 북, 탕약을 직접 씁니다.');
     refresh();saveGame();return free();
   }
   // Which paid help would count right now, if any. It is only pointed out.

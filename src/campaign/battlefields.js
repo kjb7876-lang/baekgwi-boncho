@@ -7,7 +7,7 @@ const Battlefields=(()=>{
     mist:{name:'짙은 지형 안개',tip:'표시된 행의 아군 사거리 −10% · 적 이동속도 −12%',ink:'#9dc5c1'},
     garden:{name:'구휼 약원',tip:'표시된 행의 살아 있는 아군 체력 초당 1 회복',ink:'#a9c583'},
     stones:{name:'단단한 돌길',tip:'표시된 길의 적 이동속도 +10% · 아군 공격력 +10%',ink:'#cbb299'},
-    seal:{name:'기도 자리',tip:'표시된 행의 말씀군관 공격력 +20%',ink:'#c7a8c1'},
+    seal:{name:'등불 자리',tip:'표시된 행의 등불군관 공격력 +20%',ink:'#c7a8c1'},
     bridge:{name:'좁은 진입로',tip:'첫 공세가 표시된 길로 집중 · 그 길의 적 이동속도 −10%',ink:'#bca980'}
   };
   const traitNames={fast:'빠른 선발대',armor:'갑주 주술귀',ranged:'원거리 주술귀',ward:'보호막 주술귀',regen:'재생 주술귀',siege:'성문 추격귀',split:'분열 주술귀',aura:'군세 강화귀'};
@@ -24,7 +24,7 @@ const Battlefields=(()=>{
     japan:[['에도 수로','bridge',2,'fast','bridge','에도 수로의 상자에서 조선과 같은 귀약 인장이 나온다.'],['삼나무 고개','mist',0,'ranged','pincer','삼나무 그늘에 숨은 적을 가까이 끌어들여 막는다.'],['교토 의가 골목','wall',1,'armor','ambush','의가가 보관한 의서를 지키며 인장 문양을 대조한다.'],['의가 약초정원','garden',2,'regen','march','오염된 약원을 정화하고 류큐로 가는 소개장을 받는다.']],
     ryukyu:[['산호빛 선착장','bridge',1,'siege','bridge','산호빛 바다에서 돌아온 선원들이 검은 약포를 내려놓는다.'],['류큐 돌담 마을','wall',0,'armor','march','돌담 사이의 길을 나누어 피란민을 지킨다.'],['반얀나무 길','mist',2,'split','ambush','큰 나무의 기근과 귀약 뿌리를 가려 길을 연다.'],['해상 약방','ridge',1,'ranged','pincer','바닷길의 마지막 약방을 지키고 항로의 증표를 받는다.']],
     vietnam:[['회안 포구','stones',0,'fast','pincer','회안 포구의 하역장에 여러 나라 약포가 쌓여 있다.'],['등불 골목','wall',2,'aura','ambush','꺼지는 등불 뒤에서 군세를 부추기는 귀물이 나타난다.'],['남방 약초원','garden',1,'regen','pincer','남방 약초원의 정화된 약재를 구휼대에 넘긴다.'],['석회암 협곡','ridge',0,'ward','bridge','협곡을 지킨 뒤 네 증표가 가리키는 백두산의 길을 얻는다.']],
-    baekdu:[['자작나무 숲','mist',1,'ranged','ambush','흰 나무마다 죽은 이들의 이름이 매달려 있다.'],['흑요석 골짜기','stones',2,'armor','bridge','검은 돌 사이로 내려오는 귀약의 뿌리를 추적한다.'],['무너진 예배당','seal',0,'aura','ambush','쓰러진 문을 다시 세우고, 목사와 약방 주인이 함께 기도하며 결전을 준비한다.'],['백두산 기도터','seal',1,'split','pincer','색동저고리의 여인이 계약의 이름들을 펼친다. 귀약당주를 쓰러뜨리고 밤을 지켜야 한다.']]
+    baekdu:[['자작나무 숲','mist',1,'ranged','ambush','흰 나무마다 죽은 이들의 이름이 매달려 있다.'],['흑요석 골짜기','stones',2,'armor','bridge','검은 돌 사이로 내려오는 귀약의 뿌리를 추적한다.'],['무너진 누각','seal',0,'aura','ambush','쓰러진 문을 다시 세우고, 세 사람이 등불 하나를 사이에 두고 말없이 결전의 밤을 기다린다.'],['백두산 기도터','seal',1,'split','pincer','색동저고리의 여인이 계약의 이름들을 펼친다. 백귀무당을 쓰러뜨리고 밤을 지켜야 한다.']]
   };
   const existing={'soljae-1':'rural','ferry-1':'coast','pyeongyang-4':'fortress','baekdu-4':'baekdu'};
   const all=Object.entries(rows).flatMap(([node,list])=>list.map((r,i)=>({id:node+'-'+(i+1),node,index:i,name:r[0],terrain:r[1],lane:r[2],trait:r[3],approach:r[4],story:r[5],art:existing[node+'-'+(i+1)]||node+'-'+(i+1)})));
@@ -124,9 +124,10 @@ const Battlefields=(()=>{
       for(const x of seats)for(let j=0;j<3;j++){const gx=x+(24+j*9)*k,gy=y+(j-1)*10*k;l(g,[[gx,gy],[gx,gy-9*k]],'#54703f',1.6*k);p(g,'M'+gx+' '+(gy-3*k)+'q'+(-8*k)+' '+(-3*k)+' '+(-8*k)+' '+(-10*k)+' '+(8*k)+' 0 '+(8*k)+' '+(9*k)+'q0 '+(-9*k)+' '+(8*k)+' '+(-9*k)+' 0 '+(7*k)+' '+(-8*k)+' '+(10*k)+'Z','#7f9c56','#26331d',.9);}
     }else if(f.terrain==='seal'){
       g.strokeStyle=col;g.lineWidth=1.6;
-      // A plain wooden cross stands at each praying place, in a pool of lamplight.
+      // A paper lantern on a post lights each place, in a pool of its own light.
       for(const x of [430,560]){g.globalAlpha=1;for(const [r,a] of [[30,.1],[21,.13],[12,.16]]){g.fillStyle='rgba(255,214,130,'+a+')';g.beginPath();g.ellipse(x,y+8*k,r*k,r*.4*k,0,0,Math.PI*2);g.fill();}
-        l(g,[[x,y+8*k],[x,y-22*k]],'#1d1710',6*k);l(g,[[x-9*k,y-13*k],[x+9*k,y-13*k]],'#1d1710',6*k);l(g,[[x,y+8*k],[x,y-22*k]],'#a98a5c',3.4*k);l(g,[[x-9*k,y-13*k],[x+9*k,y-13*k]],'#a98a5c',3.4*k);}
+        l(g,[[x,y+8*k],[x,y-24*k],[x+8*k,y-24*k]],'#1d1710',4.6*k);l(g,[[x,y+8*k],[x,y-24*k],[x+8*k,y-24*k]],'#a98a5c',2.4*k);
+        p(g,'M'+(x+4*k)+' '+(y-21*k)+'h'+8*k+'l'+1.4*k+' '+5*k+' '+(-1.4*k)+' '+5*k+'h'+(-8*k)+'l'+(-1.4*k)+' '+(-5*k)+'Z','#ffdf94','#1d1710',1.3*k);}
     }else{
       g.globalAlpha=.4;for(let i=0;i<7;i++){const x=300+i*62;l(g,[[x,y-6*k],[x+26,y-8*k]],col,2);l(g,[[x+14,y+9*k],[x+44,y+8*k]],col,1.6);}
     }
@@ -148,7 +149,7 @@ const Battlefields=(()=>{
     }else if(f.terrain==='garden'){
       for(let x=205;x<430;x+=26){l(g,[[x,y+22],[x,y+13]],col,1.6);p(g,'M'+x+' '+(y+19)+'q-9 -8 -7 -9 7 1 7 9q3 -10 8 -10 -1 7 -8 10Z',col);}
     }else if(f.terrain==='seal'){
-      for(const x of [270,550,810]){l(g,[[x,y+4],[x,y+27]],col,2.4);l(g,[[x-8,y+11],[x+8,y+11]],col,2.4);}
+      for(const x of [270,550,810]){l(g,[[x,y+27],[x,y+3],[x+8,y+3]],col,2.2);p(g,'M'+(x+4)+' '+(y+6)+'h8l1.4 5 -1.4 5h-8l-1.4 -5Z',col);}
     }else if(f.terrain==='stones'){
       for(let x=480;x<890;x+=38)p(g,'M'+x+' '+(y+9)+'l22 -1 5 8 -26 2Z',col);
     }else l(g,[[185,y+9],[880,y+1]],col,2.4);

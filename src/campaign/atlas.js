@@ -132,7 +132,7 @@ const CampaignAtlas = (() => {
     }).join('')+'</div>';
     if(scene.source)html+='<figure class="at-landscape"><img src="'+attr(scene.source)+'" width="1050" height="350" alt="'+attr(n.place+'의 '+scene.label+' 전장 풍경')+'" loading="lazy" decoding="async"><figcaption>'+escape(scene.label)+'<span>창작 전장 '+(field.index+1)+'/4</span></figcaption></figure>';
     html+='<div class="at-fieldbrief"><p>'+escape(field.story)+'</p><dl><dt>지형</dt><dd>'+escape(['윗길','가운뎃길','아랫길'][field.lane]+' · '+Battlefields.terrain[field.terrain].name)+'</dd><dt>전투 효과</dt><dd>'+escape(Battlefields.terrain[field.terrain].tip)+'</dd><dt>적의 진입</dt><dd>'+escape(Battlefields.approachNames[field.approach])+'</dd><dt>증원</dt><dd>'+escape(Battlefields.traitNames[field.trait])+'</dd></dl></div>';
-    if(current)html+='<p class="at-cue">밤 방어에 성공하면 다음 전장이 열립니다. '+(n.id==='baekdu'?'앞의 세 전장을 돌파하고 결전을 준비하면 마지막 기도터에서 백귀무당를 만납니다.':count===4?'네 전장을 지켰습니다. 남은 거점 과업을 마치면 다음 지역으로 이동할 수 있습니다.':'네 전장과 거점 과업을 모두 마쳐야 다음 지역으로 이동합니다.')+'</p>';
+    if(current)html+='<p class="at-cue">밤 방어에 성공하면 다음 전장이 열립니다. '+(n.id==='baekdu'?'앞의 세 전장을 돌파하고 결전을 준비하면 마지막 기도터에서 백귀무당을 만납니다.':count===4?'네 전장을 지켰습니다. 남은 거점 과업을 마치면 다음 지역으로 이동할 수 있습니다.':'네 전장과 거점 과업을 모두 마쳐야 다음 지역으로 이동합니다.')+'</p>';
     if(current){
       const remaining=v.requirements||[];
       html+='<h4 class="at-subtitle">'+(v.armed?'백두산 결전':'이번 거점의 목표')+'</h4>'+goals(remaining);
