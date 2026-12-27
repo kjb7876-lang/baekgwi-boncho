@@ -569,7 +569,7 @@ const Battle = (() => {
   const curves={
     story:{vitality:.8,swell:.48,pace:.90,count:-1,crowd:0,harm:.9,impact:.76,hunger:{damage:.77,incoming:1.13},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4,from:7}},
     standard:{vitality:1.25,swell:2.2,pace:1,count:0,crowd:0,harm:1,impact:1,hunger:{damage:.5,incoming:1.3},mercy:.07,brace:{from:.3,share:.35},grudge:{step:.32,max:6,from:7}},
-    hard:{vitality:1.45,swell:1.9,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.3,max:6,from:4}}
+    hard:{vitality:1.35,swell:1.9,pace:1.2,count:2,crowd:1,harm:1.1,impact:1.1,hunger:{damage:.5,incoming:1.3},mercy:0,brace:{from:.5,share:.7},grudge:{step:.3,max:6,from:4}}
   };
   const MERCY_CAP=5;
   // Falling again and again makes the gate a little sturdier, until a run is won. 악몽 gives nothing away.

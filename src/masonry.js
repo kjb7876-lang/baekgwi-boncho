@@ -75,14 +75,14 @@ const Masonry=(()=>{
   function finish(why){
     const m=state();if(!m||m.done)return null;
     const r=grade(courses(m.grid),holes(m.grid));
-    const repair=Math.round(S.maxWall*r.repairPct),before=S.wall;
+    const repair=m.hired?0:Math.round(S.maxWall*r.repairPct),before=S.wall;
     S.wall=Math.min(S.maxWall,S.wall+repair);
     Object.assign(m,{done:true,end:why,courses:r.courses,holes:r.holes,guard:r.guard,repaired:Math.round(S.wall-before)});
     if(typeof sfx==='function')sfx(r.guard<1?'relic':'recruit');
-    if(typeof toast==='function')toast('성벽 쌓기 · '+r.courses+'단 · 보수 +'+m.repaired+(r.guard<1?' · 오늘 밤 성벽 피해 −'+Math.round((1-r.guard)*100)+'%':''));
+    if(typeof toast==='function')toast('성벽 쌓기 · '+r.courses+'단'+(m.hired?'':' · 보수 +'+m.repaired)+(r.guard<1?' · 오늘 밤 성벽 피해 −'+Math.round((1-r.guard)*100)+'%':''));
     save();return r;
   }
-  /* 삯을 받은 석수가 대신 쌓는다: 빈칸 없이 아래에서부터 rows단 (src/agency.js). */
+  /* 삯을 받은 석수가 대신 쌓는다: 빈칸 없이 아래에서부터 rows단 (src/agency.js). 금 간 곳을 메우는 보수는 직접 쌓을 때만 된다. */
   function hire(rows){
     if(!available()||state())return null;
     S.day.masonry={grid:'1'.repeat(W*rows)+'0'.repeat(W*(H-rows)),kind:'block',next:'block',rot:0,x:0,left:0,done:false,placed:0,hired:true};
@@ -128,7 +128,7 @@ const Masonry=(()=>{
     const c=courses(m.grid),h=holes(m.grid),r=grade(c,h);
     const info='<div class="ms-info"><span>남은 성돌 <b>'+m.left+'</b></span><span>완성 <b>'+c+'단</b></span><span>막힌 빈칸 <b>'+h+'</b></span>'+(m.done?'':'<span>다음 '+mini(m.next)+'</span>')+'</div>';
     if(m.done){
-      return '<div class="ms-ui">'+info+board(m)+'<p class="ms-result"><b>'+(m.hired?'석수가 쌓은 ':'오늘 ')+'성벽 '+m.courses+'단</b> · 보수 +'+m.repaired+(m.guard<1?' · 오늘 밤 성벽 피해 −'+Math.round((1-m.guard)*100)+'%':' · 피해 감소 없음 (4단부터)')+'</p></div>';
+      return '<div class="ms-ui">'+info+board(m)+'<p class="ms-result"><b>'+(m.hired?'석수가 쌓은 ':'오늘 ')+'성벽 '+m.courses+'단</b>'+(m.hired?'':' · 보수 +'+m.repaired)+(m.guard<1?' · 오늘 밤 성벽 피해 −'+Math.round((1-m.guard)*100)+'%':' · 피해 감소 없음 (4단부터)')+'</p></div>';
     }
     return '<div class="ms-ui">'+info+board(m)+
       '<p class="ms-now">지금 돌 · '+KINDS[m.kind].name+' · 지금 놓으면 '+r.courses+'단 기준 보수 +'+Math.round(S.maxWall*r.repairPct)+'</p>'+

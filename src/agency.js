@@ -28,7 +28,7 @@ const Agency=(()=>{
   // Whoever walks straight into the night still finds the spare herbs sold by morning.
   function dusk(){if(on('sell')&&!S.day.nudged?.sell)sell();}
 
-  /* ── 성벽: 석수는 늘 넉 단을 쌓는다. 여섯 단은 직접 쌓아야 나온다 ── */
+  /* ── 성벽: 석수는 늘 넉 단을 쌓고 보수는 하지 않는다. 여섯 단과 보수는 직접 쌓아야 나온다 ── */
   const masonFee=()=>MASON+Math.floor(S.wave/3);
   const wants=()=>on('wall')&&Unlocks.open('masonry')&&Masonry.available()&&!S.day.masonry;
   function mason(){const c=masonFee();if(S.gold<c||!Masonry.hire(ROWS))return false;charge(c);return true;}
@@ -68,8 +68,8 @@ const Agency=(()=>{
   const line=()=>'<p class="ag-line">손대지 않은 일은 '+(on('sell')?'객주가 수수료 '+rate()+'를 떼고 대신합니다.':'직접 하기로 해 두었습니다.')+' <button type="button" onclick="openPanel(\'agency\')">맡기기 장부</button></p>';
   function panel(){
     if(!Unlocks.open('market'))return '<p>'+Unlocks.note('market')+'</p>';
-    const p=Purse.book(),pay={sell:'판 값의 '+rate(),buy:'산 값의 '+rate(),wall:masonFee()+'냥 · 넉 단',town:'한 건에 '+ERRAND+'냥'};
-    const gain={sell:'직접 팔면 0냥',buy:'직접 사면 0냥',wall:'직접 쌓으면 0냥, 여섯 단이면 밤 피해 −15%',town:'직접 하면 0냥 · 표본 감별과 구휼 납품'};
+    const p=Purse.book(),pay={sell:'판 값의 '+rate(),buy:'산 값의 '+rate(),wall:masonFee()+'냥 · 밤 피해 −8%',town:'한 건에 '+ERRAND+'냥'};
+    const gain={sell:'직접 팔면 0냥',buy:'직접 사면 0냥',wall:'직접 쌓으면 0냥 · 보수도 되고 밤 피해 최대 −15%',town:'직접 하면 0냥 · 표본 감별과 구휼 납품'};
     return '<p class="ag-lead"><b>밭과 성문만 지키면 됩니다.</b> 잔일은 맡기면 삯을 조금 내고, 직접 하면 한 푼도 내지 않습니다.</p>'+
       '<ul class="ag-list">'+Object.entries(WORK).map(([k,w])=>'<li class="'+(mine(k)?'mine':'')+'"><span class="ag-mark">'+MobilePlay.picture(w.mark)+'</span><div><b>'+w.name+'</b><strong>'+(mine(k)?'직접 하는 중 · 0냥':w.who+' · '+pay[k])+'</strong><small>'+gain[k]+'</small></div>'+
         '<button type="button" class="ag-switch" role="switch" aria-checked="'+!mine(k)+'" aria-label="'+w.name+' 맡기기" onclick="Agency.toggle(\''+k+'\')"><i></i><span>'+(mine(k)?'직접':'맡김')+'</span></button>'+
