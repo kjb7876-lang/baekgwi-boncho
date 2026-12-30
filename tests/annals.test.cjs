@@ -49,6 +49,17 @@ test('싸우는 도중에 저장하고 다시 열어도 그 밤의 공이 사라
   assert.deepEqual(again.read('S.annals.men'),game.read('S.annals.men'));
 });
 
+test('다음 밤이 이미 차려진 뒤에도 새벽 화면은 지난밤의 수훈과 우두머리를 안다',()=>{
+  const game=openGame();beginNight(game);
+  game.run(`this.seen=[];for(const k of ['credits','felled']){const real=CombatFX[k];CombatFX[k]=t=>{const r=real(t);seen.push([k,S.phase,k==='credits'?r.length:r?.name]);return r;};}
+    for(let i=0;i<4000&&S.phase==='combat'&&!S.battle.tale;i++)tick(.05);S.battle.tale.boss={key:'x',name:'시험 우두머리',by:null};
+    for(let i=0;i<4000&&S.phase==='combat';i++)tick(.05)`);
+  const dawn=game.read('seen').filter(e=>e[1]==='prep');
+  assert.equal(dawn.length,2,'새벽 화면은 다음 밤이 차려진 뒤에 만들어진다');
+  assert.ok(dawn.find(e=>e[0]==='credits')[2]>0);
+  assert.equal(dawn.find(e=>e[0]==='felled')[2],'시험 우두머리');
+});
+
 test('사초가 없는 옛 저장도 그대로 이어지고 장부는 빈 채로 열린다',()=>{
   const game=openGame();game.run('delete S.annals;delete S.meta.stood');
   assert.match(game.run('Annals.ledger()'),/첫 밤이 지나면/);

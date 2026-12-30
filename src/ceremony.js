@@ -119,9 +119,9 @@ const Ceremony=(()=>{
   /* ── 밤을 지킨 새벽 ── */
   function night(n,flawless,finale=false){
     if(finale&&able())Homeward.fetch();
-    const credits=CombatFX.credits(),total=credits.reduce((a,c)=>a+c.sum,0),rank=u=>credits.find(c=>c.uid===u.uid)?.sum||0;
+    const credits=CombatFX.credits(n.deeds),total=credits.reduce((a,c)=>a+c.sum,0),rank=u=>credits.find(c=>c.uid===u.uid)?.sum||0;
     const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>rank(b)-rank(a)||b.star-a.star),best=total>0&&team.length>1?team[0]:null;
-    const share=n.damage/Math.max(1,S.maxWall),boss=CombatFX.felled(),last=n.number===30&&!S.endless,teaser=Pacing.teaser(n.number),relic=S.phase==='relic';
+    const share=n.damage/Math.max(1,S.maxWall),boss=CombatFX.felled(n.deeds),last=n.number===30&&!S.endless,teaser=Pacing.teaser(n.number),relic=S.phase==='relic';
     const marks=1+(share<=.1?1:0)+(n.damage?0:1),said=Annals.line(n.number),news=[last||finale?'':grudgeNews(),teaser?esc(teaser):''].filter(Boolean);
     return raise('night',{shot:true,label:'제'+n.number+'일 밤 방어 성공',back:dawnScene,auto:1300,
       body:'<header><small class="cmKicker">'+Daybook.dayName(n.number)+' 밤'+(boss?' · 우두머리 '+esc(boss.name)+' 퇴치':'')+'</small>'+title(finale?'백두산 해방':last?'서른 밤':'방어 성공')+

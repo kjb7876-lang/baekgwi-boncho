@@ -42,10 +42,12 @@ const CombatFX=(()=>{
   // For the dawn report and the book of names (annals.js): who did how much, whose last blows, who fell, which chief.
   // It lives in the night itself, so a night picked up again after a reload still knows its beginning. No rule reads it.
   const tale=()=>(typeof S!=='undefined'&&S?.battle||spare).tale||=({sum:{},k:{},f:{},boss:null});
+  // Reading never writes; the dawn report hands in the night it was given, since the next battle may already be set.
+  const told=t=>t||(typeof S!=='undefined'&&S?.battle||spare).tale||{sum:{},k:{},f:{},boss:null};
   const add=(list,uid,n)=>{list[uid]=(list[uid]||0)+n;};
   function credit(uid,value){if(uid!=null&&value>0)add(tale().sum,uid,Math.round(value*10)/10);}
   function blow(e,uid){if(uid!=null&&!blows.has(e)){blows.set(e,uid);add(tale().k,uid,1);}}
-  const credits=()=>Object.entries(tale().sum).map(([uid,sum])=>({uid:+uid,sum})).sort((a,b)=>b.sum-a.sum);
+  const credits=t=>Object.entries(told(t).sum).map(([uid,sum])=>({uid:+uid,sum})).sort((a,b)=>b.sum-a.sum);
   function tally(x,y,value){
     if(!(value>=1)||thrifty())return;
     if(ticks.length>=MAX_TICKS)ticks.shift();
@@ -241,6 +243,6 @@ const CombatFX=(()=>{
     if(flash>0){g.fillStyle='rgba(255,243,214,'+(.4*Math.min(1,flash/.5)).toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);}
     if(banner)paintBanner(g,v);
   }
-  return {reset,calm,shake,spatter,number,tally,credit,credits,blow,tolls:()=>tale().k,downs:()=>tale().f,felled:()=>tale().boss,kill,wall,allyHit,hurtOf,announce,hush,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
+  return {reset,calm,shake,spatter,number,tally,credit,credits,blow,deeds:()=>told(),tolls:()=>told().k,downs:()=>told().f,felled:t=>told(t).boss,kill,wall,allyHit,hurtOf,announce,hush,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
     thrifty,ghosts:()=>ghosts,setPurse(x,y){purse=x==null?null:[x,y];},state:()=>({ghosts:ghosts.length,splats:splats.length,numbers:numbers.length,trauma,flash,slow,banner:banner?{title:banner.title,detail:banner.detail}:null})};
 })();
