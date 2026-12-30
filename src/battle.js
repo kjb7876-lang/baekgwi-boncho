@@ -1368,16 +1368,24 @@ const Battle = (() => {
       light(g,0,-4*s,(50+30*t)*s,f.color,.95*out*out*dim);light(g,0,2*s,(62+26*t)*s,'#ff8a3a',.42*out*dim,(22+9*t)*s);
       const grow=1-(1-t)**3;
       // Smoke is one cloud, not seven discs: all the ink first, then all the bodies. It thins by shrinking, never by going glassy.
-      const puffs=[];for(let j=0;j<8;j++){const a=j*TAU/8+seed,r=(4+19*grow)*s,q=(5+7*grow*(.6+.7*rough(j+9)))*s*clamp((1-t)/.62,0,1)**.8;puffs.push([Math.cos(a)*r,Math.sin(a)*r*.56-(4+26*t)*s*(.4+.7*rough(j)),q,j]);}
-      g.globalAlpha=clamp(out*2.6,0,1)*.94;
-      for(const [px,py,q] of puffs)ellipse(g,px,py+.6*s,q+1.7*k,q*.9+1.7*k,'#120e0c');
-      for(const [px,py,q,j] of puffs)ellipse(g,px,py,q,q*.9,j%2?'#4b433b':'#40392f');
-      for(const [px,py,q] of puffs)ellipse(g,px-q*.2,py-q*.28,q*.56,q*.42,t<.34?'#b8703a':'#6d6358');
+      const puffs=[];for(let j=0,m=n>3?5:8;j<m;j++){const a=j*TAU/m+seed,r=(4+19*grow)*s,q=(5+7*grow*(.6+.7*rough(j+9)))*s*clamp((1-t)/.62,0,1)**.8;puffs.push([Math.cos(a)*r,Math.sin(a)*r*.56-(4+26*t)*s*(.4+.7*rough(j)),q,j]);}
+      // Under a salvo the smoke is only dust in the air, or the field turns into a heap of balls.
+      if(n>3){g.globalAlpha=clamp(out*2,0,1)*.3;for(const [px,py,q,j] of puffs)ellipse(g,px*1.25,py,q*1.5,q*1.05,j%2?'#6b5c4b':'#3a322b');}
+      else{
+        g.globalAlpha=clamp(out*2.6,0,1)*.94;
+        for(const [px,py,q] of puffs)ellipse(g,px,py+.6*s,q+1.7*k,q*.9+1.7*k,'#120e0c');
+        for(const [px,py,q,j] of puffs)ellipse(g,px,py,q,q*.9,j%2?'#4b433b':'#40392f');
+        for(const [px,py,q] of puffs)ellipse(g,px-q*.2,py-q*.28,q*.56,q*.42,t<.34?'#b8703a':'#6d6358');
+      }
       const hot=clamp(1-t/.46,0,1);
       if(hot>0){
         const m=2*(7+Math.floor(rough(50)*5)),burst=(size,fill,edge)=>{g.beginPath();for(let i=0;i<m;i++){const a=(i+(rough(i+20)-.5)*.7)*TAU/m+seed,r=size*(i%2?.5+.2*rough(i):.66+.72*rough(i)**1.6);g.lineTo(Math.cos(a)*r*1.12,Math.sin(a)*r*.86-5*s);}g.closePath();g.fillStyle=fill;g.fill();if(edge){g.lineWidth=1.7*k;g.strokeStyle=edge;g.stroke();}};
         const size=(13+17*grow)*s*(.45+.55*hot);g.globalAlpha=clamp(hot*2.4,0,1);
-        burst(size,'#e4652a','#2a120a');burst(size*.7,'#ffb443');burst(size*.4,'#fff0c4');
+        if(n>3){
+          // Each shell of a salvo throws up fire and earth, widest at the ground.
+          const up=(w,h,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(-w,5*s);for(let i=1;i<9;i++){const x=i/9*2-1;g.lineTo(x*w*(.9+.3*rough(i+30)),5*s-h*(1-x*x)*(i%2?.45+.3*rough(i):.75+.45*rough(i)));}g.lineTo(w,5*s);g.quadraticCurveTo(0,9*s,-w,5*s);g.fill();};
+          light(g,0,-6*s,size*1.7,'#ff8a3a',.55*hot);up(size*.92,size*1.9,'#5a2f1a');up(size*.7,size*1.45,'#e0622a');up(size*.44,size*.95,'#ffc25a');up(size*.2,size*.5,'#fff3cf');
+        }else{burst(size,'#e4652a','#2a120a');burst(size*.7,'#ffb443');burst(size*.4,'#fff0c4');}
       }
       g.globalAlpha=out;
       for(let j=0;j<9;j++){const a=-Math.PI*(.04+.115*j),r=(11+(44+24*rough(j))*grow)*s,fall=t*t*52*s;line(g,[[Math.cos(a)*r*.82,Math.sin(a)*r*.82+fall*.8],[Math.cos(a)*r,Math.sin(a)*r+fall]],j%3?'#ffcf86':f.color,1.9*out+.4);}
