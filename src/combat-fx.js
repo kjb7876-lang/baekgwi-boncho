@@ -87,11 +87,14 @@ const CombatFX=(()=>{
   function bossEnter(e,label){
     announce(e.name,label+' · '+e.trait,e.color);buzz([30,40,60]);
   }
+  const hush=()=>{banner=null;};
   function phaseShift(e){
     shake(.6);flash=Math.max(flash,.3);spatter(e.x,e.y-34,e.color||'#c88573',10,1.3);buzz([24,30,24]);
   }
   // Called from the frame loop, so slow motion ends even while the field is scrolled away.
   function pace(dt){
+    // The fight stands still while a leader is being shown.
+    if(typeof BossScene!=='undefined'&&!BossScene.pace())return 0;
     if(slow<=0)return 1;
     slow-=dt;return .3;
   }
@@ -122,7 +125,7 @@ const CombatFX=(()=>{
       if(c.age<c.wait){c.dx+=c.vx*dt;c.dy+=c.vy*dt;c.vy+=430*dt;if(c.dy>19){c.dy=19;c.vy*=-.35;c.vx*=.5;}}
     }
     loot=loot.filter(c=>!c.done&&c.age<1.6);
-    if(banner){
+    if(banner&&!(typeof BossScene!=='undefined'&&BossScene.open())){
       banner.life-=dt;
       if(!banner.landed&&banner.max-banner.life>=.34){banner.landed=true;shake(.7);}
       if(banner.life<=0)banner=null;
@@ -233,6 +236,6 @@ const CombatFX=(()=>{
     if(flash>0){g.fillStyle='rgba(255,243,214,'+(.4*Math.min(1,flash/.5)).toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);}
     if(banner)paintBanner(g,v);
   }
-  return {reset,calm,shake,spatter,number,tally,credit,credits,felled:()=>fallen,kill,wall,allyHit,hurtOf,announce,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
+  return {reset,calm,shake,spatter,number,tally,credit,credits,felled:()=>fallen,kill,wall,allyHit,hurtOf,announce,hush,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
     thrifty,ghosts:()=>ghosts,setPurse(x,y){purse=x==null?null:[x,y];},state:()=>({ghosts:ghosts.length,splats:splats.length,numbers:numbers.length,trauma,flash,slow,banner:banner?{title:banner.title,detail:banner.detail}:null})};
 })();

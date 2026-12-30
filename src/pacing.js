@@ -6,12 +6,12 @@
    Display and small gifts only: battle numbers and odds stay where they are. */
 const Pacing=(()=>{
   const MILESTONES={
-    8:{glyph:'市',title:'약재상 개시',lines:['오늘부터 모자란 약재는 엽전으로 삽니다.','밭에서 많이 거둘수록 엽전이 남습니다.','특수약재는 밭에서 나지 않으니 약재상에서 삽니다.']},
-    10:{glyph:'鬼',title:'첫 우두머리의 밤',lines:['오늘 밤 주술귀의 우두머리가 옵니다.','약을 먹이고, 영웅을 모집하고, 성벽을 고쳐 두세요.']}
+    8:{glyph:'市',when:'여덟째 날 새벽',title:'약재상 개시',lines:['오늘부터 모자란 약재는 엽전을 주고 사야 합니다.','낮에 밭에서 많이 거둘수록 주머니가 든든합니다.','특수약재는 밭에서 나지 않으니 약재상에게서 구하세요.']},
+    10:{glyph:'鬼',when:'열째 날 새벽',title:'첫 우두머리의 밤',lines:['오늘 밤, 주술귀의 우두머리가 들이닥칩니다.','약을 달여 먹이고, 영웅을 모으고, 성벽을 단단히 고쳐 두세요.']}
   };
   const GIFTS={
-    1:{glyph:'人',title:'첫 밤을 지켰습니다',lines:['소문을 듣고 사냥꾼 한 사람이 약방에 합류했습니다.','오늘 밤부터 함께 싸웁니다.'],give(){const u=typeof Roster!=='undefined'?Roster.give('hunter'):null;return u?'사냥꾼 합류':'';}},
-    2:{glyph:'錢',title:'고을이 보낸 사례금',lines:['이틀 밤을 지킨 약방에 고을이 사례금을 보냈습니다.','셋째 날 밤에는 유물을 고릅니다.'],give(){if(typeof Purse!=='undefined')Purse.earn('gift',37);else S.gold+=37;return '엽전 +37냥';}}
+    1:{glyph:'人',when:'첫 밤을 지킨 뒤',title:'사냥꾼 합류',lines:['소문을 듣고 사냥꾼 한 사람이 약방 문턱을 넘었습니다.','오늘 밤부터 함께 싸웁니다.'],give(){const u=typeof Roster!=='undefined'?Roster.give('hunter'):null;return u?'사냥꾼 합류':'';}},
+    2:{glyph:'錢',when:'둘째 밤을 지킨 뒤',title:'고을의 사례금',lines:['이틀 밤을 지켜 낸 약방에 고을에서 사례금을 보내왔습니다.','셋째 날 밤을 넘기면 유물을 고를 수 있습니다.'],give(){if(typeof Purse!=='undefined')Purse.earn('gift',37);else S.gold+=37;return '엽전 +37냥';}}
   };
   const blurb={formation:'영웅의 자리를 직접 옮겨 진형을 짭니다.',fusion:'같은 영웅 셋을 합쳐 더 강한 별 단계로 올립니다.',journey:'사흘 밤마다 유물을 고르고 장정 기록을 봅니다.',
     farm:'약밭을 넓혀 수확을 늘립니다.',masonry:'야영 때 성돌을 쌓아 성벽을 고치고 굳힙니다.',store:'약장에 쌓인 약재를 살펴봅니다.',books:'의서를 들여 새 처방을 배웁니다.',
@@ -25,7 +25,7 @@ const Pacing=(()=>{
   function afterNight(w){
     if(!live())return;
     const g=GIFTS[w];S.pacingGifts=S.pacingGifts||{};
-    if(g&&!S.pacingGifts[w]){S.pacingGifts[w]=true;const got=g.give();push({glyph:g.glyph,title:g.title,lines:g.lines,reward:got});}
+    if(g&&!S.pacingGifts[w]){S.pacingGifts[w]=true;const got=g.give();push({glyph:g.glyph,when:g.when,title:g.title,lines:g.lines,reward:got===g.title?'':got});}
   }
   // Called when a new day begins: menus that open today and the day's milestone.
   function dawn(){
@@ -36,7 +36,7 @@ const Pacing=(()=>{
     // A run already past that morning hears of it once.
     if(w>Unlocks.at.agency&&!S.meta.agencyTold)push({glyph:'新',title:'새로 열림 · '+Unlocks.name('agency'),lines:[blurb.agency],open:'agency'});
     if(w>=Unlocks.at.agency)S.meta.agencyTold=true;
-    const m=MILESTONES[w];if(m&&S.difficulty!=='story')push({glyph:m.glyph,title:m.title,lines:m.lines});
+    const m=MILESTONES[w];if(m&&S.difficulty!=='story')push({glyph:m.glyph,when:m.when,title:m.title,lines:m.lines});
   }
   function levelUp(level,seatsBefore,seatsAfter){
     if(seatsAfter>seatsBefore)push({glyph:'陣',title:'약방 주인 '+level+'레벨',lines:['출전 자리가 하나 늘었습니다 ('+seatsAfter+'명).','오늘 저녁 야영에서 대기 병사가 알아서 나섭니다.'],open:'formation'});
@@ -79,7 +79,7 @@ const Pacing=(()=>{
     const card=queue()[0],wrap=document.createElement('div');
     // Doors that open on the same morning share one card.
     let n=1;if(card.glyph==='新')while(queue()[n]?.glyph==='新')n++;
-    const cards=queue().slice(0,n),many=n>1,[tag,art]=many?['새로 열림','']:look(card);
+    const cards=queue().slice(0,n),many=n>1,[kind,art]=many?['새로 열림','']:look(card),tag=!many&&card.when||kind;
     wrap.className='pc-wrap'+(card.glyph==='鬼'?' omen':'')+(CombatFX.thrifty()?' thrift':'');wrap.setAttribute('role','dialog');wrap.setAttribute('aria-modal','true');wrap.setAttribute('aria-label',many?tag:card.title);
     wrap.innerHTML='<i class="pc-rays" aria-hidden="true"></i><div class="pc-card"><b class="pc-tag">'+tag+'</b>'+(art?'<div class="pc-art">'+art+'<u></u><u></u><u></u></div>':'')+
       '<h3>'+esc(many?'새 문이 열렸습니다':card.title.replace(/^새로 열림 · /,''))+'</h3>'+
@@ -88,7 +88,7 @@ const Pacing=(()=>{
         card.lines.filter(Boolean).map(l=>'<p>'+esc(l)+'</p>').join(''))+
       '<div class="pc-actions">'+(card.open&&!many?'<button type="button" class="pc-open" onclick="Pacing.close(true)">열어 보기</button>':'')+'<button type="button" class="pc-ok" onclick="Pacing.close(false)">'+(card.open&&!many?'나중에':'좋아요')+'</button></div></div>';
     showing={cards,wrap};document.body.appendChild(wrap);
-    if(typeof sfx==='function'){sfx(card.glyph==='鬼'?'drum':card.reward?'recruit':'clear');if(card.glyph==='錢')setTimeout(()=>{if(showing?.wrap===wrap)sfx('chink',5);},260);}
+    if(typeof sfx==='function'){sfx(card.glyph==='鬼'?'drum':card.reward||card.glyph==='人'?'recruit':'clear');if(card.glyph==='錢')setTimeout(()=>{if(showing?.wrap===wrap)sfx('chink',5);},260);}
     if(typeof haptic==='function')haptic('success');
   }
   // true opens what the card was about; the name of a door opens that one.

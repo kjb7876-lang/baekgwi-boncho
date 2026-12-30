@@ -5,7 +5,7 @@ const TitleScreen=(()=>{
   const ART={sky:"@@asset(src/assets/title/sky.webp)@@",ghost:"@@asset(src/assets/title/ghost.webp)@@",gate:"@@asset(src/assets/title/gate.webp)@@",back:"@@asset(src/assets/title/back.webp)@@",front:"@@asset(src/assets/title/front.webp)@@",mist:"@@asset(src/assets/title/mist.webp)@@",logo:"@@asset(src/assets/title/logo.webp)@@"};
   // The layers share a 1440 x 2340 stage. The soldiers' feet stand on row FEET; a phone shows the middle 1080 columns.
   const FEET=1830,HEAD=735;
-  let root=null,stage=null,live=false,busy=false,done=null,scene=-1,raf=0,fx=null,geo=null,shotAt=0;
+  let root=null,stage=null,live=false,busy=false,done=null,scene=-1,inked=true,inkTimer=0,turning=false,raf=0,fx=null,geo=null,shotAt=0;
   const tilt={x:0,y:0,tx:0,ty:0};
   const el=id=>document.getElementById(id);
   const still=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -13,22 +13,23 @@ const TitleScreen=(()=>{
   const play=(key,n)=>{if(typeof sfx==='function')sfx(key,n);};
 
   /* ── 서막: 같은 무대에서 카메라만 옮긴다. at은 무대 좌표, zoom은 배율, y는 화면에서 놓일 높이 ── */
+  /* at/zoom/y는 그림판을 쓸 수 없을 때의 카메라 자리다. cue는 줄마다 글자가 번지기 시작하는 초이고 tableau.js의 박자와 맞춘다. */
   const SCENES=[
-    {at:[720,1420],zoom:1.55,y:.40,mood:'calm',who:'실록에 남은 일',text:['순조 21년 가을,','서쪽 변방의 괴질이 도성에 번지고','여러 도로 퍼졌다.']},
-    {at:[640,900],zoom:1.36,y:.36,mood:'dread',sound:'boss',who:'지어낸 이야기',text:['사또와 관원들을 묻은 밤,','무덤 쪽에서 다시','북소리가 났다.']},
-    {at:[720,1500],zoom:1.6,y:.42,mood:'home',who:'솔재현 약방',text:['열병에 쓰러진 서양인 선교사를','탕약으로 살렸다. 그날부터','약방에는 등불이 하나 더 켜진다.']},
-    {at:[700,1560],zoom:1.72,y:.42,mood:'home',who:'1821년, 솔재현 약방',text:['“나리, 죽은 이들이','나루를 건넙니다.”','빈 관아의 인장이 약방으로 왔다.']},
-    {at:[720,1400],zoom:1,y:null,mood:'all',sound:'stamp',who:'할 일',text:['낮에는 약재를 거두고','밤에는 주술귀를 막는다.']}
+    {at:[720,1420],zoom:1.55,y:.40,mood:'calm',who:'실록에 남은 일',cue:[.5,1.25,2.35],text:['순조 21년 가을.','서쪽 변방에서 번진 괴질이','도성을 삼키고 팔도로 흩어졌다.']},
+    {at:[640,900],zoom:1.36,y:.36,mood:'dread',sound:'boss',who:'지어낸 이야기',cue:[.5,1.6,2.9],text:['사또와 관원들을 묻은 밤,','흙을 덮은 무덤 너머로','다시 북소리가 울려 퍼졌다.']},
+    {at:[720,1500],zoom:1.6,y:.42,mood:'home',who:'솔재현 약방',cue:[.4,1.6,2.8],text:['열병에 쓰러진 푸른 눈의 이방인을','탕약으로 살려 내었고 그 밤부터','약방 처마엔 등불이 하나 더 걸려 있었다.']},
+    {at:[700,1560],zoom:1.72,y:.42,mood:'home',who:'1821년, 솔재현 약방',cue:[.5,1.2,2.95],text:['“나리, 죽은 이들이','나루를 건너옵니다.”','주인 잃은 관아의 인장이 약방 문턱을 넘어섰다.']},
+    {at:[720,1400],zoom:1,y:null,mood:'all',sound:'stamp',who:'할 일',cue:[.3,1.9],text:['해가 뜨면 약초를 캐고,','해가 지면 귀신을 막는다.']}
   ];
 
   function markup(first){
     const layer=(name,extra='')=>'<i class="tsLayer ts-'+name+'" style="background-image:url('+(ART[name]||ART.mist)+')'+extra+'"></i>';
     return '<div class="tsWide" style="background-image:url('+(window.CAMPAIGN_LANDSCAPES?.fortress||'')+')"></div>'+
       '<div class="tsStage" id="tsStage">'+layer('sky')+layer('mistA')+layer('ghost')+'<i class="tsEyes"></i>'+layer('mistB')+layer('gate')+layer('back')+layer('front')+'</div>'+
-      '<canvas id="tsSparks" aria-hidden="true"></canvas><div class="tsShade"></div>'+
+      '<canvas id="tsSparks" aria-hidden="true"></canvas><canvas id="tsPlate" aria-hidden="true"></canvas><div class="tsShade"></div>'+
       '<img class="tsLogo" id="tsLogo" alt="한약BANG!" src="'+ART.logo+'">'+
       '<div class="tsMenu" id="tsMenu"><p class="tsSub"><span>백귀본초</span><i></i><b>신사괴질</b></p>'+
-      '<button type="button" class="tsGo" id="tsGo" onclick="TitleScreen.go()"><b>'+(first?'시작하기':'이어하기')+'</b><small>'+(first?'첫날 밤부터 약방을 지킵니다':SaveRoom.where(S))+'</small></button>'+
+      '<button type="button" class="tsGo" id="tsGo" onclick="TitleScreen.go()"><b>'+(first?'시작하기':'이어하기')+'</b><small>'+(first?'첫날 밤, 약방의 등불을 켭니다':SaveRoom.where(S))+'</small></button>'+
       '<div class="tsRow tsMain">'+(first?'':'<button type="button" onclick="SaveRoom.fresh()">처음부터 하기</button>')+'<button type="button" onclick="SaveRoom.open()">불러오기</button></div>'+
       '<div class="tsRow"><button type="button" id="tsSound" onclick="TitleScreen.sound()"></button>'+(first?'':'<button type="button" onclick="TitleScreen.tale()">서막 다시 보기</button>')+'</div></div>'+
       '<section class="tsRoom" id="tsRoom" role="dialog" aria-labelledby="tsRoomName" hidden></section>'+
@@ -54,7 +55,7 @@ const TitleScreen=(()=>{
     const logo=el('tsLogo');
     if(!wide){const safe=parseFloat(getComputedStyle(root).paddingTop)||0,room=top+HEAD*k-safe-8;logo.style.width=Math.round(Math.max(170,Math.min(w*.86,room*1040/600)))+'px';}
     else logo.style.width='';
-    fx?.size();camera(scene,true);
+    fx?.size();camera(scene,true);if(typeof Tableau!=='undefined')Tableau.redraw();
   }
   // Moves the whole stage so that one of its points sits in the upper middle of the screen.
   function camera(n,cut=false){
@@ -104,7 +105,8 @@ const TitleScreen=(()=>{
   function loop(t){
     if(!root||!live)return;
     raf=requestAnimationFrame(loop);
-    if(document.hidden)return;
+    // The painted scenes of the opening cover everything here.
+    if(document.hidden||root.classList.contains('painted')&&scene<SCENES.length-1)return;
     fx?.draw(t);
     tilt.x+=(tilt.tx-tilt.x)*.06;tilt.y+=(tilt.ty-tilt.y)*.06;
     if(Math.abs(tilt.tx-tilt.x)+Math.abs(tilt.ty-tilt.y)>.004){stage.style.setProperty('--tx',tilt.x.toFixed(3));stage.style.setProperty('--ty',tilt.y.toFixed(3));}
@@ -161,20 +163,33 @@ const TitleScreen=(()=>{
   }
   function tale(){
     // While the picture sinks away the screen is still live but its root is gone; a second tap must not start the tale twice.
-    if(!root||root.classList.contains('story'))return;room();busy=true;
+    if(!root||root.classList.contains('story'))return;room();busy=true;turning=false;inked=true;
     root.classList.add('story');el('tsMenu').inert=true;el('tsTale').hidden=false;scene=-1;
     el('tsDots').innerHTML=SCENES.map(()=>'<i></i>').join('');
+    if(typeof Tableau!=='undefined'&&el('tsPlate').getContext?.('2d')){root.classList.add('painted');Tableau.fetch([...new Set(Tableau.prologue().flat())]);}
     setTimeout(next,still()?0:380);
   }
+  // Each letter soaks into the page like ink. Readers of the screen get the whole line at once.
+  const soak=(line,from,step=.055)=>{let i=0;return '<span class="tsInk" aria-hidden="true">'+line.split(' ').map(word=>'<i>'+[...word].map(c=>'<b style="--t:'+(from+i++*step).toFixed(2)+'s">'+(c==='<'||c==='&'?'':c)+'</b>').join('')+'</i>').join(' ')+'</span>';};
+  function ink(c){
+    const quick=still();let end=0;turning=false;
+    const lines=c.text.map((line,n)=>{end=Math.max(end,c.cue[n]+line.length*.055);return soak(line,c.cue[n]);}).join('');
+    const box=el('tsWords');box.classList.remove('full','gone');box.innerHTML='<small>'+c.who+'</small><span class="sr-only">'+c.text.join(' ')+'</span>'+lines;
+    clearTimeout(inkTimer);inked=quick;box.classList.toggle('full',quick);if(!quick)inkTimer=setTimeout(()=>{inked=true;},(end+.5)*1000);
+  }
   function next(){
-    if(!root)return;
+    if(!root||turning)return;
+    // The first touch finishes the writing and its picture; the next one turns the page.
+    if(scene>=0&&!inked){const c=SCENES[scene];inked=true;clearTimeout(inkTimer);el('tsWords').classList.add('full');if(root.classList.contains('painted'))Tableau.hasten(c.cue.at(-1)+.7);return;}
     if(++scene>=SCENES.length){finish();return;}
     const c=SCENES[scene],last=scene===SCENES.length-1;
     root.dataset.mood=c.mood;camera(scene);
-    el('tsWords').innerHTML='<small>'+c.who+'</small>'+c.text.map((line,i)=>'<span style="--i:'+i+'">'+line+'</span>').join('');
+    const painted=root.classList.contains('painted')&&Tableau.show(el('tsPlate'),scene,()=>{if(root&&SCENES[scene]===c)ink(c);});
+    // The old words leave with the old picture, and touches wait until the new one stands.
+    if(painted){turning=true;el('tsWords').classList.add('gone');}else ink(c);
     [...el('tsDots').children].forEach((d,i)=>d.classList.toggle('on',i<=scene));
     el('tsMore').textContent=last?'첫날 새벽으로':'화면을 누르면 넘어갑니다';el('tsTale').classList.toggle('last',last);
-    if(c.sound)setTimeout(()=>play(c.sound),scene?180:0);
+    if(c.sound&&!painted)setTimeout(()=>play(c.sound),scene?180:0);
   }
   function finish(now=false){
     if(!root||!live)return;
@@ -186,11 +201,12 @@ const TitleScreen=(()=>{
   function part(old,fade){
     if(!live)return;live=false;
     cancelAnimationFrame(raf);removeEventListener('resize',place);removeEventListener('deviceorientation',sway);
+    if(typeof Tableau!=='undefined')Tableau.stop();clearTimeout(inkTimer);
     const call=done;stage=null;fx=null;done=null;scene=-1;
     if(typeof saveGame==='function')saveGame();
     call?.();old.classList.add('leave');setTimeout(()=>old.remove(),fade);
   }
   // For automated play and layout checks: straight to the game.
   function skip(){if(root){const old=root;finish(true);old.remove();}document.getElementById('splash')?.remove();}
-  return {show,room,back,go,next,tale,finish,skip,sound,open:()=>live,art:ART,pictures:Object.values(ART)};
+  return {show,room,back,go,next,tale,finish,skip,sound,soak,open:()=>live,art:ART,pictures:Object.values(ART)};
 })();

@@ -22,10 +22,10 @@ test('적은 주술귀로 불리고 마지막 적은 백귀무당이다',()=>{
   assert.ok(game.run("BossLines.has('백귀무당')"));
 });
 
-test('주인공은 1세대 신자이고 서양인 선교사가 첫날부터 함께한다',()=>{
+test('주인공은 조선 최초의 신자이고 서양인 선교사가 첫날부터 함께한다',()=>{
   const game=openGame(),people=game.read('CampaignBook.people');
   assert.match(people.find(p=>p.id==='keeper').role,/의원/);
-  assert.match(people.find(p=>p.id==='keeper').story,/선교사.*1세대/);
+  assert.match(people.find(p=>p.id==='keeper').story,/선교사.*조선 최초의 신자/);
   assert.match(people.find(p=>p.id==='missionary').role,/처음부터 함께/);
   assert.match(game.run('CampaignBook.nodes[0].brief'),/선교사/);
   assert.ok(game.run("!!window.ACTOR_SPRITES.missionary"));

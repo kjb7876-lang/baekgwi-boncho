@@ -212,7 +212,7 @@ const DayStage=(()=>{
     setHTML('dsBench',list.length?'<small>대기</small>'+list.map(u=>'<button type="button" class="'+(S.rosterSelected===u.slot?'on':'')+(pair(u)?' pair':'')+'" onclick="Roster.slot('+u.slot+')" aria-label="대기석 '+Roster.heroes[u.type].name+' '+u.star+'성'+(pair(u)?' · 한 명 더 오면 합치기':'')+'" style="'+NightStage.face(u.type,.42,40,40)+'"><em>'+'★'.repeat(u.star)+'</em></button>').join('')+(Captain.held()?'<button type="button" class="auto" onclick="DayStage.line()" aria-label="자동 배치로 되돌리기">자동</button>':''):'');
   }
   /* 줄다리기: 우리 힘과 오늘 밤 주술귀의 힘. 줄이 넘어간 만큼이 성문이 무사할 확률이다. */
-  const MOODS=[[.9,'든든해요','safe'],[.7,'할 만해요','good'],[.5,'아슬아슬해요','close'],[0,'위험해요','risk']];
+  const MOODS=[[.9,'든든함','safe'],[.7,'버틸 만함','good'],[.5,'위태로움','close'],[0,'풍전등화','risk']];
   let ours={day:null,at:0,to:0,odds:.5};
   function might(){
     const now=Captain.might(),them=Captain.foe(),p=Captain.odds(now,them),mood=MOODS.find(m=>p>=m[0]);
@@ -279,11 +279,11 @@ const DayStage=(()=>{
   const short=()=>kick(el('dsPurse'),'short',420);
   function recruit(){if(paused())return;if(Muster.canExtra()&&S.gold<Muster.extraCost())short();if(Muster.extra())hud();}
   function vend(){if(paused())return;Economy.act('lots');hud();}
-  function mend(){if(paused())return;if(S.wall>=S.maxWall){toast('성벽에 금 간 곳이 없습니다.');return;}if(!Purse.repair())short();hud();}
+  function mend(){if(paused())return;if(S.wall>=S.maxWall){toast('성벽이 아직 온전합니다.');return;}if(!Purse.repair())short();hud();}
   function sendRest(){
     const free=[9,10,11,12,13,14].find(i=>!S.units.some(u=>u.slot===i));
     if(free===undefined){toast('대기석이 가득 찼습니다.');return;}
-    if(line()<2){toast('밤을 지킬 병사 한 명은 남겨야 합니다.');return;}
+    if(line()<2){toast('밤을 지킬 병사 한 명은 반드시 남겨야 합니다.');return;}
     Roster.slot(free);
   }
   // Drag a soldier straight to another mat, or behind the wall to rest.

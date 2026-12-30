@@ -6,7 +6,7 @@
 
 휴대폰 세로 화면이 기준이다. 컴퓨터와 태블릿에서는 창 가운데에 폰 비율의 액자가 열리고, 그 안에서 폰과 똑같은 화면을 마우스로 누르고 끌어 플레이한다.
 
-11개 지역에 네 전장씩 총 **44개 전장**이 연결된다. 각 전장은 독립 원화, 지형 효과, 증원 유형과 진입 계획을 갖는다. 지도에서 미개척 전장도 미리 볼 수 있지만, 실제 방어전은 순서대로 열린다. 백두산은 세 전장을 지나 결전을 준비하고 마지막 기도터에서 백귀무당을 쓰러뜨려야 완주한다.
+11개 지역에 네 전장씩 총 **44개 전장**이 연결된다. 각 전장은 독립 원화, 지형 효과, 증원 유형과 진입 계획을 갖는다. 지도에서 미개척 전장도 미리 볼 수 있지만, 실제 방어전은 순서대로 열린다. 백두산은 세 전장을 지나 결전을 준비하고 마지막 무당터에서 백귀무당을 쓰러뜨려야 완주한다.
 
 ## 배포
 `main`에 푸시하면 `.github/workflows/pages.yml`이 `dist/`를 GitHub Pages에 게시한다. 저장소 Settings → Pages의 Source를 **GitHub Actions**로 한 번 설정해야 한다. 게시 주소는 `https://kjb7876-lang.github.io/baekgwi-boncho/`이며 누구나 열 수 있다. 게시할 때 원화까지 한 파일에 담은 `offline.html`도 함께 만들어 올린다.
@@ -44,7 +44,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 야영 한 번에 끝내기, 병사 자동 배치, 전투력과 성문이 무사할 확률, 밤 맡기기 | `src/captain.js`. 한 번에 처리할 일의 순서는 `src/mobile.js`의 `campNudge()`, 기세는 `src/battle.js`의 `MOMENTUM` ([왜 이 값인가](docs/easy-camp-2026-12-27.md)) |
 | 맡기기: 남는 약재 자동 판매, 약재 매입·성벽 쌓기·심부름의 수수료, 직접 하면 0냥 | `src/agency.js`. 장꾼 주머니와 수수료율은 `src/economy.js`의 `PURSE`, `fee()` ([왜 이 값인가](docs/agency-2026-12-27.md)) |
 | 수확 정산·승리·함락·유물 상자 장면과 장막 전환 | `src/ceremony.js`, `src/ceremony.css` |
-| 결전 뒤의 귀향 두루마리(지나는 길과 그림, 걸음, 재) | `src/homeward.js`. 글은 `chapters.js`의 `ending`과 고을마다의 `success`를 읽는다 |
+| 결전 뒤의 귀향 두루마리(지나는 길과 그림, 걸음, 재) | `src/homeward.js`. 글은 `chapters.js`의 `summit`, `ending`과 고을마다의 `success`를 읽는다 |
 | 약재·유물·메뉴 그림(코드로 그린 SVG) | `src/herb-art.js`, `src/relic-art.js`, `day-stage.js`의 `TILE` |
 | 운영 창(서랍)의 겉모습 | `src/sheet-skin.css`. 창 안 새 카드는 여기의 `--paper`, `--lacquer`, `--gild`를 쓴다 |
 | 효과음·배경음 합성, 상황 따라 두꺼워지는 음악 | `src/audio.js` (`heat()`가 긴박함을 0~1로 읽는다) |

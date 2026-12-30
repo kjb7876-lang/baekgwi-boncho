@@ -40,7 +40,7 @@ const NightStage=(()=>{
   function use(id){
     const s=SKILLS.find(o=>o.id===id),b=S.battle;
     if(!s||S.phase!=='combat'||paused())return false;
-    if(s.idle?.()){toast('성벽에 금 간 곳이 없습니다.');return false;}
+    if(s.idle?.()){toast('성벽이 아직 온전합니다.');return false;}
     const ok=s.use();if(ok)kick(el('nsAct-'+id),'fired',620);
     if(!ok&&S.gold<s.cost())kick(el('nsPurse'),'short',420);
     if(b)paint();

@@ -1,4 +1,4 @@
-/* 성벽 쌓기 (2026-12-11): 다섯째 날부터 해질녘에 하루 한 번 하는 성돌 쌓기.
+/* 성벽 쌓기 (2026-12-11): 다섯째 날부터 해 질 녘에 하루 한 번 하는 성돌 쌓기.
    폭 6칸, 높이 8칸의 성벽 틀에 성돌 16개를 차례로 떨어뜨린다. 성돌은 막돌(1칸)·장대석(2칸)·긴 장대석(3칸)·귀돌(ㄱ자 3칸) 네 가지다.
    돌을 옮기고 돌린 뒤 놓으면 위에서 곧장 떨어져 처음 닿는 곳에 걸린다. 가득 찬 단은 지워지지 않고 그대로 성벽이 된다.
    빈칸 없이 채운 단이 많을수록 그날 밤 성벽이 단단해진다. 단마다 최대 내구의 2%를 바로 보수하고,
@@ -123,7 +123,7 @@ const Masonry=(()=>{
     const m=state();
     if(!m){
       return '<div class="ms-ui"><p>성돌 '+STONES+'개를 떨어뜨려 폭 6칸 성벽을 쌓습니다. 빈칸 없이 채운 단마다 성벽 내구를 최대치의 2%씩 바로 보수하고, 4단 이상이면 오늘 밤 성벽 피해가 8%, 6단 이상이면 15% 줄어듭니다. 돌 밑에 막힌 빈칸이 6개 이상이면 피해 감소가 한 단계 내려갑니다.</p>'+
-        (window_()?'<button type="button" class="dayPrimary" onclick="Masonry.start()">성벽 쌓기 시작</button>':'<p>해질녘 야영 때 하루 한 번 쌓을 수 있습니다.</p>')+'</div>';
+        (window_()?'<button type="button" class="dayPrimary" onclick="Masonry.start()">성벽 쌓기 시작</button>':'<p>해 질 녘 야영 때 하루 한 번 쌓을 수 있습니다.</p>')+'</div>';
     }
     const c=courses(m.grid),h=holes(m.grid),r=grade(c,h);
     const info='<div class="ms-info"><span>남은 성돌 <b>'+m.left+'</b></span><span>완성 <b>'+c+'단</b></span><span>막힌 빈칸 <b>'+h+'</b></span>'+(m.done?'':'<span>다음 '+mini(m.next)+'</span>')+'</div>';

@@ -18,7 +18,7 @@ const MobilePlay=(()=>{
   function autoThrift(note){
     if(!S?.meta||S.meta.graphicsChosen||S.meta.graphics==='economy')return false;
     S.meta.graphics='economy';S.meta.graphicsAuto=true;paintInvalid=true;
-    if(note&&!S.meta.thriftNoted&&typeof toast==='function')S.meta.thriftNoted=true,toast('화면이 느려 절전 화면(30프레임)으로 바꿨습니다. 설정에서 되돌릴 수 있습니다.');
+    if(note&&!S.meta.thriftNoted&&typeof toast==='function')S.meta.thriftNoted=true,toast('화면이 느려 절전 모드(30프레임)로 낮췄습니다. 설정에서 언제든 되돌릴 수 있습니다.');
     return true;
   }
   // Scenes that fill the screen and keep moving; the old pages barely animate.

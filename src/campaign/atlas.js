@@ -132,7 +132,7 @@ const CampaignAtlas = (() => {
     }).join('')+'</div>';
     if(scene.source)html+='<figure class="at-landscape"><img src="'+attr(scene.source)+'" width="1050" height="350" alt="'+attr(n.place+'의 '+scene.label+' 전장 풍경')+'" loading="lazy" decoding="async"><figcaption>'+escape(scene.label)+'<span>창작 전장 '+(field.index+1)+'/4</span></figcaption></figure>';
     html+='<div class="at-fieldbrief"><p>'+escape(field.story)+'</p><dl><dt>지형</dt><dd>'+escape(['윗길','가운뎃길','아랫길'][field.lane]+' · '+Battlefields.terrain[field.terrain].name)+'</dd><dt>전투 효과</dt><dd>'+escape(Battlefields.terrain[field.terrain].tip)+'</dd><dt>적의 진입</dt><dd>'+escape(Battlefields.approachNames[field.approach])+'</dd><dt>증원</dt><dd>'+escape(Battlefields.traitNames[field.trait])+'</dd></dl></div>';
-    if(current)html+='<p class="at-cue">밤 방어에 성공하면 다음 전장이 열립니다. '+(n.id==='baekdu'?'앞의 세 전장을 돌파하고 결전을 준비하면 마지막 기도터에서 백귀무당을 만납니다.':count===4?'네 전장을 지켰습니다. 남은 거점 과업을 마치면 다음 지역으로 이동할 수 있습니다.':'네 전장과 거점 과업을 모두 마쳐야 다음 지역으로 이동합니다.')+'</p>';
+    if(current)html+='<p class="at-cue">밤 방어에 성공하면 다음 전장이 열립니다. '+(n.id==='baekdu'?'앞의 세 전장을 돌파하고 결전을 준비하면 마지막 무당터에서 백귀무당을 만납니다.':count===4?'네 전장을 지켰습니다. 남은 거점 과업을 마치면 다음 지역으로 이동할 수 있습니다.':'네 전장과 거점 과업을 모두 마쳐야 다음 지역으로 이동합니다.')+'</p>';
     if(current){
       const remaining=v.requirements||[];
       html+='<h4 class="at-subtitle">'+(v.armed?'백두산 결전':'이번 거점의 목표')+'</h4>'+goals(remaining);
@@ -156,6 +156,7 @@ const CampaignAtlas = (() => {
     if(v.shipment)benefits.push('다음 보급 · '+v.shipment.name+'에서 '+v.shipment.herb+' 1개 도착');
     if(v.visitorBonus)benefits.push('희귀 상인 기본 방문 확률 +'+Number((v.visitorBonus*100).toFixed(1))+'%p · 기상 보정 전');
     if(benefits.length&&(current||v.finished))html+='<details class="at-note"><summary>수복한 약방의 지원</summary>'+benefits.map(b=>'<p>'+escape(b)+'</p>').join('')+'</details>';
+    if((current||cleared)&&Ceremony.able())html+=panelButton('Ceremony.chapter({'+(cleared?'mend':'arrive')+':\''+n.id+'\'})','거점 이야기 다시 펼치기','at-replay');
     return html+journal(n,current,cleared)+'</article>';
   }
   function paras(text) {
@@ -213,11 +214,15 @@ const CampaignAtlas = (() => {
   function work(action) {
     const before=Campaign.nodeId();
     Campaign.act(action);
-    if(Campaign.nodeId()!==before)reset();
+    const now=Campaign.nodeId();
+    if(now!==before)reset();
     rerender();
+    // The page is already redrawn beneath; the story of the road is told over it.
+    if(action==='advance'&&now!==before)Ceremony.chapter({mend:before,arrive:now});
+    else if(action==='advance'&&Campaign.view().armed)Ceremony.chapter({duel:true});
   }
   function route(id) {
-    Campaign.act('route',id);reset();rerender();
+    const moved=Campaign.act('route',id);reset();rerender();if(moved)Ceremony.chapter({arrive:id});
   }
   function cycle(i) {
     const stock=Campaign.view().stock.filter(s=>s.qty>0);
@@ -260,6 +265,6 @@ const CampaignAtlas = (() => {
       e.dataset.node=f.id;e.title=place;e.setAttribute('aria-label',e.title);
     }
   }
-  return {panel,reset,tab,showPlate,inspect,field,stage,home,work,route,cycle,identify,hud,cue};
+  return {panel,reset,tab,showPlate,inspect,field,stage,home,work,route,cycle,identify,hud,cue,sheet:woodcut};
 })();
 

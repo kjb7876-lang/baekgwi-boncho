@@ -1,0 +1,35 @@
+/* 우두머리의 등장 화면(src/boss-scene.js) */
+.bs{position:fixed;inset:0;z-index:104;overflow:hidden;background:#070606;color:#fff3d2;cursor:pointer;outline:0;opacity:0;transition:opacity .12s}
+.bs.on{opacity:1}
+.bs.bye{opacity:0;transform:scale(1.14);transition:opacity .36s ease-in,transform .4s ease-in;pointer-events:none}
+.bsArt{position:absolute;inset:0;width:100%;height:100%}
+.bsBar{position:absolute;left:0;right:0;height:5.5%;background:#000;transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.bsBar.t{top:0;transform:translateY(-100%);box-shadow:0 1px 0 color-mix(in srgb,var(--boss) 45%,#0000)}.bsBar.b{bottom:0;transform:translateY(100%);box-shadow:0 -1px 0 color-mix(in srgb,var(--boss) 45%,#0000)}
+.bs.on .bsBar{transform:none}
+.bsText{position:absolute;left:0;right:0;top:57%;bottom:9%;display:grid;justify-items:center;align-content:start;gap:12px;padding:0 22px;text-align:center}
+.bsOver{padding:5px 13px;border-block:1px solid color-mix(in srgb,var(--boss) 75%,#0000);font:700 13px/1.1 var(--sans);letter-spacing:.06em;color:color-mix(in srgb,var(--boss) 45%,#fff1d0);opacity:0}
+.bs.on .bsOver{animation:tsLine .4s .5s ease-out both}
+.bs .cmTitle{margin:0;font-size:min(17vw,8.6vh,76px,calc(min(100vw,560px)*.86/var(--len,5)))}
+.bs .cmTitle span{color:#120605;-webkit-text-stroke-color:#120605;filter:drop-shadow(0 .06em .1em #000)}
+.bs .cmTitle span:after{background-image:linear-gradient(#fff6e2 6%,color-mix(in srgb,var(--boss) 62%,#ffe9c4) 50%,color-mix(in srgb,var(--boss) 82%,#1a0503) 94%)}
+.bs.on .cmTitle span{animation:cmSlam .32s cubic-bezier(.2,.85,.3,1.15) both;animation-delay:calc(.62s + var(--i)*70ms)}
+.bsSay.tsWords{display:block;min-height:0;margin:2px 0 0;max-width:21em}
+.bsSay .tsInk{font:600 clamp(18px,5.1vw,23px)/1.5 var(--serif);color:#fbeed3}
+.bs:not(.on) .tsInk b,.bs:not(.on) .bsNote{animation:none;opacity:0}
+.bsNote{margin:2px 0 0;padding:6px 12px;border-radius:6px;background:#ffffff12;font:600 13.5px/1.35 var(--sans);color:#e6d9b8;word-break:keep-all}
+.bs.on .bsNote{animation:tsLine .4s var(--t) ease-out both}
+.bsHint{position:absolute;left:0;right:0;bottom:calc(1.9% + env(safe-area-inset-bottom,0px)*.4);text-align:center;font:600 12px/1 var(--sans);font-style:normal;color:#b9b197;opacity:0}
+.bs.on .bsHint{animation:tsFade .5s 1.2s both}
+@media(max-height:700px){.bsText{gap:8px}.bs .cmTitle{font-size:min(15vw,8vh,60px,calc(min(100vw,560px)*.82/var(--len,5)))}.bsSay .tsInk{font-size:17.5px;line-height:1.42}.bsNote{font-size:12.5px}}
+@media(min-aspect-ratio:1/1){.bsText{left:46%;top:24%;bottom:8%}.bs .cmTitle{font-size:min(16vh,64px,calc(46vw/var(--len,5)))}}
+.bs.still,.bs.still *{animation:none!important;transition:none!important}.bs.still.on :is(.bsOver,.cmTitle span,.bsNote,.tsInk b,.bsHint){opacity:1}.bs.still .bsBar{transform:none}
+
+/* 쓰러진 우두머리의 끝은 수비 일지의 한 줄로 남는다: 한지 띠에 봉인이 찍힌다 */
+.bossLine.fall{background:linear-gradient(100deg,#efe2c0,#dcc99b)!important;border-color:#8a6a3c;border-left-color:#9b2d1d;color:#2c1a10}
+.bossLine.fall b{color:#7d2415!important}.bossLine.fall q{color:#2c1a10!important;text-shadow:none}
+.bossLine.fall .blSeal{display:none}
+body[data-nightstage] .bossLine.fall .blFace{filter:grayscale(1) sepia(.35) brightness(.8);background-color:#cdb88a;border-color:#8a6a3c}
+body[data-nightstage] .bossLine.fall .blSeal{position:absolute;left:44px;bottom:7px;display:grid;place-items:center;width:32px;height:32px;border-radius:4px;background:#b8291a;box-shadow:inset 0 0 0 1.5px #fbe9cb;color:#fdeed2;font:900 19px/1 var(--serif);animation:blStamp .3s 1.15s cubic-bezier(.2,.9,.3,1.2) both;transform:rotate(-7deg)}
+@keyframes blStamp{from{opacity:0;transform:rotate(-7deg) scale(2.6)}to{opacity:1;transform:rotate(-7deg)}}
+@media(prefers-reduced-motion:reduce){.bossLine.fall .blSeal{animation:none!important}}
+@media(max-height:700px){body[data-nightstage] .bossLine.fall .blSeal{left:32px;width:26px;height:26px;font-size:15px}}

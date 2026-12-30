@@ -212,7 +212,7 @@ const Plans=(()=>{
     const p=book();
     return '<h2>이번 판의 방책</h2><ol class="plRoad">'+ORDER.map(f=>'<li class="'+f+'">'+mark(f)+'<div><b>'+FAM[f][0]+' 인장 '+seals(f)+'개</b>'+LEVELS[f].map((m,i)=>'<span class="'+(level(f)>i?'on':'')+'"><u>'+STEPS[i]+'</u>'+words(m).join(' · ')+'</span>').join('')+'</div><em>내일<br>'+pct(chance(f))+'</em></li>').join('')+'</ol>'+
       (p.kept.length?'<p><b>판 끝까지</b>'+p.kept.map(id=>DECK[id].name).join(' · ')+'</p>':'')+(p.due.length?'<p><b>다가올 일</b>'+p.due.map(d=>'제'+d.day+'일 '+DECK[d.id].name).join(' · ')+'</p>':'')+
-      '<small>카드 한 장이 인장 한 개, 험한 길은 두 개입니다. 많이 모은 갈래일수록 자주 옵니다. 내일 금빛 카드가 섞일 확률은 '+pct(Math.min(1,.07*(book().dry+(today()?.offer.some(id=>DECK[id].kind==='gold')?1:2))))+'이고, 나오지 않는 날마다 7%씩 오릅니다.</small><button type="button" class="nsGo" onclick="DawnDesk.read(\'\')">덮기</button>';
+      '<small>카드 한 장이 인장 하나, 험한 길은 인장 둘을 줍니다. 많이 모은 갈래일수록 다음 날 더 자주 찾아옵니다. 내일 금빛 카드가 섞일 확률은 '+pct(Math.min(1,.07*(book().dry+(today()?.offer.some(id=>DECK[id].kind==='gold')?1:2))))+'이며, 뜨지 않는 날마다 7%씩 오릅니다.</small><button type="button" class="nsGo" onclick="DawnDesk.read(\'\')">덮기</button>';
   }
   // Today's effects that belong to one part of the day, for the screens after the dawn.
   function notes(stage){
