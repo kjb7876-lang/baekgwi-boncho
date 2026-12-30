@@ -301,10 +301,10 @@ const Roster = (() => {
   }
   function promote(same){
     const [keep,...fuel]=same,type=keep.type,ids=new Set(fuel.map(u=>u.uid));
-    S.units=S.units.filter(u=>!ids.has(u.uid));keep.star++;train(type,mod('fusionXP'));keep.hp=stats(keep).hp;keep.energy=skills[type].start;S.gold+=mod('fusionGold');S.rosterSelected=null;Captain.seat(keep);
+    S.units=S.units.filter(u=>!ids.has(u.uid));const joined=Annals.join(keep,fuel);keep.star++;train(type,mod('fusionXP'));keep.hp=stats(keep).hp;keep.energy=skills[type].start;S.gold+=mod('fusionGold');S.rosterSelected=null;Captain.seat(keep);
     const voucher=familyCount('camp')>=4;
     if(voucher)S.relicCampRefresh=true;
-    toast(`${H[type].name} ${keep.star}성 합성 · ${H[type].ability} 강화${voucher?' · 명단 무료 갱신 1회':''}`);sound('fusion');commit();
+    toast(`${H[type].name} ${keep.star}성 합성 · ${joined.join(', ')}, ${Annals.say('{a:과}',{a:Annals.name(keep)})} 한 대열${voucher?' · 명단 무료 갱신 1회':''}`);sound('fusion');commit();
     if(typeof document!=='undefined'){const fx=document.createElement('div');fx.className='ro-fusion-fx';fx.innerHTML=`${portrait(type,keep.star)}<strong>${'★'.repeat(keep.star)}</strong>`;document.body.append(fx);setTimeout(()=>fx.remove(),1150);}return keep;
   }
   function drill(uid){const u=S.units.find(a=>a.uid===uid);if(!u||u.star!==3||!preparing())return false;const cost=10+2*trainingLv(u.type);if(S.gold<cost)return fail(`수련에 ${cost}냥이 필요합니다.`);const before=stats(u).hp;S.gold-=cost;train(u.type,48);u.hp=Math.min(stats(u).hp,u.hp+stats(u).hp-before);toast(`${H[u.type].name} 영구 수련 경험치 +48`);commit();return true;}
@@ -486,7 +486,7 @@ const Roster = (() => {
     const gap=m.energyMax-cur>0?Math.ceil(m.energyMax-cur)+' 더 모으면 발동':'발동 대기';
     const art=window.ACTOR_SPRITES?.[u.type];
     const figure=art?'<img class="ro-battle-portrait" src="'+art+'" alt="">':portrait(u.type,u.star);
-    return '<div class="roStatHead">'+figure+'<div><small>'+tech.role+' · '+(u.uid==null?'영입 예상':u.slot<9?'출전':'대기석')+'</small><h3>'+d.name+' <em>'+'★'.repeat(u.star)+'</em></h3><span>'+d.tags.join(' · ')+(u.contractEnd?' · 용병':'')+'</span></div></div>'+
+    return '<div class="roStatHead">'+figure+'<div><small>'+tech.role+' · '+(u.uid==null?'영입 예상':u.slot<9?'출전':'대기석')+'</small><h3>'+(Annals.name(u)||d.name)+' <em>'+'★'.repeat(u.star)+'</em></h3><span>'+(u.uid==null?'':d.name+' · ')+d.tags.join(' · ')+(u.contractEnd?' · 용병':'')+'</span></div></div>'+(u.uid==null?'':Annals.card(u))+
       '<div class="roStats">'+statTile('체력',Math.ceil(m.health)+' / '+m.hp,'','남은 체력 / 최대')+
       statTile('방어력',fmt(m.defense),'',deff)+statTile('공격력',fmt(m.attack),'','기본 1타 · 방어 전')+
       statTile('공격속도',rate,'회/초','한 번에 '+(1/m.attackSpeed).toFixed(2)+'초')+
@@ -516,7 +516,7 @@ const Roster = (() => {
   }
   function pickedDetail(){
     const u=Number.isInteger(S.rosterSelected)?find(S.rosterSelected):null;if(!u)return '';
-    return '<div class="ro-picked"><strong>'+H[u.type].name+' · '+skills[u.type].role+'</strong> <button onclick="Roster.inspect('+u.uid+')">7개 능력치 ›</button>'+
+    return '<div class="ro-picked"><strong>'+Annals.name(u)+' · '+H[u.type].name+'</strong> <button onclick="Roster.inspect('+u.uid+')">7개 능력치 ›</button>'+
       (preparing()&&u.slot>=9?'<button onclick="Roster.dismiss('+u.uid+')">'+(dismissTarget===u.uid?'귀환 확정':'대기석 귀환')+' · '+(u.contractEnd?0:Math.floor(H[u.type].price*3**(u.star-1)/2))+'냥</button>':'')+'</div>';
   }
   function formation(){return `<div class="ro-title">출전 진형 <small>${deployed().length} / ${cap()}명</small></div><div class="ro-cap">${preparing()?'병사를 끌거나, 병사와 옮길 칸을 차례로 누르세요.':'병사를 누르면 현재 능력치와 기력을 볼 수 있습니다.'}</div><div class="ro-lanes"><span>후열</span><span>중열</span><span>전열 →</span></div><div class="ro-grid">${Array.from({length:9},(_,i)=>squadSlot(i)).join('')}</div><div class="ro-title">대기석 <small>${S.units.length-deployed().length} / 6명</small></div><div class="ro-bench">${Array.from({length:6},(_,i)=>squadSlot(9+i)).join('')}</div>${pickedDetail()}<details open><summary>직업 시너지</summary>${jobsHTML()}<div class="ro-cap">같은 영웅은 1종으로 계산합니다. 취소선은 이번 판본에서 달성할 수 없는 단계입니다.</div></details>`;}

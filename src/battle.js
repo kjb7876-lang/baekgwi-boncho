@@ -220,11 +220,34 @@ const Battle = (() => {
     }
     g.restore();
   }
+  // Every joint of a figure follows its pose on a spring, so nothing starts or stops dead: the trunk is heavy, the weapon arm is
+  // quick and runs a little past its mark, the head comes last. Render-only memory, keyed by the unit or foe object itself.
+  const JOINTS={lean:[27,.68],shiftX:[31,.72],shiftY:[31,.8],reach:[40,.58],thrust:[46,.62],stance:[25,.85],push:[34,.6]},limbs=new WeakMap();
+  function follow(owner,pose,t,push=0){
+    let m=limbs.get(owner);
+    const goal={lean:pose.lean||0,shiftX:pose.shift?.[0]||0,shiftY:pose.shift?.[1]||0,reach:pose.reach||0,thrust:pose.thrust||0,stance:pose.stance||0,push};
+    if(!m||t<m.t||t-m.t>.5){m={t,at:{...goal},v:{},drag:0};for(const k in goal)m.v[k]=0;limbs.set(owner,m);}
+    let left=Math.min(.1,t-m.t);m.t=t;
+    while(left>1e-4){
+      const h=Math.min(left,.012);left-=h;
+      for(const k in goal){const [w,z]=JOINTS[k];m.v[k]+=((goal[k]-m.at[k])*w*w-2*z*w*m.v[k])*h;m.at[k]+=m.v[k]*h;}
+      const haul=clamp(-(m.v.lean*.02+(m.v.shiftX+m.v.push)*.00055),-.13,.13);m.drag+=(haul-m.drag)*Math.min(1,h*17);
+    }
+    pose.lean=m.at.lean;pose.shift=[m.at.shiftX,m.at.shiftY];pose.reach=m.at.reach;pose.thrust=m.at.thrust;pose.stance=m.at.stance;pose.drag=m.drag;pose.push=m.at.push;
+    return pose;
+  }
+  // Now and then a soldier with nothing to do shifts his weight or lets the weapon sink, each in his own time.
+  function idle(n,t){
+    const every=7+n%5*1.3,q=((t+n*2.7)%every)/1.9,k=q<1?Math.sin(Math.PI*q)**2:0,sway=Math.sin(t*.83+n*1.9);
+    return {k,sway,side:Math.floor((t+n*2.7)/every)%2};
+  }
+  const tag=u=>[...String(u.uid??u.id??0)].reduce((n,c)=>(n*31+c.charCodeAt(0))%9973,7);
   function heroPose(u,t){
     const f=clamp((u._fire||0)/.32,0,1),kick=f*f,ready=clamp((1-(u._cd||0)/(u._reload||1)-.62)/.38,0,1),w=ready*(1-f);
-    const pose={face:1,breath:.016*Math.sin(t*2.1+u.slot*1.3),lean:0,shift:[0,0],reach:0,thrust:0};
+    const n=tag(u),rest=idle(n,t),calmly=CombatFX.calm()?0:S.phase==='combat'?.35:1;
+    const pose={face:1,breath:.018*Math.sin(t*2.1+n),lean:0,shift:[0,0],reach:0,thrust:0,wave:t*.62+n*.137};
     if(u.type==='gunner'||u.type==='marksman'||u.type==='hunter'){
-      pose.lean=-.08*kick+.02*w;pose.shift=[-5*kick,-1*kick];pose.thrust=-6*kick;pose.reach=-.05*kick;
+      pose.lean=-.1*kick+.02*w;pose.shift=[-6*kick,-1*kick];pose.thrust=-8*kick;pose.reach=-.13*kick;
     }else if(u.type==='cannon'){
       pose.thrust=-12*kick;pose.reach=-.05*kick;pose.lean=-.05*kick;pose.shift=[-2*kick,0];
     }else if(closeTypes.includes(u.type)||u.type==='exorcist'){
@@ -245,7 +268,9 @@ const Battle = (() => {
     }else if(u.type==='healer'){
       pose.reach=-.22*f-.06*w;pose.thrust=5*f;pose.lean=.04*f;
     }
-    return pose;
+    pose.lean+=calmly*(.011*rest.sway+(rest.side?.045:-.03)*rest.k);pose.shift[0]+=calmly*(1.1*rest.sway+(rest.side?2.4:-1.6)*rest.k);
+    pose.reach+=calmly*(1-f)*(rest.side?.12:-.06)*rest.k;
+    return follow(u,pose,t,-9*CombatFX.hurtOf(u)**2);
   }
   // Bars under the feet: a dark cradle, the value, and a lit upper edge.
   function meter(g,x,y,w,h,v,color,edge='rgba(255,255,255,.28)'){
@@ -259,24 +284,32 @@ const Battle = (() => {
     g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.46:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.closePath();
     g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle='#2a1608';g.stroke();g.fillStyle='#ffd95e';g.fill();
   }
+  // One voice at a time: of six skills going off together only the first is named over the field. The cards below flash for the rest.
+  let call={uid:null,at:-9};
+  function called(u,t){
+    if(call.uid===u.uid&&t>=call.at&&t-call.at<1)return true;
+    if(t>=call.at&&t-call.at<1.9)return false;
+    if(u._skillGlow<.6)return false;
+    call={uid:u.uid,at:t};return true;
+  }
   function heroArt(g,u,p,t) {
     const star=u.star||1,tall=lens.tall;
     const fired=(u._fire||0)>.08,stunned=u.hp<=0,fight=S.phase==='combat';
-    const step=stunned?0:Math.sin(t*2.8+(u.uid+'').length)*.65;
     const scale=(.94+Math.floor(u.slot/3)*.055+Math.min(2,star-1)*.075)*lens.k;
     g.save();g.translate(p.x,p.y);g.scale(scale,scale);
     ellipse(g,0,1,21,5*lens.flat,'rgba(10,18,15,.42)');
     if(stunned){g.globalAlpha=.5;g.rotate(-.79);g.translate(-2,3);}
     // Night dose: a warm ring under a dosed soldier, a broken red ring under one who went without.
-    const dose=fight&&typeof Dosing!=='undefined'?Dosing.state(u):'';
-    if(dose==='fed'||dose==='hungry'){
-      g.save();g.strokeStyle=dose==='fed'?'rgba(150,226,140,.85)':'rgba(224,92,78,.95)';g.lineWidth=tall?1.7:2.2;
+    // On a tall phone the fed ring is only said once, at the start; the hungry one stays, because it is a warning.
+    const dose=fight&&typeof Dosing!=='undefined'?Dosing.state(u):'',said=tall&&dose==='fed'?clamp((3.4-(S.battle?.elapsed||0))/.9,0,1):1;
+    if((dose==='fed'||dose==='hungry')&&said>0){
+      g.save();g.globalAlpha*=said;g.strokeStyle=dose==='fed'?'rgba(150,226,140,.85)':'rgba(224,92,78,.95)';g.lineWidth=tall?1.7:2.2;
       if(dose==='fed'&&!CombatFX.thrifty())NightScene.glow(g,0,0,30,'#8fdc7c',.3+.07*Math.sin(t*2.6+u.slot),30*.42*lens.flat*.8);
       if(dose==='hungry')g.setLineDash([3,3]);
       g.beginPath();g.ellipse(0,1,23,5.8*lens.flat,0,0,TAU);g.stroke();g.restore();
       if(dose==='hungry'&&!stunned)g.globalAlpha=.8;
     }
-    if(star>=2 || u.rxShield>0 || u.skillShield>0){
+    if(star>=2&&!(tall&&fight) || u.rxShield>0 || u.skillShield>0){
       g.strokeStyle=u.skillShield>0?'#9edfd2':u.rxShield>0?'#b9e8bd':'#ccb464';g.lineWidth=1.45;g.beginPath();g.ellipse(0,0,18+star,4.6*lens.flat,0,0,TAU);g.stroke();
     }
     if(!stunned&&u._skillGlow>0&&!CombatFX.thrifty()){
@@ -284,12 +317,13 @@ const Battle = (() => {
       NightScene.glow(g,0,-30,52,'#ffe39a',.75*k);NightScene.glow(g,0,0,46,'#8ef0d2',.55*k,16*lens.flat*.7);
     }
     // Blades step into the cut, guns kick back, and a struck soldier is knocked toward the wall.
-    const pain=stunned?0:CombatFX.hurtOf(u),knock=-3.5*pain*pain;
-    g.translate(knock,step);
-    const pose=stunned?null:heroPose(u,t);
+    // The soles stay where they are; only the body breathes, sways and gives way.
+    const pain=stunned?0:CombatFX.hurtOf(u),pose=stunned?null:heroPose(u,t),knock=pose?.push*.4||0;
+    if(pose)pose.lean+=pose.push*.013;
+    g.translate(knock,0);
     const painted=CombatSprites.draw(g,u.type,76,0,pose);
     if(painted&&pose){const tip=CombatSprites.weaponTip();if(tip){
-      const at={x:p.x+scale*(knock+tip[0]),y:p.y+scale*(step+tip[1])};tips.set(u.uid,at);
+      const at={x:p.x+scale*(knock+tip[0]),y:p.y+scale*tip[1]};tips.set(u.uid,at);
       if(fight&&BLADE[u.type]){
         // The blow lands the moment _fire jumps, so the stroke is painted from where the point then is.
         const n=blowOf(u),c=cuts.get(u.uid);
@@ -299,15 +333,15 @@ const Battle = (() => {
     if(!painted)heroInk(g,u,star,fired);
     if(painted&&pain>0&&!CombatFX.thrifty())glare(g,u.type,pain*.6,0,pose);
     const crown=painted?-CombatSprites.top-3:-64;
-    if(star>=2&&painted&&tall)for(let i=0;i<star;i++)rank(g,(i-(star-1)/2)*8.6,crown+7,4.1);
+    // Rank is told in camp and on the cards below. Over a fight it was twenty-seven gold stars competing with the blades.
+    if(star>=2&&painted&&tall){if(!fight)for(let i=0;i<star;i++)rank(g,(i-(star-1)/2)*8.6,crown+7,4.1);}
     else if(star===3){g.fillStyle='#f0ce71';for(let i=0;i<3;i++)ellipse(g,-7+i*7,crown,1.7,1.7,'#f0ce71');}
     if(!stunned){
       const stats=Roster.stats(u),tech=fight&&Roster.skills?.[u.type],life=u.hp/stats.hp,charge=tech?energyOf(u,tech)/tech.cost:0;
       if(tall){
         const y=7*lens.flat*.78;
-        // In camp only the wounded show a bar.
-        if(S.phase!=='prep'||life<.995)meter(g,-14,y,28,3.4,life,life<.32?'#e0644a':life<.6?'#e3b85c':'#8fd07f');
-        if(tech)meter(g,-14,y+5.2,28,1.9,charge,u._skillGlow>0||charge>=1?'#ffd97a':'#63c9b5');
+        // Only the wounded show a bar; spirit is on the cards.
+        if(life<.995)meter(g,-14,y,28,3.4,life,life<.32?'#e0644a':life<.6?'#e3b85c':'#8fd07f');
       }else{
         g.fillStyle='rgba(18,34,31,.68)';g.fillRect(-11,5,22,2.5);
         g.fillStyle=life<.32?'#cb765a':'#a4ce9b';g.fillRect(-11,5,22*clamp(life,0,1),2.5);
@@ -320,11 +354,11 @@ const Battle = (() => {
           g.fillRect(-11,8.2,22*clamp(1-u._cd/(u._reload||stats.period),0,1),1.7);
         }
       }
-      if(tech&&u._skillGlow>0){
-        const k=clamp(u._skillGlow/.8,0,1),rise=(1-k)*7,size=tall?12.5:10;
+      if(tech&&u._skillGlow>0&&(!tall||called(u,t))){
+        const k=clamp(u._skillGlow/.8,0,1),rise=(1-k)*7,size=tall?12.5:10,label=tall?Annals.name(u)+' · '+tech.name:tech.name;
         g.globalAlpha=Math.min(1,k*2.4);g.textAlign='center';g.lineJoin='round';g.font='800 '+size+'px Seogwan, serif';
-        g.lineWidth=3;g.strokeStyle='rgba(13,20,17,.92)';g.strokeText(tech.name,0,crown-5-rise);
-        g.fillStyle='#ffe7a4';g.fillText(tech.name,0,crown-5-rise);
+        g.lineWidth=3;g.strokeStyle='rgba(13,20,17,.92)';g.strokeText(label,0,crown-5-rise);
+        g.fillStyle='#ffe7a4';g.fillText(label,0,crown-5-rise);
       }
     }
     g.restore();
@@ -442,7 +476,8 @@ const Battle = (() => {
       if((e.cool||0)>m.cool+.3)m.swing=t;
       m.x=e.x;m.t=t;m.cool=e.cool||0;
     }else if(dt<0){m.t=t;m.x=e.x;}
-    m.phase=e.x/(e.boss?30:21)*Math.PI;
+    // One pace for every stretch of road a leg of this length can cover, so soles do not slide.
+    m.phase=-e.x/((e.boss?21:e.elite?17:e.tiny?9.5:14.5)*lens.k)*Math.PI;
     // A foe standing to fight draws back while its next blow comes up.
     m.windup=(1-m.move)*clamp(1-(e.cool||0)/.6,0,1)*((e.cool||0)>0?1:0);
     const k=(t-m.swing)/.4;
@@ -452,17 +487,22 @@ const Battle = (() => {
   function foeArt(g,e,t,preview=false,ghost=null){
     const h=e.horn||1,boss=!!e.boss,col=e.color||'#af6b57';
     const fall=ghost?clamp(1-ghost.life/ghost.max,0,1):0;
-    const born=preview||ghost?1:clamp((e.age||0)/(boss?.5:.26),0,1);
+    const born=preview||ghost?1:clamp((e.age||0)/(boss?.5:lens.tall?.62:.26),0,1);
     const scale=(boss?1.47:e.elite?1.2:e.tiny?.65:1)*(0.91+((e.y||230)-180)/420)*lens.k*(boss&&lens.tall?1.08:1);
     const drift=Math.sin(t*2+(e.id||0)*1.8),flutter=Math.sin(t*4.2+(e.id||0));
     const gait=preview||ghost?null:stride(e,t);
+    // The trunk rolls once a pace, leans into the walk, and is thrown back by a blow.
+    const jolt=clamp((e.hit||0)/.17,0,1),wade=gait?gait.move:0;
+    const pose=gait?follow(e,{face:-1,step:gait.phase,move:wade,breath:.016*Math.sin(t*2.2+(e.id||0)),wave:t*(.7+.55*wade)+(e.id||0)*.29,
+      lean:.07*wade+.028*wade*Math.sin(gait.phase*2)+.018*(1-wade)*drift+.42*gait.lunge-.18*gait.windup-(boss?.05:.17)*jolt,stance:Math.max(gait.lunge,.5*gait.windup),
+      shift:[-24*gait.lunge+7*gait.windup,-3*gait.lunge+3*gait.windup]},t,(boss?4:9)*jolt*jolt):null;
     g.save();g.translate(e.x,lens.gy(e.y));g.scale(scale,scale);
     // Spirit fire marks the ones that decide the night.
     if((boss||e.elite)&&!preview&&!ghost&&!CombatFX.thrifty()){
       const beat=.5+.12*Math.sin(t*3.1+(e.id||0));
       NightScene.glow(g,0,-34,boss?74:52,col,beat*(boss?.62:.5));NightScene.glow(g,0,0,boss?52:38,col,beat*.55,(boss?18:13)*lens.flat*.72);
     }
-    if(ghost)g.globalAlpha=boss?clamp(2.8*(1-fall),0,1):1-fall*fall;
+    if(ghost)g.globalAlpha=boss?clamp(2.8*(1-fall),0,1):clamp((1-fall)/.34,0,1);
     else if(born<1)g.globalAlpha=born;
     ellipse(g,0,1,23+(boss?8:0),5.5*lens.flat,'rgba(10,17,15,.42)');
     g.lineJoin='round';g.lineCap='round';
@@ -470,31 +510,34 @@ const Battle = (() => {
       // Common foes are thrown onto their backs. A boss shudders in place and sinks into the ground.
       if(boss){g.translate(Math.sin(t*64)*3.2*(1-fall),7*fall);g.scale(1+.1*fall,1-.34*fall*fall);}
       // Small ones are swept off their feet and tumble through the air.
-      else{const far=CombatFX.calm()?17:e.tiny?58:34;g.translate(far*fall,3*fall-Math.sin(Math.PI*fall)*(far-8)*.7);g.rotate(fall*far/27);}
+      else{
+        // Up and over, down on the back, one short bounce, and only then does the body thin into the dark.
+        const far=CombatFX.calm()?17:e.tiny?58:34,air=clamp(fall/.56,0,1),after=clamp((fall-.56)/.2,0,1);
+        g.translate(far*(1-(1-air)**1.7)+4*after,3*air-Math.sin(Math.PI*air)*(far-8)*.72-Math.sin(Math.PI*after)*3.4);
+        g.rotate((e.tiny?2.1:1.32)*air**1.25-.07*Math.sin(Math.PI*after));
+      }
     }else{
       if(gait){
         // The whole body rises a little on each step; legs, lean and the lunge are posed on the sprite.
-        const m=gait.move,up=Math.abs(Math.sin(gait.phase));
-        g.translate(0,drift*2*(1-m)-up*(boss?1.5:2.5)*m);
+        // Highest as the legs pass each other, lowest at full stride.
+        const m=gait.move,up=Math.abs(Math.cos(gait.phase));
+        g.translate(0,-up*(boss?1.6:2.4)*m);
       }else g.translate(0,drift*2);
       if(born<1){const rest=(1-born)*(1-born);if(boss)g.translate(0,-48*rest);else g.translate(15*rest,0);}
-      else if(e.hit>0&&!preview){const jolt=e.hit/.17;g.translate(jolt*jolt*(boss?2:5),0);}
+      else if(pose&&!preview)g.translate(pose.push*.55,0);
     }
     // Ink trails are tapered brush marks, offset from the mask to preserve its silhouette.
     path(g,'M-10 -13Q1 -25 16 -19q19 4 28 -7q-4 12 -22 14q14 2 24 -3q-11 12 -33 10q11 5 20 2q-10 11 -31 2Z','rgba(37,42,39,.48)');
     path(g,'M-2 -37Q7 -50 23 -48q19 -2 22 -14q4 14 -13 21q5 0 15 -4q-7 11 -23 12Z','rgba(42,45,42,.45)');
     if(e.shield>0){g.strokeStyle='rgba(164,208,189,.66)';g.lineWidth=1.8;g.beginPath();g.ellipse(0,-27,23,30,-.12,0,TAU);g.stroke();}
-    g.save();g.rotate(flutter*.025);
-    const pose=gait?{face:-1,step:gait.phase,move:gait.move,breath:.014*Math.sin(t*2.4+(e.id||0)),
-      lean:.06*gait.move+.42*gait.lunge-.16*gait.windup,stance:Math.max(gait.lunge,.5*gait.windup),
-      shift:[-24*gait.lunge+7*gait.windup,-3*gait.lunge+3*gait.windup]}:null;
+    g.save();if(!pose)g.rotate(flutter*.025);
     const spriteKey=CombatSprites.enemyKey(e),painted=CombatSprites.draw(g,spriteKey,76,0,pose);
     if(painted&&pose){const tip=CombatSprites.weaponTip();if(tip){
       // The foe's transform here is translate, scale and a small bob; read the point back from the canvas.
       const m=g.getTransform?.(),inv=m&&typeof m.a==="number"&&fieldInverse;if(inv){const dx=m.a*tip[0]+m.c*tip[1]+m.e,dy=m.b*tip[0]+m.d*tip[1]+m.f;
         trace(e,inv.a*dx+inv.c*dy+inv.e,inv.b*dx+inv.d*dy+inv.f,t,gait.lunge>.05);}}}
     if(!painted)foeInk(g,e,t,h,col);
-    const white=ghost?.8*clamp(1-fall*4.5,0,1):preview?0:Math.min(.7,(e.hit||0)*4.2);
+    const white=ghost?.6*clamp(1-fall*5,0,1):preview?0:Math.min(.42,(e.hit||0)*2.6);
     if(painted&&white>0&&!CombatFX.thrifty())glare(g,spriteKey,white,0,pose);
     const lift=painted?Math.max(0,CombatSprites.top-71.25):0;
     if(e.campaignFinal&&e.phase===2)CampaignEnemies.contractArt(g,e,path,line);
@@ -510,8 +553,9 @@ const Battle = (() => {
     if(!preview){
       const v=clamp(e.hp/e.maxHp,0,1);
       if(lens.tall){
+        // A bar appears with the first wound. The leader's life is on the great gauge above.
         const y=7*lens.flat*.78,w=e.tiny?20:30;
-        meter(g,-w/2,y,w,3.4,v,boss?'#ff9a55':e.elite?'#f0a44d':'#d8604c');
+        if(v<.995&&!boss)meter(g,-w/2,y,w,3.4,v,boss?'#ff9a55':e.elite?'#f0a44d':'#d8604c');
         if(e.shield>0){g.fillStyle='rgba(168,222,255,.85)';g.fillRect(-w/2,y-2.4,w*clamp(e.shield/(e.maxHp*.32),0,1),1.6);}
       }else{g.fillStyle='#353b30';g.fillRect(-13,6,26,2.7);g.fillStyle=boss?'#e99a64':'#c57e69';g.fillRect(-13,6,26*v,2.7);}
     }
@@ -1040,6 +1084,7 @@ const Battle = (() => {
     if(e.shield>0){const used=Math.min(e.shield,dmg);e.shield-=used;dmg-=used;}
     e.hp=Math.max(e.campaignFinal?CampaignEnemies.floor(e):0,e.hp-dmg);e.hit=.17;
     if(e.campaignFinal)advanceMudang(e);
+    if(e.hp<=0)CombatFX.blow(e,hand);
     return dealt;
   }
   function area(x,y,r,raw,e0,pierce){
@@ -1047,7 +1092,10 @@ const Battle = (() => {
   }
   // Left or right in the headphones: where on the 900 wide field something happens, from -1 to 1.
   const side=x=>(x-450)/450;
-  function hitShot(p,e){
+  // Who is striking right now. Only the book of names asks.
+  let hand=null;
+  function hitShot(p,e){hand=p.from;try{landShot(p,e);}finally{hand=null;}}
+  function landShot(p,e){
     if(typeof sfx==='function'){if(p.kind==='shell')sfx('blast',p.heavy?1:0,side(e.x));else if(p.kind==='sigil')sfx('ward',0,side(e.x));}
     const dealt=damage(e,p.raw,p.pierce);CombatFX.credit(p.from,dealt);
     if(p.heavy)CombatFX.number(e.x,e.y-58,dealt,p.color);else CombatFX.tally(e.x,e.y-52,dealt);
@@ -1292,9 +1340,13 @@ const Battle = (() => {
     path(g,'M0 -9Q1 -4 4.2 -.6 6.6 5.6 0 6.4 -6.6 5.6 -4.2 -.6 -1 -4 0 -9Z',color);
     path(g,'M0 -4Q.6 -1 2.4 1 3.6 4.8 0 5.2 -3.6 4.8 -2.4 1 -.6 -1 0 -4Z','#fffdf0');
   }
+  let blasts=1;
   // x,y and x2,y2 arrive in drawing coordinates; a flash is ink shapes with light added on top.
   function drawFX(g,f,x,y,x2,y2){
-    const t=clamp(1-f.life/f.max,0,1),k=lens.k,s=(f.size||1)*k,out=1-t,dx=x2-x,dy=y2-y;
+    const k=lens.k,dx=x2-x,dy=y2-y;let t=clamp(1-f.life/f.max,0,1),s=(f.size||1)*k;
+    // A salvo walks across the field from the wall outward, no two bursts alike, instead of a dozen flashes in one frame.
+    if(f.kind==='explosion'&&blasts>3){const odd=(f.x*.137+f.y*.311)%1,late=clamp((f.x-280)/560,0,1)*.3+odd*.1;if(t<late)return;t=(t-late)/(1-late);s*=.7+.66*((f.x*.071+f.y*.193)%1);}
+    const out=1-t;
     g.save();g.globalAlpha=out;g.translate(x,y);
     if(f.kind==='muzzle'){
       light(g,8*s,0,(34+26*t)*s,f.color,.95*out*out);
@@ -1311,15 +1363,32 @@ const Battle = (() => {
       path(g,'M-2 -3L-7 -9 0 -5 2 -13 5 -4 14 -7 8 -1 17 1 7 3 10 8 3 5 0 12 -2 4 -7 6 -4 1 -11 -2Z',f.color);ellipse(g,1,0,4,3,'#fff6da');g.restore();
       for(let i=0;i<6;i++){const a=i*TAU/6+(f.x%7),r=(8+26*t)*s;line(g,[[Math.cos(a)*r*.62,Math.sin(a)*r*.62],[Math.cos(a)*r,Math.sin(a)*r+t*t*9*s]],i%2?'#fff0c4':f.color,1.5*out+.4);}
     }else if(f.kind==='explosion'){
-      light(g,0,-4*s,(58+36*t)*s,f.color,1.15*out*out);light(g,0,0,(70+30*t)*s,'#ff9d4a',.5*out,(26+10*t)*s);
-      g.lineWidth=(3.4*out+.5)*k;g.strokeStyle='#ffe3a6';g.beginPath();g.ellipse(0,4*s,(8+38*t)*s,(8+38*t)*s*(lens.tall?.62:.7),0,0,TAU);g.stroke();
-      for(let j=0;j<8;j++){
-        const a=j*TAU/8+.3,r=(7+23*t)*s,px=Math.cos(a)*r,py=Math.sin(a)*r*.78-12*t*s;
-        g.globalAlpha=out*.86;ellipse(g,px,py,(9-3*t)*s,(8-2*t)*s,j%2?'#3a3a33':'#5a5346');
+      // Drawn like the figures: a torn burst with an ink edge, then rolling smoke. Light is shared out, so ten at once do not bleach the field.
+      const n=Math.max(1,blasts),dim=1/Math.sqrt(n),seed=(f.x*7+f.y*3)%97,rough=i=>.5+.5*Math.sin(seed+i*12.9898+Math.sin(i*78.2));
+      light(g,0,-4*s,(50+30*t)*s,f.color,.95*out*out*dim);light(g,0,2*s,(62+26*t)*s,'#ff8a3a',.42*out*dim,(22+9*t)*s);
+      const grow=1-(1-t)**3;
+      // Smoke is one cloud, not seven discs: all the ink first, then all the bodies. It thins by shrinking, never by going glassy.
+      const puffs=[];for(let j=0,m=n>3?5:8;j<m;j++){const a=j*TAU/m+seed,r=(4+19*grow)*s,q=(5+7*grow*(.6+.7*rough(j+9)))*s*clamp((1-t)/.62,0,1)**.8;puffs.push([Math.cos(a)*r,Math.sin(a)*r*.56-(4+26*t)*s*(.4+.7*rough(j)),q,j]);}
+      // Under a salvo the smoke is only dust in the air, or the field turns into a heap of balls.
+      if(n>3){g.globalAlpha=clamp(out*2,0,1)*.3;for(const [px,py,q,j] of puffs)ellipse(g,px*1.25,py,q*1.5,q*1.05,j%2?'#6b5c4b':'#3a322b');}
+      else{
+        g.globalAlpha=clamp(out*2.6,0,1)*.94;
+        for(const [px,py,q] of puffs)ellipse(g,px,py+.6*s,q+1.7*k,q*.9+1.7*k,'#120e0c');
+        for(const [px,py,q,j] of puffs)ellipse(g,px,py,q,q*.9,j%2?'#4b433b':'#40392f');
+        for(const [px,py,q] of puffs)ellipse(g,px-q*.2,py-q*.28,q*.56,q*.42,t<.34?'#b8703a':'#6d6358');
+      }
+      const hot=clamp(1-t/.46,0,1);
+      if(hot>0){
+        const m=2*(7+Math.floor(rough(50)*5)),burst=(size,fill,edge)=>{g.beginPath();for(let i=0;i<m;i++){const a=(i+(rough(i+20)-.5)*.7)*TAU/m+seed,r=size*(i%2?.5+.2*rough(i):.66+.72*rough(i)**1.6);g.lineTo(Math.cos(a)*r*1.12,Math.sin(a)*r*.86-5*s);}g.closePath();g.fillStyle=fill;g.fill();if(edge){g.lineWidth=1.7*k;g.strokeStyle=edge;g.stroke();}};
+        const size=(13+17*grow)*s*(.45+.55*hot);g.globalAlpha=clamp(hot*2.4,0,1);
+        if(n>3){
+          // Each shell of a salvo throws up fire and earth, widest at the ground.
+          const up=(w,h,c)=>{g.fillStyle=c;g.beginPath();g.moveTo(-w,5*s);for(let i=1;i<9;i++){const x=i/9*2-1;g.lineTo(x*w*(.9+.3*rough(i+30)),5*s-h*(1-x*x)*(i%2?.45+.3*rough(i):.75+.45*rough(i)));}g.lineTo(w,5*s);g.quadraticCurveTo(0,9*s,-w,5*s);g.fill();};
+          light(g,0,-6*s,size*1.7,'#ff8a3a',.55*hot);up(size*.92,size*1.9,'#5a2f1a');up(size*.7,size*1.45,'#e0622a');up(size*.44,size*.95,'#ffc25a');up(size*.2,size*.5,'#fff3cf');
+        }else{burst(size,'#e4652a','#2a120a');burst(size*.7,'#ffb443');burst(size*.4,'#fff0c4');}
       }
       g.globalAlpha=out;
-      if(t<.42){const q=1-t/.42;ellipse(g,0,-4*s,17*q*s,15*q*s,'#fff3cc');ellipse(g,0,-4*s,24*q*s,20*q*s,NightScene.fade('#ffbf5e',.55));}
-      for(let j=0;j<7;j++){const a=-Math.PI*(.08+.14*j),r=(13+58*t)*s,fall=t*t*46*s;line(g,[[Math.cos(a)*r*.8,Math.sin(a)*r*.8+fall],[Math.cos(a)*r,Math.sin(a)*r+fall]],j%2?'#ffd98c':f.color,2.1*out+.5);}
+      for(let j=0;j<9;j++){const a=-Math.PI*(.04+.115*j),r=(11+(44+24*rough(j))*grow)*s,fall=t*t*52*s;line(g,[[Math.cos(a)*r*.82,Math.sin(a)*r*.82+fall*.8],[Math.cos(a)*r,Math.sin(a)*r+fall]],j%3?'#ffcf86':f.color,1.9*out+.4);}
     }else if(f.kind==='slash'){
       // The cut itself: a crescent left hanging in the air where the blade passed.
       const a=Math.atan2(dy,dx),r=(20+9*t)*s;
@@ -1351,7 +1420,7 @@ const Battle = (() => {
       // A clay jar tumbles over in a high arc, steam streaming from its cloth lid.
       const at=q=>[dx*q,dy*q-Math.sin(Math.PI*q)*(lens.tall?92:64)*k],[px,py]=at(t);g.globalAlpha=1;
       ellipse(g,dx,dy,(10+16*t)*k,(4+6*t)*lens.flat*k,'rgba(8,12,11,'+(.2+.25*t)+')');
-      for(let i=1;i<6;i++){const [qx,qy]=at(Math.max(0,t-i*.06));g.globalAlpha=.42-.06*i;ellipse(g,qx,qy,(5+i*1.6)*k,(4+i*1.4)*k,'#efe2c4');}
+      for(let i=1;i<6;i++){const [qx,qy]=at(Math.max(0,t-i*.06));g.globalAlpha=.42-.06*i;ellipse(g,qx,qy,(6.4-i*.8)*k,(5.4-i*.7)*k,'#d8ccb0');}
       g.globalAlpha=1;light(g,px,py,26*k,'#ffb765',.6);g.translate(px,py);g.rotate(t*7.3);pot(g,(1.55-.35*t)*k);
     }else if(f.kind==='brew'){
       // It bursts: hot broth on the ground, a ring of steam and shards of clay thrown out of it.
@@ -1362,7 +1431,7 @@ const Battle = (() => {
       for(let i=0;i<9;i++){const a=i*TAU/9+.4,r=R*(.2+.62*e);g.globalAlpha=out*.6;ellipse(g,Math.cos(a)*r,Math.sin(a)*r*flat-(16+34*t+i%3*7)*t*s,(8+13*t)*s,(7+11*t)*s,i%2?'#fbf1d8':'#dccfb0');}
       g.globalAlpha=Math.min(1,out*1.6);
       for(let i=0;i<7;i++){const a=-Math.PI*(.06+.147*i),r=(12+62*e)*s,fall=t*t*58*s;g.save();g.translate(Math.cos(a)*r,Math.sin(a)*r*.9+fall);g.rotate(i*2+t*9);path(g,'M-4 -3L3 -4 5 2 -2 4Z',i%2?'#a55c34':'#7c4024','#24120a',1);g.restore();}
-      if(t<.3){const q=1-t/.3;ellipse(g,0,-8*s,26*q*s,20*q*s,'#fff6da');}
+      if(t<.3){const q=1-t/.3;ellipse(g,0,-8*s,17*q*s,13*q*s,'#fff0cc');}
     }else if(f.kind==='grace'){
       light(g,0,0,(24+22*t)*s,f.color,.7*out);radiance(g,(11+13*t)*s,t*.5,f.color,out);
     }else if(f.kind==='hex'){
@@ -1390,8 +1459,12 @@ const Battle = (() => {
   }
   // The jar in flight: brown clay, a cloth lid tied with a red cord.
   function pot(g,z){
-    g.scale(z,z);path(g,'M-6 -6Q-12 -3 -12 3Q-11 12 0 12Q11 12 12 3Q12 -3 6 -6Z','#8a4a2a','#1d0f08',1.4);
-    path(g,'M-9 1Q-9 7 -4 9',null,'#d08a55',2);path(g,'M-7 -10H7L8 -5Q0 -3 -8 -5Z','#e8d3a2','#1d0f08',1.2);line(g,[[-7,-5.5],[0,-4.4],[7,-5.5]],'#b9432e',1.8);
+    // An earthen jar in the figures' own hand: heavy ink, two flat browns, a few dry strokes, a cloth lid tied with cord.
+    g.scale(z,z);path(g,'M-6.4 -6Q-12.4 -2.6 -11.6 3.4Q-10.6 11.4 -.6 11.8Q10.8 11.8 11.7 3Q12 -3 6.2 -6Z','#6a4c36','#100a07',1.9);
+    path(g,'M3 -5.4Q8.8 -1 7.4 5.4Q5.6 10.4 -1.6 11Q10.2 11.6 11 3Q11.2 -2.6 6 -5.6Z','#46301f');
+    path(g,'M-8.8 -.6Q-9.6 4 -6.6 7.4M-6.2 -2.2Q-7.2 1.4 -5.8 4.4M-2 8.8Q1 9.8 4 8.6',null,'#9a7a58',.9);
+    path(g,'M-7.4 -9.4Q-3 -11.6 1 -10.4Q5 -11.4 7.6 -9.2L8.8 -4.4Q5.6 -5.6 3.2 -3.9Q0 -5 -3 -3.8Q-5.8 -5.2 -8.8 -4.2Z','#bfb08c','#100a07',1.5);
+    path(g,'M-4 -9.4L-4.8 -5.4M.6 -9.6L.6 -5M4.8 -9L5.6 -5.6',null,'#6f6248',.7);line(g,[[-7.8,-6.4],[-2,-5.6],[3,-6],[8.2,-6.5]],'#7b3524',1.5);
   }
   // Lamplight: a small flame in a soft ring with twelve short rays. Every help the defenders receive wears it.
   function radiance(g,r,turn,color,alpha){
@@ -1665,7 +1738,7 @@ const Battle = (() => {
     let v,jolt=null;
     CombatFX.step(t);
     if(tall){
-      NightScene.setHour(camp?'dusk':'night');lens=NightScene.lens(rect.width,rect.height);CombatSprites.frame(390);
+      NightScene.setHour(camp?'dusk':'night');lens=NightScene.lens(rect.width,rect.height);CombatSprites.frame(390,true);
       NightScene.direct(lens,t,b,live);jolt=CombatFX.jolt();
       NightScene.back(g,lens,dpr,t,CampaignScenery.picture(Campaign.nodeId()),weather,jolt);
       NightScene.apply(g,lens,dpr,jolt);v=NightScene.view(lens);
@@ -1707,6 +1780,7 @@ const Battle = (() => {
     if(live&&b){drawTrails(g,t,'#f2b3a0');drawCuts(g,t);}
     if(live&&b){
       for(const shot of b.shots||[])drawShot(g,shot,b,t);
+      blasts=(b.fx||[]).filter(f=>f.kind==='explosion').length;
       for(const f of b.fx||[]){
         const tip=f.from!=null&&(f.kind==='muzzle'||f.kind==='slash')&&tips.get(f.from),hand=f.hand&&tall;
         const x=tip?tip.x:hand?v.x+v.w*.5:f.x,y=tip?tip.y:hand?v.y+v.h*.9:lens.ay(f.y);

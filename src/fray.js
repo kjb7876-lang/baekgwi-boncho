@@ -94,7 +94,7 @@ const Fray=(()=>{
     NightScene.glow(g,x,y-8*s*lick,7*s,cold?'#6fc4ff':'#ff9440',a,14*s*lick);NightScene.glow(g,x,y-5*s,4*s,cold?'#e4fbff':'#ffeeb0',a,8*s*lick);
   }
   function horde(g,f,t){
-    const y0=horizon(f),right=f.left+f.span+16,move=calm()?0:1,here=clamp(crowd/5,0,1);
+    const y0=horizon(f),right=f.left+f.span+74,move=calm()?0:1,here=clamp(crowd/5,0,1);
     // Far fires: two beacons, their smoke leaning with the wind and sparks going up in it.
     NightScene.glow(g,f.left+f.span*.8,y0-14,f.span*.48,'#ff4f22',(.3+.36*heat)*here,120);
     for(let i=0;i<14&&here;i++){
@@ -110,7 +110,7 @@ const Fray=(()=>{
     for(let row=0;row<3;row++)for(let i=row;i<HORDE;i+=3){
       const show=clamp(crowd-i,0,1);if(!show)continue;
       const c=shade(kinds[i%kinds.length]);if(!c)continue;
-      const x=right-i*f.span*.0205-(i*37%17),y=y0+row*7-7-Math.abs(Math.sin(t*4.2+i*1.7))*2.4*move,s=(41+row*7)*f.k*.9;
+      const x=right-i*f.span*.0225-(i*37%17),y=y0+row*7-7-Math.abs(Math.sin(t*4.2+i*1.7))*2.4*move,s=(41+row*7)*f.k*.9;
       g.globalAlpha=show;
       if(i%6===1){
         const w=3*Math.sin(t*3+i)*move;line(g,'#0c1218',1.6,x+5,y,x+5,y-s*1.25);
@@ -126,7 +126,7 @@ const Fray=(()=>{
   let far=null,farAt=NaN;
   function distance(g,f,t){
     if(crowd<.02)return;
-    const x=f.left+f.span*.3,y=horizon(f)-238,w=f.span*.74,h=300,q=f.s*1.1;
+    const x=f.left+f.span*.3,y=horizon(f)-238,w=f.span*.9,h=300,q=f.s*1.1;
     if(!far){far=canvas(1,1);farAt=NaN;}
     if(!(Math.abs(t-farAt)<.1)){
       farAt=t;const W=Math.round(w*q),H=Math.round(h*q);

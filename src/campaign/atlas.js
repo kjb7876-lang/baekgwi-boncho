@@ -27,7 +27,7 @@ const CampaignAtlas = (() => {
   }
   const ink='#3b3a2c';
   function hanja(items,fill,halo) {
-    return '<g fill="'+(fill||ink)+'"'+(halo?' stroke="'+halo+'" stroke-width="13" stroke-linejoin="round" paint-order="stroke"':'')+'>'+items.map(([size,chars])=>chars.map(([code,x,y])=>'<path transform="translate('+x+' '+y+') scale('+(size/72).toFixed(4)+')" d="'+AtlasMaps.glyphs[code]+'"/>').join('')).join('')+'</g>';
+    return '<g font-family="Seogwan,serif" font-weight="700" fill="'+(fill||ink)+'"'+(halo?' stroke="'+halo+'" stroke-linejoin="round" paint-order="stroke"':'')+'>'+items.map(([size,chars])=>'<text font-size="'+size+'"'+(halo?' stroke-width="'+(size*.18).toFixed(2)+'"':'')+' x="'+chars.map(c=>c[1]).join(' ')+'" y="'+chars.map(c=>(c[2]+size*.88).toFixed(1)).join(' ')+'">'+chars.map(c=>c[0]).join('')+'</text>').join('')+'</g>';
   }
   const water=(d,w)=>'<path d="'+d+'" fill="none" stroke="#4c7189" stroke-width="'+w+'" stroke-linecap="round" stroke-linejoin="round"/>';
   function titleBox(title) {
