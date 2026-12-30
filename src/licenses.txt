@@ -9,6 +9,12 @@
 4. AndroidX 라이브러리 (안드로이드판) : Apache License 2.0, Copyright The Android Open Source Project
    activity, appcompat, coordinatorlayout, core, core-splashscreen, fragment, webkit 과 이들이 딸려 부르는 AndroidX 라이브러리
 5. Kotlin 표준 라이브러리와 kotlinx.coroutines (안드로이드판, AndroidX 가 부름) : Apache License 2.0, Copyright JetBrains s.r.o. and Kotlin contributors
+6. 효과음과 악기 녹음 (브라우저판, 안드로이드판) : CC0 1.0 Universal (만든 이가 권리를 모두 내려놓은 공개 녹음)
+   https://creativecommons.org/publicdomain/zero/1.0/
+   악기: Versilian Studios and contributors (VCSL, github.com/sgossner/VCSL), pattingthestar
+   효과음과 환경음(opengameart.org): Amarikah, artisticdude, isaiah658, Kresiek The Furry, kurt, liltechdude, Luke.RUSTLTD,
+   MedicineStorm, PagDev, pauliuw, qubodup, rubberduck, StarNinjas, themightyglider, Thimras, TinyWorlds, Vehicle, Wolfgang_, WuxiaScrub
+   CC0는 표시 의무가 없지만 고마운 마음으로 이름을 적습니다. 이 사람들이 이 게임을 보증하거나 후원한다는 뜻은 아닙니다.
 
 ========================================================================
 1. SIL Open Font License 1.1

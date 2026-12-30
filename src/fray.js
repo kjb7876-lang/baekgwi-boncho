@@ -24,6 +24,7 @@ const Fray=(()=>{
   }
   function loose(l){
     const f=l.f,n=7+Math.round(4*heat),hy=horizon(f),far=f.left+f.span;
+    if(typeof Sound!=='undefined')Sound.play('arrow',.6+.5*heat,-.5);
     for(let i=0;i<n;i++){
       // One of each volley drops short and stays standing in the road.
       const short=!i,y=203+rnd()*104;
