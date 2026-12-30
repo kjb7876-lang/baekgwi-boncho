@@ -53,5 +53,27 @@ window.FIELD_LANDSCAPES={
   "baekdu-3":"@@asset(src/assets/fields/baekdu-3.webp)@@"
 };
 
+// Large pictures of the foes that speak, cut by scripts/portrait_art.py; loaded only when one of them is about to appear.
+window.BOSS_PORTRAITS={
+  "gwiyaksu-danggwi":"@@asset(src/assets/portraits/gwiyaksu-danggwi.webp)@@",
+  "gwiyaksu-hwangryeon":"@@asset(src/assets/portraits/gwiyaksu-hwangryeon.webp)@@",
+  "gwiyaksu-insam":"@@asset(src/assets/portraits/gwiyaksu-insam.webp)@@",
+  "h04-giheo":"@@asset(src/assets/portraits/h04-giheo.webp)@@",
+  "h05-hyeolheo":"@@asset(src/assets/portraits/h05-hyeolheo.webp)@@",
+  "h06-dameum":"@@asset(src/assets/portraits/h06-dameum.webp)@@",
+  "h08-hwayeol":"@@asset(src/assets/portraits/h08-hwayeol.webp)@@",
+  "h09-bulmyeon":"@@asset(src/assets/portraits/h09-bulmyeon.webp)@@",
+  "h10-hanri":"@@asset(src/assets/portraits/h10-hanri.webp)@@",
+  "h20-geomeun-sangyeo":"@@asset(src/assets/portraits/h20-geomeun-sangyeo.webp)@@",
+  "h21-hyeolgoe-daejang":"@@asset(src/assets/portraits/h21-hyeolgoe-daejang.webp)@@",
+  "h22-hanbing-goewang":"@@asset(src/assets/portraits/h22-hanbing-goewang.webp)@@",
+  "h23-gudam-gwimo":"@@asset(src/assets/portraits/h23-gudam-gwimo.webp)@@",
+  "h24-sinsa-goejil-daegwi":"@@asset(src/assets/portraits/h24-sinsa-goejil-daegwi.webp)@@",
+  "mudang-1":"@@asset(src/assets/portraits/mudang-1.webp)@@",
+  "mudang-2":"@@asset(src/assets/portraits/mudang-2.webp)@@",
+  "mudang-3":"@@asset(src/assets/portraits/mudang-3.webp)@@",
+  "sigeun-gwi":"@@asset(src/assets/portraits/sigeun-gwi.webp)@@",
+  "yunghap-gwi":"@@asset(src/assets/portraits/yunghap-gwi.webp)@@"
+};
 window.ACTOR_SPRITES=@@actors(src/data/sprite-art.json)@@;
 window.ACTOR_FOOT_X=@@json(src/data/actor-foot-x.json)@@;

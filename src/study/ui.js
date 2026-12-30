@@ -166,7 +166,7 @@ const StudyUI=(()=>{
   }
   function casesPage(){
     const cases=StudyCore.cards().filter(c=>c.type==='case');
-    return '<h3 class="stg-heading" tabindex="-1">서찰의 증후 읽기</h3><p>서찰에서 처방을 좁힐 단서를 찾고, 문헌에 기록된 표현과 대조하세요. 단서가 부족한 사례도 있습니다.</p>'+
+    return '<h3 class="stg-heading" tabindex="-1">서찰의 증후 읽기</h3><p>서찰에서 처방을 좁힐 단서를 찾아 문헌의 표현과 대조하세요. 단서가 온전치 않은 사례도 섞여 있습니다.</p>'+
       conceptButton('감별 한 문제 풀기','case')+
       '<ul class="stg-exercises">'+cases.map((c,i)=>'<li><button type="button" onclick="StudyUI.pickCard('+StudyCore.cards().indexOf(c)+')"><span class="stg-sigil" aria-hidden="true">札</span><span><b>'+esc(c.title)+'</b><small>'+esc(kinds.case)+' '+(i+1)+'</small></span></button></li>').join('')+'</ul>';
   }
@@ -179,7 +179,7 @@ const StudyUI=(()=>{
     const seen=cards.map((c,i)=>({card:c,i,progress:StudyCore.progress(m,c.id)})).filter(it=>it.progress.attempts);
     seen.sort((a,b)=>a.progress.due-b.progress.due||a.i-b.i);
     return '<h3 class="stg-heading" tabindex="-1">나의 복습장</h3><div class="stg-stats">'+[[stats.seen,'풀어 본 문제'],[dues.length,'지금 복습'],[stats.mastered,'익힌 문제']].map(([n,label])=>'<div><strong>'+Number(n||0)+'</strong><small>'+label+'</small></div>').join('')+'</div>'+
-      (dues.length?conceptButton('지금 복습할 '+dues.length+'문제 시작','due'):seen.length?'<p>지금 복습할 문제를 모두 마쳤습니다. 다음 복습은 '+esc(fmtTime(seen[0].progress.due))+'입니다.</p>':'<p>본초·방제·감별에서 한 문제를 풀면 복습할 때가 여기에 표시됩니다.</p>')+
+      (dues.length?conceptButton('지금 복습할 '+dues.length+'문제 시작','due'):seen.length?'<p>지금 복습할 문제를 모두 마쳤습니다. 다음 복습은 '+esc(fmtTime(seen[0].progress.due))+'에 열립니다.</p>':'<p>본초·방제·감별에서 한 문제를 풀면 복습할 때가 여기에 표시됩니다.</p>')+
       (seen.length?'<h4>다음에 풀 문제</h4><ul class="stg-exercises">'+seen.slice(0,8).map(q=>'<li><button type="button" onclick="StudyUI.pickCard('+q.i+')"><span><b>'+esc(q.card.title)+'</b><small>'+esc(kinds[q.card.type]||'학습')+' · '+(q.progress.due<=Date.now()?'복습할 때':esc(fmtTime(q.progress.due)))+' · 정답 '+q.progress.correct+'/'+q.progress.attempts+'</small></span></button></li>').join('')+'</ul>':'');
   }
   function quiz(kind,index=null){
@@ -240,7 +240,7 @@ const StudyUI=(()=>{
   function panel(){
     if(!v)v=initial();
     const body=v.card?question():v.tab==='herb'?herbPage():v.tab==='formula'?formulaPage():v.tab==='case'?casesPage():reviewPage();
-    const pay=typeof Purse!=='undefined'&&typeof S!=='undefined'&&S?.day?'<p class="stg-pay">처음 맞힌 문제마다 엽전 3냥 · 오늘 '+Purse.quizLeft()+'문제 더 받을 수 있습니다</p>':'';
+    const pay=typeof Purse!=='undefined'&&typeof S!=='undefined'&&S?.day?'<p class="stg-pay">처음 맞힌 문제마다 엽전 3냥을 드립니다 · 오늘 '+Purse.quizLeft()+'문제 더 받을 수 있습니다.</p>':'';
     return '<div class="stg-study">'+tabNav()+pay+body+'</div>';
   }
   return {open,panel,efficacyBlock,navigate,herbChoice,pickFromHerb,moreHerbs,readOriginal,chooseSlot,quiz,pickCard,nextCard,reveal,back};

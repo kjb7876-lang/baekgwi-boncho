@@ -54,14 +54,14 @@ const DawnDesk=(()=>{
     const more=!!r.visit[place],extra=!more&&r.follow?.place===place&&!v.sure,asked=!!S.day.scoutNotes?.[place];
     const words=sure.map(c=>{const [kind,w]=sign(c.id);return '<b'+(w.length>9?' class="long"':'')+'>'+(kind?'<i>'+kind+'</i>':'')+esc(w)+'</b>';}).join('');
     // A long quotation already says everything the line under it would repeat.
-    const last=sure[sure.length-1],body=last?sign(last.id)[1].length>14&&last.text.includes(sign(last.id)[1])?'':last.text:vague?vague.text:'길이 막혀 증후를 적은 뒷장이 도착하지 않았습니다.';
+    const last=sure[sure.length-1],body=last?sign(last.id)[1].length>14&&last.text.includes(sign(last.id)[1])?'':last.text:vague?vague.text:'길이 끊겨 증후를 적은 뒷장이 닿지 않았습니다.';
     const act=more||extra?'<button type="button" class="dsInquire'+(r.fee?'':' free')+(S.gold<r.fee?' poor':'')+'" onclick="DawnDesk.ask(\''+place+'\')" aria-label="'+MAIL[place][0]+' 보낸 곳에 묻기 '+(r.fee?r.fee+'냥':'무료')+'"><b>묻기</b><small>'+(r.fee?'<i class="nsCoin"></i>'+r.fee:'무료')+'</small></button>':
       asked?'<span class="dsReply">회신</span>':'<span class="dsReply none"></span>';
     return '<section class="dsLetter '+(sure.length?'sure':vague?'vague':'blank')+(fresh===place?' fresh':'')+'"><h3>'+MAIL[place][r.archive?1:0]+'</h3><button type="button" class="dsRead" onclick="DawnDesk.read(\''+place+'\')" aria-label="'+MAIL[place][0]+' 펼쳐 읽기"><span class="dsSigns">'+
       (words||(vague?'<em>'+esc(sign(vague.id)[1])+'<i>?</i></em>':'<em>소식 없음</em>'))+'</span>'+(body?'<span class="dsSay">'+esc(body)+'</span>':'')+'</button>'+act+'</section>';
   }
   function mail(v){
-    if(v.report.ordered)return '<section class="dsLetter sure"><h3>서고 의뢰</h3><div class="dsRead"><span class="dsSigns"><b>'+esc(v.report.name)+'</b></span><span class="dsSay">오늘은 서고에서 지정한 약첩을 마련합니다. 야간 선봉은 이 약첩에 약합니다.</span></div><span class="dsReply">의뢰</span></section>';
+    if(v.report.ordered)return '<section class="dsLetter sure"><h3>서고 의뢰</h3><div class="dsRead"><span class="dsSigns"><b>'+esc(v.report.name)+'</b></span><span class="dsSay">오늘은 서고에서 점찍은 약첩을 마련합니다. 밤에 몰려올 선봉이 이 약첩에 약합니다.</span></div><span class="dsReply">의뢰</span></section>';
     return letter(v,'neighbor')+letter(v,'outside');
   }
 
@@ -186,7 +186,7 @@ const DawnDesk=(()=>{
         '<small>처방을 정할 때 경비를 한 번 냅니다. 셋째 밤까지 이루면 사례금과 유물 후보를 받고, 못 이루면 경비는 돌아오지 않습니다.</small><button type="button" class="nsGo" onclick="DawnDesk.read(\'\')">정했습니다</button>');return;
     }
     const v=look(),r=v.report,clues=r.visible.filter(c=>c.place===open);
-    setHTML('dsSheet','<h2>'+MAIL[open][r.archive?1:0]+'</h2>'+(clues.map(c=>{const [kind,w]=sign(c.id);return '<p class="'+(c.possible?'vague':'')+'"><b>'+(kind?kind+' · ':'')+esc(w)+(c.possible?' ?':'')+'</b>'+esc(c.text)+'</p>';}).join('')||'<p>길이 막혀 증후를 적은 뒷장이 도착하지 않았습니다.</p>')+
+    setHTML('dsSheet','<h2>'+MAIL[open][r.archive?1:0]+'</h2>'+(clues.map(c=>{const [kind,w]=sign(c.id);return '<p class="'+(c.possible?'vague':'')+'"><b>'+(kind?kind+' · ':'')+esc(w)+(c.possible?' ?':'')+'</b>'+esc(c.text)+'</p>';}).join('')||'<p>길이 끊겨 증후를 적은 뒷장이 닿지 않았습니다.</p>')+
       '<small>파발 신뢰 '+r.clarity+'% · '+esc(r.weather||'')+'<br>보고는 문헌의 증후를 각색한 가상 사례입니다. 조응은 주술귀 전투 점수입니다.</small>'+
       (r.visit[open]?'<button type="button" class="nsGo" onclick="DawnDesk.ask(\''+open+'\')">자세히 묻기 · '+(r.fee?r.fee+'냥':'무료')+'</button>':'')+'<button type="button" onclick="DawnDesk.read(\'\')">덮기</button>');
   }

@@ -1,5 +1,5 @@
 /* 귀향: 백두산 결전을 이긴 뒤 한 번 펼쳐지는 두루마리.
-   무당이 재가 되는 백두산 기도터에서 시작해, 되찾은 고을들을 거꾸로 지나 솔재현 약방 앞에서 멈춘다.
+   무당이 재가 되는 백두산 무당터에서 시작해, 되찾은 고을들을 거꾸로 지나 솔재현 약방 앞에서 멈춘다.
    그림은 이미 있는 전장 그림과 인물 그림이고 글은 chapters.js의 것만 쓴다. 보여 주기만 하므로 저장 값과 난수에는 손대지 않는다. */
 const Homeward=(()=>{
   const TAU=Math.PI*2,R=Math.random,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),mix=(a,b,k)=>a+(b-a)*k,soft=k=>k*k*(3-2*k);
@@ -17,7 +17,7 @@ const Homeward=(()=>{
     {id:'ferry',art:'coast',x0:.24,x1:.78},
     {id:'soljae',art:'soljae-2',x0:0,x1:.6,home:true}
   ];
-  const SUMMIT=6.6,HOME=5.8,WRITE=5.6,PACE=.37;
+  const SUMMIT=8.4,HOME=5.8,WRITE=5.6,PACE=.37;
   let on=false,cv=null,g=null,W=0,H=0,q=1,pics={},tiles=[],crew=[],hook=null;
   let phase='wait',age=0,last=0,d=0,D=0,v=0,next=0,gait=0,rush=false,bed=-9,seal=-9,motes=[],witch=null;
 
@@ -69,7 +69,7 @@ const Homeward=(()=>{
   function unroll(){
     phase='summit';age=0;hook?.open?.();play('paper');
     if(!tiles.length){finish();return;}
-    hook?.say(node('baekdu').name,node('baekdu').success);
+    hook?.say(node('baekdu').name,CampaignBook.summit);
   }
 
   /* ── 흐름 ── */
@@ -80,7 +80,7 @@ const Homeward=(()=>{
     if(phase==='summit'){
       if(age<SUMMIT&&!rush)return;
       // Hurried along, the company leaves while the ash is still in the air.
-      if(witch)witch.t=Math.max(witch.t,3.1);
+      if(witch)witch.t=Math.max(witch.t,4.3);
       phase='walk';age=0;rush=false;const [year,...rest]=tale()[0].split(', ');
       hook.say(year,rest.join(', ')+' '+tale()[1]);
       if(calm())leap(1);
@@ -117,15 +117,47 @@ const Homeward=(()=>{
   const oval=(x,y,rx,ry,fill)=>{g.fillStyle=fill;g.beginPath();g.ellipse(x,y,rx,ry,0,0,TAU);g.fill();};
   // The witch stands still, her hair goes white, and then the wind takes her from the top down.
   const CELL=36,SIDE=216;
+  // Only the hair turns: the dark strands behind the face and down the back, light and shade kept.
+  function whiten(img){
+    const c=document.createElement('canvas');c.width=c.height=SIDE;const p=c.getContext('2d');p.drawImage(img,0,0,SIDE,SIDE);
+    try{
+      const im=p.getImageData(0,0,SIDE,SIDE),a=im.data;
+      for(let y=0;y<SIDE;y++)for(let x=0;x<SIDE;x++){
+        const i=(y*SIDE+x)*4,u=x/SIDE,v=y/SIDE,l=(a[i]*3+a[i+1]*6+a[i+2])/10,edge=v<.3?.345-(v-.16)*.12+.012*Math.sin(v*90):.4+(v-.3)*.6+.01*Math.sin(v*70),k=v>.17&&v<.6?clamp((u-edge)/.05,0,1)*clamp((.6-v)/.06,0,1)*clamp((96-l)/22,0,1):0;
+        const s=158+l*.95;a[i]=s+4;a[i+1]=s+2;a[i+2]=s-3;a[i+3]*=k;
+      }
+      p.putImageData(im,0,0);return c;
+    }catch{return null;}
+  }
+  // The names she had pledged hang over the summit. The cords part one after another and the slips rise into the light.
+  function names(dt,t){
+    const w=witch,n=9;if(calm())return;
+    w.names=w.names||Array.from({length:n},(_,i)=>({x:.36+.62*((i*.37+.06)%1),l:.1+.055*((i*4)%5),at:2.1+i*.36,a:i*1.9,y:0,vy:0,dx:0}));
+    for(const [i,s] of w.names.entries()){
+      const free=t-s.at;if(free>0){s.vy-=dt*H*(.05+.05*free);s.y+=s.vy*dt;s.dx+=dt*H*.05*Math.sin(s.a+t*1.7);}
+      const x=s.x*W+s.dx+d,y=H*s.l+s.y,h=H*.19,wd=h*.36,k=free>0?clamp(1-free/2.6,0,1):1;if(y+h<-10||k<=0||x-20>W)continue;
+      g.save();g.translate(x,y);g.globalAlpha=clamp(t/.8,0,1)*(free>0?k:.92);
+      if(free<=0){g.strokeStyle='rgba(230,212,190,.55)';g.lineWidth=1;g.beginPath();g.moveTo(0,-y);g.lineTo(0,0);g.stroke();}
+      else{const r=h*1.1,glow=g.createRadialGradient(0,h/2,0,0,h/2,r);glow.addColorStop(0,'rgba(255,232,170,.55)');glow.addColorStop(1,'rgba(255,232,170,0)');g.fillStyle=glow;g.fillRect(-r,h/2-r,r*2,r*2);}
+      g.rotate(Math.sin(t*1.1+s.a)*(free>0?.3:.06));const turn=Math.cos(t*(free>0?1.5:.6)+s.a*.5);g.scale(turn,1);
+      g.fillStyle=free>0?'#fff6da':'#dccdac';g.fillRect(-wd/2,0,wd,h);if(turn>0)Tableau.slip(g,i,wd,h);
+      g.restore();
+    }
+    g.globalAlpha=1;
+  }
   function sorceress(dt){
     const w=witch;if(!w?.img||phase==='wait')return;
-    const x=W*.735+d,y=H*.875,size=H*.47,t=w.t+=dt,white=soft(clamp((t-1.2)/1.5,0,1)),k=calm()?0:clamp((t-3.1)/2.9,0,1);
+    const x=W*.735+d,y=H*.875,size=H*.47,t=w.t+=dt,white=soft(clamp((t-1.2)/2.2,0,1)),k=calm()?0:clamp((t-4.3)/2.9,0,1);
+    names(dt,t);
     if(x-size<W&&k<1&&(phase==='summit'||!calm())){
       if(!w.c){w.c=document.createElement('canvas');w.c.width=w.c.height=SIDE;w.p=w.c.getContext('2d');}
       const p=w.p;
       if(!w.cells){
         p.globalCompositeOperation='source-over';p.clearRect(0,0,SIDE,SIDE);p.drawImage(w.img,0,0,SIDE,SIDE);
-        p.globalCompositeOperation='source-atop';p.fillStyle='rgba(238,234,226,'+(.6*white).toFixed(3)+')';p.fillRect(0,0,SIDE,SIDE);
+        if(w.hair===undefined)w.hair=whiten(w.img);
+        // The white runs from the roots to the tips.
+        if(w.hair&&white>0){for(let i=0;i<4;i++){p.globalAlpha=white*(i===3?1:.4);p.drawImage(w.hair,0,0,Math.max(1,SIDE*(.3+white*.86-i*.05)),SIDE,0,0,Math.max(1,SIDE*(.3+white*.86-i*.05)),SIDE);}p.globalAlpha=1;}
+        else if(!w.hair){p.globalCompositeOperation='source-atop';p.fillStyle='rgba(238,234,226,'+(.6*white).toFixed(3)+')';p.fillRect(0,0,SIDE,SIDE);}
         if(k>0){
           let alpha=null;try{alpha=p.getImageData(0,0,SIDE,SIDE).data;}catch{}
           const s=SIDE/CELL;w.cells=[];

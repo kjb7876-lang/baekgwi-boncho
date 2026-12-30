@@ -14,13 +14,13 @@ const Weather = (() => {
   ];
   const tierOf = Object.fromEntries(tiers.map(t=>[t.id,t]));
   const specs={
-    clear:{name:'맑음',rate:1,mark:'',count:0,note:'밭 전체에 햇살이 듭니다.'},
-    rain:{name:'단비',rate:.94,mark:'dew',count:6,note:'이슬 맺힌 칸을 거두면 그 칸 수확량이 두 배입니다.'},
-    frost:{name:'서리',rate:1.06,mark:'ice',count:4,note:'서리 칸 첫 수확은 절반. 바로 옆에서 맞추면 서리가 녹습니다.'},
-    snow:{name:'폭설',rate:1.13,mark:'ice',count:9,note:'눈 덮인 아홉 칸 첫 수확은 절반. 이웃 매치로 먼저 녹이세요.'},
-    drought:{name:'가뭄',rate:1.17,mark:'dry',count:8,note:'마른 칸 수확은 절반. 한 줄 네 칸 이상 맞추면 물꼬가 열립니다.'},
-    flood:{name:'홍수',rate:1.10,mark:'mud',count:7,note:'잠긴 이랑은 수확량이 절반. 특수 약재를 발동하면 물이 빠집니다.'},
-    bumper:{name:'풍년',rate:.91,mark:'',count:0,note:'일반 매치에도 15% 확률로 줄 수확 약재가 자랍니다.'}
+    clear:{name:'맑음',rate:1,mark:'',count:0,note:'밭 구석구석 따스한 햇살이 듭니다.'},
+    rain:{name:'단비',rate:.94,mark:'dew',count:6,note:'이슬 맺힌 칸을 거두면 수확량이 두 배로 뜁니다.'},
+    frost:{name:'서리',rate:1.06,mark:'ice',count:4,note:'서리 낀 칸의 첫 수확은 절반입니다. 바로 옆에서 맞추면 서리가 녹습니다.'},
+    snow:{name:'폭설',rate:1.13,mark:'ice',count:9,note:'눈 덮인 아홉 칸의 첫 수확은 절반입니다. 이웃 칸을 맞춰 눈부터 녹이세요.'},
+    drought:{name:'가뭄',rate:1.17,mark:'dry',count:8,note:'메마른 칸의 수확은 절반입니다. 한 줄로 네 칸 이상 맞추면 물꼬가 트입니다.'},
+    flood:{name:'홍수',rate:1.10,mark:'mud',count:7,note:'물에 잠긴 이랑은 수확이 절반입니다. 특수 약재를 터뜨리면 물이 빠집니다.'},
+    bumper:{name:'풍년',rate:.91,mark:'',count:0,note:'일반 매치에도 15% 확률로 줄 수확 약재가 돋아납니다.'}
   };
   // One short line for the field itself, where nobody stops to read a paragraph.
   const tips={clear:'이웃한 약재를 밀어 셋을 맞추기',rain:'이슬 칸은 두 배',frost:'서리 칸은 옆에서 녹이기',snow:'눈 칸은 옆에서 녹이기',drought:'넷 이상 맞추면 물꼬 트임',flood:'특수 약재로 물 빼기',bumper:'줄 약재가 저절로 자람'};

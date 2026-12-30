@@ -198,24 +198,24 @@ const Campaign = (() => {
       S.gold-=offer.cash;
       for(const line of offer.lines)S.inventory[line.id]-=line.qty;
       progress().supply=1;
-      return feedback('구휼 수레 출발 · 약재 '+offer.herbs+'개와 운임 '+offer.cash+'냥을 인계했습니다.',true);
+      return feedback('구휼 수레가 길을 떠났습니다 · 약재 '+offer.herbs+'개와 운임 '+offer.cash+'냥을 인계했습니다.',true);
     }
     if(action==='route') {
       if(!canMove()||!ports.includes(current)||!ports.includes(id)||current===id||!eligibility(id))return false;
       c.node=id;progress();
-      return feedback(nodeById.get(id).name+'행으로 행선지를 바꿨습니다. 종전 거점의 실적은 보관합니다.',true);
+      return feedback(nodeById.get(id).name+' 방면으로 뱃머리를 돌렸습니다. 이전 거점의 실적은 그대로 남습니다.',true);
     }
     if(action!=='advance'||!canMove()||S.day.campaign?.chartered||c.finished||c.armed||!requirements().every(g=>g.have>=g.need))return false;
     if(current==='baekdu') {
       c.armed=true;
-      return feedback('백두산 결전 선포 · 오늘 밤 백귀무당의 계약을 끊으세요.',true);
+      return feedback('백두산 결전 선포 · 오늘 밤, 백귀무당의 추악한 계약을 끊어 내세요.',true);
     }
     if(c.record.includes(current))return false;
     c.record.push(current);
     const next=CampaignBook.nodes.find(n=>eligibility(n.id));
     if(!next){c.record.pop();return false;}
     c.node=next.id;progress();marks().chartered=true;
-    return feedback(nodeById.get(current).name+' 복구 · '+next.name+'에 들어섰습니다.',true);
+    return feedback(nodeById.get(current).name+' 수복 완료 · 이제 '+next.name+' 땅에 발을 들입니다.',true);
   }
   return {init,view,act,stageIndex,stageId,nodeId,nodeWins,finalReady,isJourneyDay,income,visitorBonus,
     goals:requirements,onKill,onWin,onTrade,onDose};

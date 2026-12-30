@@ -468,7 +468,7 @@ globalThis.Puzzle = (() => {
         if(typeof sfx==='function')sfx('star',1);
         if(stage)FieldBoard.word([result.linkAt],'속수확!',true,-.5);
         status('속수확 · 줄 약재','chain');later(()=>{if(!busy){status('');paint(S.puzzle);}},590);
-      }else if(result.reshuffled){status('새 약재판','shuffle');if(stage)HarvestStage.note('맞출 곳이 없어 밭을 새로 갈았습니다');later(()=>{if(!busy)status('');},650);}
+      }else if(result.reshuffled){status('새 약재판','shuffle');if(stage)HarvestStage.note('거둘 자리가 없어 밭을 새로 갈았습니다.');later(()=>{if(!busy)status('');},650);}
       else status('');
     }
     function step(n) {
@@ -488,7 +488,7 @@ globalThis.Puzzle = (() => {
         const first=frame.triggered[0]??frame.removed[0]; if(first!==undefined)flight(first,prev[first].h,frame.depth);
         if(frame.coins>0)coinPop(frame.removed,frame.coins,frame.depth);
       }
-      if(frame.festival){if(stage)HarvestStage.shout('신명 난다!','해가 멈췄다 · 맞추면 꽃폭죽',4);if(typeof sfx==='function')sfx('festival');}
+      if(frame.festival){if(stage)HarvestStage.shout('신명 난다!','해가 멈추고 맞출 때마다 꽃폭죽이 터집니다.',4);if(typeof sfx==='function')sfx('festival');}
       if(art)for(const line of frame.bingo||[])FieldBoard.bingo(line);
       if(typeof sfx==='function'){sfx('match',frame.depth);if(frame.triggered.length)sfx('beam',Math.min(4,frame.triggered.length));if(frame.ate)sfx('meal');}
       delay(()=>{
@@ -525,7 +525,7 @@ globalThis.Puzzle = (() => {
       if(!last)Roster.relicHarvest(stage.depth,stage.triggered.length);
       stage.ate=Joy.eat(stage.meals);
       if(Muster.stamp(stage.removed)>0)stage.bingo=Muster.fresh();
-      if(Joy.fill(stage,automatic)){stage.festival=true;encore=ENCORE;if(!painted())fieldMessage('신명 난다! 해가 멈추고 맞출 때마다 꽃폭죽');}
+      if(Joy.fill(stage,automatic)){stage.festival=true;encore=ENCORE;if(!painted())fieldMessage('신명 난다! 해가 멈추고 맞출 때마다 꽃폭죽이 터집니다.');}
     }
   }
   function exchange(a,b,automatic=false) {
@@ -556,7 +556,7 @@ globalThis.Puzzle = (() => {
     const result=lastLight(S.puzzle,{keys:growing(),random:randomUnit,weights:liveWeights(),specialRadius:rules().specialRadius,count:3+Math.round(4*Joy.progress())});
     S.puzzle=result.board;shown=result.board;gather(result,{last:true});
     if(!painted())return false;
-    if(typeof HarvestStage!=='undefined'&&HarvestStage.active())HarvestStage.shout('해넘이 잔치','남은 약재가 모두 터집니다',4);
+    if(typeof HarvestStage!=='undefined'&&HarvestStage.active())HarvestStage.shout('해넘이 잔치','남은 특수 약재가 한꺼번에 터집니다.',4);
     if(typeof sfx==='function')sfx('sunset');
     present(result);return true;
   }

@@ -16,7 +16,7 @@ function stage({calm=false}={}){
     matchMedia:()=>({matches:calm}),devicePixelRatio:2,
     Image:class{constructor(){this.naturalWidth=1050;this.naturalHeight=350;}set src(v){this.onload?.();}decode(){return Promise.resolve();}}});
   context.window=context;
-  vm.runInContext(fs.readFileSync('src/campaign/chapters.js','utf8')+fs.readFileSync('src/homeward.js','utf8')+';this.Homeward=Homeward;this.CampaignBook=CampaignBook;',context);
+  vm.runInContext(fs.readFileSync('src/campaign/chapters.js','utf8')+fs.readFileSync('src/tableau.js','utf8')+fs.readFileSync('src/homeward.js','utf8')+';this.Homeward=Homeward;this.CampaignBook=CampaignBook;',context);
   return {context,canvas:canvas()};
 }
 async function walk(options={},press=()=>false){
@@ -38,13 +38,13 @@ test('귀향길의 그림은 모두 있는 그림이고 지나는 곳은 모두 
   assert.equal(road.at(-1).id,'soljae');
 });
 
-test('두루마리는 기도터에서 약방까지 쓰인 결말을 차례로 읽고 한 번만 끝난다',async()=>{
+test('두루마리는 무당터에서 약방까지 쓰인 결말을 차례로 읽고 한 번만 끝난다',async()=>{
   const {said,ended,seconds,book}=await walk();
   assert.equal(ended,1);
   assert.ok(seconds>25&&seconds<60,'걸린 시간 '+seconds+'초');
-  assert.deepEqual(said.map(s=>s[0].split(' · ')[0]),['백두산 기도터','1823년','평양부 성밖','황해도 감영','한양 활인서','세 마을 나루','솔재현 약방','솔재현 약방']);
+  assert.deepEqual(said.map(s=>s[0].split(' · ')[0]),['백두산 무당터','1823년','평양부 성 밖','황해도 감영','한양 활인서','세 마을 나루','솔재현 약방','솔재현 약방']);
   // Nothing is told that is not already written in the campaign book.
-  const written=book.ending+book.nodes.map(n=>n.success).join('');
+  const written=book.summit+book.ending+book.nodes.map(n=>n.success).join('');
   for(const [,text] of said)for(const line of text.match(/[^.]+\./g))assert.ok(written.includes(line.trim()),line);
 });
 
@@ -81,11 +81,14 @@ test('캔버스가 없는 곳에서는 장면이 서지 않고 예전 흐름이 
   assert.deepEqual(game.read("['night','harvest','relic','loss','victory','home'].map(k=>Ceremony[k]({number:1,damage:0,kills:0,reward:0},false))"),[false,false,false,false,false,false]);
   assert.equal(game.run("Ceremony.curtain('night')"),false);
   assert.equal(game.run('S.battle.doses={fed:1,hungry:0};Ceremony.brew()'),false);
+  assert.equal(game.run("Ceremony.chapter({mend:'soljae',arrive:'ferry'})"),false);
   assert.equal(game.run('Ceremony.open()||Ceremony.covers()'),false);
+  assert.equal(game.run("BossScene.call({battle:S.battle,key:'mudang-1',id:'백귀무당',name:'백귀무당',text:'…'})||BossScene.holds()"),false);
+  assert.equal(game.run('CombatFX.pace(.1)'),1,'그림이 설 수 없으면 밤도 멈추지 않는다');
 });
 
 test('장면을 그리는 모듈은 시드 난수를 쓰지 않는다',()=>{
-  for(const name of ['title','ceremony','brew-scene','homeward','night-scene','night-stage','camp-scene','day-stage','desk-scene','dawn-desk','yut-scene','harvest-board','harvest-stage','combat-fx','combat-sprites','herb-art','relic-art']){
+  for(const name of ['title','tableau','boss-scene','ceremony','brew-scene','homeward','night-scene','night-stage','camp-scene','day-stage','desk-scene','dawn-desk','yut-scene','harvest-board','harvest-stage','combat-fx','combat-sprites','herb-art','relic-art']){
     const code=fs.readFileSync('src/'+name+'.js','utf8').replace(/\/\*[\s\S]*?\*\//g,'').replace(/^\s*\/\/.*$/gm,'');
     assert.ok(!/\brngn?\(|rngState/.test(code),name);
   }

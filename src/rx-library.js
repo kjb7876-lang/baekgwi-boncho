@@ -71,7 +71,7 @@ const RxLibrary=(()=>{
     const pager=pages>1?'<nav class="rxc-pages" aria-label="검색 결과 페이지"><button type="button" onclick="RxLibrary.page(-1)" '+(!view.page?'disabled':'')+'>이전</button><span>'+(view.page+1)+' / '+pages+'쪽</span><button type="button" onclick="RxLibrary.page(1)" '+(view.page+1===pages?'disabled':'')+'>다음</button></nav>':'';
     const coverage=view.scope==='classic'?'조선 후기 황도연·황필수의 방약합편에서 '+classicCount+'개 기록을 모았습니다. 1821년 이후 편찬된 책으로 게임에서는 미래 장서로 등장합니다.':view.scope==='common'?'표준한약처방 '+standardCount+'개 항목을 처방명 기준으로 묶었습니다.':'';
     return (coverage?'<p class="rxc-note">'+coverage+'</p>':'')+'<p class="rxc-total" aria-live="polite">'+(view.field==='indication'&&!view.query.trim()?'주치·적응증이 수록된 '+C.indicationCount(view.scope)+'방':(view.query?'검색 결과 ':'')+matches.length+'방')+(page.length?' · '+(view.page*perPage+1)+'–'+(view.page*perPage+page.length)+'번째':'')+'</p>'+
-      (page.length?'<ul class="rxc-rows">'+rows+'</ul>':'<p class="rxc-empty">'+(view.field==='indication'&&!view.query.trim()?'찾을 증후나 주치의 표현을 입력하세요. 고시 적응증, 방약합편 원문과 풀이, 대표 품목의 허가 문구를 찾아봅니다.':'일치하는 항목이 없습니다. 검색어를 짧게 바꾸거나 다른 출처에서 찾아보세요.')+'</p>')+pager;
+      (page.length?'<ul class="rxc-rows">'+rows+'</ul>':'<p class="rxc-empty">'+(view.field==='indication'&&!view.query.trim()?'찾을 증후나 주치의 표현을 입력하세요. 고시 적응증, 방약합편 원문과 풀이, 대표 품목의 허가 문구를 찾아봅니다.':'일치하는 기록이 없습니다. 검색어를 짧게 줄이거나 다른 출처에서 찾아보세요.')+'</p>')+pager;
   }
   function filterButtons(){
     const filters=view.mode==='guide'?['official']:view.field==='indication'?['all','official','classic','product'].filter(k=>C.indicationCount(k)>0):Object.keys(names);
