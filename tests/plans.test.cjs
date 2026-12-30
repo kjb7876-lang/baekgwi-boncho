@@ -48,8 +48,8 @@ test('카드를 고르지 않고 큰 단추만 눌러도 추천 카드가 함께
 test('고른 카드는 그날의 밭과 야영과 밤을 바꾼다',()=>{
   const sun=pick=>{const g=openGame();later(g,2);deal(g,pick);beginHarvest(g);return g;};
   const none=sun('horn'),long=sun('sunup');
-  assert.equal(long.run('Plans.mod("sun")'),17);
-  assert.equal(long.run('S.day.harvest.work')-none.run('S.day.harvest.work'),17);
+  assert.equal(long.run('Plans.mod("sun")'),13);
+  assert.equal(long.run('S.day.harvest.work')-none.run('S.day.harvest.work'),13);
   const dew=sun('dew');
   assert.ok(dew.run('S.puzzle.filter(p=>p.s).length')>=7);
   const drum=sun('pungmul');
@@ -91,9 +91,9 @@ test('험한 길은 주술귀를 단단하게 하고 인장을 두 개 준다',(
 test('심은 카드는 사흘 뒤 새벽에 한 번 돌아온다',()=>{
   const game=openGame();later(game,2);deal(game,'sow');
   assert.ok(game.run('Rx.entrust()'));
-  assert.equal(game.run('Plans.mod("sun")'),-7);
+  assert.equal(game.run('Plans.mod("sun")'),-3);
   const seen=game.read(`[3,4,5,6].map(d=>{S.wave=d;S.cleared=d-1;Daybook.reset();Plans.dawn();return [d,S.day.plan.back.join(),Plans.mod('sun'),Plans.mod('power')];})`);
-  assert.deepEqual(seen,[[3,'',0,0],[4,'',0,0],[5,'sow',17,7],[6,'',0,0]]);
+  assert.deepEqual(seen,[[3,'',0,0],[4,'',0,0],[5,'sow',13,7],[6,'',0,0]]);
 });
 
 test('인장이 셋·일곱·열넷이면 갈래의 힘이 판 끝까지 이어진다',()=>{

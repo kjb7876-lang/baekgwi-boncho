@@ -12,20 +12,20 @@ const Plans=(()=>{
     areaDamage:['n','폭발 피해 %'],hp:['n','병사 체력 %'],gate:['n','성문 방비 %'],foe:['n','주술귀 체력 %']};
   // Seals of one family open these for the rest of the run.
   const STEPS=[3,7,14],LEVELS={
-    field:[{sun:3,hp:.07},{power:3,hp:.07},{sun:7,power:3,hp:.07}],
+    field:[{sun:3,hp:.07},{power:3,hp:.07},{sun:3,power:3,hp:.07}],
     brew:[{jar:1},{jar:1,dose:.07},{dose:.17,charm:3}],
     gun:[{gunPower:.07},{barrage:1},{attackSpeed:.07,areaDamage:.17}],
     camp:[{hp:.07},{luck:1},{volley:7,gate:.17}]};
   const WAIT=3,FEE=7,FOE=.24;
   // id, family (two for a joined card), picture, name, today's effect, kind, what comes back three days later.
   const DECK=Object.fromEntries([
-    ['sunup','field','S:clear','이른 해돋이',{sun:17}],
+    ['sunup','field','S:clear','이른 해돋이',{sun:13}],
     ['dew','field','R:farm','이슬 맺힌 밭',{power:7}],
     ['bloom','field','R:shrapnel','큰 꽃폭죽',{specialRadius:1,power:3}],
     ['pungmul','field','N:drum','새벽 풍물',{joy:1}],
-    ['sow','field','R:seeds','씨 뿌리기',{sun:-7},'seed',{sun:17,power:7}],
-    ['deep','field','R:hoe','깊은 산 약초밭',{sun:17,power:3,foe:FOE},'risk'],
-    ['hill','field','S:bumper','볕 드는 언덕',{sun:7,gold:3},'gold'],
+    ['sow','field','R:seeds','씨 뿌리기',{sun:-3},'seed',{sun:13,power:7}],
+    ['deep','field','R:hoe','깊은 산 약초밭',{sun:13,power:3,foe:FOE},'risk'],
+    ['hill','field','S:bumper','볕 드는 언덕',{sun:3,gold:3},'gold'],
     ['heir','field','R:bunch','대물림 씨앗',{power:3,gold:3},'gold'],
     ['pot','brew','R:kettle','넉넉한 약솥',{jar:3}],
     ['thick','brew','J','진하게 달인 탕약',{dose:.27}],

@@ -269,13 +269,13 @@ globalThis.Puzzle = (() => {
   const LINK_WINDOW=5;
   // The painted board shows each step a little longer than the plain buttons do. The harvest clock
   // slows by the same share while an ordinary move plays out (flow), so a cascade never eats the day.
-  const PLAIN={swap:90,clear:115,fall:120,lateClear:70,lateFall:72},PAINTED={swap:115,clear:150,fall:200,lateClear:105,lateFall:140,arm:430,lastClear:170,lastFall:240};
+  const PLAIN={swap:90,clear:115,fall:120,lateClear:70,lateFall:72},PAINTED={swap:100,clear:130,fall:170,lateClear:90,lateFall:120,arm:360,lastClear:150,lastFall:205};
   const painted=()=>typeof FieldBoard!=='undefined'&&FieldBoard.on();
   const beat=()=>painted()?PAINTED:PLAIN;
   /* A great effect stops the day: a power or a merge going off, a cascade of three, the festival's opening.
      Sun and festival wait until it has played out and its herbs and words are gone (`hush`), or until the next move.
      In the festival every match goes off, so one festival waits ENCORE seconds at most and cannot go on for ever. */
-  const SETTLE=.2,FANFARE=.7,ENCORE=7;
+  const SETTLE=.2,FANFARE=.5,ENCORE=7;
   let hush=0,encore=ENCORE;
   const grandeur=r=>!r.valid?0:r.merged||r.steps.some(s=>s.festival)||r.armed?.length?2:r.steps.some(s=>s.triggered.length||s.depth>=3)?1:0;
   const still=()=>painted()&&(hush>0||!!busy?.great&&(busy.opening||!Joy.fever()||encore>0));
@@ -287,7 +287,7 @@ globalThis.Puzzle = (() => {
       const held=Math.min(encore,dt);encore-=held;dt-=held;
     }
     const rest=Math.min(hush,dt);hush-=rest;
-    return (dt-rest)*(busy?.68:1);
+    return (dt-rest)*(busy?.8:1);
   }
   let mount=null,boundState=null,slots=[],selected=-1,hinted=[],hintToken=0,busy=null,timers=new Set(),shown=null,gesture=null;
   let meter=null,meterKey='',idle=0;
@@ -519,7 +519,7 @@ globalThis.Puzzle = (() => {
         const stored=harvest(id,n*(last?Joy.LAST_YIELD:1)*(1+(stage.triggered.length?bonus:0))/Joy.PER_ROOT);stage.gains[id]=stored;Weather.record(id,stored);
       }
       // The last light goes off in many small steps; it pays by the power, not like one endless chain,
-      // and brings in six times the herbs, so that a slow day still ends with a full basket.
+      // and brings in seven times the herbs, so that a slow day still ends with a full basket.
       stage.coins=Purse.field(last?{...stage,depth:1}:stage,automatic,last);
       if(!last&&typeof onCombo==='function')onCombo(stage.depth,stage.removed.length,automatic);
       if(!last)Roster.relicHarvest(stage.depth,stage.triggered.length);

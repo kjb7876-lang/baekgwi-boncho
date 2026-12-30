@@ -3,6 +3,7 @@ const test=require('node:test');
 const assert=require('node:assert/strict');
 const {openGame}=require('./game-runtime.cjs');
 const {beginHarvest}=require('./support.cjs');
+const {field:lived}=require('../scripts/field_time.cjs');
 
 const field=(options={})=>{const game=openGame(options);beginHarvest(game);game.run('tick(1);tick(1);tick(1)');return game;};
 // A board with no match and no power, written as rows of herb numbers.
@@ -10,11 +11,11 @@ const board=`globalThis.plain=()=>Array.from({length:49},(_,i)=>({h:Joy.growing(
 const swap=(game,a,b,s,t)=>game.read(`(()=>{const b=plain();b[${a}].s='${s}';b[${b}].s='${t}';
   const r=Puzzle.engine.settleMove(b,${a},${b},{keys:Joy.growing(),random:rng});return {merged:r.merged,armed:r.armed,first:r.steps[0].removed.length,fx:r.steps[0].fx.map(f=>f.k)};})()`);
 
-test('수확 시간은 난이도마다 예전의 두 배가 넘고 첫날에는 7초를 더 준다',()=>{
-  for(const [difficulty,old] of [['story',32],['standard',24],['hard',18]]){
+test('수확 시간은 난이도마다 전보다 30%쯤 짧고 첫날에는 7초를 더 준다',()=>{
+  for(const [difficulty,old] of [['story',77],['standard',63],['hard',53]]){
     const game=openGame();game.run(`setDifficulty('${difficulty}')`);beginHarvest(game);
     const base=game.run('S.day.harvest.base');
-    assert.equal(base,game.run(`Weather.SUN.${difficulty}`)+7);assert.ok(base>old*2,difficulty+' '+base);
+    assert.equal(base,game.run(`Weather.SUN.${difficulty}`)+7);assert.ok(Math.abs((base-7)/old-.7)<.03,difficulty+' '+base);
   }
 });
 
@@ -106,7 +107,7 @@ test('작은 짝 하나는 해를 멈추지 않고, 해넘이 잔치는 다 보�
   assert.ok(game.run('Weather.finish()'));game.run('Weather.tick(.05)');
   assert.equal(game.run('S.day.harvest.closed'),true);
   let rest=-1,t=0;for(;t<30000&&game.run("S.day.stage==='harvest'");t+=50){game.elapse(50);game.run('Weather.tick(.05)');if(rest<0&&!game.run('Puzzle.busy()'))rest=t;}
-  assert.equal(game.run('S.day.stage'),'camp');assert.ok(rest>0&&t-rest>=600,`${rest} ${t}`);
+  assert.equal(game.run('S.day.stage'),'camp');assert.ok(rest>0&&t-rest>=400,`${rest} ${t}`);
 });
 
 test('새참은 하루 세 번까지 오고 거두면 해가 3초 더 머문다',()=>{
@@ -139,7 +140,7 @@ test('온 밭을 거두면 새 바퀴가 시작되고 앞 바퀴의 빙고 줄�
   game.run('Muster.stamp([48])');
   assert.equal(game.run('Muster.bingo()'),16);assert.ok(part<16);
   assert.equal(game.run('S.gold')-gold,3);assert.equal(game.run('Muster.stamped(0)'),false);
-  assert.equal(game.run('Muster.fieldLuck(16)'),4);assert.equal(game.run('Muster.fieldLuck(500)'),5);
+  assert.equal(game.run('Muster.fieldLuck(14)'),4);assert.equal(game.run('Muster.fieldLuck(500)'),5);
 });
 
 test('새 이랑을 열어도 모아 둔 힘과 새참은 판에 남는다',()=>{
@@ -165,4 +166,11 @@ test('하루 최고 수확은 기록으로 남고, 넘어선 날에만 신기록
   const game=field();
   game.run('S.day.harvest.byHerb={당귀:21};Joy.record()');assert.equal(game.run('S.meta.fieldBest'),21);assert.equal(game.run('S.day.harvest.newBest'),false);
   game.run('delete S.day.harvest.haul;S.day.harvest.byHerb={당귀:33};Joy.record()');assert.equal(game.run('S.meta.fieldBest'),33);assert.equal(game.run('S.day.harvest.newBest'),true);
+});
+
+// The sun's seconds are only part of it: the waits for great effects count for the player too. It was about 180 seconds before 2026-12-30.
+test('보통 빠르기로 두는 한 판은 연출까지 합쳐 두 분 남짓이다',()=>{
+  const runs=[1,2,3,4,5,6].map(k=>lived({day:12,seed:18210321+k*7919,think:1.1,difficulty:'standard'}));
+  const mean=runs.reduce((n,r)=>n+r.t,0)/runs.length;
+  assert.ok(mean>100&&mean<145,mean.toFixed(1)+'초');
 });
