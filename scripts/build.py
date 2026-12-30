@@ -33,7 +33,7 @@ OUTPUT = DIST / "index.html"
 WORKER = SOURCE / "sw.js"
 DIRECTIVE = re.compile(r"@@(text|base64|json|table|recipes|actors|asset|svg)\((src/[a-z0-9./-]+)\)@@")
 MIME = {".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
-        ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav"}
+        ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".pack": "application/octet-stream"}
 # Whole lines only, so a "//" or "/*" inside a string or after code is never touched.
 NOTE = re.compile(r"^[ \t]*(?://[^\n]*|/\*(?:(?!\*/)[\s\S])*\*/[ \t]*)\n", re.M)
 LICENCE = re.compile(r"OFL|licen[cs]e|copyright", re.I)

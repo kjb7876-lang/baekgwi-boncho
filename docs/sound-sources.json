@@ -1,0 +1,1993 @@
+[
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/lock_open_01.ogg",
+  "sha256": "f37728690c9559d32527b55e25102a1acb7beafdfab7ad12e099285d13d29e01",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/latch"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/40-cc0-water-splash-slime-sfx/water-splash-slime-sfx/bubble_01.ogg",
+  "sha256": "1d03d72347019be889280efc6de5ca5ea439d0b24b235e6db87e5bf7583ecb2b",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/bubble"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip"
+ },
+ {
+  "file": "oga/r-10/40-cc0-water-splash-slime-sfx/water-splash-slime-sfx/splash_07.ogg",
+  "sha256": "307e6ea8d4ed122d1f54377437194daf4c2d6103d3a04dd9128c3d7a342d46b8",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/splash"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip"
+ },
+ {
+  "file": "oga/r-10/40-cc0-water-splash-slime-sfx/water-splash-slime-sfx/splash_09.ogg",
+  "sha256": "123f78e6bef82b5dfb24f0a93f759b309bd12b21d05905ab401756fc588a31dc",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/bubble"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip"
+ },
+ {
+  "file": "oga/r-10/40-cc0-water-splash-slime-sfx/water-splash-slime-sfx/splash_10.ogg",
+  "sha256": "69ec352dc6c0ea4691435e692063f903c98e5292579ba71297d4fbdb51c33649",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/bubble"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip"
+ },
+ {
+  "file": "oga/r-10/40-cc0-water-splash-slime-sfx/water-splash-slime-sfx/splash_11.ogg",
+  "sha256": "408bd00463f8aba63b470c424b90672c71e8b8596d2cbc23b0d467752b18199a",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/splash"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_glass_breaking_01.ogg",
+  "sha256": "438c45398ee77a40d5cc6ffcc59db0cdc709dc6d0521da5e2896b4afc19fcacb",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/shards"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_glass_breaking_03.ogg",
+  "sha256": "065edd6caeb5846fa9cddbaeacbabcdea834e7c42182ff98297f2e49f126cc25",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/shards"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_glass_breaking_04.ogg",
+  "sha256": "b5038806325fa2f336a70cfb72c643d6eaa6e69df084988d4c63d65a0123000c",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/shards"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_hit_02.ogg",
+  "sha256": "a3bd154c391e65947dcd700dfa64b927676253a2e1d229e63443f0ef5f955474",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/rock"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_metal_falling_02.ogg",
+  "sha256": "e40e73a05a9b1ae7d45e24aa898bf610b32334dae80a5c00abe3e2ce0f7d207a",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/latch"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_rock_breaking_01.ogg",
+  "sha256": "970cac3139e1530009ca87f8ee0dd800dc4da61917a5e62bdc83d475a9bf4da7",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/rubble"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_rock_breaking_02.ogg",
+  "sha256": "3e06b794511f693b6aaca5eee1d47491bab74d814746a68de6c8bf4eec744ccc",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/rubble"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_rock_falling_01.ogg",
+  "sha256": "9e58d2d3302c1bad27267cef6a2b3b47bb636f49f77d8e4b986ac81a26e80d7b",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/rubble"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_rock_falling_02.ogg",
+  "sha256": "c8421825c5e08e4bf4ed290232963aeffcf4e179c28d33a6714c5fb9704f799f",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/rock"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_rock_falling_03.ogg",
+  "sha256": "16080f9bc90924b0e4ede52922529e30e34e72af32a505b39bdfc5ebcbb9248c",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/rubble"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_wood_hit_01.ogg",
+  "sha256": "841caeb101eeaebcb88afed9cd64db0de1b00c7f3b06835daefaabc95b970337",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/knock"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/75-cc0-breaking-falling-hit-sfx/sfx_breaking_and_falling/bfh1_wood_hit_03.ogg",
+  "sha256": "3b9f304e4de3a54624cfa9e2b2326cfe4c202d3e368dd899e7dacb0d0be78f57",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/knock"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/75-cc0-breaking-falling-hit-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_roar_02.ogg",
+  "sha256": "4da0cf77a3506e1b573ec40e3688dc66400d1734853510db357fb3f843cde242",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/roar"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_roar_03.ogg",
+  "sha256": "3571f6372012fdebb2a38ef89e18a6137b3f17d519f1259aafeb166dbdd94195",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/roar"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/ambient-bird-sounds/birds-isaiah658_0.ogg",
+  "sha256": "359e4e3f9da9d75aac64cede511c7e3ef8b461f9d9f8c230f8f80e44c4b3e35f",
+  "licence": "CC0-1.0",
+  "used": [
+   "air/birds"
+  ],
+  "author": "isaiah658",
+  "page": "https://opengameart.org/content/ambient-bird-sounds",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/birds-isaiah658_0.ogg"
+ },
+ {
+  "file": "oga/r-10/gunshots/Black Powder.wav",
+  "sha256": "495eadf1c1e41a1264ff75f08a58de9004b3f9792391a174d70fc5c796c41744",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/gun"
+  ],
+  "author": "kurt",
+  "page": "https://opengameart.org/content/gunshots",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/Black%20Powder.wav"
+ },
+ {
+  "file": "oga/r-11/boiling-water-loops/cooking_without_cover_01_0.ogg",
+  "sha256": "fea883de35adef8fefa8840f9460a5a01e43bfc8f61c70dd43d1fcfb8f468bc2",
+  "licence": "CC0-1.0",
+  "used": [
+   "air/boil"
+  ],
+  "author": "TinyWorlds",
+  "page": "https://opengameart.org/content/boiling-water-loops",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+  "download": "https://opengameart.org/sites/default/files/cooking_without_cover_01_0.ogg"
+ },
+ {
+  "file": "oga/r-11/fantasy-accessory-sfx-library/accessory/sfx/bottle-clay-uncork-01.wav",
+  "sha256": "97ee737089a5dc3e918b98ca3a0c1b8f43e83f71cb8911530cf378dca7efda2d",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/cork"
+  ],
+  "author": "Vehicle",
+  "page": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+  "download": "https://opengameart.org/sites/default/files/accessory.zip"
+ },
+ {
+  "file": "oga/r-11/fantasy-accessory-sfx-library/accessory/sfx/bottle-clay-uncork-02.wav",
+  "sha256": "c7dade8b31f620368a512e4884f84c86511aacc775f918b07fa281f0119d0a7f",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/cork"
+  ],
+  "author": "Vehicle",
+  "page": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+  "download": "https://opengameart.org/sites/default/files/accessory.zip"
+ },
+ {
+  "file": "oga/r-11/fantasy-accessory-sfx-library/accessory/sfx/bottle-clay-uncork-03.wav",
+  "sha256": "714197c40c88025a569f92942a2cbf965d8a52b60c2b5ae2ee78586f8ead7f42",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/cork"
+  ],
+  "author": "Vehicle",
+  "page": "https://opengameart.org/content/fantasy-accessory-sfx-library",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+  "download": "https://opengameart.org/sites/default/files/accessory.zip"
+ },
+ {
+  "file": "oga/r-11/monster-or-beast-sounds/monsters_or_beasts/Monsters or Beasts/Dieing Beast.wav",
+  "sha256": "2c75efd9d7b3ef05612b4912740655032c89e1bbc8d197312469bf754177a178",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/roar"
+  ],
+  "author": "pauliuw",
+  "page": "https://opengameart.org/content/monster-or-beast-sounds",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+  "download": "https://opengameart.org/sites/default/files/monsters_or_beasts.7z"
+ },
+ {
+  "file": "oga/r-12/20-rustles-dry-leaves/qubodup-rustle/rustle/rustle01.flac",
+  "sha256": "9c5da19eb8d37b59890c0be1171c40fe4dd16177e7a97558a156c1036b7bed05",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/leaf"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/20-rustles-dry-leaves",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/qubodup-rustle.7z"
+ },
+ {
+  "file": "oga/r-12/20-rustles-dry-leaves/qubodup-rustle/rustle/rustle02.flac",
+  "sha256": "1e01e752b2165d78482bd91ef8b859541601ae4de6b7cf6178e935cce0036c69",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/leaf"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/20-rustles-dry-leaves",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/qubodup-rustle.7z"
+ },
+ {
+  "file": "oga/r-12/20-rustles-dry-leaves/qubodup-rustle/rustle/rustle09.flac",
+  "sha256": "efa9b55ed26bc570da99c4348f2f6fbdf4b8be098029581bef27db8a1d0065e3",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/leaf"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/20-rustles-dry-leaves",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/qubodup-rustle.7z"
+ },
+ {
+  "file": "oga/r-12/20-rustles-dry-leaves/qubodup-rustle/rustle/rustle10.flac",
+  "sha256": "7a6d0b9d170e59e571ac7560133a8c860527ab0f045c08b375591b81bcb59b1f",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/leaf"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/20-rustles-dry-leaves",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/qubodup-rustle.7z"
+ },
+ {
+  "file": "oga/r-12/20-rustles-dry-leaves/qubodup-rustle/rustle/rustle11.flac",
+  "sha256": "f742bf8a42804cfcce4a552e501c2479795c808394b0c25cf758aac303969111",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/leaf"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/20-rustles-dry-leaves",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/qubodup-rustle.7z"
+ },
+ {
+  "file": "oga/r-12/20-rustles-dry-leaves/qubodup-rustle/rustle/rustle12.flac",
+  "sha256": "cddcf2912ee7fc6a9bcac783e24e3576c7c2f1fb2d5abe1fc3eb22fd036ddd6b",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/leaf"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/20-rustles-dry-leaves",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/qubodup-rustle.7z"
+ },
+ {
+  "file": "oga/r-12/20-rustles-dry-leaves/qubodup-rustle/rustle/rustle17.flac",
+  "sha256": "ccb7094917e95098c12965c9a73384ccd3bbf7add2cb949237c8adff80367ad1",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/leaf"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/20-rustles-dry-leaves",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/qubodup-rustle.7z"
+ },
+ {
+  "file": "oga/r-12/20-rustles-dry-leaves/qubodup-rustle/rustle/rustle20.flac",
+  "sha256": "3c141f622a6a2595d507b00af2cd932afa5b33139b256ddfd1ed7fc86eb9d64c",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/leaf"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/20-rustles-dry-leaves",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/qubodup-rustle.7z"
+ },
+ {
+  "file": "oga/r-12/35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood01.mp3.flac",
+  "sha256": "50a270369dfede6bcfa54b992a63b74b409365ea8124e69f8527925ec7f42d32",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/timber"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/independent_nu_ljudbank-wood_crack_hit_destruction.7z"
+ },
+ {
+  "file": "oga/r-12/35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood03.mp3.flac",
+  "sha256": "11cec5f3cfb9d35a1fe55d2dcc162f50495b6b497c845e723b8e01060e914859",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/timber"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/independent_nu_ljudbank-wood_crack_hit_destruction.7z"
+ },
+ {
+  "file": "oga/r-12/35-wooden-crackshitsdestructions/independent_nu_ljudbank-wood_crack_hit_destruction/wood_impact/impactwood07.mp3.flac",
+  "sha256": "ce311ec245aa8bbbd24739bc15aa1a2fea939581026d14ac13c9cd0b38e12224",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/timber"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/35-wooden-crackshitsdestructions",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/independent_nu_ljudbank-wood_crack_hit_destruction.7z"
+ },
+ {
+  "file": "oga/r-12/37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit19.mp3.flac",
+  "sha256": "ef5773159eec3b6bc59f613acf7b7c8f0d7ff68d306f00f53dfa116f8c5bb438",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/thud"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/37-hitspunches",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/independent_nu_ljudbank-hits_and_punches.7z"
+ },
+ {
+  "file": "oga/r-12/37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit25.mp3.flac",
+  "sha256": "054ba0631239bf8a9ea046632feeb3c499238e223d7960027576ef7f6590dafe",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/thud"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/37-hitspunches",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/independent_nu_ljudbank-hits_and_punches.7z"
+ },
+ {
+  "file": "oga/r-12/37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit28.mp3.flac",
+  "sha256": "7cdde53493ed3a19cb7bf2cb26551601fd07ed0c2c161e52bca47f97d16c47d3",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/thud"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/37-hitspunches",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/independent_nu_ljudbank-hits_and_punches.7z"
+ },
+ {
+  "file": "oga/r-12/37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit30.mp3.flac",
+  "sha256": "b947ddabe1fa1f41668878326dee5988bf5e9a5f53f1b98624d3bbd40d18701f",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/thud"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/37-hitspunches",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/independent_nu_ljudbank-hits_and_punches.7z"
+ },
+ {
+  "file": "oga/r-12/37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit33.mp3.flac",
+  "sha256": "013094a9bb67e416b85768152b40b9fd166ce2b2f6d030623834bcac5e0a9917",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/thud"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/37-hitspunches",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/independent_nu_ljudbank-hits_and_punches.7z"
+ },
+ {
+  "file": "oga/r-12/37-hitspunches/independent_nu_ljudbank-hits_and_punches/hits/hit36.mp3.flac",
+  "sha256": "0bd9a7c6230a1b23f581d638ea24ed5ec95dc83c05846aea8f8a0d81b50f4b06",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/thud"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/37-hitspunches",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/independent_nu_ljudbank-hits_and_punches.7z"
+ },
+ {
+  "file": "oga/r-12/ghost-breath/ghostbreath.flac",
+  "sha256": "f371839853a5dff7dbd5a8c81368f5cfab587f567df5ba962e981d4392c530bc",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/wail"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/ghost-breath",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/ghostbreath.flac"
+ },
+ {
+  "file": "oga/r-12/rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/shade/shade10.wav",
+  "sha256": "fa24e693ffd4b900ac619b86f17e5bdd6fd9454108f9a89eec0baed99f0d97f5",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/wraith"
+  ],
+  "author": "artisticdude",
+  "page": "https://opengameart.org/content/rpg-sound-pack",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip"
+ },
+ {
+  "file": "oga/r-12/rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/shade/shade14.wav",
+  "sha256": "921ae98ce3775c60922d07caec1107690d9fd4f89ff3f46ec4d18bc83d8fc18f",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/wraith"
+  ],
+  "author": "artisticdude",
+  "page": "https://opengameart.org/content/rpg-sound-pack",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip"
+ },
+ {
+  "file": "oga/r-12/rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/shade/shade15.wav",
+  "sha256": "96558b2db7f912951e25cbe434bcb3801b80718d5c4a22c93fd33512b43e6601",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/wraith"
+  ],
+  "author": "artisticdude",
+  "page": "https://opengameart.org/content/rpg-sound-pack",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip"
+ },
+ {
+  "file": "oga/r-12/rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/shade/shade3.wav",
+  "sha256": "e3835f7d72240580a609e40159a70cd084a4d9a851c5f6c469db385ba9691a05",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/wraith"
+  ],
+  "author": "artisticdude",
+  "page": "https://opengameart.org/content/rpg-sound-pack",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip"
+ },
+ {
+  "file": "oga/r-12/rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/shade/shade5.wav",
+  "sha256": "7ab407c705e68e14b3c7c23aa2900b5e169241449b074e613864fdef81e71794",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/wraith"
+  ],
+  "author": "artisticdude",
+  "page": "https://opengameart.org/content/rpg-sound-pack",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip"
+ },
+ {
+  "file": "oga/r-12/rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/shade/shade6.wav",
+  "sha256": "7df08dffae2ab909de29f9b9349c38138b085f4f15aa6a47fedd6b8a6646936d",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/wraith"
+  ],
+  "author": "artisticdude",
+  "page": "https://opengameart.org/content/rpg-sound-pack",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip"
+ },
+ {
+  "file": "oga/r-12/rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/shade/shade7.wav",
+  "sha256": "225aeab01150fb8231b7a484a4651c3e163013b1c5b2725d017884ed08019ebd",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/wraith"
+  ],
+  "author": "artisticdude",
+  "page": "https://opengameart.org/content/rpg-sound-pack",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip"
+ },
+ {
+  "file": "oga/r-12/rpg-sound-pack/rpg_sound_pack/RPG Sound Pack/NPC/shade/shade9.wav",
+  "sha256": "43fce90072fd37e3084e2048160a371b2c805a1bc844d61961ad8450a39bd604",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/wraith"
+  ],
+  "author": "artisticdude",
+  "page": "https://opengameart.org/content/rpg-sound-pack",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/rpg_sound_pack.zip"
+ },
+ {
+  "file": "oga/r-12/swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-05.flac",
+  "sha256": "f8e711a61eb4d6f271a2ce71ba355148bc6f53628b21292338a27a9b7673cc1e",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/swing"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/swoshes.7z"
+ },
+ {
+  "file": "oga/r-12/swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-17.flac",
+  "sha256": "4e4722a7146666727a68e72b4174ffdd773617cd3e8207c4855230c5aa8a26b5",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/swing"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/swoshes.7z"
+ },
+ {
+  "file": "oga/r-12/swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-36.flac",
+  "sha256": "2dc4925b516babed6d19c8538604b906251b1b84304f537ad4ad91466aaecc40",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/swing"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/swoshes.7z"
+ },
+ {
+  "file": "oga/r-12/swish-bamboo-stick-weapon-swhoshes/swoshes/swosh-43.flac",
+  "sha256": "1f3936e0c997b7be0806b4d3b36da0b12ec885545819d87c722516becfb09e25",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/swing"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/swish-bamboo-stick-weapon-swhoshes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/swoshes.7z"
+ },
+ {
+  "file": "oga/r-12/wind1/wind2.wav",
+  "sha256": "76a05480733ee021bdf7c255b44695b57fd0dedca09dccadccd2aaf67d32f127",
+  "licence": "CC0-1.0",
+  "used": [
+   "air/breeze"
+  ],
+  "author": "Luke.RUSTLTD",
+  "page": "https://opengameart.org/content/wind1",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/wind2.wav"
+ },
+ {
+  "file": "oga/r-12/wind1/wind5.wav",
+  "sha256": "b82658d203a2f6ff8b5f7630e21aa13a2a1681dda43b927553a67bb2e43a0ce6",
+  "licence": "CC0-1.0",
+  "used": [
+   "air/gale"
+  ],
+  "author": "Luke.RUSTLTD",
+  "page": "https://opengameart.org/content/wind1",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-12",
+  "download": "https://opengameart.org/sites/default/files/wind5.wav"
+ },
+ {
+  "file": "oga/r-6/teapot-sounds/pour_tea.wav",
+  "sha256": "f6eb109e14a2f9e63cb67d81c9bbfe111f01751b79f8fcc4c2c2e27e5e310c95",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/pour"
+  ],
+  "author": "liltechdude",
+  "page": "https://opengameart.org/content/teapot-sounds",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-6",
+  "download": "https://opengameart.org/sites/default/files/pour_tea.wav"
+ },
+ {
+  "file": "oga/r-8/amb-rain-loop-1/amb_rain_loop_1.wav",
+  "sha256": "8e4bef0c92af416d8c31461914fb943b50076ee3c52f3da1684e5f7816ba6a4b",
+  "licence": "CC0-1.0",
+  "used": [
+   "air/rain"
+  ],
+  "author": "Kresiek The Furry",
+  "page": "https://opengameart.org/content/amb-rain-loop-1",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/amb_rain_loop_1.wav"
+ },
+ {
+  "file": "oga/r-8/medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Axe Katana Blade on Blade.wav",
+  "sha256": "b49802948f32a82a3fcc3431448341cf0ea94ecc4a0b8c8c196b1340f79c6606",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/clash"
+  ],
+  "author": "MedicineStorm",
+  "page": "https://opengameart.org/content/medieval-sound-effects-weapon-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/medieval_sfx_weapon_on_weapon_1_of_2.7z"
+ },
+ {
+  "file": "oga/r-8/medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Axe Spear Haft on Haft.wav",
+  "sha256": "e21e03ed0e9901db8683f5c234790ac2f38e9ec4e2587298435dd18f49124b88",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/stick"
+  ],
+  "author": "MedicineStorm",
+  "page": "https://opengameart.org/content/medieval-sound-effects-weapon-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/medieval_sfx_weapon_on_weapon_1_of_2.7z"
+ },
+ {
+  "file": "oga/r-8/medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Sabre Katana Blade on Blade.wav",
+  "sha256": "92b086e5cc7209fcb28a715e7ae76446d6f0d5bab39098fda8288e2ef36ca6d6",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/clash"
+  ],
+  "author": "MedicineStorm",
+  "page": "https://opengameart.org/content/medieval-sound-effects-weapon-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/medieval_sfx_weapon_on_weapon_1_of_2.7z"
+ },
+ {
+  "file": "oga/r-8/medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Spear Katana Blade on Blade.wav",
+  "sha256": "a7806efbb9a1d2ca84b5f1a582e5c2299cd41cfdbc0a63ad2e9a481d55bb304a",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/clash"
+  ],
+  "author": "MedicineStorm",
+  "page": "https://opengameart.org/content/medieval-sound-effects-weapon-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/medieval_sfx_weapon_on_weapon_2_of_2.7z"
+ },
+ {
+  "file": "oga/r-8/medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_2_of_2/Spear Spear Haft on Haft.wav",
+  "sha256": "a999892e824696239961b88b7990a2fde24d37f09cc8e8a3fc57aa11d004d1b9",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/stick"
+  ],
+  "author": "MedicineStorm",
+  "page": "https://opengameart.org/content/medieval-sound-effects-weapon-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/medieval_sfx_weapon_on_weapon_2_of_2.7z"
+ },
+ {
+  "file": "oga/r-8/medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Katana Swing.wav",
+  "sha256": "133860f84cb4c311cf273f3a16256a45568d7d4ce468eb081dd17e4e4bfa7487",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/swing"
+  ],
+  "author": "MedicineStorm",
+  "page": "https://opengameart.org/content/medieval-sound-effects-weapon-textures",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/medieval_sfx_textures_1_of_2.7z"
+ },
+ {
+  "file": "oga/r-8/medieval-sound-effects-weapon-textures/medieval_sfx_textures_1_of_2/Scythian Recurve Arrow Passby.wav",
+  "sha256": "4cc5906589eb9faf13113c47693731574bc42740fc210754523f4e8c1be0433d",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/arrow"
+  ],
+  "author": "MedicineStorm",
+  "page": "https://opengameart.org/content/medieval-sound-effects-weapon-textures",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/medieval_sfx_textures_1_of_2.7z"
+ },
+ {
+  "file": "oga/r-8/medieval-sound-effects-weapon-textures/medieval_sfx_textures_2_of_2/Katana Draw Fast.wav",
+  "sha256": "cd1785c90dc4cbce6a7a3bcfec1f58cd7850dae1c14b49b290b4a08cf7d28c82",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/draw"
+  ],
+  "author": "MedicineStorm",
+  "page": "https://opengameart.org/content/medieval-sound-effects-weapon-textures",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/medieval_sfx_textures_2_of_2.7z"
+ },
+ {
+  "file": "oga/r-9/10-book-page-flips/book_flips_-_starninjas/book_flip.1.ogg",
+  "sha256": "461bc5088f312ea4bca1b512c2cd9f3c5cbe9055df321d3c8a98aa061a045df9",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/page"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/10-book-page-flips",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/book_flips_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/10-book-page-flips/book_flips_-_starninjas/book_flip.3.ogg",
+  "sha256": "ba66b947b6f53f557fa8db37413e66a2168c79ced10ca55a8abdfea134550817",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/page"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/10-book-page-flips",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/book_flips_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/10-book-page-flips/book_flips_-_starninjas/book_flip.4.ogg",
+  "sha256": "4b66e2f2222ad5365f417cdb66a14c81254f4ccac59598e2b9cf334cbca136c4",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/page"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/10-book-page-flips",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/book_flips_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/10-book-page-flips/book_flips_-_starninjas/book_flip.6.ogg",
+  "sha256": "f8ce9310329ca2134ce95226feb6aada0b577c55d0fc0a05155d6f9da628d41b",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/page"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/10-book-page-flips",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/book_flips_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/10-book-page-flips/book_flips_-_starninjas/book_flip.7.ogg",
+  "sha256": "3ab4a3d01f038f3d144fbd5869630612a76c611daea8890a3c57f3f21f4e2045",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/page"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/10-book-page-flips",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/book_flips_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/10-book-page-flips/book_flips_-_starninjas/book_flip.9.ogg",
+  "sha256": "ef84248ff6fed254b7abcd82ad5d1dc21d21062f97698db5e6fd53e62b474d28",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/page"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/10-book-page-flips",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/book_flips_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/100-cc0-sfx-2/sfx_100_v2/sfx100v2_air_01.ogg",
+  "sha256": "bb292a9fc082557e65199d01abe124459d910519b39c913ecb6c6f2207576d6f",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/steam"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-sfx-2",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+ },
+ {
+  "file": "oga/r-9/100-cc0-sfx-2/sfx_100_v2/sfx100v2_footstep_wood_03.ogg",
+  "sha256": "c02fd155ca74ece4e5c9992f1d48c615bc768b0a8c712423d7091bc0f1207d4c",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/tock"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-sfx-2",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+ },
+ {
+  "file": "oga/r-9/100-cc0-sfx-2/sfx_100_v2/sfx100v2_thunder_01.ogg",
+  "sha256": "8a4f1dee999546b363f989eff92174375eeae7c241dc9beaa0892fb131ef12a9",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/thunder"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-sfx-2",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+ },
+ {
+  "file": "oga/r-9/100-cc0-sfx-2/sfx_100_v2/sfx100v2_wood_04.ogg",
+  "sha256": "afa88de3d54c12b2a8111149da18de5b0eb2bf315f8c8cf0814e181a36da1d0b",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/tock"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-sfx-2",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+ },
+ {
+  "file": "oga/r-9/100-cc0-sfx-2/sfx_100_v2/sfx100v2_wood_hit_02.ogg",
+  "sha256": "7ff0c18fafb7d025addb5d3cb586444842d8281ca9ed265eb2ac7213fa754b8a",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/knock"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-sfx-2",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sfx_100_v2.zip"
+ },
+ {
+  "file": "oga/r-9/12-coin-sound-effects/coins_-_starninjas/coin.1.ogg",
+  "sha256": "c47ad0c43744a383decaad07127a17b450d18dcf6b9372cbb281c8a64c0d5cbb",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/coin"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/12-coin-sound-effects",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/coins_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/12-coin-sound-effects/coins_-_starninjas/coin.2.ogg",
+  "sha256": "bb59e43360705e20d9d27d7ae38f7ab543ae304e7f51fbca1b2016edf4d846f3",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/coin"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/12-coin-sound-effects",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/coins_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/12-coin-sound-effects/coins_-_starninjas/coin.5.ogg",
+  "sha256": "5da1fff076ed43e7f01a3356f3b37d2fe3724283b5a9a881994bb9347891c3d2",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/coin"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/12-coin-sound-effects",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/coins_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/12-coin-sound-effects/coins_-_starninjas/coin.7.ogg",
+  "sha256": "109daa073e94c27387f28e43652a2f6ace29bb3fc594e5cf7a856d87da9ead98",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/coin"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/12-coin-sound-effects",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/coins_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/12-coin-sound-effects/coins_-_starninjas/coin.8.ogg",
+  "sha256": "d9403f9e33ac19ee85bd1cd7adf283355908704744b5f5d4ca32f2bc84b2a846",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/coin"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/12-coin-sound-effects",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/coins_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/12-coin-sound-effects/coins_-_starninjas/coin.9.ogg",
+  "sha256": "3323c9c38a611a2abc0ec1ca44c020efe7e0d5ab411d54176760ecf4eb2d9df6",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/coin"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/12-coin-sound-effects",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/coins_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/25-cc0-bang-firework-sfx/25-CC0-bang-sfx/cannon_01.ogg",
+  "sha256": "e87ca0ee6b53da1f21cd9086cb75f456495871618fdfed63388bd2208a872596",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/crack"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip"
+ },
+ {
+  "file": "oga/r-9/25-cc0-bang-firework-sfx/25-CC0-bang-sfx/cannon_02.ogg",
+  "sha256": "716392af61b29dabe637c2616091207f390d25357aae3d4c625df5dfea7e961d",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/crack"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/25-cc0-bang-firework-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/25-CC0-bang-sfx.zip"
+ },
+ {
+  "file": "oga/r-9/battle-at-sea/cannon_fire_1.ogg",
+  "sha256": "2b21ffa41e5c3be4eecdfbd3490544f5aa8b6d1581787265863e13de1a8e599d",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/boom"
+  ],
+  "author": "Thimras",
+  "page": "https://opengameart.org/content/battle-at-sea",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/cannon_fire_1.ogg"
+ },
+ {
+  "file": "oga/r-9/battle-at-sea/cannon_hit_1.ogg",
+  "sha256": "fd116464dda58e5c94436d17f0e76437b475b5f773603d4aaf8fa21c5f2d3b9e",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/boom"
+  ],
+  "author": "Thimras",
+  "page": "https://opengameart.org/content/battle-at-sea",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/cannon_hit_1.ogg"
+ },
+ {
+  "file": "oga/r-9/battle-at-sea/cannon_hit_ship_short.ogg",
+  "sha256": "24bdd9841ad964491b52e536cf191de15b59543076b60f1accbe0e44edd68ffe",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/blast"
+  ],
+  "author": "Thimras",
+  "page": "https://opengameart.org/content/battle-at-sea",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/cannon_hit_ship_short.ogg"
+ },
+ {
+  "file": "oga/r-9/battle-at-sea/cannon_hit_wall_no_splash.ogg",
+  "sha256": "7ae0a35447ca22ec446db9a6aa3e96be51c32814da1bf11fc6ce718367d7f4dd",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/blast"
+  ],
+  "author": "Thimras",
+  "page": "https://opengameart.org/content/battle-at-sea",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/cannon_hit_wall_no_splash.ogg"
+ },
+ {
+  "file": "oga/r-9/cave-in/cave_in_-_starninjas_0.ogg",
+  "sha256": "345472d1ebf1517018463b9e314b9d99290881d587e543e7bb08219eb3a007b8",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/collapse"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/cave-in",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/cave_in_-_starninjas_0.ogg"
+ },
+ {
+  "file": "oga/r-9/crickets-ambient-noise-loopable/crickets_1.mp3",
+  "sha256": "5b5bd1f744087888c5623543c3ff80be9c2ce106093993e7c8a8492b0280b2c0",
+  "licence": "CC0-1.0",
+  "used": [
+   "air/crickets"
+  ],
+  "author": "Wolfgang_",
+  "page": "https://opengameart.org/content/crickets-ambient-noise-loopable",
+  "licence_seen_at": "mirror",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/crickets_1.mp3"
+ },
+ {
+  "file": "oga/r-9/fireplace-sound-loop/fire.wav",
+  "sha256": "85ca0cc60d0c037fff8b185e31ad1fcdbda6ce45eee17c3ee1318d1b8f59e330",
+  "licence": "CC0-1.0",
+  "used": [
+   "air/fire",
+   "fx/pop"
+  ],
+  "author": "PagDev",
+  "page": "https://opengameart.org/content/fireplace-sound-loop",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/fire.wav"
+ },
+ {
+  "file": "oga/r-9/moving-boulder/boulder_drop_0.ogg",
+  "sha256": "8f9bb39bd7d0babac0cc6602a602e24038f9f52852fc0cf5977d0334a04a11a4",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/rock"
+  ],
+  "author": "themightyglider",
+  "page": "https://opengameart.org/content/moving-boulder",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/boulder_drop_0.ogg"
+ },
+ {
+  "file": "oga/r-9/rain-long-thunder/rain-thunder.ogg",
+  "sha256": "9499fd1aefa3b5d8ba3764ea46d15c00ab449be7e19c029290a1f52228f1434c",
+  "licence": "CC0-1.0",
+  "used": [
+   "air/storm"
+  ],
+  "author": "WuxiaScrub",
+  "page": "https://opengameart.org/content/rain-long-thunder",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/rain-thunder.ogg"
+ },
+ {
+  "file": "oga/r-9/sack-of-gold/gold_sack.wav",
+  "sha256": "f3f8aaafefa1db77b69a584abd16355f2a04c5c3b24d6551f32a3e042370f958",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/purse"
+  ],
+  "author": "Amarikah",
+  "page": "https://opengameart.org/content/sack-of-gold",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/gold_sack.wav"
+ },
+ {
+  "file": "vcsl/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_D2_rr1.wav",
+  "sha256": "a2fd24fa6a5b6c4cc4e6d8213f8dc85391b6ce93c2f9b493c603c553d37f40c6",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/organ"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_D3_rr1.wav",
+  "sha256": "cc56e4ebb6dbd15ff774b049d277b1537a832dc54bbff818dd1508c792189f95",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/organ"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_G#2_rr1.wav",
+  "sha256": "ebf0190603ab851c7dacb3d017351f15eb78ff8cb6d76be59d0b401414be7caa",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/organ"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_G#3_rr1.wav",
+  "sha256": "faafc6b653401a31f96e6e4c7564c852c660840d85a04a2956d5ff1126f37c81",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/organ"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/B1_f_1.wav",
+  "sha256": "b861175fa12d69358fb4ffdd3b76c94e276b480390c3f867b69c4dce077c2084",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/B2_f_1.wav",
+  "sha256": "ca40d095c4410f98a4e26e9dc90c678ea975cebc3acbd61094dfbfdfb75f9925",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/B3_f_1.wav",
+  "sha256": "8c16a56d6203ea19d3293ca92fd3f06f87cbf79d43ceca7c9b428801cdc0851d",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/B4_f_1.wav",
+  "sha256": "c9cc1e39ef54bd25d428f7eee720126675f3c713ab61ea650cd2a20bf1e8e64a",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/C#4_f_1.wav",
+  "sha256": "9fd9f392e2cca8a0ec812b9297161207c98dc8bdc95875a2af43be7bbccd631b",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/D#2_f_1.wav",
+  "sha256": "439cce06c37f949486d488087b861d21a2c3e9831d10a8d6634300cc37cafcf4",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/D#3_f_1.wav",
+  "sha256": "2432788259f73fbfc5b1cb2d91938b6e52d88585fc29a1d9200ee65157c70a91",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/D#4_f_1.wav",
+  "sha256": "f851b91afc5b20e85ee22d6a645a6716bd319b3aaf071d3f4d096a13465886c0",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/F#2_f_1.wav",
+  "sha256": "45685d2f39a01531bdc16182fe7658ff8737a602ed3f1f8b53f7ff02dc00800a",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/F#3_f_1.wav",
+  "sha256": "c7007738a2202fce50d71b000ab56863ec7edc510429037d98c89772a694bf71",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/F#4_f_1.wav",
+  "sha256": "1ab085779be1d32283a9bb15802011a7f629e91780e98538fa47cb94359908ae",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/G#2_f_1.wav",
+  "sha256": "a280d0766287b3cbe6fe700b60d9a629c3d864959d870504f819ffff8b69b0d4",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/G#3_f_1.wav",
+  "sha256": "ab589be15e000a0fab45e37c979c4f16c330e95a5c2a5e450a392037d1747985",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Dan Tranh/Normal/G#4_f_1.wav",
+  "sha256": "e83cd250aaae7f1608d4c102ce49eac6bad237560449eec59da9bea5d88991d6",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/zither"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_A#4_Main_LongBow_rr2.wav",
+  "sha256": "7ff17a523bb91a683f7247848e15b8ca98e8fa958e75c9f5977b5c53e9425fcb",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/bow"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_C4_Main_LongBow_rr1.wav",
+  "sha256": "57f455c9412f2d642e8d423207aa7a12f48dde77293283d058636b08cd8fdfb0",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/bow"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_D4_Main_LongBow_rr1.wav",
+  "sha256": "4c64bc3bddc10651c780eddc0e8438d76c4e93128158ed345daeacb7702244b4",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/bow"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Chordophones/Zithers/Psaltery, Bowed and Plucked/LongBow/BowedPsaltery_F#4_Main_LongBow_rr1.wav",
+  "sha256": "267f96c92e22650c10823d2f7ed7566271a49d42e8cab0fcf8c959056e2f50cb",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/bow"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Bell Tree/Stroke/BellTree_Stroke_1_Mid.wav",
+  "sha256": "aae960ec30aaf8217ca6421d540adefd43012ddb12275be3022818f3a0478cdf",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/glitter"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Bell Tree/Stroke/BellTree_Stroke_6_Mid.wav",
+  "sha256": "e84532b2c9f306baf0f02e45e451babc3a4c660ecee60dbb1af2b9ae1f06ec9b",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/glitter"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Brake Drum/BrakeDrum1_Hammer_v3_rr1_Mid.wav",
+  "sha256": "a488e7cdca983fc53c4399fa0c492d582510dd48ee35e5336113b0041f8f55b1",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/clang"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Brake Drum/BrakeDrum1_Susp_v3_rr1_Mid.wav",
+  "sha256": "6f343377f2c70e587d5c9934db641ebe00beeee4f82d80cc0ae6704635f64f36",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/clang"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Brake Drum/BrakeDrum2_Susp_v2_rr1_Mid.wav",
+  "sha256": "ad37d17087236f74bcdbe6882acb411fc3330feae7f4e27c44ea1fab4f66cc21",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/clang"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Clash Cymbals 2/cymbal_crash2_f1.wav",
+  "sha256": "e0e398f4102ffd451d203d94312c9576df92cd6cac014dcee962afe3cf119f68",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/cymbal"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Clash Cymbals 2/cymbal_crash2_fff1.wav",
+  "sha256": "54e030aaee7201d6b6e42f74ba6a7a699b24c3075869d28baa097332f1b4e0ba",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/cymbal"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Clash Cymbals 2/cymbal_crash2_fff2.wav",
+  "sha256": "d3b464c27c3edd3c8b9a0d5efed31f6320ff6ee157f80e955faff2139fe7bd79",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/cymbal"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Gong 1/gong_f.wav",
+  "sha256": "348226a7aceea02fa2d508f329283ea0329d76d21afa6f5a56af95bfaa037048",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/gong"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Gong 1/gong_mf.wav",
+  "sha256": "7e520ad14acda55db7906984f7efc2430961419435d951f55c8cdd9cd7a71108",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/gong"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_1.wav",
+  "sha256": "46e19962db5cb9b339f22609f1c529cd187249c36f3bcd05d4002179c403c222",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/brass"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Bells, Nepalese/HB_2.wav",
+  "sha256": "e201ef095eac406a1bd5a9ec774229b57f40407d633e6dbeed53c67ebb973d56",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/brass"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Chimes/sus_A#5_r01_main.wav",
+  "sha256": "3713c13b8c17f63d482ec9f997aba7f61175cb9e884afe5a6c14beb93a42fb25",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Chimes/sus_C3_r01_main.wav",
+  "sha256": "47bec5759eb7b435c255dd7df38fbbd41306b75a4000a890b951b3640f0af50a",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Chimes/sus_C4_r01_main.wav",
+  "sha256": "89980f18db9e08a137d1fc18f0505281bd6c192021b9dd33dafb7d3117ef608c",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Chimes/sus_C5_r01_main.wav",
+  "sha256": "836f13d448c9d6d685da634368615c2f7c03b6fb5b99ac93627e1fbb40368e58",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Chimes/sus_D5_r01_main.wav",
+  "sha256": "d3c2f3b6bd954993f6a45db8860c4a37d0c3468770d775c743bd10842191e486",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Chimes/sus_E3_r01_main.wav",
+  "sha256": "7bfca4820f7eb14582354809ef297622c60c5f2cda1071859b5f6b9a093b239d",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Chimes/sus_E4_r01_main.wav",
+  "sha256": "7196b23009e1acc8e03591c35e54144487991c75cfe22413e84e0bbfeb478caf",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Chimes/sus_F#5_r01_main.wav",
+  "sha256": "7bf55316322d46c635be1b1180e0bc8a4988b26e4ebc5cff2d326ecd46b82302",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Chimes/sus_G#3_r01_main.wav",
+  "sha256": "b91c5c191d15a0e455e927c8cafe4ea3761efadab82b085e0fd22361317d177e",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Hand Chimes/sus_G#4_r01_main.wav",
+  "sha256": "e52f03ab7ccd2227581e913f6822f225b8973eec4cc48feb917bae91b3de9c59",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_f.wav",
+  "sha256": "e2f909d4986e2502b0653858c47bd10b0914c5893da770eae3034a9431e31439",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/taiko"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_ff.wav",
+  "sha256": "d0ce17649553655127ee27dff312ece64c9ac698a9b66a470c3b51f244892c7b",
+  "licence": "CC0-1.0",
+  "used": [
+   "fx/dread",
+   "music/taiko"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Bass Drum 2/bassdrum_hit_mf1.wav",
+  "sha256": "9cfa91a11fad6c843e001ad6365949200e2d5b4237cf1193a1493310f0f6c3c1",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/taiko"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl2_rr1.wav",
+  "sha256": "9775c01e17a2713c239c552b63c3b6e9068f782c70128737390f8508f14cffb0",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/low"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Darbuka/Darbuka_1_hit_vl2_rr2.wav",
+  "sha256": "1044ea2a44041d10c319c93a476232d86129b62e325ca544f93a50ebad8fd863",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/low"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl2_rr1.wav",
+  "sha256": "6d6c6cb0898490532dadba6ec4a7f2440f8de6c94192f77af53a86878f0c562c",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/rim"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Darbuka/Darbuka_4_hit_vl2_rr2.wav",
+  "sha256": "e0545bd20823bfcbf45a4fcf2a0973bb88a5a6897908f04942267cc6b3fe2826",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/rim"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Darbuka/Darbuka_5_hit_vl2_rr1.wav",
+  "sha256": "ab61a720980c838d84909626ad4aa5216ef80d76e3a29f38df9fb03ea8e2b142",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/rim"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Darbuka/Darbuka_5_hit_vl2_rr2.wav",
+  "sha256": "93687d27113db3bd3aed93dd71d8a7e4e57385d8e420bd40d5eb24cac6a770fa",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/rim"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr1_Sum.wav",
+  "sha256": "ebef530c488aa67df18dc2449eaa0311fa4ebec170a1182e35737fc84a70e7b6",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/drum"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v2_rr2_Sum.wav",
+  "sha256": "24155a8b4cbfb69f6d7b1bfef9b331b09c0695a033e8e8e1b518eb18fbdead55",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/drum"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr1_Sum.wav",
+  "sha256": "e0fa5a60d459df12fa2e79080fc2db514e58a70a47d3300c5363d6ad113dfd0c",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/drum"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Membranophones/Struck Membranophones/Frame Drum/HDrumL_Hit_v3_rr2_Sum.wav",
+  "sha256": "908e4e5bb6bc83dc1ae8dac86a869974eb6398578d131e278eb3d025cf736ca2",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/drum"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "xiao/Běixiāo A4 1.wav",
+  "sha256": "21f94e32c7f50bd6172b3f38a8612c56c251a0065b5f59766e746a46d33aca90",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/flute"
+  ],
+  "author": "pattingthestar",
+  "page": "https://opengameart.org/content/raw-b%C4%9Bixi%C4%81o-audio",
+  "licence_seen_at": "mirror"
+ },
+ {
+  "file": "xiao/Běixiāo A5 1.wav",
+  "sha256": "5ec223d4fd66173537754def578cbfb45c60a87fc7422e2c25a47116c47e708c",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/flute"
+  ],
+  "author": "pattingthestar",
+  "page": "https://opengameart.org/content/raw-b%C4%9Bixi%C4%81o-audio",
+  "licence_seen_at": "mirror"
+ },
+ {
+  "file": "xiao/Běixiāo B4 1.wav",
+  "sha256": "8f50bd6e70bf96f55bb8e1fdf82794107b093c4540ebf16d1ec2c2d1da126726",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/flute"
+  ],
+  "author": "pattingthestar",
+  "page": "https://opengameart.org/content/raw-b%C4%9Bixi%C4%81o-audio",
+  "licence_seen_at": "mirror"
+ },
+ {
+  "file": "xiao/Běixiāo C#5 1.wav",
+  "sha256": "b8b991af6dda125694987ce2c86f505faa67fa31a85d27a1966279383966b93f",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/flute"
+  ],
+  "author": "pattingthestar",
+  "page": "https://opengameart.org/content/raw-b%C4%9Bixi%C4%81o-audio",
+  "licence_seen_at": "mirror"
+ },
+ {
+  "file": "xiao/Běixiāo D#5 1.wav",
+  "sha256": "8ea43a25dff4cf0ce750bf8916cd8b7df5502c11af279572a4acc05ed4871aea",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/flute"
+  ],
+  "author": "pattingthestar",
+  "page": "https://opengameart.org/content/raw-b%C4%9Bixi%C4%81o-audio",
+  "licence_seen_at": "mirror"
+ },
+ {
+  "file": "xiao/Běixiāo D4 1.wav",
+  "sha256": "41e9f18eb520f17f6943e8c93f2700def1b55c2086671a7fbe3037cb853d55a7",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/flute"
+  ],
+  "author": "pattingthestar",
+  "page": "https://opengameart.org/content/raw-b%C4%9Bixi%C4%81o-audio",
+  "licence_seen_at": "mirror"
+ },
+ {
+  "file": "xiao/Běixiāo F4 1.wav",
+  "sha256": "c21ad89a9b789dd9c30fc9112d9823a63ed1d4da80f12331f88373b2691e8d69",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/flute"
+  ],
+  "author": "pattingthestar",
+  "page": "https://opengameart.org/content/raw-b%C4%9Bixi%C4%81o-audio",
+  "licence_seen_at": "mirror"
+ },
+ {
+  "file": "xiao/Běixiāo G4 1.wav",
+  "sha256": "ab8cde73d068883fc807c9d2958483836ebb88ace35a73e20424ee03acb330f5",
+  "licence": "CC0-1.0",
+  "used": [
+   "music/flute"
+  ],
+  "author": "pattingthestar",
+  "page": "https://opengameart.org/content/raw-b%C4%9Bixi%C4%81o-audio",
+  "licence_seen_at": "mirror"
+ }
+]
