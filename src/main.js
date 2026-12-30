@@ -36,7 +36,7 @@ function paused(){return userPaused||document.hidden||MobilePlay.utilityPaused()
 function toast(message){const el=$('toast');el.textContent=message;el.classList.add('show');clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove('show'),2300)}
 // A notice about the previous step must not linger over the next stage's controls.
 function dismissToast(){clearTimeout(toastTimer);$('toast').classList.remove('show')}
-function sfx(key,n){return Sound.play(key,n)}
+function sfx(key,n,side){return Sound.play(key,n,side)}
 function enableAudio(){Sound.unlock()}
 function base(seed,meta={}){
  const wall=100+15*(meta.facilities?.wall||0);

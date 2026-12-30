@@ -30,8 +30,8 @@ test('서비스 워커 목록과 게임이 가리키는 원화 파일이 배포 
   (function walk(dir){for(const n of fs.readdirSync(dir)){const f=path.join(dir,n);fs.statSync(f).isDirectory()?walk(f):onDisk.push(path.relative(root,f).split(path.sep).join('/'));}})(path.join(root,'assets'));
   assert.deepEqual(release.assets,onDisk.sort());
   const game=openGame(),wanted=game.read('OfflineArt.wanted()');
-  // 46 actors, 40 authored fields, the shared first field, three regional fallbacks, seven title layers and 19 large faces of the leaders.
-  assert.equal(wanted.length,118);
+  // 46 actors, 40 authored fields, the shared first field, three regional fallbacks, seven title layers, 19 large faces of the leaders and three packs of recordings.
+  assert.equal(wanted.length,121);
   for(const source of wanted){assert.ok(release.assets.includes(source),source);assert.ok(artBytes(source).length>0);}
   // Besides the artwork there are only the home-screen icon and the heading font.
   assert.deepEqual(release.assets.filter(name=>!wanted.includes(name)).map(name=>name.replace(/\.[0-9a-f]{10}/,'')),['assets/app-icon.png','assets/herbs/saenggang.webp','assets/seogwan.woff2']);

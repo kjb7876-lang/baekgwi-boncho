@@ -7,7 +7,7 @@ const path = require('node:path');
 function artBytes(source){
   assert.equal(typeof source,'string');
   if(source.startsWith('data:'))return Buffer.from(source.split(',')[1],'base64');
-  assert.match(source,/^assets\/[a-z0-9/-]+\.[0-9a-f]{10}\.(webp|woff2)$/,'artwork must be a same-site hashed file');
+  assert.match(source,/^assets\/[a-z0-9/-]+\.[0-9a-f]{10}\.(webp|woff2|pack)$/,'artwork must be a same-site hashed file');
   return fs.readFileSync(path.join(path.dirname(process.env.GAME_HTML||path.resolve('dist/index.html')),source));
 }
 

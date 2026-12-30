@@ -615,7 +615,7 @@ const Battle = (() => {
     b.focusLane=lane;b.focusUntil=b.elapsed+4;b.drumReady=b.elapsed+8;
     fx(165,205+lane*47,'surge','#e6c17a',1.4);
     if(typeof fieldMessage==='function')fieldMessage(laneName[lane]+' 집중 공격');
-    if(typeof sfx==='function')sfx('cannon');
+    if(typeof sfx==='function')sfx('drum');
     if(typeof saveGame==='function')saveGame();
     return true;
   }
@@ -926,7 +926,7 @@ const Battle = (() => {
       }
       b.jarHits=(b.jarHits||0)+hits;
       fx(j.x,j.y,'brew','#ffb765',1);CombatFX.shake(hits>=5?.42:.26);CombatFX.spatter(j.x,j.y-10,'#d98d4a',10,1.3);
-      if(typeof sfx==='function')sfx('jar',hits>=5?2:1);
+      if(typeof sfx==='function')sfx('jar',hits>=5?2:1,side(j.x));
     }
   }
   // Where a jar would soak the most foes, led by the ground they cover while it flies.
@@ -1045,7 +1045,10 @@ const Battle = (() => {
   function area(x,y,r,raw,e0,pierce){
     let sum=0;S.battle.enemies.forEach(e=>{if(e!==e0&&dist(e,{x,y})<=r&&e.hp>0)sum+=damage(e,raw,pierce);});return sum;
   }
+  // Left or right in the headphones: where on the 900 wide field something happens, from -1 to 1.
+  const side=x=>(x-450)/450;
   function hitShot(p,e){
+    if(typeof sfx==='function'){if(p.kind==='shell')sfx('blast',p.heavy?1:0,side(e.x));else if(p.kind==='sigil')sfx('ward',0,side(e.x));}
     const dealt=damage(e,p.raw,p.pierce);CombatFX.credit(p.from,dealt);
     if(p.heavy)CombatFX.number(e.x,e.y-58,dealt,p.color);else CombatFX.tally(e.x,e.y-52,dealt);
     if(e.hp>0&&e.channel>0&&p.counterName===e.castRx){
@@ -1081,7 +1084,7 @@ const Battle = (() => {
     u._fire=.32;
     if(closeTypes.includes(u.type)){
       hitShot(shot,e);fx(p.x+5,p.y-24,'slash',color,skill,e.x,e.y-28);tagFx(u);
-      if(typeof sfx==='function')sfx('sword');
+      if(typeof sfx==='function')sfx('sword',0,side(e.x));
       if(u.type==='guard')e.stun=Math.max(e.stun,.16*skill);
     }else{
       const list=u.type==='hunter'?targets.slice(0,2+skill-1+(empowered?1:0)):[e];
@@ -1093,7 +1096,7 @@ const Battle = (() => {
           speed,kind:u.type==='cannon'?'shell':u.type==='exorcist'||u.type==='healer'?'sigil':'shot',life:2.7,from:u.uid});
       });
       fx(p.x+(u.type==='cannon'?36:35),p.y-31,'muzzle',color,boosted?1.7:1+(skill-1)*.18);tagFx(u);
-      if(typeof sfx==='function'){if(u.type==='cannon')sfx('cannon');else if(['gunner','marksman','hunter'].includes(u.type))sfx('shot');}
+      if(typeof sfx==='function'){if(u.type==='cannon')sfx('cannon',0,side(p.x));else if(['gunner','marksman','hunter'].includes(u.type))sfx('shot',0,side(p.x));}
     }
     u._cd=Math.max(.12,stats.period);u._reload=u._cd;
     // Special attacks spend energy instead of charging themselves.

@@ -20,7 +20,7 @@ test('게임이 부르는 모든 효과음 이름에 합성 소리가 있다', (
     const file = path.join(dir, entry.name);
     if (entry.isDirectory()) return walk(file);
     if (!file.endsWith('.js')) return;
-    for (const m of fs.readFileSync(file, 'utf8').matchAll(/\b(?:sfx|sound|playSound|play)\('([a-z]+)'\)/g)) called.add(m[1]);
+    for (const m of fs.readFileSync(file, 'utf8').matchAll(/\b(?:sfx|sound|playSound|play)\('([a-z]+)'[,)]/g)) called.add(m[1]);
   });
   walk(path.resolve('src'));
   assert.ok(called.size >= 10);
@@ -59,9 +59,52 @@ test('가야금 줄 소리는 악보의 음높이와 3센트 안으로 맞고 1�
   }
 });
 
-test('배경음과 효과음은 녹음 파일 없이 합성으로만 들어 있다', () => {
+const pack = name => {
+  const data = fs.readFileSync(path.resolve('src/assets/sound/' + name + '.pack'));
+  assert.equal(data.toString('latin1', 0, 4), 'BSP1');
+  const size = data.readUInt32LE(4);
+  return {clips: JSON.parse(data.toString('utf8', 8, 8 + size)).clips, body: data.subarray(8 + size)};
+};
+
+test('녹음 묶음은 빈틈없이 이어지고 모든 조각이 MP3로 시작한다', () => {
+  for (const name of ['fx', 'music', 'air']) {
+    const {clips, body} = pack(name);
+    let end = 0;
+    for (const [group, list] of Object.entries(clips)) for (const [at, size, hz] of list) {
+      assert.equal(at, end, name + '/' + group);
+      assert.ok(size > 400 && body[at] === 0xff && (body[at + 1] & 0xe0) === 0xe0, name + '/' + group);
+      if (hz !== undefined) assert.ok(hz > 60 && hz < 2500, group + ' ' + hz);
+      end = at + size;
+    }
+    assert.equal(end, body.length, name);
+  }
+});
+
+test('녹음을 쓰는 효과음은 묶음에 있는 소리만 찾고 합성 소리도 함께 갖는다', () => {
+  const game = openGame(), recorded = game.read('Sound.recorded'), effects = game.read('Sound.effects');
+  const have = new Set(['fx', 'music'].flatMap(name => Object.keys(pack(name).clips)));
   const source = fs.readFileSync(path.resolve('src/audio.js'), 'utf8');
-  assert.doesNotMatch(source, /\.(mp3|ogg|wav|m4a)\b|new Audio\(|data:audio/);
-  const game = openGame();
+  for (const [key, needs] of Object.entries(recorded)) {
+    assert.ok(effects.includes(key), key);
+    for (const group of needs) assert.ok(have.has(group), key + ' needs ' + group);
+  }
+  const used = [...source.matchAll(/\b(?:hit\((?:o|out)|note\(out),'([a-z]+)'/g)].map(m => m[1]);
+  assert.ok(used.length > 80);
+  assert.deepEqual([...new Set(used)].filter(group => !have.has(group)), []);
+  const beds = Object.keys(pack('air').clips), sky = source.slice(source.indexOf('function sky()'), source.indexOf('const LAP'));
+  for (const m of sky.matchAll(/\b([a-z]+):\.\d/g)) assert.ok(beds.includes(m[1]), m[1]);
   assert.deepEqual(game.read('Sound.tunes'), ['title', 'day', 'harvest', 'dusk', 'night', 'boss']);
+});
+
+test('게임에 든 녹음은 하나도 빠짐없이 CC0 출처가 적혀 있다', () => {
+  const ledger = JSON.parse(fs.readFileSync(path.resolve('docs/sound-sources.json'), 'utf8'));
+  const named = new Set(ledger.flatMap(entry => entry.used));
+  for (const name of ['fx', 'music', 'air']) for (const group of Object.keys(pack(name).clips)) assert.ok(named.has(name + '/' + group), name + '/' + group);
+  const credits = fs.readFileSync(path.resolve('src/licenses.txt'), 'utf8');
+  for (const entry of ledger) {
+    assert.equal(entry.licence, 'CC0-1.0', entry.file);
+    assert.match(entry.sha256, /^[0-9a-f]{64}$/);
+    assert.match(entry.page, /^https:\/\/(opengameart\.org\/content\/|github\.com\/sgossner\/VCSL)/);
+    assert.ok(credits.includes(entry.author), entry.author + ' in src/licenses.txt');
+  }
 });
