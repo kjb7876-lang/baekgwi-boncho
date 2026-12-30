@@ -607,7 +607,7 @@ const Battle = (() => {
     if(b.elapsed<r.end)return;
     r.done='breach';const before=S.wall;
     strikeWall(r.power);fx(150,206+r.lane*47,'explosion','#c38c93',1.4);
-    notify(b,'잠행 습격',before===S.wall?'빛의 방패가 성문을 지켰습니다.':laneName[r.lane]+' · 성문 내구 −'+Math.ceil(before-S.wall));
+    notify(b,'잠행 습격',before===S.wall?'빛의 방패가 성문을 감싸 안았습니다.':laneName[r.lane]+' · 성문 내구 −'+Math.ceil(before-S.wall));
   }
   function commandLane(lane){
     const b=S.battle;
@@ -805,8 +805,8 @@ const Battle = (() => {
     const name=CampaignEnemies.phase(e,next);
     if(next===2)S.battle.riteAt=Math.min(S.battle.riteAt||0,S.battle.elapsed+.4);
     fx(e.x,e.y-35,'hex',e.color,2.2);CombatFX.phaseShift(e);CombatFX.announce(name,e.name+' '+next+'단계',e.color,1.9);
-    BossLines.phase(S.battle,e,next);
-    notify(S.battle,name,next===2?'계약 두 겹 · 축귀를 사용하세요.':'계약이 깨졌습니다. 재에 휩싸인 노파를 저지하세요.');
+    BossLines.phase(S.battle,e,next,name);
+    notify(S.battle,name,next===2?'계약이 두 겹 남아 있습니다. 축귀로 끊어 내세요.':'계약이 산산조각 났습니다. 재에 휩싸인 노파를 막아 내세요.');
   }
   function exorcise(automatic=false){
     const b=S.battle;
@@ -829,10 +829,10 @@ const Battle = (() => {
     const k=kind(),b=S.battle||{},make=(label,detail,seconds=null,alert=false)=>({kind:k,label,detail,seconds,alert});
     if(S.phase!=='combat'){
       const lane=shadowLane();
-      if(CampaignEnemies.leadBoss())return make('백두산 결전','시근귀 소환 → 축귀로 계약 두 겹 해제 → 재의 한기. 대응 약첩을 지닌 영웅이 축귀를 돕습니다.');
-      if(lane>=0)return make('잠행 첩보',laneName[lane]+' · 담 바깥에서 발자국을 발견했습니다. 해당 길에 수비병을 두거나 밤에 북을 울리세요.');
-      if(k==='judgment')return make('심판 예고','11초 안에 선봉장을 처치해 총돌격을 막으세요.');
-      if(k==='boss')return make('보스 예고','대응 처방으로 주술을 끊거나 방패를 준비하세요.');
+      if(CampaignEnemies.leadBoss())return make('백두산 결전','시근귀 소환 → 축귀로 계약 두 겹 해제 → 재의 한기. 대응 약첩을 품은 영웅이 축귀를 거듭니다.');
+      if(lane>=0)return make('잠행 첩보',laneName[lane]+' · 담장 너머에서 발자국을 찾아냈습니다. 해당 길에 수비병을 세우거나 밤에 지휘 북을 울리세요.');
+      if(k==='judgment')return make('심판 예고','11초 안에 선봉장을 쓰러뜨려 총돌격을 끊어 내세요.');
+      if(k==='boss')return make('보스 예고','대응 처방으로 주술을 끊거나 빛의 방패를 세울 채비를 하세요.');
       return make('행군 예고',S.wave===1?'오늘 밤 세 차례 몰려옵니다.':'두 번째 습격은 진형 가까이에서 나타납니다.');
     }
     const raid=raidStatus();

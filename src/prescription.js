@@ -383,7 +383,7 @@ const Rx = (() => {
   function archiveIntel(report,draft,rank){
     const esc=ArchivePlay.escape,selected=draft.base,ordered=report.ordered;
     const headline=ordered?'서고의 지정 약첩':'필사본의 원방 찾기';
-    const explanation=ordered?'오늘은 서고에서 지정한 약첩을 마련합니다. 야간 선봉은 이 약첩에 약합니다.':'원전의 서명과 고시 구절을 본초도감에서 대조하세요. 일치도는 장부를 맞힌 전투 점수입니다.';
+    const explanation=ordered?'오늘은 서고에서 점찍은 약첩을 마련합니다. 밤에 몰려올 선봉이 이 약첩에 약합니다.':'원전의 서명과 고시 구절을 본초도감에서 대조하세요. 일치도는 장부를 맞힌 전투 점수입니다.';
     const reports=ordered?'<p class="sealedNote">의뢰한 원방 <b>'+esc(report.name)+'</b></p>':[['neighbor','옆 고을의 필사본'],['outside','나루에 온 장부']].map(([place,label])=>{
       const clues=report.visible.filter(c=>c.place===place);
       const btn=report.visit[place]?'<button class="rx-scoutbutton" '+(S.gold<report.fee?'disabled':'')+' onclick="Rx.reconfirm(&quot;'+place+'&quot;)">기록 확인 · '+(report.fee?report.fee+'냥':'무료')+'</button>':'';
@@ -405,7 +405,7 @@ const Rx = (() => {
     const guiding={'음식·배변':'입맛·메스꺼움·배변 중 무엇이 달라졌나?', '밤의 불편':'잠들지 못했나, 자는 동안 땀이 났나?'};
     const placeCards=places.map(([key,label])=>{
       const seen=report.visible.filter(c=>c.place===key);
-      const words=seen.length?seen.map(c=>c.text).join(' '):'길이 막혀 증후를 적은 뒷장이 도착하지 않았습니다.';
+      const words=seen.length?seen.map(c=>c.text).join(' '):'길이 끊겨 증후를 적은 뒷장이 닿지 않았습니다.';
       const broad=seen.find(c=>c.possible);
       const hint=broad&&(guiding[broad.id]||'구체적으로 어떤 증후를 보았나?');
       const asked=!!S.day.scoutNotes?.[key];

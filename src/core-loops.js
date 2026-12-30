@@ -187,7 +187,7 @@ const Dosing=(()=>{
       if(u.rxBuff?.left>0){u.rxBuff.left=u.rxBuff.total=NIGHT;fed++;if(state(u)==='backlash')bad++;}else hungry++;
     }
     S.battle.doses={fed,hungry};if(bad)S.battle.doses.backlash=bad;
-    if(typeof fieldMessage==='function')fieldMessage((hungry?'자동 복용 '+fed+'명 · 미복용 '+hungry+'명 약화':'전원 복용 · '+name+' 약기 충만')+(bad?' · 역류 '+bad+'명':'')+(aid?' · 고을 약재 지원 '+aid+'개':''));
+    if(typeof fieldMessage==='function')fieldMessage((hungry?'자동 복용 '+fed+'명 · 미복용 '+hungry+'명 약화':'전원 복용 · '+name+'의 약기가 진영에 가득 찼습니다.')+(bad?' · 역류 '+bad+'명':'')+(aid?' · 고을 약재 지원 '+aid+'개':''));
     return {fed,hungry};
   }
   // A night dose lasts the night only.

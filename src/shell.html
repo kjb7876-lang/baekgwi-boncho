@@ -7,7 +7,7 @@ w.HANYAK_OLD_WEBVIEW=!ok;if(ok)return;
 var ko=/^ko/i.test((w.navigator&&w.navigator.language)||'ko'),url='https://play.google.com/store/apps/details?id=com.google.android.webview';
 function show(){if(!d.body||d.getElementById('old-webview-note'))return;var n=d.createElement('div');n.id='old-webview-note';n.setAttribute('role','alert');
 n.style.cssText='position:fixed;inset:0;z-index:2147483647;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:28px;background:#111c1b;color:#f4ead6;font:16px/1.6 sans-serif;text-align:center';
-var p=d.createElement('p');p.style.margin='0';p.textContent=ko?'이 휴대폰의 Android System WebView가 오래되어 게임을 열 수 없습니다. Play 스토어에서 Android System WebView(또는 Chrome)를 업데이트한 뒤 다시 열어 주세요.':'This phone\'s Android System WebView is too old to run the game. Update Android System WebView (or Chrome) in the Play Store, then open the game again.';
+var p=d.createElement('p');p.style.margin='0';p.textContent=ko?'이 기기의 Android System WebView가 오래되어 약방 문을 열 수 없습니다. Play 스토어에서 Android System WebView(또는 Chrome)를 최신으로 올린 뒤 다시 열어 주세요.':'This phone\'s Android System WebView is too old to run the game. Update Android System WebView (or Chrome) in the Play Store, then open the game again.';
 var a=d.createElement('a');a.href=url;a.textContent=ko?'WebView 업데이트하기':'Update WebView';a.style.cssText='color:#111c1b;background:#f4ead6;padding:12px 20px;border-radius:6px;text-decoration:none;font-weight:600';
 n.appendChild(p);n.appendChild(a);d.body.appendChild(n);}
 d.addEventListener('DOMContentLoaded',show);w.addEventListener('load',show);
@@ -102,9 +102,9 @@ d.addEventListener('DOMContentLoaded',show);w.addEventListener('load',show);
  DAMAGES, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING
  FROM, OUT OF THE USE OR INABILITY TO USE THE FONT SOFTWARE OR FROM
  OTHER DEALINGS IN THE FONT SOFTWARE.
-</template><style>@@text(src/campaign/atlas.css)@@</style><style>@@text(src/story.css)@@</style><style>@@text(src/core-loops.css)@@</style><style>@@text(src/pager.css)@@</style><style>@@text(src/night-stage.css)@@</style><style>@@text(src/title.css)@@</style><style>@@text(src/harvest-stage.css)@@</style><style>@@text(src/ceremony.css)@@</style><style>@@text(src/day-stage.css)@@</style><style>@@text(src/dawn-desk.css)@@</style><style>@@text(src/plans.css)@@</style><style>@@text(src/sheet-skin.css)@@</style><style>@@text(src/save-room.css)@@</style></head>
+</template><style>@@text(src/campaign/atlas.css)@@</style><style>@@text(src/story.css)@@</style><style>@@text(src/core-loops.css)@@</style><style>@@text(src/pager.css)@@</style><style>@@text(src/night-stage.css)@@</style><style>@@text(src/title.css)@@</style><style>@@text(src/harvest-stage.css)@@</style><style>@@text(src/ceremony.css)@@</style><style>@@text(src/boss-scene.css)@@</style><style>@@text(src/day-stage.css)@@</style><style>@@text(src/dawn-desk.css)@@</style><style>@@text(src/plans.css)@@</style><style>@@text(src/sheet-skin.css)@@</style><style>@@text(src/save-room.css)@@</style></head>
 <body>
-<div id="splash" aria-hidden="true"><i>藥</i>약방 문을 여는 중</div>
+<div id="splash" aria-hidden="true"><i>藥</i>약방 빗장을 여는 중…</div>
 <div class="shell">
 <header class="masthead">
  <div class="brand"><div class="brandSeal" aria-hidden="true">本<br>草</div><div><div class="brandName">한약<span>BANG!</span></div><div class="brandSub">백귀본초 <i></i> 신사괴질</div></div></div>
@@ -228,7 +228,9 @@ HanyakReferenceData.entries=(({rows,empty,echo})=>{
 <script>@@text(src/desk-scene.js)@@</script>
 <script>@@text(src/dawn-desk.js)@@</script>
 <script>@@text(src/day-stage.js)@@</script>
+<script>@@text(src/tableau.js)@@</script>
 <script>@@text(src/title.js)@@</script>
+<script>@@text(src/boss-scene.js)@@</script>
 <script>@@text(src/homeward.js)@@</script>
 <script>@@text(src/brew-scene.js)@@</script>
 <script>@@text(src/ceremony.js)@@</script>

@@ -1,7 +1,7 @@
 const Daybook=(()=>{
   const stages=['intel','weather','harvest','camp','night'];
   const labels={intel:'정찰',weather:'날씨',harvest:'수확',camp:'야영',night:'방어'};
-  const hours={intel:'새벽',weather:'아침',harvest:'한낮',camp:'해질녘',night:'밤'};
+  const hours={intel:'새벽',weather:'아침',harvest:'한낮',camp:'해 질 녘',night:'밤'};
   const names=['첫째 날','둘째 날','셋째 날','넷째 날','다섯째 날','여섯째 날','일곱째 날','여덟째 날','아홉째 날','열째 날'];
   const dayName=n=>names[n-1]||'제'+n+'일';
   let last='';
@@ -70,12 +70,12 @@ const Daybook=(()=>{
   // Untouched mornings offer one button; the letters and formula tables wait under a fold for those who read them.
   function desk(){
     if(!Rx.untouched())return Plans.panel()+Rx.intelPanel();
-    return Plans.panel()+'<div class="rx-quick"><button type="button" class="dayPrimary rx-entrust" onclick="Rx.entrust()"><b>처방 맡기고 밭으로</b><small>약방 의원이 증후를 읽고 유력한 처방을 골라 봉인합니다</small></button>'+
+    return Plans.panel()+'<div class="rx-quick"><button type="button" class="dayPrimary rx-entrust" onclick="Rx.entrust()"><b>처방 맡기고 밭으로</b><small>약방 의원이 증후를 짚어 유력한 처방을 골라 봉인합니다.</small></button>'+
       '<details class="rx-byhand"><summary>서찰을 직접 읽고 고르기</summary>'+Rx.intelPanel()+'</details></div>';
   }
   function camp(){
-    return intro('저녁 장시와 군영','營','해질녘')+'<div class="workBody"><div class="yieldLine"><span>오늘 거둔 약재 <b>'+total()+'개</b></span><div>'+yieldList()+'</div></div><div id="journeyBrief" class="rbRouteSpot"></div><div id="clDose"></div><div id="campMedicine"></div>'+(typeof Muster!=='undefined'?Muster.campCard():'')+'<div class="campActions">'+
-      menuButton('market','약재 사고팔기',Economy.tradeSummary())+menuButton('heroes','상인에게 고용','엽전으로 병종을 골라 고용 · 용병 계약')+menuButton('formation','진형 손보기','자동 진형을 직접 바꾸고 싶을 때')+(typeof Masonry!=='undefined'?Masonry.campButton():'')+'</div><div class="nightOrders"><span id="campRxBrief"></span><button class="dayPrimary" onclick="startWave()">성문을 닫고 밤 맞기 <b>→</b></button></div></div>';
+    return intro('저녁 장시와 군영','營','해 질 녘')+'<div class="workBody"><div class="yieldLine"><span>오늘 거둔 약재 <b>'+total()+'개</b></span><div>'+yieldList()+'</div></div><div id="journeyBrief" class="rbRouteSpot"></div><div id="clDose"></div><div id="campMedicine"></div>'+(typeof Muster!=='undefined'?Muster.campCard():'')+'<div class="campActions">'+
+      menuButton('market','약재 사고팔기',Economy.tradeSummary())+menuButton('heroes','상인에게 고용','엽전으로 병종을 골라 고용 · 용병 계약')+menuButton('formation','진형 손보기','자동 진형을 직접 바꾸고 싶을 때')+(typeof Masonry!=='undefined'?Masonry.campButton():'')+'</div><div class="nightOrders"><span id="campRxBrief"></span><button class="dayPrimary" onclick="startWave()">성문을 걸어 잠그고 밤 맞기 <b>→</b></button></div></div>';
   }
   function night(){
     return intro('야간 수비 일지','守','밤')+'<div class="workBody"><div id="journeyBrief" class="rbRouteSpot"></div><div class="nightHero"><span id="nightMark">夜</span><div><small>'+Battlefields.current().name+' 방어선</small><h3 id="nightEnemy"></h3><p id="nightOrder"></p><p class="nightSaid" id="nightSaid"></p></div></div><div class="nightStats"><div><small>주술귀 퇴치</small><b id="nightKills"></b></div><div><small>성벽 피해</small><b id="nightDamage"></b></div><div><small>전장 기상</small><b id="nightWeather"></b></div></div><p class="nightWeatherMods" id="nightMods"></p><button class="dayPrimary" id="campaignExorcism" type="button" hidden onclick="Battle.exorcise()">축귀</button>'+menuButton('brew','남은 약첩 적용','약방에서 약첩 대상 변경')+'</div>';

@@ -9,7 +9,7 @@ test('첫 밤을 지키면 사냥꾼이 합류하고 둘째 밤에는 사례금 
   beginNight(game);game.run('for(const e of S.battle.enemies)e.hp=0');advanceNight(game);
   const units=game.run('S.units.length');
   assert.ok(game.run("S.units.some(u=>u.type==='hunter')"),'사냥꾼 합류');
-  assert.match(game.run('S.pacingQueue.map(c=>c.title).join()'),/첫 밤/);
+  assert.match(game.run('S.pacingQueue.map(c=>[c.when,c.title]).join()'),/첫 밤을 지킨 뒤,사냥꾼 합류/);
   game.run('Pacing.afterNight(1)');
   assert.equal(game.run('S.units.length'),units,'같은 밤 선물은 다시 오지 않는다');
   const gold=game.run('S.gold');game.run('Pacing.afterNight(2)');

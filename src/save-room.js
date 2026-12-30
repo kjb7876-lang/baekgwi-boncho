@@ -39,11 +39,11 @@ const SaveRoom=(()=>{
   }
   function write(k){
     try{localStorage.setItem(k,JSON.stringify({...S,savedAt:Date.now()}));return true;}
-    catch{toast('이 기기의 저장 공간을 쓸 수 없습니다.');return false;}
+    catch{toast('이 기기의 저장 공간을 열 수 없습니다.');return false;}
   }
   function keep(){return !keeps()||write(BACKUP_KEY);}
   function promise(){
-    if(keeps())return '하던 판('+where(S)+')은 ‘바로 전 판’ 칸에 남아 다시 불러올 수 있습니다.';
+    if(keeps())return '하던 판('+where(S)+')은 ‘바로 전 판’ 칸에 고스란히 남겨 두었습니다. 언제든 다시 불러올 수 있습니다.';
     if(untouched())return '';
     return print(S)===filed?'하던 판은 이미 칸에 저장되어 있습니다.':'하던 판은 막 시작한 판이라 따로 남기지 않습니다.';
   }
@@ -83,12 +83,12 @@ const SaveRoom=(()=>{
   function parse(text,what){
     const state=SaveCode.decode(text);
     if(!state||!validateSave(state)){toast(what);return null;}
-    if(state.revision>base(0).revision){toast('더 새로운 게임에서 저장한 판입니다. 이 기기의 게임을 새로 고친 뒤 다시 열어 주세요.');return null;}
+    if(state.revision>base(0).revision){toast('더 최신 판본에서 저장한 기록입니다. 게임을 새로 고친 뒤 다시 열어 주세요.');return null;}
     return state;
   }
   function take(text){
-    const state=parse(text,'저장 코드를 읽을 수 없습니다. 처음부터 끝까지 그대로 붙여 넣었는지 확인하세요.');
-    if(!state||!adopt(state,'저장 코드로 진행을 이어받았습니다.'))return false;
+    const state=parse(text,'저장 코드를 읽을 수 없습니다. 처음부터 끝까지 빠짐없이 붙여 넣었는지 살펴 주세요.');
+    if(!state||!adopt(state,'저장 코드로 지난 여정을 이어받았습니다.'))return false;
     filed='';return true;
   }
 
@@ -131,7 +131,7 @@ const SaveRoom=(()=>{
     return receive(text);
   }
   function receive(text){
-    const state=parse(text,'세이브 파일이 아니거나 내용이 깨졌습니다. 게임에서 만든 파일인지 확인하세요.');
+    const state=parse(text,'세이브 파일이 아니거나 내용이 깨졌습니다. 이 게임에서 만든 파일인지 확인해 주세요.');
     if(!state)return false;
     asked={act:'file',state};
     if(untouched())return openFile();
@@ -150,7 +150,7 @@ const SaveRoom=(()=>{
     asked=null;filed='';
     if(growth){
       pendingSeed=String(freshSeed());restart();
-      if(TitleScreen.open()){news='성장을 이어 첫날 새벽으로 돌아왔습니다.';TitleScreen.finish();}
+      if(TitleScreen.open()){news='영구 성장은 고스란히 품은 채 첫날 새벽으로 돌아왔습니다.';TitleScreen.finish();}
       return true;
     }
     const habits=Object.fromEntries(HABITS.filter(k=>k in S.meta).map(k=>[k,S.meta[k]]));
@@ -166,7 +166,7 @@ const SaveRoom=(()=>{
     const s=readSave(key(n)),title=TitleScreen.open();if(!s&&n==='before')return '';
     const mine=asked&&asked.n===n?asked.act:'';
     let foot='';
-    if(mine==='save')foot='<span class="svAsk">이 칸의 판을 지우고 지금 판을 저장할까요?</span><span class="svDo">'+button('그만두기','ask()')+button('덮어쓰기','store('+n+')','svGo')+'</span>';
+    if(mine==='save')foot='<span class="svAsk">이 칸의 기록을 지우고 지금 판으로 덮어쓸까요?</span><span class="svDo">'+button('그만두기','ask()')+button('덮어쓰기','store('+n+')','svGo')+'</span>';
     else if(mine==='load')foot='<span class="svAsk">'+(promise()||'이 판을 엽니다.')+'</span><span class="svDo">'+button('그만두기','ask()')+button('이 판 열기','load('+ref(n)+')','svGo')+'</span>';
     else{
       const put=title||n==='before'?'':button('여기에 저장',s?'ask(&quot;save&quot;,'+n+')':'store('+n+')');
@@ -178,8 +178,8 @@ const SaveRoom=(()=>{
   }
   function beginning(){
     const s=promise();
-    return '<div class="svRoom svBegin"><button type="button" class="svWay svAll" onclick="SaveRoom.begin(false)"><b>모두 비우고 처음부터</b><span>시설, 연구, 영웅 수련, 도감, 되찾은 고을까지 비우고 서막부터 다시 봅니다.</span></button>'+
-      '<button type="button" class="svWay" onclick="SaveRoom.begin(true)"><b>성장은 남기고 첫날부터</b><span>시설, 연구, 영웅 수련, 도감, 되찾은 고을은 이어 가고 편성, 약재, 엽전, 유물만 첫날로 돌립니다.</span></button>'+
+    return '<div class="svRoom svBegin"><button type="button" class="svWay svAll" onclick="SaveRoom.begin(false)"><b>모두 비우고 처음부터</b><span>시설, 연구, 영웅 수련, 도감, 되찾은 고을까지 말끔히 비우고 서막부터 다시 엽니다.</span></button>'+
+      '<button type="button" class="svWay" onclick="SaveRoom.begin(true)"><b>성장은 남기고 첫날부터</b><span>시설, 연구, 영웅 수련, 도감, 되찾은 고을은 그대로 품고, 편성과 약재·엽전·유물만 첫날로 되돌립니다.</span></button>'+
       (s?'<span class="svNote">'+s+'</span>':'')+'<span class="svDo">'+button('그만두기','back()')+'</span></div>';
   }
   function files(){

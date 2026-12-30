@@ -70,7 +70,7 @@ const Agency=(()=>{
     if(!Unlocks.open('market'))return '<p>'+Unlocks.note('market')+'</p>';
     const p=Purse.book(),pay={sell:'판 값의 '+rate(),buy:'산 값의 '+rate(),wall:masonFee()+'냥 · 밤 피해 −8%',town:'한 건에 '+ERRAND+'냥'};
     const gain={sell:'직접 팔면 0냥',buy:'직접 사면 0냥',wall:'직접 쌓으면 0냥 · 보수도 되고 밤 피해 최대 −15%',town:'직접 하면 0냥 · 표본 감별과 구휼 납품'};
-    return '<p class="ag-lead"><b>밭과 성문만 지키면 됩니다.</b> 잔일은 맡기면 삯을 조금 내고, 직접 하면 한 푼도 내지 않습니다.</p>'+
+    return '<p class="ag-lead"><b>밭과 성문만 지키셔도 됩니다.</b> 잔일은 맡기면 삯을 조금 내고, 직접 챙기면 한 푼도 들지 않습니다.</p>'+
       '<ul class="ag-list">'+Object.entries(WORK).map(([k,w])=>'<li class="'+(mine(k)?'mine':'')+'"><span class="ag-mark">'+MobilePlay.picture(w.mark)+'</span><div><b>'+w.name+'</b><strong>'+(mine(k)?'직접 하는 중 · 0냥':w.who+' · '+pay[k])+'</strong><small>'+gain[k]+'</small></div>'+
         '<button type="button" class="ag-switch" role="switch" aria-checked="'+!mine(k)+'" aria-label="'+w.name+' 맡기기" onclick="Agency.toggle(\''+k+'\')"><i></i><span>'+(mine(k)?'직접':'맡김')+'</span></button>'+
         '<button type="button" class="ag-go" onclick="'+w.go+'">'+w.hand+' ›</button></li>').join('')+'</ul>'+

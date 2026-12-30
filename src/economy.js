@@ -144,7 +144,7 @@ const Economy = (() => {
   function marketReport(s){
     const l=ledger(s),w=climate();
     const demand=l.day===s.wave&&l.focus?l.focus:'개장 때 공시';
-    return `<div class="eco-markethead"><span><b>내 금고 ${nfmt(cash(s))}냥</b><small>${marketOpen(s)?'장시 개장':'해질녘에 개장'} · ${w?.label||'평온'} 시세 ×${factor('trade').toFixed(2)}</small></span><span><b>장꾼 주머니 ${purse(s)}냥</b><small>오늘 큰 주문 · ${demand}</small></span></div>`;
+    return `<div class="eco-markethead"><span><b>내 금고 ${nfmt(cash(s))}냥</b><small>${marketOpen(s)?'장시 개장':'해 질 녘에 개장'} · ${w?.label||'평온'} 시세 ×${factor('trade').toFixed(2)}</small></span><span><b>장꾼 주머니 ${purse(s)}냥</b><small>오늘 큰 주문 · ${demand}</small></span></div>`;
 
   }
   function chances(s){
@@ -218,7 +218,7 @@ const Economy = (() => {
   // Sells by hand what lies ready: one herb, or all of it.
   function handSale(s,id){
     const lines=spare(s).lines.filter(r=>!id||r.id===id);
-    if(!lines.length){tell(purse(s)<2?'장꾼이 오늘 가져온 엽전을 다 썼습니다.':'오늘 밤 약첩 몫을 남기면 팔 약재가 없습니다.');return false;}
+    if(!lines.length){tell(purse(s)<2?'장꾼이 오늘 챙겨 온 엽전이 바닥났습니다.':'오늘 밤 약첩 몫을 남겨 두면 팔 약재가 없습니다.');return false;}
     const sum=deliver(s,lines);
     receipt(s,(id||'약재')+' '+lines.reduce((a,r)=>a+r.n,0)+'개를 직접 팔아 '+sum+'냥 · 수수료 0냥');
     if(typeof sfx==='function')sfx('chink',3);
@@ -509,7 +509,7 @@ const Economy = (() => {
     const can=Dosing.within(cash(s));let out='';
     if(p.list.length&&!p.aid)out+=box('오늘 밤 모자란 약재',note(p.list.map(r=>r.id+' '+r.n).join(' · '))+btn(can?'직접 사기 · '+can+'냥'+(can<p.cost?' · 살 수 있는 만큼':''):'엽전이 '+p.cost+'냥 듭니다','dose',!open||!can,'major'),labelTag((p.want-p.have)+'명분'));
     out+=box('팔 만한 약재',(lots.count?`<div class="eco-list">${lots.lines.map(r=>`<div class="eco-item"><div><b>${r.id} <em>${r.n}개</em></b><small>시세 ${r.base}냥${ledger(s).focus===r.id?' · 오늘 큰 주문':''}</small></div>${btn('+'+r.sum+'냥','lot:'+r.id)}</div>`).join('')}</div>`+(lots.lines.length>1?btn('모두 직접 팔기 · +'+lots.sum+'냥','lots',false,'major'):''):
-      note(!open?'해질녘 장이 열리면 남는 약재를 시세대로 팝니다.':purse(s)<2?'장꾼이 오늘 가져온 엽전을 다 썼습니다.':'오늘 밤 약첩 몫을 남기면 팔 약재가 없습니다.')),labelTag('수수료 0냥'));
+      note(!open?'해 질 녘 장이 열리면 남는 약재를 시세대로 팝니다.':purse(s)<2?'장꾼이 오늘 챙겨 온 엽전이 바닥났습니다.':'오늘 밤 약첩 몫을 남겨 두면 팔 약재가 없습니다.')),labelTag('수수료 0냥'));
     return out+Agency.line();
   }
   function spot(s){
