@@ -90,22 +90,40 @@ const Tableau=(()=>{
 
   /* ── 장면 1. 실록에 남은 일: 옛 지도 위로 서쪽 변방에서부터 땅이 타들어 간다 ── */
   const TOWNS=[[95,104,.5],[112.5,121,1.0],[127.3,143.8,1.5],[126.2,176.5,2.0],[160.2,193.1,2.5,1],[150,78,3.0],[205,186,3.3],[189,220,3.5],[150,236,3.7],[205,262,3.9],[152,280,4.1]];
+  /* The scorched land, in the map's own coordinates. Cutting along the coastline is dear, so it is painted
+     on its own sheet twelve times a second and cut with a ready-made mask; the camera still moves every frame. */
+  const burn={};
+  function stain(t){
+    if(typeof Path2D==='undefined')return null;
+    const r=thrifty()?1.5:2.4;
+    if(burn.r!==r){
+      burn.r=r;burn.at=-9;burn.c=canvasOf(320*r,352*r);burn.mask=canvasOf(320*r,352*r);burn.roads=new Path2D(AtlasMaps.land.roads);
+      const m=burn.mask.getContext('2d');m.scale(r,r);m.fill(new Path2D(AtlasMaps.land.coast));
+    }
+    if(t>=burn.at&&t-burn.at<.08)return burn.c;
+    burn.at=t;const p=burn.c.getContext('2d'),front=8+ramp(t,.4,4.9)*250;
+    p.setTransform(r,0,0,r,0,0);p.globalCompositeOperation='source-over';p.clearRect(0,0,320,352);
+    blot(95,104,front,2.1,t,p);const s=p.createRadialGradient(95,104,0,95,104,front);s.addColorStop(0,'rgba(12,1,2,.93)');s.addColorStop(.7,'rgba(35,5,4,.92)');s.addColorStop(1,'rgba(62,15,9,.9)');p.fillStyle=s;p.fill();
+    p.globalCompositeOperation='source-atop';p.strokeStyle='rgba(255,92,40,'+(.42+.14*Math.sin(t*5)).toFixed(3)+')';p.lineWidth=1.1;p.stroke(burn.roads);
+    p.globalCompositeOperation='source-over';blot(95,104,front,2.1,t,p);p.strokeStyle='rgba(255,120,50,.34)';p.lineWidth=7;p.stroke();p.strokeStyle='rgba(255,206,130,.85)';p.lineWidth=1.3;p.stroke();
+    p.globalCompositeOperation='destination-in';p.drawImage(burn.mask,0,0,320,352);
+    return burn.c;
+  }
+  // The map is a vector drawing: left as it is, the browser would trace it anew at every step of the zoom.
+  function paper(im){
+    const r=thrifty()?3:4;if(burn.paper&&burn.k===r)return burn.paper;
+    burn.k=r;burn.paper=canvasOf(320*r,352*r);burn.paper.getContext('2d').drawImage(im,0,0,320*r,352*r);return burn.paper;
+  }
   const plagueMap={
     art:['map'],
     cues:[[.5,()=>play('crackle')],[2.55,()=>{play('boss');shake=.7;}]],
     draw(t,dt){
       const im=pic('map');wash('#0a0706');if(!im)return;
       // From the border town back to the whole country.
-      const k=ramp(t,.2,5.2),full=Math.min(W/300,H*.62/330),z=mix(full*2.5,full,k),fx=mix(108,163,k),fy=mix(116,170,k),x0=W/2-fx*z,y0=H*mix(.33,.35,k)-fy*z;
+      const k=ramp(t,.2,5.2),full=Math.min(W/312,H*.62/330),z=mix(full*2.5,full,k),fx=mix(108,157,k),fy=mix(116,170,k),x0=W/2-fx*z,y0=H*mix(.33,.35,k)-fy*z;
       g.save();g.translate(W/2,H*.34);g.rotate(mix(-.045,-.012,k));g.translate(-W/2,-H*.34);g.translate(x0,y0);g.scale(z,z);
-      g.drawImage(im,0,0,320,352);
-      const land=this.land||(this.land=new Path2D(AtlasMaps.land.coast)),roads=this.roads||(this.roads=new Path2D(AtlasMaps.land.roads)),front=8+ramp(t,.4,4.9)*250;
-      g.save();g.clip(land);
-      g.save();blot(95,104,front,2.1,t);g.globalCompositeOperation='multiply';g.fillStyle='#5a2320';g.fill();g.clip();
-      g.fillStyle=(()=>{const s=g.createRadialGradient(95,104,0,95,104,front);s.addColorStop(0,'#2a0d10');s.addColorStop(.7,'#6d2b22');s.addColorStop(1,'#c9836a');return s;})();g.fillRect(0,0,320,352);
-      g.globalCompositeOperation='lighter';g.strokeStyle='rgba(255,92,40,'+(.42+.14*Math.sin(t*5)).toFixed(3)+')';g.lineWidth=1.1;g.stroke(roads);g.restore();
-      g.globalCompositeOperation='lighter';blot(95,104,front,2.1,t);g.strokeStyle='rgba(255,120,50,.34)';g.lineWidth=7;g.stroke();g.strokeStyle='rgba(255,206,130,.85)';g.lineWidth=1.3;g.stroke();
-      g.restore();
+      g.drawImage(paper(im),0,0,320,352);
+      const st=stain(t);if(st)g.drawImage(st,0,0,320,352);
       for(const [x,y,at,big] of TOWNS){
         const a=t-at;if(a<0)continue;const pop=1-clamp(a/.7,0,1);
         blot(x,y,(big?11:5.6)*ramp(a,0,.8),x,t*.8);g.globalCompositeOperation='multiply';g.fillStyle='rgba(24,5,9,.82)';g.fill();g.globalCompositeOperation='source-over';
@@ -114,7 +132,7 @@ const Tableau=(()=>{
       }
       g.restore();
       wash(shade(0,0,0,H,[[0,'rgba(8,5,5,.86)'],[.13,'rgba(8,5,5,.1)'],[.5,'rgba(8,5,5,0)'],[.7,'rgba(8,5,5,.94)'],[1,'#080505']]));
-      wash('#ff9a50','overlay',.05+.03*Math.sin(t*9)*Math.sin(t*3.1));
+      if(!thrifty())wash('#ff9a50','overlay',.05+.03*Math.sin(t*9)*Math.sin(t*3.1));
       air(46,f=>({x:R()*W,y:f?R()*H*.7:H*.66,v:12+R()*26,a:R()*TAU,s:.7+R()*1.7,l:f?R():1}),(b,d)=>{b.y-=b.v*d;b.a+=d*2;b.x+=Math.sin(b.a)*8*d;b.l-=d*.16;return b.l>0;},b=>{g.globalAlpha=clamp(b.l,0,1)*.8;g.fillStyle=b.s>1.6?'#ffc37a':'#e8683a';g.fillRect(b.x,b.y,b.s,b.s);},dt);
     }
   };
@@ -202,7 +220,7 @@ const Tableau=(()=>{
         if(t>2.2){lantern(bx,by-(1-drop)*H*.07,ls,warm,Math.sin(t*1.5+1)*(.05+.16*(1-warm)));}
         glow(bx,by+ls,W*1.1,'255,150,70',.36*warm*flick);
         if(warm>0&&warm<1)glow(bx,by+ls*.6,W*.6*warm,'255,240,200',1-warm);
-        const fy=H*.6,size=Math.min(H*.215,W*.46);
+        const fy=H*(H<700?.565:.6),size=Math.min(H*.215,W*.46);
         // The keeper has the bowl ready; the stranger only comes into the light when the lamp is lit.
         person('healer',W*.33,fy,size,false,.012*Math.sin(t*2.1));
         person('missionary',W*.69,fy+4,size*1.06,true,.012*Math.sin(t*1.9+1));
@@ -266,7 +284,7 @@ const Tableau=(()=>{
       glow(sx,sy,W*.7,down>.5?'255,120,60':'255,226,150',.62*(1-down*.4));glow(sx,sy,W*.13,'255,250,225',1);
       if(down>0)wash(shade(0,0,0,H*.6,[[0,'#2b2350'],[.6,'#a8485a'],[1,'#e8803c']]),'multiply',down);
       const size=H*.17;person('healer',W*.3,H*.565,size,false,.014*Math.sin(t*2.2));person('missionary',W*.6,H*.575,size*1.04,true,.014*Math.sin(t*2+1));
-      if(down>0){g.globalAlpha=down*.6;g.fillStyle='#1a0f1c';g.fillRect(-60,H*.42,W+120,H*.4);g.globalAlpha=1;}
+      if(down>0)wash(shade(0,H*.3,0,H*.62,[[0,'rgba(26,15,28,0)'],[1,'#1a0f1c']]),'source-over',down*.7);
       air(22,f=>({x:f?R()*W:-10,y:R()*H*.55,v:20+R()*26,a:R()*TAU,s:2+R()*2.6}),(b,d)=>{b.x+=b.v*d;b.a+=d*2.4;b.y+=(8+Math.sin(b.a)*22)*d;return b.x<W+12&&b.y<H*.62;},b=>{g.globalAlpha=.85*(1-down);g.fillStyle='#ffd6da';g.beginPath();g.ellipse(b.x,b.y,b.s,b.s*.5*Math.abs(Math.cos(b.a))+.6,b.a*.6,0,TAU);g.fill();},dt);
       wash(shade(0,0,0,H,[[0,'rgba(16,10,6,0)'],[.54,'rgba(16,10,6,0)'],[.7,'rgba(12,9,8,.94)'],[1,'#0a0908']]));
       cv.style.opacity=1-ramp(t,FALL+1.0,FALL+1.9);
@@ -409,6 +427,6 @@ const Tableau=(()=>{
   }
   // Brings the picture to the moment its last line speaks of.
   function hasten(to){if(scene&&scene.t<to){for(const c of cues.splice(0))if(c[0]>scene.t&&c[0]<=to)c[1]();else if(c[0]>to)cues.push(c);scene.t=to;}}
-  function stop(){on=false;cancelAnimationFrame(raf);clearTimeout(leaving);cv=g=scene=null;W=0;cues=[];bits=[];dust=[];plates.clear();dark.clear();pics.clear();}
+  function stop(){on=false;cancelAnimationFrame(raf);clearTimeout(leaving);cv=g=scene=null;W=0;cues=[];bits=[];dust=[];plates.clear();dark.clear();pics.clear();burn.r=0;burn.c=burn.mask=burn.paper=null;}
   return {show,fetch,hasten,stop,slip,redraw(){if(on&&scene&&calm()&&fit())render(0);},prologue:()=>PROLOGUE.map(s=>s.art),source,playing:()=>on,time:()=>scene?.t||0};
 })();

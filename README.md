@@ -44,6 +44,9 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 야영 한 번에 끝내기, 병사 자동 배치, 전투력과 성문이 무사할 확률, 밤 맡기기 | `src/captain.js`. 한 번에 처리할 일의 순서는 `src/mobile.js`의 `campNudge()`, 기세는 `src/battle.js`의 `MOMENTUM` ([왜 이 값인가](docs/easy-camp-2026-12-27.md)) |
 | 맡기기: 남는 약재 자동 판매, 약재 매입·성벽 쌓기·심부름의 수수료, 직접 하면 0냥 | `src/agency.js`. 장꾼 주머니와 수수료율은 `src/economy.js`의 `PURSE`, `fee()` ([왜 이 값인가](docs/agency-2026-12-27.md)) |
 | 수확 정산·승리·함락·유물 상자 장면과 장막 전환 | `src/ceremony.js`, `src/ceremony.css` |
+| 서막 다섯 장면, 우두머리 등장, 거점 도착·수복의 그림(지도, 밤빛, 물, 저마다의 술법) | `src/tableau.js`. 서막의 글과 박자는 `src/title.js`의 `SCENES`(`cue`는 줄마다 글자가 번지는 초) |
+| 우두머리 등장 화면: 언제 서는지, 길이, 밤을 멈추는 방법 | `src/boss-scene.js`, `src/boss-scene.css`. 대사는 `src/campaign/boss-lines.js`, 큰 얼굴 그림은 `scripts/portrait_art.py`가 `art-source`에서 잘라 `src/assets/portraits/`에 둔다 |
+| 거점을 되찾고 떠날 때의 두 쪽짜리 이야기 | `src/ceremony.js`의 `chapter()`. 글은 `chapters.js`의 `success`, `subtitle`, `brief`, `threat`만 쓴다 |
 | 결전 뒤의 귀향 두루마리(지나는 길과 그림, 걸음, 재) | `src/homeward.js`. 글은 `chapters.js`의 `summit`, `ending`과 고을마다의 `success`를 읽는다 |
 | 약재·유물·메뉴 그림(코드로 그린 SVG) | `src/herb-art.js`, `src/relic-art.js`, `day-stage.js`의 `TILE` |
 | 운영 창(서랍)의 겉모습 | `src/sheet-skin.css`. 창 안 새 카드는 여기의 `--paper`, `--lacquer`, `--gild`를 쓴다 |
