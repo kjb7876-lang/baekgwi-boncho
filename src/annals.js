@@ -80,10 +80,10 @@ const Annals=(()=>{
   function write(n){
     const b=book(),day=n.number,line=S.units.filter(u=>u.slot>=0&&u.slot<9);if(!line.length||b.log.some(e=>e[0]===day))return '';
     const tolls=CombatFX.tolls(),downs=CombatFX.downs(),sums=CombatFX.credits(),sum=u=>sums.find(c=>c.uid===u.uid)?.sum||0,chief=CombatFX.felled();
-    for(const u of line){const m=man(u);m.n++;m.k+=tolls.get(u.uid)||0;if(downs.has(u.uid))m.f++;if(chief&&chief.by===u.uid)m.b++;}
+    for(const u of line){const m=man(u);m.n++;m.k+=tolls[u.uid]||0;if(downs[u.uid])m.f++;if(chief&&chief.by===u.uid)m.b++;}
     for(const id of Object.keys(b.men))if(!S.units.some(u=>String(u.uid)===id))delete b.men[id];
     for(const id of Object.keys(b.kin))if(!S.units.some(u=>String(u.uid)===id))delete b.kin[id];
-    const best=line.slice().sort((p,q)=>sum(q)-sum(p)||p.slot-q.slot),laid=line.filter(u=>downs.has(u.uid)),roll=mix(salt()+day*977);
+    const best=line.slice().sort((p,q)=>sum(q)-sum(p)||p.slot-q.slot),laid=line.filter(u=>downs[u.uid]),roll=mix(salt()+day*977);
     const other=(...no)=>{const rest=line.filter(u=>!no.includes(u));return rest.length?rest[roll%rest.length]:null;};
     const who=roll%3?best[0]:line[(roll>>>4)%line.length],share=S.wall/Math.max(1,S.maxWall),hungry=S.battle?.doses?.hungry||0,recent=b.news;delete b.news;
     const fresh=b.log.length?line.find(u=>man(u).d===day&&!u.contractEnd):null,sky=DayClimate.current()?.id,pastor=!!S.battle?.pastor;
