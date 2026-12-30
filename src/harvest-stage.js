@@ -9,7 +9,7 @@ const HarvestStage=(()=>{
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const thrifty=()=>typeof CombatFX!=='undefined'&&CombatFX.thrifty();
   const still=()=>!!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-  const svg=body=>'<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round" stroke="#22140a" stroke-width="1.8">'+body+'</g></svg>';
+  const svg=body=>Ink.svg(body,1.8);
   const art={
     hint:svg('<path d="M20 3.500c7 0 12 5 12 11.5 0 5-3 7.6-5 10.5-.8 1.2-1 2.5-1 3.500H14c0-1-.2-2.3-1-3.5-2-2.9-5-5.5-5-10.500C8 8.5 13 3.5 20 3.500z" fill="#ffd95e"/><path d="M13 13c.4-3.2 3-5.3 6-5.5" stroke="#fff8d8" stroke-width="2.6" fill="none"/><path d="M16.5 28v-7.500l-3-3.500M23.5 28v-7.500l3-3.5" fill="none" stroke="#b56a12" stroke-width="1.6"/><path d="M14 29.500h12v3H14zM15.5 33h9l-1.5 4h-6z" fill="#a9b6ae"/>'),
     help:svg('<path d="M6 36L25 12" stroke-width="5.6"/><path d="M6 36L25 12" stroke="#c98f4e" stroke-width="2.6"/><path d="M19 6l15 9.500c-1.5 4.5-6 6.5-9.5 5L15 13.500C14.5 10 16 7 19 6z" fill="#9fb0ac"/><path d="M20 8.500l11.5 7.3" stroke="#eef6f2" stroke-width="1.8"/><circle cx="9" cy="10" r="5" fill="#ffce4a"/><path d="M9 7.500v5M6.5 10h5" stroke="#7d3d08" stroke-width="1.8"/>'),

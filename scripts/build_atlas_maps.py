@@ -10,8 +10,8 @@ Two old Korean maps set the manner of drawing, nothing is traced from their scan
         ochre land, separate green mountains, coloured name slips, lozenge waves.
 The ridges follow the 백두대간 and 정맥 of 산경표. The Yellow River keeps its course before 1855.
 
-    npm i world-atlas@2.0.2 @expo-google-fonts/noto-serif-kr      # in any scratch folder
-    pip install shapely fonttools
+    npm i world-atlas@2.0.2      # in any scratch folder
+    pip install shapely
     python3 scripts/build_atlas_maps.py <scratch>/node_modules
 
 The generated file is committed, so the game build needs none of this.
@@ -21,15 +21,12 @@ import math
 import sys
 from pathlib import Path
 
-from fontTools.pens.recordingPen import DecomposingRecordingPen
-from fontTools.ttLib import TTFont
 from shapely.geometry import LineString, MultiPolygon, Point, Polygon, box, shape
 from shapely.ops import linemerge, unary_union
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "src" / "campaign" / "atlas-maps.js"
 
-EM = 72  # grid of one Hanja outline; atlas.js scales by size / EM
 LAND = dict(w=320, h=352, lon=121.0, lat=43.25, k=34.0, mid=38)
 SEA = dict(w=320, h=280, lon=100.5, lat=46.0, k=8.6, mid=30)
 
@@ -141,55 +138,17 @@ def hump(x, y, s, r):
             + "q" + num(1.7 * s) + " " + num(.7 * s) + " " + num((2.9 - lean) * s) + " " + num(4.7 * s))
 
 
-# ---------------------------------------------------------------- Hanja as outlines
+# ---------------------------------------------------------------- Hanja labels
 class Hanja:
-    def __init__(self, file):
-        font = TTFont(file)
-        self.glyphs, self.cmap, self.upm = font.getGlyphSet(), font.getBestCmap(), font["head"].unitsPerEm
-        self.used = {}
+    """The labels are plain text in the game's heading font (Seogwan, a subset of Noto Serif KR Bold)."""
 
-    def outline(self, ch):
-        if ch not in self.used:
-            pen = DecomposingRecordingPen(self.glyphs)
-            self.glyphs[self.cmap[ord(ch)]].draw(pen)
-            f = EM / self.upm
-            at = lambda p: (round(p[0] * f), round(EM * .88 - p[1] * f))
-            out, cur = [], (0, 0)
-
-            def put(cmd, pts):
-                nonlocal cur
-                vals = []
-                for x, y in pts:
-                    vals += [x - cur[0], y - cur[1]]
-                body = "".join(("" if i == 0 or v < 0 else " ") + str(v) for i, v in enumerate(vals))
-                out.append(cmd + body)
-                cur = pts[-1]
-            for op, args in pen.value:
-                if op == "moveTo":
-                    p = at(args[0])
-                    out.append(f"M{p[0]} {p[1]}")
-                    cur = start = p
-                elif op == "lineTo":
-                    if at(args[0]) != cur:
-                        put("l", [at(args[0])])
-                elif op == "qCurveTo":
-                    pts = [at(a) for a in args]
-                    for i, c in enumerate(pts[:-1]):
-                        end = pts[-1] if i == len(pts) - 2 else ((c[0] + pts[i + 1][0]) // 2, (c[1] + pts[i + 1][1]) // 2)
-                        put("q", [c, end])
-                elif op == "curveTo":
-                    put("c", [at(a) for a in args])
-                elif op in ("closePath", "endPath"):
-                    out.append("z")
-                    cur = start
-            self.used[ch] = "".join(out)
-        return self.used[ch]
+    def __init__(self):
+        self.used = set()
 
     def label(self, text, x, y, size, vertical=False):
         """(x, y) is the middle of the word."""
         n, items = len(text), []
-        for ch in text:
-            self.outline(ch)
+        self.used.update(text)
         for i, ch in enumerate(text):
             off = (i - (n - 1) / 2) * size * 1.03
             items.append([ch, round(x + (0 if vertical else off) - size / 2, 1), round(y + (off if vertical else 0) - size / 2, 1)])
@@ -296,7 +255,7 @@ def dots(view, rows, r):
 def main():
     modules = Path(sys.argv[1])
     world = topo(modules / "world-atlas" / "countries-10m.json")
-    hanja = Hanja(next((modules / "@expo-google-fonts" / "noto-serif-kr").glob("700Bold/*.ttf")))
+    hanja = Hanja()
     korea = unary_union([world["408"], world["410"]]).buffer(1e-6)
 
     L = LAND
@@ -369,17 +328,9 @@ def main():
             "places": {k: [round(v, 1) for v in Q(*c)] for k, c in EAST_PLACES.items()}, "edges": edges(E, EAST_PLACES, EAST_EDGES),
         },
     }
-    # Hanja are keyed by code point so that the file adds no characters to the heading font.
-    code = lambda ch: f"{ord(ch):x}"
-    fix = lambda label: [label[0], [[code(c), x, y] for c, x, y in label[1]]]
-    for sheet in data.values():
-        sheet["labels"] = [fix(v) for v in sheet["labels"]]
-        sheet["title"] = fix(sheet["title"])
-    data["sea"]["slips"] = [[t, x, y, fix(v)] for t, x, y, v in data["sea"]["slips"]]
-    data["glyphs"] = {code(c): d for c, d in sorted(hanja.used.items())}
-    body = json.dumps(data, separators=(",", ":"), ensure_ascii=True)
+    body = json.dumps(data, separators=(",", ":"), ensure_ascii=False)
     OUT.write_text("/* Generated by scripts/build_atlas_maps.py: do not edit by hand. Coastlines: Natural Earth 1:10m (public domain).\n"
-                   "   Hanja outlines: Noto Serif KR Bold (SIL OFL 1.1). Drawn after 해좌전도 and 천하여지도, not traced from them. */\n"
+                   "   The Hanja are set in the game's own heading font. Drawn after 해좌전도 and 천하여지도, not traced from them. */\n"
                    "const AtlasMaps=" + body + ";\n", encoding="utf-8")
     print(f"{OUT.relative_to(ROOT)}   {OUT.stat().st_size:,} bytes   {len(hanja.used)} Hanja")
     for name in ("land", "sea"):

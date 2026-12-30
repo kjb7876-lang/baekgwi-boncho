@@ -68,6 +68,8 @@ def by_column(records):
     `src/shell.html` turns the result back into the records. No value may be null: null means "not there".
     """
     names = list(dict.fromkeys(name for record in records for name in record))
+    # Shorter columns first, so that a label made from an id is seen to repeat it.
+    names.sort(key=lambda name: sum(len(str(record.get(name, ''))) for record in records))
     if any(value is None for record in records for value in record.values()):
         raise ValueError("A table record may leave a field out, but not set it to null")
     columns, same = {}, {}

@@ -122,12 +122,12 @@ const Ceremony=(()=>{
     const credits=CombatFX.credits(),total=credits.reduce((a,c)=>a+c.sum,0),rank=u=>credits.find(c=>c.uid===u.uid)?.sum||0;
     const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>rank(b)-rank(a)||b.star-a.star),best=total>0&&team.length>1?team[0]:null;
     const share=n.damage/Math.max(1,S.maxWall),boss=CombatFX.felled(),last=n.number===30&&!S.endless,teaser=Pacing.teaser(n.number),relic=S.phase==='relic';
-    const marks=1+(share<=.1?1:0)+(n.damage?0:1),news=[last||finale?'':grudgeNews(),teaser?esc(teaser):''].filter(Boolean);
+    const marks=1+(share<=.1?1:0)+(n.damage?0:1),said=Annals.line(n.number),news=[last||finale?'':grudgeNews(),teaser?esc(teaser):''].filter(Boolean);
     return raise('night',{shot:true,label:'제'+n.number+'일 밤 방어 성공',back:dawnScene,auto:1300,
       body:'<header><small class="cmKicker">'+Daybook.dayName(n.number)+' 밤'+(boss?' · 우두머리 '+esc(boss.name)+' 퇴치':'')+'</small>'+title(finale?'백두산 해방':last?'서른 밤':'방어 성공')+
         '<div class="cmSeals">'+seal('守','밤 지킴',true,0)+seal('堅','성벽 보전',marks>1,1)+seal('完','무피해',marks>2,2)+'</div></header>'+
         (boss&&sprite(boss.key)?'<div class="cmTrophy" aria-hidden="true"><i style="'+url(sprite(boss.key))+'"></i><b>封</b></div>':'')+troop(team,!!best)+
-        '<footer>'+(best?'<p class="cmBest">오늘의 수훈 <b>'+esc(Roster.heroes[best.type].name)+' '+'★'.repeat(best.star||1)+'</b><span>입힌 피해 '+won(rank(best))+'</span></p>':'')+
+        '<footer>'+(best?'<p class="cmBest">오늘의 수훈 <b>'+esc(Annals.name(best))+' '+'★'.repeat(best.star||1)+'</b><span>'+esc(Roster.heroes[best.type].name)+' · 입힌 피해 '+won(rank(best))+'</span></p>':'')+(said?'<p class="cmAnnal"><i aria-hidden="true">史</i>'+esc(said)+'</p>':'')+
         '<div class="cmCard">'+cellOf('퇴치','cmKills','마리')+'<div class="'+(n.damage?'hurt':'clean')+'"><small>성벽</small><p><b>'+(n.damage?'−'+n.damage:'온전')+'</b></p></div>'+cellOf(flawless?'무피해 보상':'보상','cmGold','냥','gold')+'</div>'+
         (news.length?'<p class="cmNews">'+news.join('<br>')+'</p>':'')+go(relic?'유물 고르기':finale?'약방으로 돌아가기':'새날 맞이하기')+'</footer>',
       steps:[[90,()=>{show('s1')();play('stamp');}],[560,show('s2')],[920,()=>{show('s3')();play('star',0);}],[1110,()=>{if(marks>1)play('star',1);}],[1300,()=>{if(marks>2)play('star',2);}],
@@ -168,7 +168,16 @@ const Ceremony=(()=>{
   }
 
   /* ── 해 질 녘 정산: 광주리에 담긴 약재와 저녁에 찾아온 장정 ── */
-  const basket='<svg class="cmBasket" viewBox="0 0 200 120" aria-hidden="true"><g stroke="#2a1608" stroke-linejoin="round" stroke-linecap="round"><path d="M14 30q86 26 172 0l-20 72q-66 22-132 0z" fill="#a9713a" stroke-width="5"/><path d="M22 52q78 24 156 0M27 71q73 23 146 0M32 90q68 21 136 0" fill="none" stroke="#6d411c" stroke-width="4"/><path d="M40 40l12 62M64 45l9 64M88 48l4 66M112 48l-4 66M136 45l-9 64M160 40l-12 62" fill="none" stroke="#d6a262" stroke-width="5"/><path d="M8 24q92 30 184 0v13q-92 30-184 0z" fill="#c98d4c" stroke-width="5"/><path d="M14 27q86 27 172 0" fill="none" stroke="#f0c788" stroke-width="3"/></g></svg>';
+  // A bamboo basket, woven: uprights first, then each round passes in front of one and behind the next.
+  const basket=(()=>{
+    const at=(x,y)=>{const t=(y-30)/72,l=14+20*t,r=186-20*t;return [l+(r-l)*x,y+(1-Math.pow(x*2-1,2))*(22-4*t)];};
+    let weave='';
+    for(let row=0;row<4;row++)for(let i=0;i<9;i++){
+      const y=44+row*15.5,a=at(i/9+.012,y),b=at((i+1)/9-.012,y),c=at((i+1)/9-.012,y+11),d=at(i/9+.012,y+11),tone=(i+row)%2?['#b98146','#c08a4e','#a97238'][(i*2+row)%3]:'#7d5128';
+      weave+='<path d="M'+[a,b,c,d].map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'z" fill="'+tone+'" stroke-width="'+((i+row)%2?2.4:1.4)+'"/>';
+    }
+    return '<svg class="cmBasket" viewBox="0 0 200 120" aria-hidden="true">'+Ink.redraw('<path d="M14 30q86 26 172 0l-20 72q-66 22-132 0z" fill="#8a5a2c" stroke-width="4.500"/>'+weave+'<path d="M33 101q67 21 134 0l-2 9q-65 18-130 0z" fill="#a9713a" stroke-width="3"/><path d="M8 23q92 30 184 0v14q-92 30-184 0z" fill="#c9964f" stroke-width="4"/><path d="M27 31l9 13M52 37l8 14M79 41l7 14M107 42l6 14M135 40l5 14M162 35l5 13" fill="none" stroke="#7a4c22" stroke-width="3.400"/><path d="M16 28q84 25 168 0" fill="none" stroke="#ecd09a" stroke-width="2.200"/>',{stroke:'#22140a','stroke-width':3},4)+'</svg>';
+  })();
   // Where each herb comes to rest: a wide row in the rim, then a narrower one on top.
   const HEAP=[[50,2],[27,0],[73,0],[39,5],[62,5],[15,4],[85,4],[50,19],[31,17],[69,17],[42,31],[59,31],[22,17],[78,17],[50,43]];
   function harvest(){
@@ -177,7 +186,7 @@ const Ceremony=(()=>{
     const need=Math.max(1,S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length),doses=Math.min(need,Dosing.ready()),coins=S.day.purse?.in?.field||0,lines=h.bingo||0,best=S.meta.fieldBest||0;
     const pile=[];for(let i=0;pile.length<Math.min(15,total)&&i<60;i++){const p=picked[i%picked.length];if(p&&(i<picked.length||p[1]>i))pile.push(p[0]);}
     const came=(m?.draws||[]).slice(0,4).map((d,i)=>{const t=Muster.TIERS[d.tier],name=Roster.heroes[d.type].name;
-      return '<div class="cmComer '+t.tone+'" style="--i:'+i+'"><i style="'+url(sprite(d.type))+'"></i><b>'+t.name+' '+esc(name)+'</b><small>'+(d.refund?'자리 없음 · +'+d.refund+'냥':'★'.repeat(t.star))+'</small></div>';}).join('');
+      return '<div class="cmComer '+t.tone+'" style="--i:'+i+'"><i style="'+url(sprite(d.type))+'"></i><b>'+(d.uid==null?t.name+' '+esc(name):esc(Annals.name(d)))+'</b>'+(d.uid==null?'':'<span>'+t.name+' '+esc(name)+'</span>')+'<small>'+(d.refund?'자리 없음 · +'+d.refund+'냥':'★'.repeat(t.star))+'</small></div>';}).join('');
     return raise('harvest',{label:Daybook.dayName(S.wave)+' 수확 정산',back:'<div class="cmDusk"><i class="cmSky"></i><i class="cmSun"></i><i class="cmHills" style="'+url(HarvestStage.pictures[0])+'"></i><i class="cmGround"></i></div>',auto:1100,
       body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘</small>'+title('오늘의 수확')+'</header>'+
         '<div class="cmHaul"><div class="cmPile" aria-hidden="true">'+pile.map((id,i)=>'<i style="--i:'+i+';--x:'+HEAP[i][0]+'%;--y:'+HEAP[i][1]+'%;--r:'+(((i*53)%70)-35)+'deg">'+HerbArt.svg(id)+'</i>').join('')+'</div>'+basket+'<p class="cmTotal"><b id="cmHerbs">0</b><em>개</em></p>'+(h.newBest?'<strong class="cmBest">신기록!</strong>':best>total?'<small class="cmBest old">최고 '+won(best)+'개</small>':'')+'</div>'+
@@ -222,11 +231,11 @@ const Ceremony=(()=>{
   // One small lamp is left in the ruin; it catches again beside the words that ask for it.
   const lamp='<svg class="cmLamp" viewBox="0 0 34 46" aria-hidden="true"><path d="M17 0v7" stroke="#2a130a" stroke-width="2.500"/><path d="M9 7h16l4 6v20l-4 6H9l-4-6V13z" fill="#3a2115" stroke="#1a0a05" stroke-width="2"/><path class="g" d="M11 11h12l2.500 4v15L23 34H11l-2.500-4V15z" fill="#6a5542"/><path class="f" d="M17 15q6 6 3.500 11.500a3.900 3.900 0 0 1-7 0Q11.500 21.500 17 15z" fill="#fff3c0"/></svg>';
   function loss(){
-    const art=TitleScreen.art,record=S.cleared>0&&S.cleared>=(S.meta.best||0);
+    const art=TitleScreen.art,record=S.cleared>0&&S.cleared>=(S.meta.best||0),stood=S.meta.stood?.day===S.wave?S.meta.stood:null;
     return raise('loss',{shot:true,label:'약방 함락',back:'<i class="cmCrack" aria-hidden="true">'+cracks()+'</i><div class="cmRuin"><i class="sky" style="'+url(art.sky)+'"></i><i class="ghost" style="'+url(art.ghost)+'"></i><i class="gate" style="'+url(art.gate)+'"></i></div>',
       body:'<header><small class="cmKicker">'+nth(S.wave)+' 밤, 끝내 성문이 무너졌습니다.</small>'+title('약방 함락')+'</header>'+
         '<footer><div class="cmCard">'+cellOf('지킨 밤','cmNights','일')+cellOf('퇴치','cmKills','마리')+cellOf('최고 연쇄','cmChain','연쇄')+'</div>'+
-        '<p class="cmNews">'+(record?'<b>가장 멀리 간 기록입니다.</b>':'최고 기록 '+(S.meta.best||0)+'일 밤')+'<br>시설·연구·수련과 도감은 그대로 남습니다.'+(mercyNews()?'<br>'+mercyNews():'')+'</p>'+
+        '<p class="cmNews">'+(record?'<b>가장 멀리 간 기록입니다.</b>':'최고 기록 '+(S.meta.best||0)+'일 밤')+'<br>시설·연구·수련과 도감은 그대로 남습니다.'+(mercyNews()?'<br>'+mercyNews():'')+'</p>'+(stood?'<p class="cmStood"><small>'+esc(stood.said)+'</small>'+stood.names.map(esc).join(' · ')+'</p>':'')+
         '<button type="button" class="cmGo" id="cmGo" onclick="Ceremony.go(\'fresh\')">'+lamp+'<b>다시 불을 켜기</b><small>새 날씨, 새 적으로 첫날부터</small></button>'+
         '<div class="cmPair"><button type="button" onclick="Ceremony.go(\'same\')">같은 판 재도전</button><button type="button" onclick="Ceremony.go(\'book\')">장정 돌아보기</button></div></footer>',
       steps:[[20,()=>{show('s1')();play('crumble');}],[820,show('s2')],[1250,()=>{show('s3')();play('stamp');}],[2050,()=>{show('s4')();count('cmNights',S.cleared);count('cmKills',S.kills,800);count('cmChain',S.chainBest||0);}],[2650,()=>{show('s6')();play('glint');}]]});
@@ -294,11 +303,11 @@ const Ceremony=(()=>{
   /* ── 귀향: 두루마리가 다 지나간 자리에 제목과 명단이 선다. 그림과 걸음은 homeward.js가 그린다 ── */
   function home(again=false){
     if(!able())return false;
-    const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>b.star-a.star),towns=S.meta.campaign?.record?.length||0;
-    const names=team.map(u=>'<span>'+esc(Roster.heroes[u.type].name)+'<s>'+'★'.repeat(u.star||1)+'</s></span>').join('')+'<span>목사</span><span>선교사</span>';
+    const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>b.star-a.star),towns=S.meta.campaign?.record?.length||0,kin=team.flatMap(u=>Annals.mate(u.uid));
+    const names=team.map(u=>'<span>'+esc(Annals.name(u))+'<s>'+'★'.repeat(u.star||1)+'</s></span>').join('')+'<span>목사</span><span>선교사</span>';
     const up=raise('home',{label:'귀향',back:'<div class="hwRoll" id="hwRoll"><div class="hwView"><canvas id="hwScroll" aria-hidden="true"></canvas></div><i class="rod l"></i><i class="rod r"></i></div>',
       body:'<header><small class="cmKicker">1823년, 다시 약방으로</small>'+title('귀향')+'</header><div class="tsWords hwWords" id="hwWords" aria-live="polite"></div>'+
-        '<footer><div class="hwCrew"><small>함께 돌아온 사람들</small><p>'+names+'</p></div><div class="cmCard">'+cellOf('되찾은 고을','cmTowns','곳')+cellOf('지킨 밤','cmNights','일')+cellOf('퇴치','cmKills','마리')+'</div>'+
+        '<footer><div class="hwCrew"><small>함께 돌아온 사람들</small><p>'+names+'</p>'+(kin.length?'<p class="kin">'+kin.map(esc).join(' · ')+'</p>':'')+'</div><div class="cmCard">'+cellOf('되찾은 고을','cmTowns','곳')+cellOf('지킨 밤','cmNights','일')+cellOf('퇴치','cmKills','마리')+'</div>'+
         go(again?'순행첩으로 돌아가기':'약방 문 열기',again?'':'지금껏 쌓은 모든 것을 들고 끝없이 지킵니다.')+'</footer><button type="button" class="tsSkip hwSkip" onclick="Homeward.finish()">건너뛰기</button>',
       steps:[],leave:again?null:()=>curtain('dawn')});
     if(up)Homeward.begin(el('hwScroll'),{team,open:show('open'),thud(){const r=el('hwRoll');r?.classList.remove('thud');void r?.offsetWidth;r?.classList.add('thud');},

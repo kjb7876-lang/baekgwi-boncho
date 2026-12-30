@@ -126,7 +126,7 @@ function onKill(e){
  const vanguard=!e.tiny&&b.leadFell<=5;
  Purse.earn('kill',e.boss?18:e.elite?8:vanguard?2:1);addXP(e.boss?10:e.elite?5:vanguard?2:1);
 }
-function hurtWall(n){if(S.phase!=='combat'||n<=0)return;if(typeof Masonry!=='undefined')n*=Masonry.guard();n=Battle.gateHarm(n);S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall===0){S.meta.falls=(S.meta.falls||0)+1;S.phase='loss';Journey.endRun('loss');openPanel('result');Ceremony.loss();saveGame()}}
+function hurtWall(n){if(S.phase!=='combat'||n<=0)return;if(typeof Masonry!=='undefined')n*=Masonry.guard();n=Battle.gateHarm(n);S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall===0){S.meta.falls=(S.meta.falls||0)+1;S.phase='loss';Annals.fall();Journey.endRun('loss');openPanel('result');Ceremony.loss();saveGame()}}
 function startWave(){
  if(S.phase!=='prep'||S.day.stage!=='camp'||paused())return false;
  if(!S.units.some(u=>u.slot<9&&u.hp>0)){toast('살아 있는 영웅을 한 명 이상 배치하세요.');return false}
@@ -154,6 +154,7 @@ function endWave(){
  for(const u of S.units){const h=Roster.stats(u).hp;u.hp=Math.min(h,Math.max(h*revive,u.hp+h*heal))}
  if(Battle.tune.repair>0)S.wall=Math.min(S.maxWall,S.wall+Math.round(S.maxWall*Battle.tune.repair));
  S.lastNight={number:w,comparison,kills:S.battle.killsThisWave||0,damage:Math.ceil(S.battle.wallDamage||0),harvest:Daybook.total(),reward:gold+reliefIncome,shipment:S.day.campaign?.shipment||null,wall:Math.ceil(S.wall),calmed};
+ Annals.write(S.lastNight);
  sfx('clear');haptic('success');Pacing.afterNight(w);if(w%3===0){S.phase='relic';S.relicTimer=5;Roster.relicChoices()}else nextWave();
  // The dawn screen carries the whole report. Without a canvas the old seal and line do.
  if(!Ceremony.night(S.lastNight,flawless,campaignEnded)){nightSeal(S.lastNight,flawless);toast('제'+w+'일 밤 방어 · '+(gold+reliefIncome)+'냥 · 풍년패 1장'+(flawless?' · 무피해 보너스 7냥 포함':''));if(S.phase==='relic')offerRelic();}

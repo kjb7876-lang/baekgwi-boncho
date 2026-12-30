@@ -7,13 +7,13 @@ const CombatFX=(()=>{
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const motion=typeof window!=='undefined'&&window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
   let ghosts=[],splats=[],numbers=[],ticks=[],loot=[],hurt=new Map(),streak=0,streakLeft=0,purse=null;
-  let trauma=0,clock=0,last=NaN,flash=0,wallGlow=0,slow=0,banner=null,lastBuzz=-Infinity,seed=1821,deeds=new Map(),fallen=null;
+  let trauma=0,clock=0,last=NaN,flash=0,wallGlow=0,slow=0,banner=null,lastBuzz=-Infinity,seed=1821,deeds=new Map(),fallen=null,blows=new WeakMap(),tolls=new Map(),downs=new Set();
   const calm=()=>!!motion?.matches;
   const thrifty=()=>typeof S!=='undefined'&&S?.meta?.graphics==='economy';
   // Spatter directions only need to look irregular.
   function scatter(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
   function reset(){
-    ghosts=[];splats=[];numbers=[];ticks=[];loot=[];hurt=new Map();trauma=0;flash=0;wallGlow=0;slow=0;banner=null;streak=0;streakLeft=0;deeds=new Map();fallen=null;
+    ghosts=[];splats=[];numbers=[];ticks=[];loot=[];hurt=new Map();trauma=0;flash=0;wallGlow=0;slow=0;banner=null;streak=0;streakLeft=0;deeds=new Map();fallen=null;blows=new WeakMap();tolls=new Map();downs=new Set();
   }
   function buzz(pattern){
     if(typeof S==='undefined'||!S?.meta?.haptics||typeof navigator==='undefined'||typeof navigator.vibrate!=='function')return;
@@ -40,6 +40,8 @@ const CombatFX=(()=>{
   // Every ordinary hit leaves a small pale figure, so a line of soldiers visibly wears a foe down.
   // For the dawn report only: who did how much, and which chief fell. Never saved.
   function credit(uid,value){if(uid!=null&&value>0)deeds.set(uid,(deeds.get(uid)||0)+value);}
+  // Whose hand the last blow came from, for the book of names (annals.js).
+  function blow(e,uid){if(uid!=null&&!blows.has(e)){blows.set(e,uid);tolls.set(uid,(tolls.get(uid)||0)+1);}}
   const credits=()=>[...deeds].map(([uid,sum])=>({uid,sum})).sort((a,b)=>b.sum-a.sum);
   function tally(x,y,value){
     if(!(value>=1)||thrifty())return;
@@ -68,7 +70,7 @@ const CombatFX=(()=>{
     ghosts.push({e:{...e,hit:0,shield:0},life,max:life,burst:.16});
     spatter(e.x,e.y-26,e.color||'#af6b57',e.boss?16:e.elite?9:e.tiny?3:5,e.boss?1.5:1);
     drop(e);Fray.fall(e);if(!e.tiny||e.pack)chain();
-    if(e.boss){fallen={key:CombatSprites.enemyKey(e),name:e.name||''};shake(.95);flash=.5;if(!calm())slow=.5;buzz([40,50,90]);}
+    if(e.boss){fallen={key:CombatSprites.enemyKey(e),name:e.name||'',by:blows.get(e)};shake(.95);flash=.5;if(!calm())slow=.5;buzz([40,50,90]);}
     else if(e.elite){shake(.5);buzz(26);}
   }
   function wall(lost,y=250){
@@ -78,7 +80,7 @@ const CombatFX=(()=>{
   }
   function allyHit(u,lost,down){
     if(lost>0)hurt.set(u.uid,.22);
-    if(down){shake(.4);buzz([20,30,20]);}
+    if(down){downs.add(u.uid);shake(.4);buzz([20,30,20]);}
   }
   function hurtOf(u){const left=hurt.get(u.uid)||0;return left>0?left/.22:0;}
   function announce(title,detail,color='#c88573',seconds=2.3){
@@ -236,6 +238,6 @@ const CombatFX=(()=>{
     if(flash>0){g.fillStyle='rgba(255,243,214,'+(.4*Math.min(1,flash/.5)).toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);}
     if(banner)paintBanner(g,v);
   }
-  return {reset,calm,shake,spatter,number,tally,credit,credits,felled:()=>fallen,kill,wall,allyHit,hurtOf,announce,hush,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
+  return {reset,calm,shake,spatter,number,tally,credit,credits,blow,tolls:()=>tolls,downs:()=>downs,felled:()=>fallen,kill,wall,allyHit,hurtOf,announce,hush,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
     thrifty,ghosts:()=>ghosts,setPurse(x,y){purse=x==null?null:[x,y];},state:()=>({ghosts:ghosts.length,splats:splats.length,numbers:numbers.length,trauma,flash,slow,banner:banner?{title:banner.title,detail:banner.detail}:null})};
 })();

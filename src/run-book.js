@@ -21,7 +21,7 @@ const RunBook=(()=>{
     return '<details class="rbPrev"><summary>지난 도전 기록</summary><p>'+number(a.cleared)+'일 방어 · '+number(a.kills)+'마리 퇴치 · 의뢰 성공 '+number(a.success)+'/'+number(a.attempted)+'건</p><p>'+familyLine(a.families||{})+'</p></details>';
   }
   function panel(){
-    return '<div class="rbBook">'+overview()+(isDecision()?Journey.panel():'')+Journey.ledger()+Plans.recap()+
+    return '<div class="rbBook">'+overview()+Annals.ledger()+(isDecision()?Journey.panel():'')+Journey.ledger()+Plans.recap()+
       '<button class="rbCollection" onclick="openPanel(&quot;relics&quot;)">'+icon('relics')+'<span>'+(S.phase==='relic'?'이번 유물 선택':'보유 유물과 조합')+'</span></button>'+previous()+'</div>';
   }
   function result(){

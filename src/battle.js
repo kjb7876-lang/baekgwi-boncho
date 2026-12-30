@@ -355,10 +355,10 @@ const Battle = (() => {
         }
       }
       if(tech&&u._skillGlow>0&&(!tall||called(u,t))){
-        const k=clamp(u._skillGlow/.8,0,1),rise=(1-k)*7,size=tall?12.5:10;
+        const k=clamp(u._skillGlow/.8,0,1),rise=(1-k)*7,size=tall?12.5:10,label=tall?Annals.name(u)+' · '+tech.name:tech.name;
         g.globalAlpha=Math.min(1,k*2.4);g.textAlign='center';g.lineJoin='round';g.font='800 '+size+'px Seogwan, serif';
-        g.lineWidth=3;g.strokeStyle='rgba(13,20,17,.92)';g.strokeText(tech.name,0,crown-5-rise);
-        g.fillStyle='#ffe7a4';g.fillText(tech.name,0,crown-5-rise);
+        g.lineWidth=3;g.strokeStyle='rgba(13,20,17,.92)';g.strokeText(label,0,crown-5-rise);
+        g.fillStyle='#ffe7a4';g.fillText(label,0,crown-5-rise);
       }
     }
     g.restore();
@@ -1084,12 +1084,16 @@ const Battle = (() => {
     if(e.shield>0){const used=Math.min(e.shield,dmg);e.shield-=used;dmg-=used;}
     e.hp=Math.max(e.campaignFinal?CampaignEnemies.floor(e):0,e.hp-dmg);e.hit=.17;
     if(e.campaignFinal)advanceMudang(e);
+    if(e.hp<=0)CombatFX.blow(e,hand);
     return dealt;
   }
   function area(x,y,r,raw,e0,pierce){
     let sum=0;S.battle.enemies.forEach(e=>{if(e!==e0&&dist(e,{x,y})<=r&&e.hp>0)sum+=damage(e,raw,pierce);});return sum;
   }
-  function hitShot(p,e){
+  // Who is striking right now. Only the book of names asks.
+  let hand=null;
+  function hitShot(p,e){hand=p.from;try{landShot(p,e);}finally{hand=null;}}
+  function landShot(p,e){
     const dealt=damage(e,p.raw,p.pierce);CombatFX.credit(p.from,dealt);
     if(p.heavy)CombatFX.number(e.x,e.y-58,dealt,p.color);else CombatFX.tally(e.x,e.y-52,dealt);
     if(e.hp>0&&e.channel>0&&p.counterName===e.castRx){

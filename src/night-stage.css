@@ -152,6 +152,7 @@ body[data-nightstage=after] #nightDeck>div{visibility:hidden}
 .nsHero[data-dose=backlash]{border-color:#a978c4}
 .nsFace{position:absolute;left:50%;top:0;width:60px;height:48px;margin-left:-30px;background-repeat:no-repeat}
 .nsStars{position:absolute;left:3px;top:2px;font:700 11px/1 var(--sans);letter-spacing:-2px;color:#ffe08a;text-shadow:0 0 2px #000,0 1px 1px #000}
+.nsName{position:absolute;left:0;right:0;bottom:11px;padding:9px 0 1px;text-align:center;font:700 11px/1 var(--sans);letter-spacing:-.04em;white-space:nowrap;color:#f7ecd0;background:linear-gradient(#0a121100,#0a1211d9 62%);text-shadow:0 1px 2px #000}
 .nsBars{position:absolute;left:0;right:0;bottom:0;height:11px;background:#090e0e;border-top:1px solid #000}
 .nsBars i{position:absolute;left:1px;border-radius:1px;transition:width .24s linear}
 .nsBars .hp{top:1px;height:5px;width:calc(var(--hp,100%) - 2px);background:linear-gradient(#c2ee9e,#57a05c)}

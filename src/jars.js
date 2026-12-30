@@ -78,7 +78,7 @@ const Jars=(()=>{
   }
 
   /* 화면 */
-  const icon='<svg viewBox="0 0 40 40" aria-hidden="true"><g stroke-linejoin="round" stroke-linecap="round"><path d="M15 6q-3-3 0-5M21 6q3-3 0-5M27 6q-2-2 0-4" fill="none" stroke="#fff3cf" stroke-width="1.8" opacity=".8"/><path d="M13 12q-9 4-9 13 0 11 16 11t16-11q0-9-9-13z" fill="#8a4a2a" stroke="#1d0f08" stroke-width="2"/><path d="M8 21q-1 9 6 12" fill="none" stroke="#d08a55" stroke-width="2.6"/><path d="M11 8h18l1.500 5.500q-10.500 3-21 0z" fill="#e8d3a2" stroke="#1d0f08" stroke-width="1.8"/><path d="M11 13.500q9 2.500 18 0" fill="none" stroke="#b9432e" stroke-width="2.2"/><path d="M15 21h10.500v9H15z" fill="#f3e2b4" stroke="#5e2a1c" stroke-width="1"/><path d="M17.500 24h5.500M17.500 27h4" stroke="#5b2115" stroke-width="1.400"/></g></svg>';
+  const icon=Ink.svg('<path d="M15 6q-3-3 0-5M21 6q3-3 0-5M27 6q-2-2 0-4" fill="none" stroke="#fff3cf" stroke-width="1.8" opacity=".8"/><path d="M13 12q-9 4-9 13 0 11 16 11t16-11q0-9-9-13z" fill="#8a4a2a" stroke="#1d0f08" stroke-width="2"/><path d="M8 21q-1 9 6 12" fill="none" stroke="#d08a55" stroke-width="2.6"/><path d="M11 8h18l1.500 5.500q-10.500 3-21 0z" fill="#e8d3a2" stroke="#1d0f08" stroke-width="1.8"/><path d="M11 13.500q9 2.500 18 0" fill="none" stroke="#b9432e" stroke-width="2.2"/><path d="M15 21h10.500v9H15z" fill="#f3e2b4" stroke="#5e2a1c" stroke-width="1"/><path d="M17.500 24h5.500M17.500 27h4" stroke="#5b2115" stroke-width="1.400"/>',0);
   function fieldLine(){
     const p=progress();
     return '<span class="cl-jar">탕약 단지 <b>'+p.n+'</b>'+(p.full?'개 · 가득':'개 · 다음 '+p.have+'/'+p.need)+'</span>';
