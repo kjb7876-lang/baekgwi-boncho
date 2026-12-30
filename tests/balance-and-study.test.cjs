@@ -187,11 +187,12 @@ test('성문이 멀쩡한 밤이 이어지면 앙심이 쌓여 적이 단단해�
 
 test('약재도 수리도 사지 않는 사람은 악몽, 표준, 입문 순으로 더 오래 버틴다',()=>{
   const {campaign}=require('../scripts/balance_sim.cjs');
-  // Nights held on the first attempt, up to twenty, added over three boards.
-  const held=difficulty=>[18210321,18218240,18226159].reduce((sum,seed)=>{const run=campaign({seed,difficulty,policy:'idle',first:20});return sum+run.nights.filter(n=>n.won).length;},0);
-  const story=held('story'),standard=held('standard'),hard=held('hard');
+  // Nights held on the first attempt, up to twenty, as the mean of several boards. One board swings by five nights either way,
+  // so the two tiers that lie close together are played on eight; 입문 holds all twenty on every board and needs only three.
+  const held=(difficulty,boards)=>Array.from({length:boards},(_,i)=>campaign({seed:18210321+i*7919,difficulty,policy:'idle',first:20}).nights.filter(n=>n.won).length).reduce((a,b)=>a+b,0)/boards;
+  const story=held('story',3),standard=held('standard',8),hard=held('hard',8);
   assert.ok(hard<standard&&standard<story,[hard,standard,story].join(' < '));
-  assert.ok(story>=45,'입문은 살림을 몰라도 보름 안팎을 지킨다: '+story);
+  assert.ok(story>=15,'입문은 살림을 몰라도 보름 안팎을 지킨다: '+story);
 });
 
 test('재도전 군자금은 수복 지역 수에 비례해 한 번만 지급되고 상한을 넘지 않는다',()=>{

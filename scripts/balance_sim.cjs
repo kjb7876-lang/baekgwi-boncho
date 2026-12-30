@@ -11,15 +11,15 @@
  * stock, units, enemies or the campaign ledger. They stand in for three kinds of play, not for
  * a person: read the numbers as trends.
  *
- *   idle    locks 쌍화탕 every day, a dozen or so harvest swaps, fills empty places and finishes merges.
+ *   idle    locks 쌍화탕 every day, about ten harvest swaps, fills empty places and finishes merges.
  *           Never buys herbs or repairs: soldiers without a dose fight weakened.
- *   steady  reads the scout report, harvests about forty swaps, keeps hiring from the list while 45 coins
+ *   steady  reads the scout report, harvests with about twenty-six swaps to a day of sun, keeps hiring from the list while 45 coins
  *           remain, buys missing herbs down to 25 coins, repairs the gate below 60% and uses the drum and the rite.
  *   keen    steady, plus facility upgrades, gun parts, mercenaries, buying herbs to the last coin and repairs below 80%.
- *   thumb   the phone's big button and nothing else: the entrusted formula, just under thirty harvest swaps, then every offer the
+ *   thumb   the phone's big button and nothing else: the entrusted formula, about twenty harvest swaps, then every offer the
  *           button makes at the camp (herbs, repair, merge, hire, facility). Throws nothing at night.
- *   player  thumb with better matches: picks what the formula lacks, 42 swaps, throws its own jars and spends what is left on extra draws.
- *   hands   player with quick fingers: 86 swaps.
+ *   player  thumb with better matches: picks what the formula lacks, 28 swaps, throws its own jars and spends what is left on extra draws.
+ *   hands   player with quick fingers: 58 swaps.
  *   own     player who hands nothing over: sells, buys and builds the wall by hand, so no fee is ever paid (src/agency.js).
  * Whatever the night's helper does by itself (Captain.night: prayers, drums, rite, order cards, jars) happens for every policy.
  * Every morning one of the three plan cards (src/plans.js) is taken: the doctor's pick, or with PICK=field|brew|gun|camp a card of that
@@ -36,13 +36,13 @@ process.env.GAME_HTML=process.env.GAME_HTML||path.resolve(__dirname,'..','dist',
 const {openGame}=require(path.resolve(__dirname,'..','tests','game-runtime.cjs'));
 
 const POLICIES={
-  hands:{thumb:true,rank:true,jars:true,draws:true,swaps:86,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  player:{thumb:true,rank:true,jars:true,draws:true,swaps:42,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  own:{thumb:true,direct:true,rank:true,jars:true,draws:true,swaps:42,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:true},
-  thumb:{thumb:true,swaps:28,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  idle:{scout:false,swaps:13,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  steady:{scout:true,swaps:38,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
-  keen:{scout:true,swaps:54,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10,masonry:true}
+  hands:{thumb:true,rank:true,jars:true,draws:true,swaps:58,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  player:{thumb:true,rank:true,jars:true,draws:true,swaps:28,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  own:{thumb:true,direct:true,rank:true,jars:true,draws:true,swaps:28,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:true},
+  thumb:{thumb:true,swaps:19,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  idle:{scout:false,swaps:9,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  steady:{scout:true,swaps:26,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
+  keen:{scout:true,swaps:37,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10,masonry:true}
 };
 
 // Runs inside the game realm. Everything it touches is a public game function.
@@ -239,6 +239,7 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
     // `swaps` is the pace: moves in one 표준 day of sunlight, counting that the sun waits while great effects play out
     // (Puzzle.flow; nothing is painted here, so the wait is part of the number). A longer or shorter day, the festival and the midday
     // meals change how many moves really fit in.
+    // Set so that the moves really made fall as they do on the painted board (scripts/field_time.cjs).
     const beat=game.run('Weather.SUN.standard')/p.swaps;let moves=0;
     while(moves<400&&game.run("S.day.stage==='harvest'")){
       if(!game.run('SimPlayer.harvestMove(__p)'))break;

@@ -25,8 +25,9 @@ const Weather = (() => {
   // One short line for the field itself, where nobody stops to read a paragraph.
   const tips={clear:'이웃한 약재를 밀어 셋을 맞추기',rain:'이슬 칸은 두 배',frost:'서리 칸은 옆에서 녹이기',snow:'눈 칸은 옆에서 녹이기',drought:'넷 이상 맞추면 물꼬 트임',flood:'특수 약재로 물 빼기',bumper:'줄 약재가 저절로 자람'};
   const fallbackYield={clear:1.08,rain:1.2,frost:.95,snow:.88,drought:.8,flood:.9,bumper:1.4};
-  // Seconds of sunlight on a clear day. The field is the heart of the day, so it gets a full round's worth.
-  const SUN={story:77,standard:63,hard:53}, HELP=7;
+  // Seconds of sunlight on a clear day. The field is the heart of the day, so it gets a round's worth;
+  // with the waits for great effects a round lasts about two minutes (docs/harvest-shorter-2026-12-30.md).
+  const SUN={story:53,standard:43,hard:37}, HELP=7;
   const prepSeconds = 3, startCueSeconds = .65, rollSeconds = .9;
   let beat = 1;
   const terrainNames={dew:'이슬',ice:'서리',dry:'마른 흙',mud:'침수'};
