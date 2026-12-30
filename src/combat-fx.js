@@ -3,7 +3,7 @@
    never draws from the seeded rng, so a night plays out the same with or without a screen. */
 const CombatFX=(()=>{
   const W=900,H=350,TAU=Math.PI*2;
-  const MAX_GHOSTS=20,MAX_SPLATS=64,MAX_NUMBERS=14,MAX_TICKS=20,MAX_LOOT=44;
+  const MAX_GHOSTS=20,MAX_SPLATS=64,MAX_NUMBERS=8,MAX_TICKS=9,MAX_LOOT=44;
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const motion=typeof window!=='undefined'&&window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
   let ghosts=[],splats=[],numbers=[],ticks=[],loot=[],hurt=new Map(),streak=0,streakLeft=0,purse=null;
@@ -64,7 +64,7 @@ const CombatFX=(()=>{
   }
   function kill(e){
     if(ghosts.length>=MAX_GHOSTS)ghosts.shift();
-    const life=e.boss?1.25:e.elite?.7:.5;
+    const life=e.boss?1.25:e.elite?.86:.7;
     ghosts.push({e:{...e,hit:0,shield:0},life,max:life,burst:.16});
     spatter(e.x,e.y-26,e.color||'#af6b57',e.boss?16:e.elite?9:e.tiny?3:5,e.boss?1.5:1);
     drop(e);Fray.fall(e);if(!e.tiny||e.pack)chain();

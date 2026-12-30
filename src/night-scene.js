@@ -70,7 +70,7 @@ const NightScene=(()=>{
   }
 
   /* ── Camera: a slow, readable operator. It only ever moves the picture. ── */
-  let scene={night:-1,start:0};
+  let scene={night:-1,start:0},afar=true;
   // The hindmost soldier, who must not slip under the command drums on the left.
   const rear=()=>Math.min(...S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).map(u=>Battle.cell(u.slot).x),392);
   function direct(l,t,b,live){
@@ -96,10 +96,13 @@ const NightScene=(()=>{
       else if(boss&&boss.channel>0){x=f.cx+clamp((boss.x-f.cx)*.2,-30,60);z=1.045;}
       else{
         const lead=foes.reduce((a,e)=>!a||e.x<a.x?e:a,null);
+        // While they are still coming the picture leans up the road, so the shooting happens in the middle of the screen
+        // and not against its right edge. Two resting places, not a glide: a resting camera costs half as much to draw.
+        if(!lead)afar=true;else if(lead.x<352)afar=false;else if(lead.x>470)afar=true;
         if(lead&&lead.x<250){x=f.cx-16;z=1.035;}
         // Blades are crossed: the operator steps in and stays there.
-        else if(lead&&lead.x<430&&foes.length>=5){x=f.cx+4;z=1.045;}
-        else if(lead&&!foes.some(e=>e.x<f.left+f.span-30)&&age>1.4)x=f.cx+clamp(lead.x-(f.left+f.span)+46,0,74);
+        else if(!afar&&foes.length>=5){x=f.cx+4;z=1.045;}
+        else if(afar&&age>1.1)x=f.cx+clamp(rear()+187-f.cx,0,74);
       }
       if(Number.isFinite(b.clearAt)){z=1.06;x=f.cx-8;ease=2;}
       const fallen=typeof CombatFX!=='undefined'?CombatFX.ghosts().find(gh=>gh.e.boss):null;
@@ -254,9 +257,17 @@ const NightScene=(()=>{
     g.globalCompositeOperation='multiply';
     const wash=g.createLinearGradient(0,y0,0,y1);
     if(dusk){wash.addColorStop(0,tint('#eec09a','#d29a78',deep));wash.addColorStop(.45,tint('#e6bd9e','#c69a82',deep));wash.addColorStop(1,tint('#8a6470','#6d4c5c',deep));}
-    else{wash.addColorStop(0,tint('#a8b2b4','#7c8d98',deep));wash.addColorStop(.45,tint('#b4b8b0','#8b979a',deep));wash.addColorStop(1,tint('#5c6664','#3c484d',deep));}
+    else{wash.addColorStop(0,tint('#8b979c','#66767f',deep));wash.addColorStop(.45,tint('#98a09b','#727f83',deep));wash.addColorStop(1,tint('#4c5654','#323d41',deep));}
     g.fillStyle=wash;g.fillRect(x0,y0,W,H);
+    if(!dusk){
+      // The lanterns on the wall light our half of the field. The road the enemy walks in on lies in the dark, so figures read against it.
+      const road=g.createLinearGradient(WALL+20,0,f.left+f.span+70,0);
+      road.addColorStop(0,'#fff3dc');road.addColorStop(.36,'#e3dccb');road.addColorStop(.66,'#8f9ba6');road.addColorStop(1,'#57636f');
+      g.fillStyle=road;g.fillRect(x0,y0,W,H);
+    }
     g.globalCompositeOperation='source-over';
+    // A thin even veil takes the busy grain out of the soil under the fighters.
+    if(!dusk){g.fillStyle='rgba(24,34,36,.3)';g.fillRect(x0,y0,W,H);}
     weatherWash(g,weather,x0,y0,W,H);
     dress(g,f,x0,x1,y0,y1,key,weather);
     paintWall(g,f);
@@ -452,6 +463,6 @@ const NightScene=(()=>{
       g.drawImage(rim.c,dx,f.floor-rim.h+14+(jolt?.y||0),rim.w,rim.h);
     }
   }
-  function reset(){camera.ready=false;scene={night:-1,start:0};}
+  function reset(){camera.ready=false;scene={night:-1,start:0};afar=true;}
   return {tall,lens,apply,view:window_,direct,back,front,glow,fade,wallX,setInset,setHour,drop,reset,camera:()=>({x:camera.x,y:camera.y,z:camera.z}),inset:()=>({...inset})};
 })();

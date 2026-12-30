@@ -289,15 +289,23 @@ const NightStage=(()=>{
     if(!on||n<3)return;
     const box=el('nsStreak');box.children[0].textContent=n;
     box.className='nsStreak';void box.offsetWidth;box.className='nsStreak show '+(n>=30?'t3':n>=15?'t2':n>=7?'t1':'t0');
-    clearTimeout(streakTimer);streakTimer=setTimeout(hideStreak,2300);
+    ember(box);clearTimeout(streakTimer);streakTimer=setTimeout(hideStreak,2300);
   }
-  // 기세: seconds of harder shots that a run of kills has brought.
+  // While the surge lasts the count itself burns: one place on the screen says it, for as long as it is true.
+  let hotUntil=0;
+  function ember(box){const hot=performance.now()<hotUntil;box.classList.toggle('hot',hot);box.children[1].textContent=hot?'기세 · 공격 +30%':'연속 퇴치';}
+  // 기세: seconds of harder shots that a run of kills has brought. The great shout is kept for the first nights, when it has to be
+  // learned, and for the longest run. Shouted three times a night it was only noise over the leader's words.
   let surgeTimer=0;
   function surge(sec){
     if(typeof sfx==='function')sfx('streak',sec>5?2:sec>3?1:0);if(typeof haptic==='function')haptic('combo');
     if(!on)return;
-    const n=el('nsSurge');n.className='nsSurge';void n.offsetWidth;n.className='nsSurge show';flag(hudEl,'surge',true);
-    clearTimeout(surgeTimer);surgeTimer=setTimeout(()=>{n.className='nsSurge';flag(hudEl,'surge',false);},sec*1000/(S.speed||1));
+    const last=sec*1000/(S.speed||1),n=el('nsSurge'),shout=sec>=7||S.wave<=3&&(S.battle?.surges||0)<=1;
+    hotUntil=performance.now()+last;ember(el('nsStreak'));
+    n.className='nsSurge';if(shout){void n.offsetWidth;n.className='nsSurge show';flag(hudEl,'surge',true);}
+    clearTimeout(surgeTimer);surgeTimer=setTimeout(()=>{n.className='nsSurge';flag(hudEl,'surge',false);hotUntil=0;ember(el('nsStreak'));},last);
   }
-  return {hud,active:()=>on,wanted,use,drum,rite,jar,help,surge,sound,coin,expect,streak,face,crop,head:HEAD,art,resize(){size='';if(on)paint();}};
+  // A leader's name or the great shout is on the screen: a passing note would only be printed through it.
+  const busy=()=>on&&(!!CombatFX.state().banner||!!hudEl?.classList.contains('surge'));
+  return {hud,active:()=>on,busy,wanted,use,drum,rite,jar,help,surge,sound,coin,expect,streak,face,crop,head:HEAD,art,resize(){size='';if(on)paint();}};
 })();
