@@ -59,7 +59,8 @@ test('완성한 단만큼 성벽을 보수하고 그날 밤 성벽 피해를 줄
   assert.ok(game.run('startWave()'));
   const before=game.run('S.wall');
   game.run('hurtWall(10)');
-  assert.equal(Math.round((before-game.run('S.wall'))*10)/10,9.2);
+  // 약첩이 모자란 밤은 성문이 더 깊이 상한다. 그 몫을 빼고 견준다.
+  assert.ok(Math.abs((before-game.run('S.wall'))/game.run('Dosing.drag().gate')-9.2)<.01);
 });
 
 test('쌓지 않은 날의 밤은 성벽 피해가 그대로다',()=>{

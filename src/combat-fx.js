@@ -95,6 +95,13 @@ const CombatFX=(()=>{
   function announce(title,detail,color='#c88573',seconds=2.3){
     banner={title,detail,color,life:seconds,max:seconds,landed:false};
   }
+  // A great foe calls its art: the band opens wide on its face while the fight holds its breath.
+  const faces=new Map();
+  function cutIn(e,title,detail){
+    announce(title,detail,e.color,1.7);const key=CombatSprites.enemyKey(e);let img=faces.get(key);
+    if(!img&&typeof Image==='function'){img=new Image();img.src=Tableau.source('face:'+key);faces.set(key,img);}
+    banner.face=img;hold(1.1,.16);buzz([20,30,20,30,90]);
+  }
   function bossEnter(e,label){
     announce(e.name,label+' · '+e.trait,e.color);buzz([30,40,60]);
   }
@@ -162,7 +169,7 @@ const CombatFX=(()=>{
   const ease=k=>1-(1-k)*(1-k)*(1-k);
   function paintBanner(g,v){
     const b=banner,age=b.max-b.life,arrive=clamp(age/.24,0,1),leave=clamp(b.life/.36,0,1),env=Math.min(arrive,leave);
-    const s=v.scale||1,size=v.tall?clamp(v.w*.092,42,62):clamp(24/s,36,54),small=size*(v.tall?.34:.4),band=size*1.86;
+    const s=v.scale||1,size=v.tall?clamp(v.w*.092,42,62):clamp(24/s,36,54),small=size*(v.tall?.34:.4),face=b.face?.naturalWidth?b.face:null,band=size*(face?3.1:1.86);
     // On the tall screen the band hangs clear of the boss's gauge, however short the phone.
     const cy=v.y+Math.max(v.tall?(NightScene.inset().top+74)/s+band*.5:band*.6,v.h*(v.tall?.34:.27)),x1=v.x+v.w+40,x0=x1-(v.w+80)*ease(arrive);
     g.save();
@@ -172,11 +179,18 @@ const CombatFX=(()=>{
     g.beginPath();g.moveTo(x1,cy-band/2);g.lineTo(x0+22,cy-band/2+2);g.lineTo(x0+7,cy-band*.2);g.lineTo(x0+16,cy-band*.06);
     g.lineTo(x0,cy+band*.12);g.lineTo(x0+30,cy+band/2-3);g.lineTo(x1,cy+band/2);g.closePath();
     g.fillStyle='rgba(13,18,16,.86)';g.fill();
+    if(face){
+      // The face looks out of the right half and sinks into the ink on the left.
+      const w=v.w*.62,x=v.x+v.w-w+(1-ease(arrive))*150-age*7,h=w*face.naturalHeight/face.naturalWidth;
+      g.save();g.clip();g.drawImage(face,x,cy-h*.44,w,h);
+      const veil=g.createLinearGradient(x,0,x+w,0);veil.addColorStop(0,'rgba(13,18,16,1)');veil.addColorStop(.5,'rgba(13,18,16,.42)');veil.addColorStop(1,'rgba(13,18,16,0)');
+      g.fillStyle=veil;g.fillRect(x-2,cy-band,w+60,band*2);g.restore();
+    }
     g.strokeStyle=b.color;g.lineWidth=Math.max(1.2,size*.045);
     g.beginPath();g.moveTo(x0+34,cy-band/2+size*.13);g.lineTo(x1,cy-band/2+size*.11);
     g.moveTo(x0+42,cy+band/2-size*.13);g.lineTo(x1,cy+band/2-size*.11);g.stroke();
     g.globalAlpha=env;g.textAlign='center';g.textBaseline='alphabetic';
-    const cx=v.x+v.w/2+(1-ease(arrive))*70;
+    const cx=face?v.x+v.w*.045:v.x+v.w/2+(1-ease(arrive))*70;if(face)g.textAlign='left';
     g.font='700 '+small.toFixed(1)+'px Seogwan, serif';g.fillStyle='#dc9a78';g.fillText(b.detail,cx,cy-size*.36,v.w*.92);
     g.font='800 '+size.toFixed(1)+'px Seogwan, serif';
     g.lineWidth=size*.1;g.strokeStyle='rgba(8,10,9,.8)';g.strokeText(b.title,cx,cy+size*.56,v.w*.92);
@@ -249,6 +263,6 @@ const CombatFX=(()=>{
     if(flash>0){g.fillStyle='rgba(255,243,214,'+(.4*Math.min(1,flash/.5)).toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);}
     if(banner)paintBanner(g,v);
   }
-  return {reset,calm,shake,thump,hold,buzz,spatter,number,tally,credit,credits,blow,deeds:()=>told(),tolls:()=>told().k,downs:()=>told().f,felled:t=>told(t).boss,kill,wall,allyHit,hurtOf,announce,hush,naming,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
+  return {reset,calm,shake,thump,hold,buzz,spatter,number,tally,credit,credits,blow,deeds:()=>told(),tolls:()=>told().k,downs:()=>told().f,felled:t=>told(t).boss,kill,wall,allyHit,hurtOf,announce,cutIn,hush,naming,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
     thrifty,ghosts:()=>ghosts,setPurse(x,y){purse=x==null?null:[x,y];},state:()=>({ghosts:ghosts.length,splats:splats.length,numbers:numbers.length,trauma,flash,slow,banner:banner?{title:banner.title,detail:banner.detail}:null})};
 })();

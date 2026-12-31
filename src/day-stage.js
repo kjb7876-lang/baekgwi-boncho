@@ -214,7 +214,7 @@ const DayStage=(()=>{
     const pair=u=>!u.contractEnd&&u.star<3&&Captain.kin(u)>0;
     setHTML('dsBench',list.length?'<small>대기</small>'+list.map(u=>'<button type="button" class="'+(S.rosterSelected===u.slot?'on':'')+(pair(u)?' pair':'')+'" onclick="Roster.slot('+u.slot+')" aria-label="대기석 '+Roster.heroes[u.type].name+' '+u.star+'성'+(pair(u)?' · 한 명 더 오면 합치기':'')+'" style="'+NightStage.face(u.type,.42,40,40)+'"><em>'+'★'.repeat(u.star)+'</em></button>').join('')+(Captain.held()?'<button type="button" class="auto" onclick="DayStage.line()" aria-label="자동 배치로 되돌리기">자동</button>':''):'');
   }
-  /* 줄다리기: 우리 힘과 오늘 밤 주술귀의 힘. 줄이 넘어간 만큼이 성문이 무사할 확률이다. */
+  /* 줄다리기: 우리 힘과 오늘 밤 주술귀의 힘. 줄이 넘어간 만큼이 오늘 밤 승산이다. */
   const MOODS=[[.9,'든든함','safe'],[.7,'버틸 만함','good'],[.5,'위태로움','close'],[0,'풍전등화','risk']];
   let ours={day:null,at:0,to:0,odds:.5};
   function might(){
@@ -222,7 +222,7 @@ const DayStage=(()=>{
     if(ours.day!==S.day)ours={day:S.day,at:now,to:now};
     ours.to=now;ours.odds=p;const plan=Dosing.plan(),lack=plan.want-plan.have;
     text('dsFoe',them.toLocaleString('ko-KR'));text('dsMood',mood[1]);
-    text('dsChance','성문이 무사할 확률 '+Math.round(p*100)+'%'+(lack>0?' · 약 '+lack+'명분 부족':''));
+    text('dsChance',lack>0?'승산 '+Math.round(p*100)+'% · 약 '+lack+'명분 모자라 온 진영이 느려짐':'오늘 밤 승산 '+Math.round(p*100)+'%');
     const box=el('dsMight');if(box._m!==mood[2]){box._m=mood[2];box.dataset.mood=mood[2];}
     const rope=(p*100).toFixed(1)+'%',n=el('dsRope');if(n._w!==rope){n._w=rope;n.style.width=rope;}
     if(still()||thrifty())ours.at=now;

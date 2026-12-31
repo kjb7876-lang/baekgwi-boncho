@@ -17,6 +17,8 @@ Source directives:
     @@svg(src/x.svg)@@       data: URI of a small drawing kept as text, which compresses far better than base64
     @@asset(src/x.webp)@@    a URL: assets/x.<hash>.webp on the web, a data: URI in the single file
     @@actors(src/x.json)@@   sprite catalogue as {id: URL}
+    @@late(src/x.js)@@       a whole script element for something no first screen needs: on the web its own file, run once the page
+                             stands, so readers of its globals ask "typeof X" first; in the single file it stays inline
 """
 import argparse
 import base64
@@ -31,7 +33,7 @@ ASSETS = SOURCE / "assets"
 DIST = ROOT / "dist"
 OUTPUT = DIST / "index.html"
 WORKER = SOURCE / "sw.js"
-DIRECTIVE = re.compile(r"@@(text|base64|json|table|recipes|actors|asset|svg)\((src/[a-z0-9./-]+)\)@@")
+DIRECTIVE = re.compile(r"@@(text|base64|json|table|recipes|actors|asset|late|svg)\((src/[a-z0-9./-]+)\)@@")
 MIME = {".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
         ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".pack": "application/octet-stream"}
 # Whole lines only, so a "//" or "/*" inside a string or after code is never touched.
@@ -171,6 +173,14 @@ class Bundle:
                 if child.suffix == ".css":
                     return packed(without_notes(text))
                 return joined(without_notes(text)) if child.suffix == ".js" else text
+            if kind == "late":
+                code = joined(without_notes(self.render(child, (*parents, path))))
+                if self.single:
+                    return f"<script>{code}</script>"
+                data = code.encode("utf-8")
+                name = f"assets/{child.stem}.{hashlib.sha256(data).hexdigest()[:10]}.js"
+                self.files[name] = data
+                return f'<script defer src="{name}"></script>'
             if kind == "base64":
                 return base64.b64encode(child.read_bytes()).decode("ascii")
             if kind == "svg":

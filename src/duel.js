@@ -10,8 +10,8 @@ const Duel=(()=>{
     turn:1.7,                                   // seconds between two stands, when nothing can hurt it
     first:[5.4,3.6,3],                          // seconds into a stand before the first great blow
     rest:[7.4,6.8,6],                           // and between two of them
-    wind:{slam:2.8,curse:4.2,last:4.4},         // seconds of warning
-    need:{slam:2,curse:2,last:3},               // hits that break the blow off
+    wind:{slam:2.8,curse:4.2,last:4.4,art:5.2}, // seconds of warning
+    need:{slam:2,curse:2,last:3,art:3},               // hits that break the blow off
     gather:1.4,                                 // it is seen to rear up at least this long, however soon those hits land
     hide:.011,                                  // the share of its health it can lose in a second before further hits begin to glance off
     open:3,soft:1.6,                            // a broken blow leaves it open this long, and every hit counts for more
@@ -19,22 +19,27 @@ const Duel=(()=>{
     jab:2.2,jabShare:.6,                        // the small blows while it stands
     skill:[6.8,6.4,5.6],                        // its own sorcery
     settle:.9,                                  // seconds a blow, landed or broken, is left standing before anything follows
-    breath:.07                                  // health the line gets back while it turns
+    breath:.07,                                 // health the line gets back while it turns
+    // Every great foe already met in the run (rank) makes the next one worse: heavier blows, shorter rests, one more hit to
+    // break its art up to the third, and from the third on one more for its last blow and an art in the first stand as well.
+    // The night's helper alone breaks about half of the arts; a finger on the lamps can break them all.
+    grow:.35,haste:.08,late:3
   };
   // What each of them does when it strikes. `wide` reaches every row, `power` is a share of rule.slam.
   const styles={
-    summon:{slam:'상여 내려찍기',last:'마지막 곡소리',power:1,brood:1},
-    charge:{slam:'피갑 돌진',last:'갑옷이 터지는 돌진',power:1.25,dash:true},
-    iceking:{slam:'얼음 기둥',last:'손끝까지 어는 밤',power:.8,chill:2.6},
-    ooze:{slam:'점액 덮치기',last:'가라앉는 늪',power:.75,pool:true,brood:1},
-    plague:{slam:'역병 입김',last:'도성을 삼킨 숨',power:.62,wide:true},
-    mudang:{slam:'방울 소리',last:'재로 끌고 가는 손',power:.85,brood:1}
+    summon:{slam:'상여 내려찍기',last:'마지막 곡소리',art:'산 채로 모시는 상여',harm:'가장 강한 병사가 관에 갇혔습니다. 등불을 켜면 1초씩 빨리 풀려납니다.',power:1,brood:1},
+    charge:{slam:'피갑 돌진',last:'갑옷이 터지는 돌진',art:'피의 폭발',harm:'온 진영이 피를 뒤집어쓰고 휘청입니다.',power:1.25,dash:true},
+    iceking:{slam:'얼음 기둥',last:'손끝까지 어는 밤',art:'천 년 서리',harm:'온 진영이 얼어붙었습니다. 등불을 켜면 1초씩 빨리 녹습니다.',power:.8,chill:2.6},
+    ooze:{slam:'점액 덮치기',last:'가라앉는 늪',art:'도성을 삼키는 늪',harm:'세 길이 모두 늪에 잠기고 귀모가 기운을 되찾습니다.',power:.75,pool:true,brood:1},
+    plague:{slam:'역병 입김',last:'도성을 삼킨 숨',art:'약을 썩히는 숨',harm:'달인 약기가 잠시 끊겨 모두가 굶주린 채 싸웁니다.',power:.62,wide:true},
+    mudang:{slam:'방울 소리',last:'재로 끌고 가는 손',art:'신내림',harm:'가장 강한 병사가 홀려 성문을 칩니다. 등불로 깨우세요.',power:.85,brood:1}
   };
+  const rank=e=>Math.max(1,Math.min(5,e.rank||1)),power=e=>1+rule.grow*(rank(e)-1),late=e=>rank(e)>=rule.late;
   const style=e=>styles[e.key]||styles.summon,act=e=>Math.max(1,Math.min(3,e.phase||1)),of=(list,e)=>list[act(e)-1];
   const turning=e=>e.age<(e.turnUntil||0),open=e=>!turning(e)&&e.age<(e.openUntil||0),winding=e=>e.channel>0;
-  const title=e=>e.move==='slam'?style(e).slam:e.move==='last'?style(e).last:'성문 저주';
+  const title=e=>e.move==='slam'?style(e).slam:e.move==='last'?style(e).last:e.move==='art'?style(e).art:'성문 저주';
   function enter(e){e.channel=0;e.breakHits=0;e.blows=0;begin(e);}
-  function begin(e){e.actAt=e.age||0;e.shown=false;e.channel=0;e.breakHits=0;e.castAt=(e.age||0)+of(rule.first,e);}
+  function begin(e){e.actAt=e.age||0;e.shown=false;e.stood=0;e.channel=0;e.breakHits=0;e.castAt=(e.age||0)+of(rule.first,e);}
   // How much of a hit goes through, and how far it may cut: no stand can be skipped, however strong the line.
   // Its hide evens out the lines: a strong one still wins sooner, but not before the fight has been fought. While it is open
   // the hide gives way, so the moment after a broken blow is the one that counts.
@@ -45,26 +50,31 @@ const Duel=(()=>{
     if(e.phase<3&&e.campaignFinal)return own;
     return act(e)<3||!e.finale?of(rule.marks,e)*e.maxHp:0;
   }
+  // The most health it can win back: never the stand it has already lost.
+  const roof=e=>act(e)>1?(e.campaignFinal?[.68,.34]:rule.marks)[act(e)-2]:1;
   const spent=e=>e.hp<=(e.campaignFinal&&act(e)<3?CampaignEnemies.floor(e):of(rule.marks,e)*e.maxHp)+1e-6;
   function wind(e,kit){
     const last=act(e)===3&&spent(e)&&!e.finale;
     // The first stand strikes at the line, then line and gate take turns.
-    e.move=last?'last':(e.blows+(act(e)===2?1:0))%2?'curse':'slam';
-    e.channel=e.windup=rule.wind[e.move];e.need=rule.need[e.move];e.breakHits=0;e.castRx=e.rx;e.openUntil=0;
+    // Its art opens the second and the third stand; a late one also shows it in the first.
+    const art=act(e)>1?!e.stood:late(e)&&e.stood===1;e.stood=(e.stood||0)+1;
+    e.move=last?'last':art?'art':(e.blows+(act(e)===2?1:0))%2?'curse':'slam';
+    e.channel=e.windup=rule.wind[e.move];e.need=rule.need[e.move]+(last?+late(e):art?Math.min(rank(e),rule.late):0);e.breakHits=0;e.castRx=e.rx;e.openUntil=0;
     const rows=[...new Set(kit.line().map(kit.rowOf))].sort();
-    e.aim=e.move==='curse'?-1:e.move==='last'||style(e).wide?3:rows.length?rows[e.blows%rows.length]:kit.laneOf(e);
+    e.aim=e.move==='curse'?-1:e.move==='last'||e.move==='art'||style(e).wide?3:rows.length?rows[e.blows%rows.length]:kit.laneOf(e);
     e.blows++;kit.show('wind',e);
   }
-  function after(e){e.channel=0;e.shown=true;if(e.move==='last')e.finale=true;e.castAt=e.age+of(rule.rest,e);e.settleAt=e.age+rule.settle;}
+  function after(e){e.channel=0;e.shown=true;if(e.move==='last')e.finale=true;e.castAt=e.age+of(rule.rest,e)*(1-rule.haste*(rank(e)-1));e.settleAt=e.age+rule.settle;}
   function land(e,kit){
     const s=style(e),how=e.move;after(e);
+    if(how==='art'){kit.show('land',e,{lost:kit.art(e,power(e)),how});return;}
     if(how!=='curse'){
       const hit=kit.line().filter(u=>e.aim===3||kit.rowOf(u)===e.aim);
-      for(const u of hit){kit.strike(u,e,how==='last'?rule.last:rule.slam*s.power);if(s.chill)kit.chill(u,e,s.chill);}
+      for(const u of hit){kit.strike(u,e,(how==='last'?rule.last:rule.slam*s.power)*power(e));if(s.chill)kit.chill(u,e,s.chill);}
       if(s.pool)kit.pool(e);
       if(how==='slam')for(let i=0;i<(s.brood||0);i++)kit.brood(e,i);
     }
-    const lost=how==='slam'?0:kit.curse(e,how==='last'?.8:1);
+    const lost=how==='slam'?0:kit.curse(e,(how==='last'?.8:1)*power(e));
     kit.show('land',e,{lost,how});
   }
   function broken(e,kit){
@@ -101,5 +111,5 @@ const Duel=(()=>{
   const stands=e=>{const x=of(rule.stand,e);return x>0&&e.x<=x&&e.age-e.actAt<=of(rule.linger,e);};
   // Where the gauge is notched.
   const cuts=e=>e.campaignFinal?[.68,.34]:rule.marks.slice(0,2);
-  return {cuts,rule,styles,style,act,enter,begin,pause,taken,worn,floor,step,broken,stands,turning,open,winding,title,spent,skill:e=>of(rule.skill,e)};
+  return {cuts,roof,rank,rule,styles,style,act,enter,begin,pause,taken,worn,floor,step,broken,stands,turning,open,winding,title,spent,skill:e=>of(rule.skill,e)};
 })();

@@ -21,12 +21,17 @@ const DuelScene=(()=>{
   }
   function show(what,e,o={}){
     const m=mark(e),kind=matter[e.key]||'rock';m[what]=clock;
+    if(what==='wind'&&e.move==='art'){
+      sound('roar');add({what:'ring',x:e.x,y:e.y,color:e.color||'#c88573',r:210,life:.9});
+      CombatFX.cutIn(e,Duel.title(e),'등불 '+e.need+'번으로 끊으세요');return;
+    }
     if(what==='wind'){m.struck=undefined;sound('windup',e.move==='last'?2:e.move==='curse'?1:0);return;}
     if(what==='land'){
-      const last=o.how==='last';
+      const art=o.how==='art',last=o.how==='last'||art;
       if(o.how==='curse'){CombatFX.shake(.5);return;}
       const rows=e.aim===3?[0,1,2]:[e.aim];
       CombatFX.shake(last?1:.86);CombatFX.hold(last?.16:.1,.05);CombatFX.buzz(last?[40,30,90]:[30,20,60]);sound('slam',last?1:0);
+      if(art){add({what:'tide',color:e.color||tint[kind],x:e.x,life:1.1});add({what:'ring',x:e.x-60,y:e.y,color:'#ffe9c6',r:300,life:.8});}
       add({what:'blow',kind,rows,x:e.x-20,life:1.25});add({what:'ring',x:e.x-26,y:e.y,color:tint[kind],r:last?190:120,life:.6});
       if(kind!=='fog'&&kind!=='bell')for(const n of rows){if(scars.length>5)scars.shift();scars.push({x:o.front??240,row:n,kind,left:9,seed:n*13+scars.length*5+1});}
     }else if(what==='broken'){
@@ -53,7 +58,7 @@ const DuelScene=(()=>{
     if(e.channel>0){
       const w=clamp(1-e.channel/(e.windup||4),0,1),up=out(Math.min(1,w*2)),late=clamp((w-.55)/.45,0,1),curse=e.move==='curse';
       p.lean=(curse?-.1:-.27)*up;p.x=(curse?0:13)*up+Math.sin(clock*46)*jitter*late;p.y=-(curse?9:5)*up;
-      grow=1+(e.move==='last'?.17:curse?.06:.11)*up;
+      grow=1+(e.move==='last'||e.move==='art'?.17:curse?.06:.11)*up;
     }
     const hit=since(e,'land');
     if(hit<.85){const q=1-hit/.85,f=q*q;p.lean+=.5*f;p.x-=40*f;p.y+=4*f;squash=1-.13*f;grow=1+.07*f;}
@@ -87,7 +92,7 @@ const DuelScene=(()=>{
   function ground(g,l,b,v,t){
     if(seen!==b){seen=b;reset();}
     const k=l.k,row=n=>l.gy(207+n*47),gap=row(1)-row(0),e=chief(b),w=e?clamp(1-e.channel/(e.windup||4),0,1):0;
-    const want=e?(e.move==='last'?.46:.24)*Math.min(1,w*3):0;dim+=(want-dim)*.09;
+    const want=e?(e.move==='last'?.46:e.move==='art'?.4:.24)*Math.min(1,w*3):0;dim+=(want-dim)*.09;
     if(dim>.012){g.fillStyle='rgba(7,8,12,'+dim.toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);}
     for(const s of scars){
       const y=row(s.row)+4,a=clamp(s.left/3,0,1),hot=clamp((s.left-7.4)/1.6,0,1),ink=s.kind==='ice'?'rgba(188,226,236,':s.kind==='slime'?'rgba(116,140,72,':'rgba(12,10,9,';
@@ -101,7 +106,7 @@ const DuelScene=(()=>{
     const gate=l.tall?NightScene.wallX(l.f,l.gy(247))+24*k:147,by=l.gy(e.y),beat=.5+.5*Math.sin(t*(6+8*w));
     if(e.move!=='curse')for(const n of e.aim===3?[0,1,2]:[e.aim]){
       // The strip that will be struck, filling from the foe towards the line.
-      const y=row(n)+3,h=Math.min(gap*.36,24*k),x0=e.move==='last'?gate-8:l.tall?NightScene.wallX(l.f,y)+34*k:176,x1=e.x-14,edge=x1-(x1-x0)*w;
+      const y=row(n)+3,h=Math.min(gap*.36,24*k),x0=e.move==='last'||e.move==='art'?gate-8:l.tall?NightScene.wallX(l.f,y)+34*k:176,x1=e.x-14,edge=x1-(x1-x0)*w;
       if(x1-x0<20)continue;
       const strip=(from,to)=>{g.beginPath();g.moveTo(to,y-h*.55);g.quadraticCurveTo((from+to)/2,y-h*1.06,from+10,y-h*.86);g.quadraticCurveTo(from-9,y,from+6,y+h*.86);g.quadraticCurveTo((from+to)/2,y+h*1.06,to,y+h*.55);g.closePath();};
       strip(x0,x1);g.fillStyle='rgba(120,34,24,.2)';g.fill();g.strokeStyle='rgba(255,170,130,'+(.34+.3*w*beat).toFixed(3)+')';g.lineWidth=1.8;g.stroke();
@@ -153,6 +158,11 @@ const DuelScene=(()=>{
     for(const a of acts){
       const q=a.age/a.life,fade=1-q,y=a.y===undefined?0:l.gy(a.y);
       if(a.what==='blow')blow(g,a,l);
+      else if(a.what==='tide'){
+        // Its art rolls over the whole field from where it stands.
+        const reach=a.x-(a.x-170)*out(Math.min(1,q*1.7));
+        for(const n of [0,1,2])NightScene.glow(g,reach+n*26,l.gy(207+n*47)-18*k,150,a.color,Math.min(1,fade*1.4)*.85,62*k);
+      }
       else if(a.what==='ring'){
         const r=a.r*out(q)*(l.tall?1:.8);g.globalAlpha=fade*.8;g.strokeStyle=a.color;g.lineWidth=(1+3.4*fade)*k*.8;
         g.beginPath();g.ellipse(a.x,y,r,r*.3*l.flat*.8,0,0,TAU);g.stroke();g.globalAlpha=1;
@@ -172,11 +182,13 @@ const DuelScene=(()=>{
       g.strokeStyle=w>.7?'#ff7650':'#ffab7e';g.beginPath();g.arc(x,y,r,-Math.PI/2,-Math.PI/2+TAU*Math.max(.003,1-w));g.stroke();
       // One small flame for every hit it takes to break the blow; a lit one has been struck.
       for(let i=0;i<need;i++){
-        const fx=x+(i-(need-1)/2)*(need>2?10.6:12.6),lit=i<got,s=need>2?.7:.9;
-        if(lit)NightScene.glow(g,fx,y,11,'#ffd37a',.8);
-        g.save();g.translate(fx,y);g.scale(s,s);g.beginPath();g.moveTo(0,-9);g.bezierCurveTo(1,-4,6,-1,5,4);g.bezierCurveTo(4,8,-4,8,-5,4);g.bezierCurveTo(-6,-1,-1,-4,0,-9);g.closePath();
+        // Up to three stand inside the ring; an art asks for more, and they go round it.
+        const turn=-Math.PI/2+(i-(need-1)/2)*.62,many=need>3,fx=many?x+Math.cos(turn)*(r+13):x+(i-(need-1)/2)*(need>2?10.6:12.6),fy=many?y+Math.sin(turn)*(r+13):y,lit=i<got,s=need>2?.7:.9;
+        if(lit)NightScene.glow(g,fx,fy,11,'#ffd37a',.8);
+        g.save();g.translate(fx,fy);g.scale(s,s);g.beginPath();g.moveTo(0,-9);g.bezierCurveTo(1,-4,6,-1,5,4);g.bezierCurveTo(4,8,-4,8,-5,4);g.bezierCurveTo(-6,-1,-1,-4,0,-9);g.closePath();
         if(lit){g.fillStyle='#ffe6a3';g.fill();}else{g.strokeStyle='rgba(255,222,176,.85)';g.lineWidth=1.8;g.stroke();}g.restore();
       }
+      if(e.need>3){g.fillStyle='#ffe6bd';g.font='800 '+(r*1.1).toFixed(0)+'px Seogwan, serif';g.textAlign='center';g.textBaseline='middle';g.fillText(Math.max(0,need-got),x,y+1);}
     }
     g.restore();
   }

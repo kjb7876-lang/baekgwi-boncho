@@ -131,11 +131,13 @@ const NightStage=(()=>{
     clearTimeout(node['_k'+name]);node['_k'+name]=setTimeout(()=>node.classList.remove(name),ms);
   }
   const living=b=>(b.enemies||[]).filter(e=>e.hp>0&&!e.gone);
+  const kindOf=()=>S.wave%10===0||CampaignEnemies.leadBoss();
   function wave(b){
     const total=Math.max(1,b.total||1),alive=living(b).length,left=Math.max(0,total-(b.spawned||0))+alive;
     const done=clamp(1-left/total,0,1);
     width('nsDone',done);width('nsOut',clamp((b.spawned||0)/total,done,1));
-    text('nsLeft',left?'남은 적 '+left:'모두 물리침');
+    const watch=Battle.WATCH[Battle.watches()],at=(b.plan||[])[Math.max(0,(b.spawned||1)-1)]?.group||0;
+    text('nsLeft',left?(kindOf()?'':(watch[at]||'')+' · ')+'남은 적 '+left:'모두 물리침');
     const key=S.wave+'|'+total+'|'+(b.plan||[]).length;
     if(key!==pipKey){
       pipKey=key;
@@ -203,7 +205,7 @@ const NightStage=(()=>{
         n.dataset.dose=dose;n.dataset.life=u.hp<=0?'down':hp<.35?'low':'ok';
         n.setAttribute('aria-label',Annals.name(u)+' · '+Roster.heroes[u.type].name+' '+u.star+'성 · 체력 '+Math.ceil(hp*100)+'% · 기력 '+Math.floor(en*100)+'%'+(dose==='hungry'?' · 미복용':''));
       }
-      flag(n,'full',en>=.98&&u.hp>0);
+      flag(n,'full',en>=.98&&u.hp>0);flag(n,'bound',u._bound>0&&u.hp>0);
       if(n._c===undefined)n._c=u.skillCasts||0;
       if((u.skillCasts||0)>n._c){n._c=u.skillCasts;kick(n,'cast',700);}
     }
@@ -252,7 +254,7 @@ const NightStage=(()=>{
     const n=el('nsIntro'),boss=S.wave%10===0||CampaignEnemies.leadBoss();
     if((b.elapsed||0)>.8||boss)return;
     const judge=S.wave%10===5,beats=(b.plan||[]).filter(p=>p.first).length;
-    n.innerHTML='<b>'+Daybook.dayName(S.wave).replace(/날$/,'밤')+'</b><span>'+Battlefields.current().name+'</span><small>'+(judge?'심판의 밤 · 11초 안에 선봉장을 쓰러뜨리세요':beats+'차례 습격 · 주술귀 '+b.total+'마리')+'</small>';
+    n.innerHTML='<b>'+Daybook.dayName(S.wave).replace(/날$/,'밤')+'</b><span>'+Battlefields.current().name+'</span><small>'+(judge?'심판의 밤 · 11초 안에 선봉장을 쓰러뜨리세요':beats+'차례 습격 · 주술귀 '+b.total+'마리')+'</small>'+(Dosing.lack()>0?'<em>약첩 '+b.doses.hungry+'명분 모자람 · '+Dosing.toll(Dosing.lack())+'</em>':'');
     clearTimeout(introTimer);n.className='nsIntro';void n.offsetWidth;n.className='nsIntro show';
     introTimer=setTimeout(()=>{n.className='nsIntro';},2500);
   }
@@ -263,11 +265,18 @@ const NightStage=(()=>{
     // The scene before the night covers the field; the greeting waits until it is gone.
     if(S.phase==='combat'&&battle!==b&&!Ceremony.open()){battle=b;wallSeen=S.wall;goldShown=S.gold;intro(b);}
     layout();
-    text('nsDay',Daybook.dayName(S.wave).replace(/날$/,'밤'));text('nsPlace',Battlefields.current().name+' · '+(DayClimate.current()?.label||'맑음'));
+    text('nsDay',Daybook.dayName(S.wave).replace(/날$/,'밤'));supply(b);
     text('nsSpeed',S.speed+'×');flag(el('nsSpeed'),'fast',S.speed===2);
     purse();wave(b);boss(b);gate(b);rest();
+    flag(hudEl,'naming',CombatFX.naming());
     if(S.phase!=='combat')return;
     signal();charms();heroes();skills(b);drums(b);jars();
+  }
+  // Under the day's name: where the night is fought, or how much the short brew costs the line.
+  function supply(b){
+    const lack=S.phase==='combat'?Dosing.lack():0,rot=Dosing.spoiled(),bad=lack>0||rot;
+    text('nsPlace',rot?'약기 끊김 '+Math.ceil(b.spoilUntil-b.elapsed)+'초':lack>0?'약기 부족 · 공격 속도 −'+Math.round(100*(1-Dosing.drag(lack).rate))+'%':Battlefields.current().name+' · '+(DayClimate.current()?.label||'맑음'));
+    flag(el('nsPlace'),'short',bad);flag(hudEl,'short',bad);
   }
   function hud(){
     const next=wanted();

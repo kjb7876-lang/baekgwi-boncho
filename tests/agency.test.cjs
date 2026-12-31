@@ -113,9 +113,13 @@ test('심부름꾼은 이 고을 과업에 드는 납품을 삯 석 냥에 대�
 
 test('장터가 열리기 전에는 아무 일도 맡기지 않고, 본디 공짜인 일에는 수수료가 없다',()=>{
   const game=evening('S.meta.byMyself={};');
-  game.run('S.wave=6;S.day.number=6');
+  game.run('S.wave=2;S.day.number=2');
   assert.equal(game.run("Agency.on('sell')||Agency.on('wall')||Agency.on('town')||Agency.on('buy')"),false);
-  assert.match(game.run('Agency.panel()'),/일곱째 날/);
+  game.run('S.wave=6;S.day.number=6');
+  assert.equal(game.run("Agency.on('sell')||Agency.on('wall')||Agency.on('town')"),false);
+  assert.equal(game.run("Agency.on('buy')"),true,'약재 사기는 장터가 열리면 바로 맡길 수 있다');
+  assert.equal((game.run('Agency.panel()').match(/ag-switch/g)||[]).length,1,'일곱째 날까지는 약재 사기만 보인다');
+  game.run('S.wave=2;S.day.number=2');assert.match(game.run('Agency.panel()'),/셋째 날/);
   game.run("S.wave=12;S.day.number=12;S.meta.byMyself={sell:true,buy:true,wall:true,town:true};S.gold=2000;S.wall=S.maxWall*.4;S.recruitOffers=[]");
   game.run('(()=>{for(let i=0;i<40;i++){const n=MobilePlay.campNudge();if(!n)break;n.act();}})()');
   assert.equal(game.run('Purse.book().out.fee||0'),0);

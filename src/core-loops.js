@@ -95,19 +95,35 @@ const Dosing=(()=>{
   const NIGHT=900;
   const squad=()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0);
   const formula=()=>S.day?.formula?.base||Rx.current();
+  const spoiled=()=>S.phase==='combat'&&(S.battle?.spoilUntil||0)>(S.battle?.elapsed||0);
   function state(u){
     if(!u||u.slot<0||u.slot>8)return '';
     const b=u.rxBuff;
-    if(b?.left>0)return b.batch&&b.batch.score<40?'backlash':'fed';
+    // A breath that rots the medicine leaves everyone fighting as if unfed for a while.
+    if(b?.left>0)return spoiled()?'hungry':b.batch&&b.batch.score<40?'backlash':'fed';
     return 'hungry';
   }
   function factor(u){
     if(S.phase!=='combat')return null;
     const s=state(u),more=s==='fed'?Plans.mod('dose'):0;return more?{damage:FED.damage+more,incoming:FED.incoming}:s==='fed'?FED:s==='hungry'?hunger():null;
   }
+  /* 약기: 약첩이 모자란 밤은 굶은 병사만이 아니라 진영 전체가 무뎌진다. 모자란 몫(0~1)만큼 공격이 느려지고, 성문이 더 깊이
+     상하고, 주술귀가 기세를 올려 빨라진다. 절반이 비면 우리 쪽 기세도 오르지 않는다. 난이도마다 hunger.line이 그 세기다. */
+  const DRAG={rate:.3,gate:.9,foes:.2,spent:.5},NONE={rate:1,gate:1,foes:1,spent:false};
+  function lack(){
+    if(S.phase==='combat'){const d=S.battle?.doses;return d?d.hungry/Math.max(1,d.fed+d.hungry):0;}
+    if(S.phase!=='prep'||!S.day)return 0;
+    const p=plan();return p.want?Math.max(0,p.want-p.have)/Math.max(1,squad().length):0;
+  }
+  function drag(k=S.phase==='combat'?lack():0){
+    if(!k)return NONE;const line=k*(hunger().line??1);
+    return {rate:1-DRAG.rate*line,gate:1+DRAG.gate*line,foes:1+DRAG.foes*line,spent:k>=DRAG.spent};
+  }
+  // The same in words, for the camp and the night.
+  function toll(k){const d=drag(k),pct=v=>Math.round(Math.abs(v-1)*100);return '온 진영 공격 속도 −'+pct(d.rate)+'% · 성문 피해 +'+pct(d.gate)+'%'+(d.spent?' · 기세 없음':'');}
   // Special herbs: from a set day the sealed formula needs herbs the field cannot grow.
-  // The first seven days never need a purchase: no special herbs, and the town covers any shortfall.
-  const EARLY=7;
+  // The first two days are for learning: the town covers any shortfall. From the third a short harvest is felt that very night.
+  const EARLY=2;
   const START={story:13,standard:8,hard:8},STEP={story:5,standard:3,hard:2};
   const early=(w=S.wave)=>w<=EARLY;
   function specialCount(w=S.wave){
@@ -133,6 +149,11 @@ const Dosing=(()=>{
     const brewable=Math.min(...Object.entries(cost).map(([id,k])=>Math.floor((S.inventory[id]||0)/k)));
     return (S.rx.stock[name]||0)+Math.max(0,brewable);
   }
+  // How many doses the field has seen to: tonight's special herbs come from the market and are left out.
+  function grown(name=formula()){
+    const cost=Rx.materialCost(name)||{},away=specials(name),list=Object.entries(cost).filter(([id])=>!away.includes(id));
+    return (S.rx.stock[name]||0)+(list.length?Math.max(0,Math.min(...list.map(([id,k])=>Math.floor((S.inventory[id]||0)/k)))):0);
+  }
   function shortfall(doses,name=formula()){
     const cost=Rx.materialCost(name),out=[];
     for(const [id,k] of Object.entries(cost)){const miss=k*doses-(S.inventory[id]||0);if(miss>0)out.push({id,n:miss,special:isSpecial(id)});}
@@ -141,29 +162,34 @@ const Dosing=(()=>{
   // The market's own price; whoever is asked to do the buying adds a fee on the whole bill (src/agency.js).
   function priceOf(id,n){return Economy.price(id,n);}
   function bill(list){return list.reduce((a,r)=>a+priceOf(r.id,r.n),0);}
+  // The merchant has whole doses of what the field grows for one soldier in three and no more: the rest has to come from the
+  // day's harvest or the cabinet. Special herbs are his own trade and never run out.
+  const share=()=>Math.ceil(need()/3);
+  // What he has already handed over today is counted by itself, so brewing or giving out a dose does not fill his cart again.
+  const left=()=>Math.max(0,share()-(S.day?.dealt||0));
   function plan(){
     const name=formula(),want=Math.max(0,squad().length-countFed()),stock=S.rx.stock[name]||0;
-    const brew=Math.max(0,want-stock),list=brew?shortfall(brew,name):[];
-    return {name,want,brew,have:early()?want:Math.min(want,ready(name)),list,cost:early()?0:bill(list),specials:specials(name),aid:early()&&list.length>0};
+    const brew=Math.max(0,want-stock),own=Math.max(0,grown(name)-stock),reach=early()?brew:Math.min(brew,own+left()),list=reach?shortfall(reach,name):[];
+    return {name,want,brew,reach,short:brew-reach,have:early()?want:Math.min(want,ready(name)),list,cost:early()?0:bill(list),specials:specials(name),aid:early()&&list.length>0};
   }
   const countFed=()=>squad().filter(u=>state(u)==='fed').length;
   // What the whole doses within these coins come to, so a fee can be named before anyone sets out.
   function within(coins,agent=false){
     const p=plan();let sum=0;if(p.aid)return 0;
-    for(let d=1;d<=p.brew;d++){const c=bill(shortfall(d));if(c+(agent?Agency.cut(c):0)>coins)break;sum=c;}
+    for(let d=1;d<=p.reach;d++){const c=bill(shortfall(d));if(c+(agent?Agency.cut(c):0)>coins)break;sum=c;}
     return sum;
   }
   // Buy what the whole line still lacks, one full dose at a time, until the coins run out.
   function buy(limit=Infinity,agent=false){
     if(!(S.phase==='prep'&&S.day?.stage==='camp')||early())return 0;
     const name=formula(),all=n=>n+(agent?Agency.cut(n):0);let bought=0,spent=0;limit=Math.min(limit,S.gold);
-    const want=Math.max(0,squad().length-countFed()-(S.rx.stock[name]||0));
+    const want=plan().reach,own=Math.max(0,grown(name)-(S.rx.stock[name]||0));
     for(let d=1;d<=want;d++){
       const list=shortfall(d,name);if(!list.length)continue;
       const cost=bill(list);
       if(all(spent+cost)>limit)break;
       let ok=true;for(const r of list){const c=priceOf(r.id,r.n);if(!Economy.purchase(r.id,r.n,c)){ok=false;break;}Purse.note('herbs',c);spent+=c;}
-      if(!ok)break;bought=d;
+      if(!ok)break;bought=d;if(d>own)S.day.dealt=(S.day.dealt||0)+1;
     }
     if(agent)Agency.charge(Agency.cut(spent));
     if(bought)Campaign.onTrade();
@@ -187,7 +213,7 @@ const Dosing=(()=>{
       if(u.rxBuff?.left>0){u.rxBuff.left=u.rxBuff.total=NIGHT;fed++;if(state(u)==='backlash')bad++;}else hungry++;
     }
     S.battle.doses={fed,hungry};if(bad)S.battle.doses.backlash=bad;
-    if(typeof fieldMessage==='function')fieldMessage((hungry?'자동 복용 '+fed+'명 · 미복용 '+hungry+'명 약화':'전원 복용 · '+name+'의 약기가 진영에 가득 찼습니다.')+(bad?' · 역류 '+bad+'명':'')+(aid?' · 고을 약재 지원 '+aid+'개':''));
+    if(typeof fieldMessage==='function')fieldMessage((hungry?'약첩 '+hungry+'명분 모자람 · '+toll(hungry/(fed+hungry)):'전원 복용 · '+name+'의 약기가 진영에 가득 찼습니다.')+(bad?' · 역류 '+bad+'명':'')+(aid?' · 고을 약재 지원 '+aid+'개':''));
     return {fed,hungry};
   }
   // A night dose lasts the night only.
@@ -196,15 +222,15 @@ const Dosing=(()=>{
   function campPanel(){
     const p=plan(),n=squad().length,fed=countFed(),able=Math.min(n,fed+p.have),hungry=n-able;
     const head='<div class="cl-dose'+(hungry?' short':'')+'"><div class="cl-dosehead"><b>오늘 밤 약첩</b><strong>'+able+' / '+n+'명</strong></div>'+
-      '<p>'+(hungry?'미복용 '+hungry+'명은 공격 −'+Math.round(100-100*hunger().damage)+'% · 받는 피해 +'+Math.round(100*hunger().incoming-100)+'%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>';
+      '<p>'+(hungry?toll(hungry/n)+'. 미복용 '+hungry+'명은 공격 −'+Math.round(100-100*hunger().damage)+'% · 받는 피해 +'+Math.round(100*hunger().incoming-100)+'%':'전원 복용 · 공격 +25% · 받는 피해 −15%')+'. 밤이 오면 자동으로 달여 먹입니다.</p>'+(p.short?'<p class="cl-aid">약재상이 대 주는 몫은 '+share()+'명분까지입니다. 나머지는 밭에서 거두거나 장터에서 낱개로 사야 합니다.</p>':'');
     const list=p.list.length?'<div class="cl-chips">'+p.list.map(herbChip).join('')+'</div>':'';
     const market=typeof Unlocks==='undefined'||Unlocks.open('market');
-    const buy=p.aid?'<p class="cl-aid">첫 이레 동안은 모자란 약재를 고을에서 무상으로 보태 줍니다. 여덟째 날부터는 엽전으로 사야 합니다.</p>':p.list.length&&!market?'<p class="cl-aid">약재 거래는 일곱째 날에 열립니다.</p>':p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
+    const buy=p.aid?'<p class="cl-aid">첫 이틀은 모자란 약재를 고을에서 무상으로 보태 줍니다. 셋째 날부터는 거두고 산 만큼만 달입니다.</p>':p.list.length&&!market?'<p class="cl-aid">약재 거래는 셋째 날에 열립니다.</p>':p.list.length?'<button type="button" class="cl-buyHerbs" '+(S.gold<Math.min(...p.list.map(r=>priceOf(r.id,r.n)))?'disabled':'')+' onclick="Dosing.buy()">부족 약재 사기 · '+p.cost+'냥</button>':'';
     const repair=S.wall<S.maxWall?'<button type="button" class="cl-repair" '+(S.gold<Purse.repairCost()?'disabled':'')+' onclick="Purse.repair()">성벽 수리 +'+Purse.repairAmount()+' · '+Purse.repairCost()+'냥 <small>'+Math.ceil(S.wall)+'/'+S.maxWall+'</small></button>':'';
     return head+list+'<div class="cl-campBuy">'+buy+repair+'</div>'+Jars.campLine()+Purse.ledgerLine()+'</div>';
   }
   function fieldLine(){
-    const name=formula(),n=need(),have=Math.min(n,ready(name)),sp=specials(name),coins=Purse.book().in.field||0;
+    const name=formula(),n=need(),have=Math.min(n,grown(name)),sp=specials(name),coins=Purse.book().in.field||0;
     return '<span class="cl-coins">밭 엽전 <b>+'+coins+'</b></span><span class="cl-doses'+(have<n?' short':'')+'">약첩 <b>'+have+'/'+n+'</b>명분</span>'+Jars.fieldLine()+
       (sp.length?'<span class="cl-specialNote">특수약재 '+sp.join('·')+' · 밭에서 안 남</span>':'');
   }
@@ -213,5 +239,5 @@ const Dosing=(()=>{
     if(st==='harvest'&&document.getElementById('clField'))setHTML('clField',fieldLine());
     if(st==='camp'&&document.getElementById('clDose'))setHTML('clDose',campPanel());
   }
-  return {state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,within,priceOf,buy,nightfall,dawn,hud,campPanel,FED,hunger};
+  return {toll,spoiled,grown,lack,drag,state,factor,specials,specialCount,isSpecial,fieldCost,ready,plan,within,priceOf,buy,nightfall,dawn,hud,campPanel,FED,hunger};
 })();

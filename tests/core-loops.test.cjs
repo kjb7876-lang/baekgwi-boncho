@@ -48,8 +48,10 @@ test('특수약재는 날이 갈수록 늘고 밭에는 나지 않으며 엽전�
   const plan=game.read('Dosing.plan()');
   assert.ok(plan.list.some(r=>r.special));
   const bought=game.run('Dosing.buy()');
-  assert.equal(bought,plan.want);
-  assert.equal(game.run('Dosing.ready()'),plan.want);
+  // 약재상은 하룻밤에 병사 셋 가운데 한 명 몫까지만 대 준다. 나머지는 밭에서 거두어야 한다.
+  assert.equal(plan.reach,Math.min(plan.brew,Math.ceil(game.run('S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length')/3)));assert.ok(plan.short>0);
+  assert.equal(bought,plan.reach);
+  assert.equal(game.run('Dosing.ready()'),plan.reach);
   assert.ok(game.run('S.gold')<500&&game.run('S.day.purse.out.herbs')>0);
   game.run('S.gold=0');
   assert.equal(game.run('Purse.repair()'),false,'엽전이 없으면 수리도 없다');

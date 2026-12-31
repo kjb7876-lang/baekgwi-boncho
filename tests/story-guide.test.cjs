@@ -76,11 +76,11 @@ test('운영 메뉴는 날마다 차례로 열리고 설정에서 한 번에 열
   for(const k of ['atlas','brew','learning','saves','settings'])assert.ok(day1.includes(k),k+' 첫날부터 열림');
   assert.match(game.run('MobilePlay.panelMarkup()'),/둘째 날에 열림/);
   game.run('S.wave=2');
-  assert.ok(doors().includes('formation')&&!doors().includes('market'),'약재 거래는 일곱째 날');
+  assert.ok(doors().includes('formation')&&!doors().includes('market'),'약재 거래는 셋째 날');
   // 엽전으로 고르는 고용은 셋째 날 열려 초반 엽전을 바로 힘으로 바꾼다. 그 전에는 저녁 자동 징집만 있다.
   assert.ok(!doors().includes('heroes'),'상인 고용은 셋째 날');
-  game.run('S.wave=3');assert.ok(doors().includes('heroes')&&!doors().includes('market'));
-  game.run('S.wave=7');assert.ok(doors().includes('market')&&doors().includes('agency'),'장터와 맡기기는 같은 날');game.run('S.wave=2');
+  game.run('S.wave=3');assert.ok(doors().includes('heroes')&&doors().includes('market'),'모자란 약재를 살 장터는 약이 아쉬워지는 날 함께 열린다');
+  assert.ok(!doors().includes('agency'));game.run('S.wave=7');assert.ok(doors().includes('agency'),'맡기기는 일곱째 날');game.run('S.wave=2');
   assert.equal(game.run('Unlocks.open("auto")'),false);
   game.run('Unlocks.toggle()');
   assert.equal(game.run('Unlocks.open("auto")'),true);

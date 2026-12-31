@@ -81,6 +81,8 @@ body[data-nightstage=after] :is(.nsWave,.nsSignal,.nsBoss,.nsLanes,.nsPurse,.nsB
 .nsIntro b{font:900 clamp(38px,12vw,58px)/1.22 var(--serif);letter-spacing:-.05em;color:#fbe9bd}
 .nsIntro span{font:700 16px/1.2 var(--serif);color:#e7c88b;letter-spacing:.02em}
 .nsIntro small{font-size:13px;color:#d9dccb}
+.nsIntro em{font:700 13.5px/1.4 var(--sans);color:#ffb39a;background:#3a120bd9;border-radius:6px;padding:4px 10px;margin-top:4px;max-width:92%}
+#nightHud.naming .nsSurge{visibility:hidden}.nsTitle small.short{color:#ffae95;font-weight:700}#nightHud.short:before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px #5c1a0f66}
 
 /* 연속 퇴치 */
 .nsStreak{display:none;position:absolute;right:12px;top:31%;text-align:right;line-height:1;text-shadow:0 2px 0 #26130a,0 0 14px #000a;transform-origin:100% 50%}
@@ -164,6 +166,7 @@ body[data-nightstage=after] #nightDeck>div{visibility:hidden}
 .nsHero[data-life=low]{animation:nsChannel .6s ease-in-out infinite alternate}
 .nsHero[data-life=down]{filter:grayscale(1) brightness(.62);animation:none}
 .nsHero[data-life=down]:after{content:"×";position:absolute;inset:0 0 11px;display:grid;place-items:center;color:#e9b1a0;font:900 34px/1 var(--sans)}
+.nsHero.bound{filter:saturate(.4) brightness(.8);border-color:#9fd4ee}.nsHero.bound:after{content:"縛";position:absolute;inset:0 0 11px;display:grid;place-items:center;color:#eafaff;font:900 24px/1 var(--serif);text-shadow:0 0 6px #1c3f55,0 1px 2px #000}
 .nsHero.full .en{background:#e8fbff;box-shadow:0 0 6px #8fe9ff}
 .nsHero.full{box-shadow:0 0 0 1px #8fe9ff,0 0 12px #58cfe8b0,inset 0 0 0 1px #0c1312}
 .nsHero.cast{animation:nsCast .7s ease-out}
