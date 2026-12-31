@@ -37,6 +37,11 @@ test('한 줄은 정예, 같은 병종 두 줄과 깃발 셋은 명장, 엽전 �
   assert.deepEqual(board(game,['guard','hunter','guard','hunter','coin','healer','cannon','hunter','gunner']),[]);
 });
 
+test('판의 줄은 모두 왼쪽 세로줄부터 적혀 있어, 멈추지 않은 칸을 미리 알려 주지 않는다',()=>{
+  const rows=openGame().read('Muster.ROWS');
+  assert.equal(rows.length,5);for(const r of rows)assert.deepEqual(r.map(c=>c%3),[0,1,2]);
+});
+
 test('낮 밭의 빙고 줄이 저녁에 돌리는 횟수를 정한다',()=>{
   const game=openGame(),marks=game.read('Muster.TURNS');
   assert.equal(game.run('Muster.turnsOf(0)'),1);

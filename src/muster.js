@@ -24,8 +24,8 @@ const Muster=(()=>{
   };
   const ORDER=['legend','elite','merc','common'];
   const MERC_TYPES=['hunter','swordsman','cannon','exorcist','marksman'];
-  /* 판의 다섯 줄과 한 칸에 나올 것. 병종 다섯이 남은 몫을 나눠 갖는다. */
-  const ROWS=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[2,4,6]],MID=4;
+  /* 판의 다섯 줄과 한 칸에 나올 것. 줄은 왼쪽 칸부터 적는다(화면이 그 차례로 멈춘다). 병종 다섯이 남은 몫을 나눠 갖는다. */
+  const ROWS=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[6,4,2]],MID=4;
   const REEL={types:5,coin:.13,flag:.02,luck:.007,pay:5,row:17};
   const pct=x=>(Math.round(x*1000)/10).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%';
   function harvest(){return S.day?.harvest||null;}
@@ -193,10 +193,10 @@ const Muster=(()=>{
   function again(i){
     const n=near(i);if(!n)return false;
     if(n.cost&&!Purse.pay('muster',n.cost)){toast('엽전 '+n.cost+'냥이 모자랍니다.');return false;}
-    const m=S.day.muster,t=m.turns[i],had=t.rows.map(r=>r.row),was=t.got.length;
+    const m=S.day.muster,t=m.turns[i],had=t.rows.map(r=>r.row);
     t.cells[n.cell]=draw(bag(m.types,m.score));t.nudged=true;t.at=n.cell;m.again=(m.again||0)+1;
     t.rows=wins(t.cells);const won=t.rows.filter(r=>!had.includes(r.row));reward(t,prizes(won),m.types);
-    t.fresh=t.got.length-was;seat(m,t);return t;
+    seat(m,t);return t;
   }
 
   /* 밤 지원. 쓸수록 값이 오른다. */
