@@ -10,8 +10,12 @@ const html = fs.readFileSync(process.env.GAME_HTML || path.resolve('dist/index.h
 const blocks = [...html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/gi)];
 // Data blocks (<script type="application/json" id=...>) are read by the page with getElementById, not run.
 const jsonBlocks = new Map(blocks.filter(m=>/type="application\/json"/.test(m[1])).map(m=>[/id="([^"]+)"/.exec(m[1])[1],m[2]]));
-const scripts = blocks.filter(m=>!/type="application\/json"/.test(m[1]))
-  .map((match, i) => new vm.Script(match[2], {filename: 'dist/index.html#script-' + i}));
+// A deferred script is a file beside the page and runs after everything written in it.
+const late = m=>/\bdefer\b[^>]*\bsrc="([^"]+)"/.exec(m[1])?.[1];
+const beside = name=>fs.readFileSync(path.join(path.dirname(process.env.GAME_HTML || path.resolve('dist/index.html')), name), 'utf8');
+const code = blocks.filter(m=>!/type="application\/json"/.test(m[1]));
+const scripts = [...code.filter(m=>!late(m)).map(m=>m[2]),...code.filter(late).map(m=>beside(late(m)))]
+  .map((source, i) => new vm.Script(source, {filename: 'dist/index.html#script-' + i}));
 const ids = [...html.slice(0,html.indexOf('<script',html.indexOf('<body'))).matchAll(/\bid="([^"]+)"/g)].map(m=>m[1]);
 function element() {
   const attributes = new Map(), classes = new Set();

@@ -13,7 +13,8 @@ const Agency=(()=>{
     town:{who:'심부름꾼',name:'고을 심부름',mark:'atlas',hand:'지도에서 직접 하기',go:"openPanel('atlas')"}
   };
   const mine=k=>!!S.meta.byMyself?.[k];
-  const on=k=>Unlocks.open('market')&&!mine(k);
+  // Herbs for tonight can be sent for as soon as there is a market; the other errands come with the agency itself.
+  const on=k=>Unlocks.open(k==='buy'?'market':'agency')&&!mine(k);
   const cut=n=>n>0?Math.ceil(n*Economy.fee()-1e-9):0;
   const book=()=>S.day.agency||(S.day.agency={fee:0});
   // The caller has checked the purse; what is left of it is the most anyone can charge.
@@ -71,7 +72,7 @@ const Agency=(()=>{
     const p=Purse.book(),pay={sell:'판 값의 '+rate(),buy:'산 값의 '+rate(),wall:masonFee()+'냥 · 밤 피해 −8%',town:'한 건에 '+ERRAND+'냥'};
     const gain={sell:'직접 팔면 0냥',buy:'직접 사면 0냥',wall:'직접 쌓으면 0냥 · 보수도 되고 밤 피해 최대 −15%',town:'직접 하면 0냥 · 표본 감별과 구휼 납품'};
     return '<p class="ag-lead"><b>밭과 성문만 지키셔도 됩니다.</b> 잔일은 맡기면 삯을 조금 내고, 직접 챙기면 한 푼도 들지 않습니다.</p>'+
-      '<ul class="ag-list">'+Object.entries(WORK).map(([k,w])=>'<li class="'+(mine(k)?'mine':'')+'"><span class="ag-mark">'+MobilePlay.picture(w.mark)+'</span><div><b>'+w.name+'</b><strong>'+(mine(k)?'직접 하는 중 · 0냥':w.who+' · '+pay[k])+'</strong><small>'+gain[k]+'</small></div>'+
+      '<ul class="ag-list">'+Object.entries(WORK).filter(([k])=>k==='buy'||Unlocks.open('agency')).map(([k,w])=>'<li class="'+(mine(k)?'mine':'')+'"><span class="ag-mark">'+MobilePlay.picture(w.mark)+'</span><div><b>'+w.name+'</b><strong>'+(mine(k)?'직접 하는 중 · 0냥':w.who+' · '+pay[k])+'</strong><small>'+gain[k]+'</small></div>'+
         '<button type="button" class="ag-switch" role="switch" aria-checked="'+!mine(k)+'" aria-label="'+w.name+' 맡기기" onclick="Agency.toggle(\''+k+'\')"><i></i><span>'+(mine(k)?'직접':'맡김')+'</span></button>'+
         '<button type="button" class="ag-go" onclick="'+w.go+'">'+w.hand+' ›</button></li>').join('')+'</ul>'+
       '<p class="ag-sum">오늘 낸 수수료 <b>'+(p.out.fee||0)+'냥</b> · 오늘 판 약재 <b>+'+(p.in.sale||0)+'냥</b></p>'+

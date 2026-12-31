@@ -39,10 +39,11 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 컴퓨터·태블릿에서 폰과 같은 화면을 여는 액자(크기, 배율, 켜지는 조건) | `src/desktop-frame.js`. 액자 안은 `?phone` 주소로 연 같은 게임이라 화면 코드가 따로 없다 |
 | 폰 세로 화면의 쪽 넘김(밀기·쪽 단추)과 밭 수확 전체 화면 | `src/pager.js`, `src/pager.css`, `src/mobile.js`의 `fitBoard()` |
 | 피격·사망·보스 등장 연출, 화면 흔들림 | `src/combat-fx.js` (저장·난수와 무관한 표시 전용) |
+| 거둔 만큼 싸우는 규칙(약기 부족), 밤의 경 수, 날마다 느는 맷집, 필살기, 배수진 | `src/core-loops.js`의 `DRAG`, `src/battle.js`의 `watches()`, `tune.swell`, `kit.art()`, `rally()` ([왜 이 값인가](docs/three-joys-2026-12-31.md)) |
 | 우두머리전: 세 고비, 큰 공격과 끊는 법, 빈틈, 길이 | 규칙과 수치는 `src/duel.js`의 `rule`, 맷집은 `src/battle.js`의 `tune.bossHp`, 연출은 `src/duel-scene.js`(표시 전용). 수치를 바꾸면 `scripts/boss_lab.cjs`로 다시 잰다 ([왜 이 값인가](docs/boss-fight-2026-12-31.md)) |
 | 폰 세로 화면의 무대: 타이틀, 새벽 책상, 날씨 마당, 밭, 저녁 야영, 밤 전장 | `src/title.js`, `dawn-desk.js`와 `desk-scene.js`, `yut-scene.js`, `harvest-stage.js`와 `harvest-board.js`, `camp-scene.js`, `night-stage.js`와 `night-scene.js`. 낮 화면의 뼈대는 `day-stage.js` |
 | 밭 수확 퍼즐: 맞추기와 합치기 규칙, 신명·새참·다섯 약재, 해의 길이, 엽전 값 | `src/puzzle.js`, `src/joy.js`, `src/weather.js`의 `SUN`, `src/core-loops.js`의 `FIELD` ([왜 이 값인가](docs/harvest-2026-12-26.md)) |
-| 야영 한 번에 끝내기, 병사 자동 배치, 전투력과 성문이 무사할 확률, 밤 맡기기 | `src/captain.js`. 한 번에 처리할 일의 순서는 `src/mobile.js`의 `campNudge()`, 기세는 `src/battle.js`의 `MOMENTUM` ([왜 이 값인가](docs/easy-camp-2026-12-27.md)) |
+| 야영 한 번에 끝내기, 병사 자동 배치, 전투력과 승산, 밤 맡기기 | `src/captain.js`. 한 번에 처리할 일의 순서는 `src/mobile.js`의 `campNudge()`, 기세는 `src/battle.js`의 `MOMENTUM` ([왜 이 값인가](docs/easy-camp-2026-12-27.md)) |
 | 맡기기: 남는 약재 자동 판매, 약재 매입·성벽 쌓기·심부름의 수수료, 직접 하면 0냥 | `src/agency.js`. 장꾼 주머니와 수수료율은 `src/economy.js`의 `PURSE`, `fee()` ([왜 이 값인가](docs/agency-2026-12-27.md)) |
 | 수확 정산·승리·함락·유물 상자 장면과 장막 전환 | `src/ceremony.js`, `src/ceremony.css` |
 | 서막 다섯 장면, 우두머리 등장, 거점 도착·수복의 그림(지도, 밤빛, 물, 저마다의 술법) | `src/tableau.js`. 서막의 글과 박자는 `src/title.js`의 `SCENES`(`cue`는 줄마다 글자가 번지는 초) |

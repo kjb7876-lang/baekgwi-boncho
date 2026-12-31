@@ -18,6 +18,7 @@
  *   keen    steady, plus facility upgrades, gun parts, mercenaries, buying herbs to the last coin and repairs below 80%.
  *   thumb   the phone's big button and nothing else: the entrusted formula, about twenty harvest swaps, then every offer the
  *           button makes at the camp (herbs, repair, merge, hire, facility). Throws nothing at night.
+ *   lazy    thumb that hardly touches the field: about ten swaps and never the second furrow.
  *   player  thumb with better matches: picks what the formula lacks, 28 swaps, throws its own jars and spends what is left on extra draws.
  *   hands   player with quick fingers: 58 swaps.
  *   own     player who hands nothing over: sells, buys and builds the wall by hand, so no fee is ever paid (src/agency.js).
@@ -25,7 +26,7 @@
  * Every morning one of the three plan cards (src/plans.js) is taken: the doctor's pick, or with PICK=field|brew|gun|camp a card of that
  * family whenever one lies there, PICK=random any of the three, PICK=card:<id> that card whenever it lies there, PICK=none no card power at all.
  * Every policy gets the free evening muster (two soldiers, odds from the yut throw and the field bingo) and its
- * automatic merges and formation, and buys extra draws while it keeps its hiring reserve. Hiring from the merchant only works from day 7. steady and keen also spend
+ * automatic merges and formation, and buys extra draws while it keeps its hiring reserve. Hiring from the merchant only works from day 3. steady and keen also spend
  * coins at night (cannon, ward, emergency levy) while they keep 30 / 10 coins in reserve, and build the wall from day 5.
  * steady and keen throw a brewed jar (src/jars.js) into any crowd of three; idle never throws.
  * Every soldier on the line is dosed automatically at nightfall when the cabinet holds the herbs.
@@ -39,8 +40,9 @@ const POLICIES={
   hands:{thumb:true,rank:true,jars:true,draws:true,swaps:58,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   player:{thumb:true,rank:true,jars:true,draws:true,swaps:28,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   own:{thumb:true,direct:true,rank:true,jars:true,draws:true,swaps:28,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:true},
+  lazy:{turn:false,thumb:true,swaps:9,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   thumb:{thumb:true,swaps:19,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  idle:{scout:false,swaps:9,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  idle:{turn:false,scout:false,swaps:9,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
   steady:{scout:true,swaps:26,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
   keen:{scout:true,swaps:37,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10,masonry:true}
 };
@@ -80,6 +82,11 @@ globalThis.SimPlayer=(()=>{
     if(id)Plans.choose(id);
   }
   function harvestMove(p){
+    // The one new furrow of the day: when this one is full, or at half the sun if tonight's formula needs herbs that do not grow here.
+    if(p.turn!==false&&Weather.canRotate()){
+      const h=S.day.harvest,want=Dosing.fieldCost(Rx.materialCost(S.day.formula.base)).cost,full=h.pool.every(id=>(S.inventory[id]||0)>=(want[id]||0));
+      if(full||h.work<h.base*.5)Weather.rotateField();
+    }
     // A ranking player looks for the match that fills tonight's formula; the others take the first one they see.
     const need=p.rank?Object.fromEntries(Rx.hud().ingredients.filter(i=>i.owned<i.need).map(i=>[i.name,2])):null;
     const m=(need?Puzzle.engine.rankMoves(S.puzzle,need,1,Joy.fever()):Puzzle.engine.moves(S.puzzle))[0];
@@ -253,7 +260,7 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
       moves++;game.elapse(6000);game.run(`Weather.tick(${beat})`);
     }
     game.run('Weather.tick(200)');
-    const goldBefore=game.run('Math.floor(S.gold)'),field=game.read('({moves:S.day.harvest.moves,coins:S.day.purse?.in?.field||0,joys:S.day.harvest.joys,bingo:S.day.harvest.bingo||0,jars:Jars.made()})');
+    const goldBefore=game.run('Math.floor(S.gold)'),field=game.read('({moves:S.day.harvest.moves,coins:S.day.purse?.in?.field||0,joys:S.day.harvest.joys,bingo:S.day.harvest.bingo||0,jars:Jars.made(),grown:Dosing.grown?Dosing.grown():0,need:S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length})');
     const fed=game.run('SimPlayer.camp(__p)');
     const odds=game.read('typeof Captain==="undefined"?null:({ours:Captain.might(),foe:Battle.forecast().hp,p:Captain.odds(),stars:S.units.map(u=>u.star),jars:Jars.left()})');
     const before=game.read('({day:S.wave,gold:Math.floor(S.gold),wall:S.wall,maxWall:S.maxWall,node:Campaign.nodeId(),field:Battlefields.current().id,fields:Battlefields.total(),level:S.level,score:S.day.formula?.score??null,squad:SimPlayer.squad()})');

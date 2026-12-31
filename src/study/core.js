@@ -2,7 +2,7 @@
 const StudyCore=(()=>{
   'use strict';
   const day=86400000, intervals=[1,3,7,14,30,60];
-  let registry, cardsById;
+  let registry, cardsById, complete=false;
   const tidy=s=>String(s??'').normalize('NFKC').replace(/\s+/g,' ').trim();
   const comparable=s=>tidy(s).toLowerCase().replace(/[\s\p{P}\p{S}]/gu,'');
   function hash(s){
@@ -154,7 +154,10 @@ const StudyCore=(()=>{
     return out;
   }
   function cards(){
-    if(registry)return registry;
+    // The efficacy text is a script of its own that may land after the first question; then the cards are dealt again with it.
+    const full=typeof HerbEfficacy!=='undefined';
+    if(registry&&(complete||!full))return registry;
+    complete=full;
     const official=MateriaCatalogue.entries.filter(e=>e.official).sort((a,b)=>a.official.number-b.official.number);
     const allDocs=official.map(e=>[e.key,comparable(e.official.indication)]);
     const phrases=new Map(official.map(e=>[e.key,excerpt(e,allDocs)]));

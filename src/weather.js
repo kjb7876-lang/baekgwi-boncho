@@ -170,16 +170,20 @@ const Weather = (() => {
     Puzzle.newBoard(S.puzzle);
     notify();return true;
   }
+  // What tonight's line still lacks of a herb that does not grow in this furrow.
+  function missing(h){
+    const want=Dosing.fieldCost(Rx.materialCost(day().formula.base)||{}).cost;
+    return Object.keys(want).filter(id=>!h.pool.includes(id)&&(S.inventory[id]||0)<want[id]);
+  }
   // `soon` leaves out the move still playing on the board: the button stays lit and waits its turn.
   function canRotate(soon){
     const h=day()?.harvest;
-    return usable('harvest')&&!preparing()&&h?.pool&&!h.turned&&remaining()>3&&(soon||!Puzzle.busy())&&
-      Object.entries(Rx.materialCost(day().formula.base)).some(([id,n])=>!h.pool.includes(id)&&(S.inventory[id]||0)<n);
+    return usable('harvest')&&!preparing()&&h?.pool&&!h.turned&&remaining()>3&&(soon||!Puzzle.busy())&&missing(h).length>0;
   }
   function bonusSupply(h){
     if(!h.pool||h.moves%2)return;
-    const cost=Rx.materialCost(day().formula.base);
-    const id=Object.keys(cost).find(id=>!h.pool.includes(id)&&(S.inventory[id]||0)<cost[id]);
+    // The scarcest first, so what is sent up from the next furrow adds up to whole doses.
+    const id=missing(h).sort((a,b)=>(S.inventory[a]||0)-(S.inventory[b]||0))[0];
     if(id)record(id,Economy.add(id,1));
   }
   function skill(){

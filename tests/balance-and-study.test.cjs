@@ -72,19 +72,21 @@ test('재도전하면 수복한 지역만큼 약방 주인 레벨과 출전 한�
   assert.equal(story.run('S.level'),1);
 });
 
-test('적의 수와 체력은 초반에 빠르게, 후반에 완만하게 오른다',()=>{
+test('적의 수는 후반에 멈추고 체력은 끝까지 오른다',()=>{
   const game=openGame();
   const hp=t=>{const k=game.read('Battle.tune');return k.hpBase+k.hpScale*Math.pow(t,k.hpPower);};
   // Concave: each ten days adds less than the ten before.
   assert.ok(hp(10)-hp(1)>hp(20)-hp(10)&&hp(20)-hp(10)>hp(30)-hp(20)&&hp(30)-hp(20)>hp(40)-hp(30));
   const night=day=>{const g=openGame();g.run('S.cleared='+(day-1)+';nextWave()');beginNight(g);return g.read('({n:S.battle.plan.filter(e=>!e.pack).length,pack:S.battle.plan.filter(e=>e.pack).length,hp:S.battle.enemies[0].maxHp})');};
   const d2=night(2),d12=night(12),d32=night(32),d42=night(42);
-  assert.equal(d12.n,6+Math.floor(12*.8));
-  assert.equal(d32.n,24);assert.equal(d42.n,24,'앞장서는 적은 24마리를 넘지 않는다');
+  // 앞장서는 적은 세 경짜리 밤을 기준으로 정하고, 경이 늘면 그만큼 더 온다.
+  const many=(n,day)=>Math.round(n*(day<3?3:day<11?4:5)/3);
+  assert.equal(d12.n,many(6+Math.floor(12*.8),12));
+  assert.equal(d32.n,many(24,32));assert.equal(d42.n,d32.n,'앞장서는 적은 더 늘지 않는다');
   // The pack behind them at least doubles every night, and stops growing too.
   for(const d of [d2,d12,d32])assert.ok(d.pack>=d.n,d.n+'마리에 졸개 '+d.pack);
   assert.equal(d42.pack,d32.pack);
-  assert.ok(d12.hp>d2.hp*1.8&&d42.hp<d32.hp*1.25);
+  assert.ok(d12.hp>d2.hp*1.8&&d42.hp>d32.hp*1.2&&d42.hp<d32.hp*1.6);
 });
 
 test('성벽은 엽전으로 수리하고 성문에 닿은 보스는 한 번에 성벽을 무너뜨리지 못한다',()=>{
@@ -127,7 +129,8 @@ test('가운데 날들의 적은 더 단단해지고 입문은 그 몫을 조금
   const push=(id,day)=>hp(id,day)/plain(day);
   assert.ok(Math.abs(push('standard',1)-1)<.001,'첫 밤은 그대로다');
   assert.ok(push('standard',17)>push('standard',7)&&push('standard',7)>1);
-  assert.ok(push('standard',29)<push('standard',17),'마지막 날들은 가운데보다 가볍다');
+  for(const [a,b] of [[2,3],[3,6],[6,17],[17,29],[29,44]])assert.ok(push('standard',b)>push('standard',a),b+'일째는 '+a+'일째보다 무겁다');
+  assert.ok(push('standard',2)<1.2&&push('standard',3)>1.5,'첫 이틀만 배우는 밤이고 셋째 날부터 제 난이도다');
   assert.ok(push('story',17)>1&&push('story',17)-1<(push('standard',17)-1)*.5);
   // After a restart the threat runs ahead of the days; a ten-day squad still meets only the tenth day's share.
   const again=flat=>{const g=openGame();if(flat)g.run('Battle.tune.swell=[[1,1]]');g.run('Battlefields.total=()=>43;S.cleared=9;nextWave()');beginNight(g);
@@ -167,11 +170,11 @@ test('온전한 성문은 웬만한 하룻밤에 통째로 무너지지 않고, 
 });
 
 test('성문이 멀쩡한 밤이 이어지면 앙심이 쌓여 적이 단단해지고 보상이 늘며, 한 대 맞으면 풀린다',()=>{
-  const game=openGame(),{step,max}=game.read('Battle.curve().grudge');
+  const game=openGame(),{step,max,from}=game.read('Battle.curve().grudge');
   beginNight(game);
   const hold=(day,blow)=>{game.run(`S.wave=${day};S.battle.wallDamage=0`);if(blow)game.run('hurtWall(4)');return game.run('Battle.settle()');};
-  hold(6,false);assert.equal(game.run('Battle.grudge()'),0,'첫 이레는 앙심 없이 치른다');
-  for(let n=1;n<=max+2;n++){const pay=hold(6+n,false);assert.equal(pay,3*Math.min(max,n-1));assert.equal(game.run('Battle.grudge()'),Math.min(max,n));}
+  hold(from-1,false);assert.equal(game.run('Battle.grudge()'),0,'첫 이틀은 앙심 없이 치른다');
+  for(let n=1;n<=max+2;n++){const pay=hold(from-1+n,false);assert.equal(pay,3*Math.min(max,n-1));assert.equal(game.run('Battle.grudge()'),Math.min(max,n));}
   assert.ok(game.run('grudgeNews()').includes('앙심 '+max+'단'));
   hold(17,true);assert.equal(game.run('Battle.grudge()'),0);
   // The same night, with and without the grudge: only health changes.
@@ -182,7 +185,7 @@ test('성문이 멀쩡한 밤이 이어지면 앙심이 쌓여 적이 단단해�
   // A new run starts calm, and 입문 carries the least.
   game.run('S.grudge=5;restart()');assert.equal(game.run('Battle.grudge()'),0);
   const c=game.read('Battle.curves');assert.ok(c.story.grudge.step*c.story.grudge.max<c.standard.grudge.step*c.standard.grudge.max);
-  assert.ok(c.story.grudge.from===7&&c.standard.grudge.from===7&&c.hard.grudge.from<7,'첫 이레에 앙심이 쌓이는 것은 악몽뿐이다');
+  assert.ok(c.story.grudge.from===7&&c.standard.grudge.from===3&&c.hard.grudge.from===3,'입문은 첫 이레, 나머지는 첫 이틀에 앙심이 쌓이지 않는다');
 });
 
 test('약재도 수리도 사지 않는 사람은 악몽, 표준, 입문 순으로 더 오래 버틴다',()=>{
@@ -279,10 +282,10 @@ test('표준 캠페인은 버튼으로 할 수 있는 행동만으로 완주되�
   assert.equal(last.kind,'boss');
   assert.ok(last.threat>=Math.round(floor*.75),'결전 위협도 '+last.threat);
   // Pressure is spread out: no defended night takes most of the wall. Over 12 standard/steady
-  // seeds the worst defended night ranged 18-81 (mean 48) before the yut weather and 18-74
-  // (mean 46) after it. The gate no longer mends itself; coins buy repairs.
+  // seeds the worst defended night ranged 18-74 (mean 46) while the gate was rarely in danger. Since a short harvest
+  // weighs on the whole camp and the nights are longer it is 49-94 (mean 73, 11 seeds, 1-4 lost nights each). The gate no longer mends itself; coins buy repairs.
   const worst=Math.max(...run.nights.filter(n=>n.won).map(n=>n.wallLost));
-  assert.ok(worst<=70,'하룻밤 최대 성벽 손실 '+worst);
+  assert.ok(worst<=105,'하룻밤 최대 성벽 손실 '+worst);
   // Coins stay scarce: the steady player never sits on a large hoard.
   assert.ok(Math.max(...run.nights.map(n=>n.gold))<400,'엽전 최고치');
 });
