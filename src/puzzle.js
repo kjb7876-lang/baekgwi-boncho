@@ -209,9 +209,12 @@ globalThis.Puzzle = (() => {
     for(let depth=1;depth<=LIMIT;depth++){
       const found=groups(cur);
       if(!found.length && !forced.length)break;
-      const born=new Map();
+      const born=new Map();let left=false;
       for(const g of found) {
         let special=g.dirs.size>1?'burst':g.longest>=5?'wild':g.longest===4?[...g.dirs][0]:'';
+        // A cascade always leaves something behind: a line where it goes on, a bursting flower from the third step.
+        if(!special && depth>1 && !left)special=depth>2?'burst':[...g.dirs][0];
+        if(special && depth>1)left=true;
         if(!special && opts.bonusSpecialChance>0 && random()<Math.min(.65,opts.bonusSpecialChance))special=[...g.dirs][0];
         if(special) {
           const order=[...(depth===1?[b,a]:[]),[...g.ids][Math.floor(g.ids.size/2)],...g.ids];
@@ -230,26 +233,36 @@ globalThis.Puzzle = (() => {
     if(!stable(cur)){cur=reshuffle(cur,keys,odds,random);reshuffled=true;}
     return {valid:true,swapped,board:cur,steps,totals,reshuffled,served:!!opts.meal&&!meal,...(joined?{merged:joined.kind,armed:[...joined.armed.keys()]}:{})};
   }
-  /* The sun is down: the last light settles on `count` herbs as powers, and everything left on the board goes off,
-     a few at a time, until nothing holds a power any more. */
-  function lastLight(board,{keys,random,weights,specialRadius,count=5}) {
-    const odds=probabilities(keys,weights),radius=1+Math.min(2,Math.max(0,Number(specialRadius)||0)),steps=[],armed=[];
-    let cur=copy(board);
-    const plain=cur.map((p,i)=>i).filter(i=>!cur[i].s);
-    for(let k=0;k<count&&plain.length;k++){
-      const i=plain.splice(Math.floor(random()*plain.length),1)[0];
-      cur[i].s=['burst','row','col'][k%3];armed.push(i);
-    }
-    const swapped=copy(cur);
-    for(let depth=1;depth<=LIMIT;depth++){
-      const found=groups(cur),held=cur.map((p,i)=>i).filter(i=>cur[i].s);
-      if(!found.length&&!held.length)break;
-      const forced=held.slice(0,depth<=2?1:Math.ceil(held.length/3));
-      const cut=reach(cur,{found,forced,radius}),{next,frame}=advance(cur,cut,new Map(),{keys,odds,random});
-      steps.push({depth,longest:0,...frame,board:copy(next)});cur=next;
+  /* The sun is down: the last light settles on some herbs as powers, and everything left on the board goes off,
+     a few at a time, until nothing holds a power any more. Each number in `waves` is one such round, and `all` takes
+     the whole field at the end. A step that opens a later round carries the herbs it lights (`arm`) and the board they stand on (`from`). */
+  function lastLight(board,{keys,random,weights,specialRadius,waves=[5],all=false}) {
+    const odds=probabilities(keys,weights),radius=1+Math.min(2,Math.max(0,Number(specialRadius)||0)),steps=[];
+    let cur=copy(board),first=[],swapped=null;
+    const burn=(cut,more={})=>{const {next,frame}=advance(cur,cut,new Map(),{keys,odds,random});steps.push({depth:1,longest:0,...frame,...more,board:copy(next)});cur=next;};
+    waves.forEach((count,wave)=>{
+      const plain=cur.map((p,i)=>i).filter(i=>!cur[i].s),armed=[];
+      for(let k=0;k<count&&plain.length;k++){
+        const i=plain.splice(Math.floor(random()*plain.length),1)[0];
+        cur[i].s=['burst','row','col'][k%3];armed.push(i);
+      }
+      let open={arm:armed,from:copy(cur)};
+      if(!swapped){swapped=open.from;first=armed;open={};}
+      // The first round goes off one by one, the later ones in greater and greater handfuls.
+      for(let depth=1;depth<=LIMIT;depth++){
+        const found=groups(cur),held=cur.map((p,i)=>i).filter(i=>cur[i].s);
+        if(!found.length&&!held.length)break;
+        const forced=held.slice(0,!wave&&depth<=2?1:Math.ceil(held.length/(wave>1?1.5:3)));
+        burn(reach(cur,{found,forced,radius}),{depth,wave,...open});open={};
+      }
+    });
+    if(all){
+      const from=copy(cur),cut=reach(cur,{forced:from.map((p,i)=>i),radius});
+      burn({...cut,fx:[{k:'all',i:Math.floor(SIZE/2)}]},{wave:waves.length,arm:[],from,all:true});
+      for(let depth=2;depth<=LIMIT;depth++){const found=groups(cur);if(!found.length)break;burn(reach(cur,{found,radius}),{depth,wave:waves.length});}
     }
     if(!stable(cur))cur=reshuffle(cur,keys,odds,random);
-    return {valid:true,swapped,board:cur,steps,armed,reshuffled:false};
+    return {valid:true,swapped,board:cur,steps,armed:first,reshuffled:false};
   }
   const KEYS=['당귀','황기','홍화','감초','작약','진피','생강'];
   const specialNames={row:'가로 풍년',col:'세로 풍년',burst:'꽃폭죽',wild:'만약채집'};
@@ -274,19 +287,23 @@ globalThis.Puzzle = (() => {
   const beat=()=>painted()?PAINTED:PLAIN;
   /* A great effect stops the day: a power or a merge going off, a cascade of three, the festival's opening.
      Sun and festival wait until it has played out and its herbs and words are gone (`hush`), or until the next move.
-     In the festival every match goes off, so one festival waits ENCORE seconds at most and cannot go on for ever. */
-  const SETTLE=.2,FANFARE=.5,ENCORE=7;
+     In the festival every match goes off, so one festival waits ENCORE seconds at most and cannot go on for ever.
+     Great effects bring on more great effects, so after CALM seconds of waiting in one day the sun only slows for them. */
+  const SETTLE=.2,FANFARE=.5,ENCORE=3,CALM=27,SLOW=.4,CODA=[.7,.8,.9,1.1,1.3,1.7];
   let hush=0,encore=ENCORE;
   const grandeur=r=>!r.valid?0:r.merged||r.steps.some(s=>s.festival)||r.armed?.length?2:r.steps.some(s=>s.triggered.length||s.depth>=3)?1:0;
-  const still=()=>painted()&&(hush>0||!!busy?.great&&(busy.opening||!Joy.fever()||encore>0));
+  const calm=()=>(S.day?.harvest?.waited||0)>=CALM;
+  const still=()=>painted()&&!calm()&&(hush>0||!!busy?.great&&(busy.opening||!Joy.fever()||encore>0));
   // How much of a step the sun and the festival really get to use.
   function flow(dt){
     if(!painted())return dt;
+    const h=S.day?.harvest,wait=n=>{if(h)h.waited=(h.waited||0)+n;};
+    if(calm()&&!busy?.opening){hush=Math.max(0,hush-dt);return dt*(busy?SLOW:1);}
     if(busy?.great){
-      if(busy.opening||!Joy.fever())return 0;
-      const held=Math.min(encore,dt);encore-=held;dt-=held;
+      if(busy.opening||!Joy.fever()){wait(dt);return 0;}
+      const held=Math.min(encore,dt);encore-=held;dt-=held;wait(held);
     }
-    const rest=Math.min(hush,dt);hush-=rest;
+    const rest=Math.min(hush,dt);hush-=rest;wait(rest);
     return (dt-rest)*(busy?.8:1);
   }
   let mount=null,boundState=null,slots=[],selected=-1,hinted=[],hintToken=0,busy=null,timers=new Set(),shown=null,gesture=null;
@@ -454,8 +471,10 @@ globalThis.Puzzle = (() => {
       if(art)FieldBoard.swap(a,b,true,T.swap*slow);
       paint(before,{[a]:'hb-trade',[b]:'hb-trade'});
     }
+    let total=0;
     function done(){
-      busy=null;hush=!active.great?0:active.opening?FANFARE:Joy.fever()?0:active.great>1?FANFARE:SETTLE;shown=S.puzzle;paint(S.puzzle);
+      if(result.last&&stage)HarvestStage.curtain();
+      busy=null;hush=result.last?CODA[Joy.feast().n]:!active.great?0:active.opening?FANFARE:Joy.fever()?0:active.great>1?FANFARE:SETTLE;shown=S.puzzle;paint(S.puzzle);
       if(art)FieldBoard.settle(S.puzzle,{linkAt:result.linkAt,shuffled:result.reshuffled});
       if(active.queue&&playing()){
         const {from,to,sure}=active.queue;
@@ -473,22 +492,32 @@ globalThis.Puzzle = (() => {
     }
     function step(n) {
       if(n>=result.steps.length){done();return;}
-      const frame=result.steps[n], prev=n?result.steps[n-1].board:result.swapped,late=n>=4&&swapped;
+      const frame=result.steps[n];
+      if(!frame.from){strike(n);return;}
+      // Another round of the sunset feast: the field lights up again before it goes off.
+      if(stage)HarvestStage.round(frame);
+      if(art)FieldBoard.arm(frame.arm,frame.from,T.arm*pace());
+      paint(frame.from);delay(()=>strike(n),T.arm||160);
+    }
+    function strike(n) {
+      const frame=result.steps[n], prev=frame.from||(n?result.steps[n-1].board:result.swapped),late=n>=4&&swapped;
       if(frame.depth>1&&swapped)status(frame.depth+' 연쇄','chain');
-      const cls={};for(const i of frame.removed)cls[i]='hb-harvest';
+      const cls={};for(const i of frame.removed)cls[i]='hb-harvest';total+=frame.removed.length;
       paint(prev,cls);
       const clearing=!swapped?T.lastClear||T.lateClear:late?T.lateClear:T.clear,falling=!swapped?T.lastFall||T.lateFall:late?T.lateFall:T.fall;
       if(art)FieldBoard.clear(prev,frame,clearing*pace());
       if(stage){
-        HarvestStage.reap(frame,prev);if(swapped&&!frame.merged)HarvestStage.cheer(frame.depth,frame.removed);
-        if(frame.coins>0)FieldBoard.word(frame.removed,'+'+frame.coins+'냥',frame.depth>=3);
+        HarvestStage.reap(frame,prev);if(swapped&&!frame.merged)HarvestStage.cheer(frame.depth,frame.removed,total);if(result.last)HarvestStage.toast(frame);
+        if(frame.coins>0&&!result.last)FieldBoard.word(frame.removed,'+'+frame.coins+'냥',frame.depth>=3);
         if(frame.ate)HarvestStage.fed(frame.ate,frame.removed.find(i=>prev[i].t));
       }
       else{
         const first=frame.triggered[0]??frame.removed[0]; if(first!==undefined)flight(first,prev[first].h,frame.depth);
         if(frame.coins>0)coinPop(frame.removed,frame.coins,frame.depth);
       }
-      if(frame.festival){if(stage)HarvestStage.shout('신명 난다!','해가 멈추고 맞출 때마다 꽃폭죽이 터집니다.',4);if(typeof sfx==='function')sfx('festival');}
+      if(frame.lantern){if(stage)HarvestStage.lantern(frame.lantern);else fieldMessage('등롱 '+frame.lantern+'개 · 해넘이 잔치가 커집니다');}
+      if(swapped&&!frame.festival&&frame.triggered.length&&typeof haptic==='function')haptic('combo');
+      if(frame.festival){if(typeof haptic==='function')haptic('success');if(stage)HarvestStage.shout('신명 난다!','해가 멈추고 맞출 때마다 꽃폭죽이 터집니다.',4,5);if(typeof sfx==='function')sfx('festival');}
       if(art)for(const line of frame.bingo||[])FieldBoard.bingo(line);
       if(typeof sfx==='function'){sfx('match',frame.depth);if(frame.triggered.length)sfx('beam',Math.min(4,frame.triggered.length));if(frame.ate)sfx('meal');}
       delay(()=>{
@@ -501,7 +530,7 @@ globalThis.Puzzle = (() => {
     }
     // Merged powers and the last light first show what they are about to set off.
     function begin(){
-      if(result.merged){if(stage)HarvestStage.shout(mergeNames[result.merged],'합치기',2+(result.merged==='all'?2:1));else status(mergeNames[result.merged],'chain');if(typeof sfx==='function')sfx('merge');if(typeof haptic==='function')haptic('combo');}
+      if(result.merged){if(stage)HarvestStage.shout(mergeNames[result.merged],'합치기',2+(result.merged==='all'?2:1),3);else status(mergeNames[result.merged],'chain');if(typeof sfx==='function')sfx('merge');if(typeof haptic==='function')haptic('combo');}
       if(!result.armed?.length){step(0);return;}
       if(art)FieldBoard.arm(result.armed,result.swapped,(T.arm||0)*pace());
       paint(result.swapped);delay(()=>step(0),T.arm||160);
@@ -516,10 +545,10 @@ globalThis.Puzzle = (() => {
       const amounts=Weather.resolveStage(stage,momentBoard);stage.picked=amounts;
       momentBoard=stage.board;stage.gains={};
       for(const [id,n] of Object.entries(amounts))if(typeof harvest==='function'){
-        const stored=harvest(id,n*(last?Joy.LAST_YIELD:1)*(1+(stage.triggered.length?bonus:0))/Joy.PER_ROOT);stage.gains[id]=stored;Weather.record(id,stored);
+        const stored=harvest(id,n*(last?Joy.bounty(stage):Joy.root(S.day.harvest))*(1+(stage.triggered.length?bonus:0)));stage.gains[id]=stored;Weather.record(id,stored);
       }
       // The last light goes off in many small steps; it pays by the power, not like one endless chain,
-      // and brings in seven times the herbs, so that a slow day still ends with a full basket.
+      // and brings in several times the herbs (Joy.bounty), so that a slow day still ends with a full basket.
       stage.coins=Purse.field(last?{...stage,depth:1}:stage,automatic,last);
       if(!last&&typeof onCombo==='function')onCombo(stage.depth,stage.removed.length,automatic);
       if(!last)Roster.relicHarvest(stage.depth,stage.triggered.length);
@@ -553,10 +582,10 @@ globalThis.Puzzle = (() => {
     if(painted()&&(busy||hush>0))return true;
     if(h.closed||!h.moves)return false;
     h.closed=true;selected=-1;hinted=[];hintToken++;releaseGesture();status('');
-    const result=lastLight(S.puzzle,{keys:growing(),random:randomUnit,weights:liveWeights(),specialRadius:rules().specialRadius,count:3+Math.round(4*Joy.progress())});
-    S.puzzle=result.board;shown=result.board;gather(result,{last:true});
+    const result=lastLight(S.puzzle,{keys:growing(),random:randomUnit,weights:liveWeights(),specialRadius:rules().specialRadius,...Joy.show()});
+    result.last=true;S.puzzle=result.board;shown=result.board;gather(result,{last:true});
     if(!painted())return false;
-    if(typeof HarvestStage!=='undefined'&&HarvestStage.active())HarvestStage.shout('해넘이 잔치','남은 특수 약재가 한꺼번에 터집니다.',4);
+    if(typeof HarvestStage!=='undefined'&&HarvestStage.active())HarvestStage.nightfall();
     if(typeof sfx==='function')sfx('sunset');
     present(result);return true;
   }
@@ -580,7 +609,8 @@ globalThis.Puzzle = (() => {
     S.puzzle=sow();
     // A new furrow keeps the powers and the meal that were already waiting on the old one.
     if(kept)S.puzzle.forEach((p,i)=>{S.puzzle[i]=cell(p.h,kept[i].s,kept[i].t);});
-    else for(let n=Math.min(SIZE,Plans.mod('power'));n>0;){const i=Math.floor(randomUnit()*SIZE),p=S.puzzle[i];if(p.s)continue;S.puzzle[i]=cell(p.h,['burst','row','col'][n--%3],p.t);}
+    // Every day opens with a few powers already glowing, so the first moves go off with a bang.
+    else for(let n=Math.min(SIZE,Joy.GIFT+Plans.mod('power'));n>0;){const i=Math.floor(randomUnit()*SIZE),p=S.puzzle[i];if(p.s)continue;S.puzzle[i]=cell(p.h,['burst','row','col'][n--%3],p.t);}
     shown=S.puzzle;if(painted())FieldBoard.sow(S.puzzle);paint(S.puzzle);return S.puzzle;
   }
   function attach(host) {

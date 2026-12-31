@@ -27,7 +27,7 @@ const Weather = (() => {
   const fallbackYield={clear:1.08,rain:1.2,frost:.95,snow:.88,drought:.8,flood:.9,bumper:1.4};
   // Seconds of sunlight on a clear day. The field is the heart of the day, so it gets a round's worth;
   // with the waits for great effects a round lasts about two minutes (docs/harvest-shorter-2026-12-30.md).
-  const SUN={story:53,standard:43,hard:37}, HELP=7;
+  const SUN={story:29,standard:21,hard:17}, HELP=7;
   const prepSeconds = 3, startCueSeconds = .65, rollSeconds = .9;
   let beat = 1;
   const terrainNames={dew:'이슬',ice:'서리',dry:'마른 흙',mud:'침수'};

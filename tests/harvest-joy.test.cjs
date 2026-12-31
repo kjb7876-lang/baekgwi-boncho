@@ -11,11 +11,12 @@ const board=`globalThis.plain=()=>Array.from({length:49},(_,i)=>({h:Joy.growing(
 const swap=(game,a,b,s,t)=>game.read(`(()=>{const b=plain();b[${a}].s='${s}';b[${b}].s='${t}';
   const r=Puzzle.engine.settleMove(b,${a},${b},{keys:Joy.growing(),random:rng});return {merged:r.merged,armed:r.armed,first:r.steps[0].removed.length,fx:r.steps[0].fx.map(f=>f.k)};})()`);
 
-test('수확 시간은 난이도마다 전보다 30%쯤 짧고 첫날에는 7초를 더 준다',()=>{
-  for(const [difficulty,old] of [['story',77],['standard',63],['hard',53]]){
+test('해의 길이는 쉬운 난이도일수록 길고 첫날에는 7초를 더 준다',()=>{
+  // The sun itself was cut by nearly half, because more of the round is now spent watching great effects; the round as a whole is a fifth shorter.
+  for(const [difficulty,old] of [['story',53],['standard',43],['hard',37]]){
     const game=openGame();game.run(`setDifficulty('${difficulty}')`);beginHarvest(game);
     const base=game.run('S.day.harvest.base');
-    assert.equal(base,game.run(`Weather.SUN.${difficulty}`)+7);assert.ok(Math.abs((base-7)/old-.7)<.03,difficulty+' '+base);
+    assert.equal(base,game.run(`Weather.SUN.${difficulty}`)+7);assert.ok(Math.abs((base-7)/old-.53)<.08,difficulty+' '+base);
   }
 });
 
@@ -87,7 +88,7 @@ test('큰 효과가 터지는 동안 해가 멈추고, 연출이 끝난 뒤에 �
   assert.ok(rest>0&&moved>rest,`판이 멎은 때 ${rest}, 해가 다시 간 때 ${moved}`);assert.ok(!game.run('Puzzle.still()'));
 });
 
-test('신명을 여는 연출이 끝나야 7초를 세기 시작하고, 신명 동안의 멈춤은 7초까지다',()=>{
+test('신명을 여는 연출이 끝나야 7초를 세기 시작하고, 신명 동안의 멈춤은 3초까지다',()=>{
   const game=paintedField();
   game.run('{S.puzzle=plain();S.puzzle[24].s="row";S.puzzle[25].s="col";S.day.harvest.joy=Joy.need(S.day.harvest)-1;Puzzle.render();Puzzle.exchange(24,25);}');
   assert.equal(game.run('S.day.harvest.fever'),7);
@@ -95,7 +96,7 @@ test('신명을 여는 연출이 끝나야 7초를 세기 시작하고, 신명 �
   game.run('Weather.tick(1);Weather.tick(1)');assert.ok(game.run('S.day.harvest.fever')<7);
   // 한 수가 끝없이 이어진다고 쳐도 신명은 언젠가 끝난다.
   play(game,24,25,'burst','burst');const left=game.run('S.day.harvest.fever');
-  game.run('Weather.tick(6.5)');assert.equal(game.run('S.day.harvest.fever'),left);
+  game.run('Weather.tick(2.5)');assert.equal(game.run('S.day.harvest.fever'),left);
   game.run('Weather.tick(20)');assert.ok(!game.run('Joy.fever()'));
 });
 
@@ -140,7 +141,7 @@ test('온 밭을 거두면 새 바퀴가 시작되고 앞 바퀴의 빙고 줄�
   game.run('Muster.stamp([48])');
   assert.equal(game.run('Muster.bingo()'),16);assert.ok(part<16);
   assert.equal(game.run('S.gold')-gold,3);assert.equal(game.run('Muster.stamped(0)'),false);
-  assert.equal(game.run('Muster.turnsOf(16)'),3);assert.equal(game.run('Muster.turnsOf(500)'),4);
+  assert.equal(game.run('Muster.turnsOf(16)'),2);assert.equal(game.run('Muster.turnsOf(17)'),3);assert.equal(game.run('Muster.turnsOf(500)'),4);
 });
 
 test('새 이랑을 열어도 모아 둔 힘과 새참은 판에 남는다',()=>{
@@ -168,9 +169,47 @@ test('하루 최고 수확은 기록으로 남고, 넘어선 날에만 신기록
   game.run('delete S.day.harvest.haul;S.day.harvest.byHerb={당귀:33};Joy.record()');assert.equal(game.run('S.meta.fieldBest'),33);assert.equal(game.run('S.day.harvest.newBest'),true);
 });
 
-// The sun's seconds are only part of it: the waits for great effects count for the player too. It was about 180 seconds before 2026-12-30.
-test('보통 빠르기로 두는 한 판은 연출까지 합쳐 두 분 남짓이다',()=>{
+// The sun's seconds are only part of it: the waits for great effects count for the player too. It was about 123 seconds before 2026-12-31.
+test('보통 빠르기로 두는 한 판은 연출까지 합쳐 백 초 안팎이다',()=>{
   const runs=[1,2,3,4,5,6].map(k=>lived({day:12,seed:18210321+k*7919,think:1.1,difficulty:'standard'}));
   const mean=runs.reduce((n,r)=>n+r.t,0)/runs.length;
-  assert.ok(mean>100&&mean<145,mean.toFixed(1)+'초');
+  assert.ok(mean>85&&mean<118,mean.toFixed(1)+'초');
+});
+
+test('연쇄가 이어지면 단계마다 빛나는 약재가 하나씩 남는다',()=>{
+  const game=field();
+  const seen=game.read(`(()=>{let steps=0,left=0;for(let n=0;n<80;n++){
+    const b=Puzzle.engine.fresh(Joy.growing(),Puzzle.engine.probabilities(Joy.growing()),rng),m=Puzzle.engine.moves(b)[0];
+    const r=Puzzle.engine.settleMove(b,m.a,m.b,{keys:Joy.growing(),random:rng});
+    r.steps.forEach((s,i)=>{if(!i)return;steps++;if(s.board.some(p=>p.s))left++;});}return {steps,left};})()`);
+  assert.ok(seen.steps>10);assert.equal(seen.left,seen.steps);
+});
+
+test('거둔 만큼 등롱이 켜지고, 등롱이 많을수록 해넘이 잔치가 커진다',()=>{
+  const lit=openGame(),marks=lit.read('Joy.FEAST');assert.equal(marks.length,5);
+  marks.forEach((n,i)=>{assert.equal(lit.run(`Joy.feast({picked:${n}}).n`),i+1);assert.equal(lit.run(`Joy.feast({picked:${n-1}}).n`),i);});
+  const feast=(picked,seed)=>{
+    const game=field({seed});
+    game.run('for(const id of S.day.harvest.pool)S.inventory[id]=0;{const m=Puzzle.engine.moves(S.puzzle)[0];Puzzle.exchange(m.a,m.b);}');game.elapse(6000);
+    game.run(`S.day.harvest.picked=${picked};S.puzzle.forEach(p=>{p.s='';});`);
+    const before=game.run('S.day.purse?.in?.field||0');game.run('Weather.finish();Weather.tick(.1)');
+    return game.run('S.day.purse?.in?.field||0')-before;
+  };
+  const mean=n=>{let sum=0;for(let k=0;k<8;k++)sum+=feast(n,101+k*7919);return sum/8;};
+  const [none,two,four,five]=[0,marks[1],marks[3],marks[4]].map(mean);
+  assert.ok(none>0&&two>none&&four>two*1.3&&five>four,[none,two,four,five].join(' < '));
+});
+
+test('해넘이 잔치는 판을 거듭하고, 등롱 다섯이면 온 밭이 한꺼번에 터진다',()=>{
+  const game=field();
+  const r=game.read(`(()=>{const r=Puzzle.engine.lastLight(S.puzzle,{keys:Joy.growing(),random:rng,...{waves:[7,7,13,17],all:true}});
+    return {opens:r.steps.filter(s=>s.from).map(s=>[s.wave,s.arm.length,s.from.filter(p=>p.s).length]),all:r.steps.filter(s=>s.all).map(s=>s.removed.length),left:r.board.filter(p=>p.s).length,first:r.armed.length};})()`);
+  assert.equal(r.first,7);assert.deepEqual(r.opens.map(o=>o[0]),[1,2,3,4]);assert.deepEqual(r.opens.map(o=>o[1]),[7,13,17,0]);
+  assert.deepEqual(r.all,[49]);assert.equal(r.left,0);
+});
+
+test('등롱이 없던 저장에서 이어도 잔치는 열린다',()=>{
+  const game=field();game.run('{const m=Puzzle.engine.moves(S.puzzle)[0];Puzzle.exchange(m.a,m.b);}');game.elapse(6000);
+  game.run('delete S.day.harvest.picked;delete S.day.harvest.feast;delete S.day.harvest.waited');
+  assert.equal(game.run('Joy.feast().n'),0);game.run('Weather.tick(500)');assert.equal(game.run('S.day.stage'),'camp');assert.ok(Number.isFinite(game.run('S.gold')));
 });

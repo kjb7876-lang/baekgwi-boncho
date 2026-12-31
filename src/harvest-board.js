@@ -16,7 +16,7 @@ const FieldBoard=(()=>{
   const INK='#1d120a';
   let host=null,canvas=null,ctx=null,on=false,dpr=1,geo=null,bed=null,bedKey='';
   let tiles=[],dying=[],bits=[],beams=[],rings=[],bolts=[],texts=[],lines=[],selected=-1,pressed=-1,pull=null,hinted=[];
-  let party=false,shake=0,heat=0,last=0,busyUntil=0,dirty=true,lastIdle=0,intro=false;
+  let party=false,shake=0,punch=0,heat=0,last=0,busyUntil=0,dirty=true,lastIdle=0,intro=false;
   const sprites=new Map(),icons=new Map(),glows=new Map();
   const thrifty=()=>typeof CombatFX!=='undefined'&&CombatFX.thrifty();
   let quiet=false;
@@ -337,7 +337,7 @@ const FieldBoard=(()=>{
   function shatter(o,power=1){
     if(quiet)return;
     const [x,y]=at(o.i),[hi,face,lo]=BODY[o.k%7],n=Math.round((thrifty()?3:8)*power);
-    for(let j=0;j<n&&bits.length<(thrifty()?60:240);j++){
+    for(let j=0;j<n&&bits.length<(thrifty()?60:340);j++){
       const a=wild(TAU),v=wild(250,90)*(.8+power*.2);
       bits.push({x:x+Math.cos(a)*geo.R*.4,y:y+Math.sin(a)*geo.R*.4,vx:Math.cos(a)*v,vy:Math.sin(a)*v-90,g:620,life:0,max:wild(.62,.36),size:wild(geo.R*.27,geo.R*.12),c:j%3===0?hi:j%3===1?face:lo,kind:j%4===3?'leaf':'shard',r:wild(TAU),vr:wild(14,-14)});
     }
@@ -424,7 +424,7 @@ const FieldBoard=(()=>{
   }
 
   /* ── 매 프레임 ── */
-  const lively=t=>t<busyUntil||dying.length||bits.length||beams.length||rings.length||bolts.length||texts.length||lines.length||shake>.2||tiles.some(o=>o?.a);
+  const lively=t=>t<busyUntil||dying.length||bits.length||beams.length||rings.length||bolts.length||texts.length||lines.length||shake>.2||punch||tiles.some(o=>o?.a);
   function draw(t){
     if(!on)return;
     if(!visible()){if(canvas.style.visibility!=='hidden')canvas.style.visibility='hidden';last=0;return;}
@@ -442,6 +442,8 @@ const FieldBoard=(()=>{
     const dt=last?clamp((t-last)/1000,0,.05):0;last=t;lastIdle=t;dirty=false;
     ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,geo.w+geo.pad*2,geo.h+geo.pad*2);
     if(shake>.2){ctx.translate(wild(shake,-shake),wild(shake,-shake));shake*=Math.exp(-dt*13);}else shake=0;
+    // A great effect knocks the whole field towards the player for a moment.
+    if(punch>.004){const k=1+punch,X=geo.pad+geo.w/2,Y=geo.pad+geo.h/2;ctx.translate(X*(1-k),Y*(1-k));ctx.scale(k,k);punch*=Math.exp(-dt*11);}else punch=0;
     ctx.drawImage(drawBed(),0,0,geo.w+geo.pad*2,geo.h+geo.pad*2);
     ctx.save();ctx.beginPath();ctx.rect(geo.pad-geo.cw*.1,geo.pad-2,geo.w+geo.cw*.2,geo.h+geo.pad);ctx.clip();
     let top=null;
@@ -497,7 +499,7 @@ const FieldBoard=(()=>{
       dying.push({...o,i,t:t+wait,d:ms*1.25,into:into.get(i),power:into.has(i)?0:depth>=4?1.5:depth>=2?1.2:1});tiles[i]=null;
     }
     for(const b of reborn){const o=tiles[b];if(o)o.a={kind:'prize',t:t+ms*.5,d:240};}
-    if(!quiet){shake=Math.max(shake,Math.min(5.5,(depth-1)*1.1));heat=Math.min(1,heat+.12*depth);}
+    if(!quiet){punch=Math.max(punch,Math.min(.045,frame.removed.length>8?.0013*frame.removed.length:0));shake=Math.max(shake,Math.min(5.5,(depth-1)*1.1));heat=Math.min(1,heat+.12*depth);}
     hold(ms*1.4);
   }
   function drop(frame,ms){
@@ -539,7 +541,7 @@ const FieldBoard=(()=>{
   // A new field: every row drops in from above, the bottom row first. The rows wait for the first
   // frame that has a place for them, because a field is sown while its page is still hidden.
   function sow(board){
-    dying=[];bits=[];beams=[];rings=[];bolts=[];texts=[];lines=[];shake=0;tiles=board.map(make);
+    dying=[];bits=[];beams=[];rings=[];bolts=[];texts=[];lines=[];shake=punch=0;tiles=board.map(make);
     for(const p of board)if(on)icon(p.h);
     intro=on&&!quiet;dirty=true;
   }

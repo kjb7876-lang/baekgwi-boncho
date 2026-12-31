@@ -54,7 +54,8 @@ test('끊지 못한 내려찍기는 예고한 줄만 때리고 성문은 그대�
   wait(game,'boss.channel>0');assert.equal(game.run('boss.move'),'slam');
   // One soldier on every row, all within reach.
   game.run('S.units.forEach(u=>u.slot=-1);while(S.units.length<3)S.units.push({...S.units[0],uid:9000+S.units.length});S.units.slice(0,3).forEach((u,i)=>{u.slot=i*3+1;u.hp=1e9;});globalThis.aim=boss.aim;S.wall=S.maxWall');
-  wait(game,'!boss.channel',4);
+  // Small foes that wander in behind the boss are sent away: only the blow itself may land.
+  wait(game,'(S.battle.enemies=S.battle.enemies.filter(e=>e.boss),!boss.channel)',4);
   const hurt=game.read('S.units.slice(0,3).map(u=>1e9-u.hp>1)');
   assert.deepEqual(hurt,[0,1,2].map(n=>n===game.run('aim')));
   assert.equal(game.run('S.wall'),game.run('S.maxWall'));

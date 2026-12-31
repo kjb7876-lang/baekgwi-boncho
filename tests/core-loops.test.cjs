@@ -7,7 +7,8 @@ const {beginHarvest,enterCamp}=require('./support.cjs');
 test('밭에서 손으로 맞추면 엽전이 들어오고 자동 교환은 절반만 받는다',()=>{
   const game=openGame();beginHarvest(game);game.run('tick(1);tick(1);tick(1)');
   const before=game.run('S.gold');
-  for(let i=0;i<42;i++){game.run('{const m=Puzzle.engine.moves(S.puzzle)[0];Puzzle.exchange(m.a,m.b);}');game.elapse(6000);}
+  // The hand takes the same good matches the helper would, so only the pay differs.
+  for(let i=0;i<42;i++){game.run('{const m=Puzzle.engine.rankMoves(S.puzzle,{},1,Joy.fever())[0];Puzzle.exchange(m.a,m.b);}');game.elapse(6000);}
   const hand=game.run('S.gold')-before;
   assert.ok(hand>=6,'손 교환 42번 엽전 '+hand);
   // 삼연쇄 덤은 밭 엽전 장부 밖에서 하루 세 번까지만 붙는다.

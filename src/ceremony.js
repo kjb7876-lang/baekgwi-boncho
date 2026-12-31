@@ -183,6 +183,8 @@ const Ceremony=(()=>{
   const HEAP=[[50,2],[27,0],[73,0],[39,5],[62,5],[15,4],[85,4],[50,19],[31,17],[69,17],[42,31],[59,31],[22,17],[78,17],[50,43]];
   function harvest(){
     const h=S.day?.harvest,m=S.day?.muster;if(!h)return false;
+    // The feast gives the evening its name, the basket its size, and tomorrow its goal.
+    const feast=Joy.feast(h);
     const picked=Object.entries(h.byHerb||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),total=picked.reduce((a,[,v])=>a+Math.floor(v),0);
     const need=Math.max(1,S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length),doses=Math.min(need,Dosing.grown()),coins=S.day.purse?.in?.field||0,lines=h.bingo||0,best=S.meta.fieldBest||0;
     const pile=[];for(let i=0;pile.length<Math.min(15,total)&&i<60;i++){const p=picked[i%picked.length];if(p&&(i<picked.length||p[1]>i))pile.push(p[0]);}
@@ -190,9 +192,10 @@ const Ceremony=(()=>{
     const marks=[0,...Muster.TURNS],turns=m?.free||0,plan=turns-Muster.turnsOf(lines);
     const came=turns?'<p class="cmTurns">'+marks.map((k,i)=>'<i class="'+(lines>=k?'on':'')+'" style="--i:'+i+'"><b>'+(k?k+'줄':'거저')+'</b></i>').join('')+(plan>0?'<i class="on plan" style="--i:4"><b>방책 +'+plan+'</b></i>':'')+'</p>':'';
     return raise('harvest',{label:Daybook.dayName(S.wave)+' 수확 정산',back:'<div class="cmDusk"><i class="cmSky"></i><i class="cmSun"></i><i class="cmHills" style="'+url(HarvestStage.pictures[0])+'"></i><i class="cmGround"></i></div>',auto:1100,
-      body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘</small>'+title('오늘의 수확')+'</header>'+
-        '<div class="cmHaul"><div class="cmPile" aria-hidden="true">'+pile.map((id,i)=>'<i style="--i:'+i+';--x:'+HEAP[i][0]+'%;--y:'+HEAP[i][1]+'%;--r:'+(((i*53)%70)-35)+'deg">'+HerbArt.svg(id)+'</i>').join('')+'</div>'+basket+'<p class="cmTotal"><b id="cmHerbs">0</b><em>개</em></p>'+(h.newBest?'<strong class="cmBest">신기록!</strong>':best>total?'<small class="cmBest old">최고 '+won(best)+'개</small>':'')+'</div>'+
-        '<div class="cmSeals">'+seal('藥','약첩 다 채움',doses>=need,0)+seal('豊','온 밭 한 바퀴',h.laps>0,1)+seal('興',h.joys>1?'신명 '+h.joys+'번':'신명',h.joys>0,2)+'</div>'+
+      body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘 · 오늘의 수확</small>'+title(HarvestStage.FEASTS[feast.n])+'</header>'+
+        '<div class="cmHaul f'+feast.n+'" style="--n:'+feast.n+'"><div class="cmPile" aria-hidden="true">'+pile.map((id,i)=>'<i style="--i:'+i+';--x:'+HEAP[i][0]+'%;--y:'+HEAP[i][1]+'%;--r:'+(((i*53)%70)-35)+'deg">'+HerbArt.svg(id)+'</i>').join('')+'</div>'+basket+'<p class="cmTotal"><b id="cmHerbs">0</b><em>개</em></p>'+(h.newBest?'<strong class="cmBest">신기록!</strong>':best>total?'<small class="cmBest old">최고 '+won(best)+'개</small>':'')+'</div>'+
+        '<div class="cmSeals">'+seal('藥','약첩 다 채움',doses>=need,0)+seal('豊','등롱 '+feast.n+'개',feast.n>0,1)+seal('興',h.joys>1?'신명 '+h.joys+'번':'신명',h.joys>0,2)+'</div>'+
+        '<p class="cmNext">'+(feast.left?'<b>'+won(feast.left)+'알</b> 더 거두면 '+HarvestStage.FEASTS[feast.n+1]:'오늘은 더 바랄 것 없는 <b>대풍</b>입니다')+'</p>'+
         (came?'<div class="cmCame"><h3>저녁 모병 판 <b>'+turns+'번</b></h3>'+came+'</div>':'')+
         '<footer><div class="cmCard">'+cellOf('밭 엽전','cmCoins','냥','gold')+'<div class="'+(doses>=need?'clean':'')+'"><small>약첩</small><p><b>'+doses+'/'+need+'</b><em>명분</em></p></div>'+cellOf('밭 빙고','cmLines','줄')+(Jars.made()?'<div class="jar"><small>탕약 단지</small><p><b>'+Jars.made()+'</b><em>개</em></p></div>':'')+'</div>'+go(turns?'모병 판으로':'밤 준비하기')+'</footer>',
       steps:[[80,()=>{show('s1')();play('whoosh');}],[300,()=>{show('s2')();count('cmHerbs',total,900);play('match',2);}],[620,()=>play('match',4)],[940,()=>play('match',6)],

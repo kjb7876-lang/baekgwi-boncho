@@ -16,12 +16,12 @@ const Purse=(()=>{
   const sum=o=>Object.values(o||{}).reduce((a,b)=>a+b,0);
   // Each cleared tile pays a fraction of a coin; cascades, powers and merged powers pay more. Hand play pays double,
   // and so does the last light before dusk. When the sun is down every power that goes off pays far more: that part of the day is the same for quick and slow hands.
-  // Together a harvest brings what it did before the day was cut by three tenths (docs/harvest-shorter-2026-12-30.md).
-  const FIELD={tile:.011,power:.043,merge:1.3,last:2.3};
+  // Together a harvest brings what it did before the day was cut by three tenths (docs/harvest-feast-2026-12-31.md).
+  const FIELD={tile:.007,power:.01,merge:.3,last:1.3,encore:.8};
   function field(stage,automatic,last=false){
     if(S.day?.stage!=='harvest')return 0;
     const p=book();
-    const raw=stage.removed.length*FIELD.tile*(1+.5*(stage.depth-1))+(last?FIELD.last:FIELD.power)*stage.triggered.length+(stage.merged?FIELD.merge:0);
+    const raw=stage.removed.length*FIELD.tile*(1+.5*(stage.depth-1))+(last?stage.wave?FIELD.encore:FIELD.last:FIELD.power)*stage.triggered.length+(stage.merged?FIELD.merge:0);
     const v=raw*(automatic?.5:1)*Joy.coins()+(p.carry||0),n=Math.floor(v);
     p.carry=v-n;return earn('field',n);
   }

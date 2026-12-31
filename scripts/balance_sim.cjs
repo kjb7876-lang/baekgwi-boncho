@@ -38,14 +38,14 @@ process.env.GAME_HTML=process.env.GAME_HTML||path.resolve(__dirname,'..','dist',
 const {openGame}=require(path.resolve(__dirname,'..','tests','game-runtime.cjs'));
 
 const POLICIES={
-  hands:{thumb:true,rank:true,jars:true,draws:true,swaps:58,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  player:{thumb:true,rank:true,jars:true,draws:true,swaps:28,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  own:{thumb:true,direct:true,rank:true,jars:true,draws:true,swaps:28,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:true},
-  lazy:{turn:false,thumb:true,swaps:9,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  thumb:{thumb:true,swaps:19,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  idle:{turn:false,scout:false,swaps:9,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
-  steady:{scout:true,swaps:26,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
-  keen:{scout:true,swaps:37,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10,masonry:true}
+  hands:{thumb:true,rank:true,jars:true,draws:true,swaps:25,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  player:{thumb:true,rank:true,jars:true,draws:true,swaps:15,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  own:{thumb:true,direct:true,rank:true,jars:true,draws:true,swaps:15,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:true},
+  lazy:{turn:false,thumb:true,swaps:5.5,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  thumb:{thumb:true,swaps:11,recruit:'merge',doses:0,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  idle:{turn:false,scout:false,swaps:5.5,levy:false,recruit:'merge',doses:1,orders:false,build:false,merc:false,buy:null,repair:0,support:null,masonry:false},
+  steady:{scout:true,swaps:15,levy:true,recruit:'spend',doses:2,orders:true,build:false,merc:false,buy:25,repair:.6,support:30,masonry:true},
+  keen:{scout:true,swaps:20,levy:true,recruit:'all',doses:3,orders:true,build:true,merc:true,buy:0,repair:.8,support:10,masonry:true}
 };
 
 // Runs inside the game realm. Everything it touches is a public game function.

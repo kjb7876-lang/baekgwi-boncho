@@ -103,6 +103,41 @@ body[data-harveststage] #harvestHud{display:block;position:absolute;inset:0;z-in
 body[data-harveststage] #harvestDeck{display:block;position:absolute;inset:auto 0 0;z-index:4;padding:11px 9px calc(10px + var(--ns-foot));color:#f8ecd0;font:600 12px/1.2 var(--sans);
   background:linear-gradient(#ffe7b033,#0000 2px),repeating-linear-gradient(90deg,#0000 0 21px,#0003 21px 22px),repeating-linear-gradient(0deg,#ffffff06 0 6px,#0002 6px 12px),linear-gradient(#5a3b20,#38230f 55%,#241507);box-shadow:0 -3px 0 #2a180a,0 -5px 0 #a87643,0 -6px 0 #2a180a,0 -10px 18px #0007}
 #harvestDeck>div{max-width:620px;margin-inline:auto}
+/* 등롱 다섯: 거둘수록 켜지고, 켜진 만큼 해넘이 잔치가 커진다 */
+.hvFeast{display:flex;align-items:center;gap:8px;height:24px;margin:-3px auto 6px}
+.hvFeast small{font:800 13px/1 var(--serif);color:#ffd98a;letter-spacing:-.03em}
+.hvFeast b{min-width:72px;font:800 13.5px/1 var(--serif);color:#ffe9b8;text-align:right;letter-spacing:-.03em;white-space:nowrap}
+.hvFeast span{position:relative;flex:1;display:flex;justify-content:space-around;height:24px}
+.hvFeast span:before{content:"";position:absolute;left:0;right:0;top:1px;height:1.5px;background:#c99c50}
+.hvFeast i{--k:0;position:relative;width:21px;height:24px;border-radius:5px}
+.hvFeast svg{position:relative;display:block;width:21px;height:24px;filter:grayscale(calc(1 - var(--k))) brightness(calc(.42 + .58*var(--k)));transition:filter .3s}
+.hvFeast .on svg{filter:brightness(1.15) drop-shadow(0 0 4px #ffb53e)}
+.hvFeast .on:before{content:"";position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(closest-side,#ffb53e99,#ffb53e00)}
+.hvFeast .lit{animation:hvLit .9s ease-out;z-index:2}
+.hvFeast.got b{animation:hvGot .4s ease-out}
+#hvBoom{display:none;position:fixed;left:0;top:0;width:100vw;height:100%;z-index:4;pointer-events:none}
+body[data-harveststage] #hvBoom{display:block}
+/* 잔치 동안에는 판과 불꽃이 계기판 앞으로 나온다 */
+body.hvNight[data-harveststage] #harvestWorkspace .boardWrap{z-index:5}
+/* 잔치에서 거둔 것을 소리 내어 센다 */
+.hvTally{display:none}
+body[data-harveststage] .hvTally{display:block;position:absolute;left:50%;top:66%;z-index:6;width:0;opacity:0;pointer-events:none;white-space:nowrap;transition:opacity .25s}
+body[data-harveststage] .hvTally.on{opacity:1}
+.hvTally>*{position:absolute;left:0;transform:translate(-50%,-50%)}
+.hvTally b{font:800 54px/1 var(--serif);letter-spacing:-.05em;color:#ffe27a;-webkit-text-stroke:9px #4a1a05;paint-order:stroke fill;filter:drop-shadow(0 4px 0 #240b02) drop-shadow(0 0 14px #ffb13b);font-variant-numeric:tabular-nums}
+.hvTally small,.hvTally span{font:800 16px/1 var(--serif);color:#fff6d4;-webkit-text-stroke:4px #4a1a05;paint-order:stroke fill}
+.hvTally small{top:-44px}.hvTally span{top:44px;font-size:19px}
+.hvTally.t3 b{font-size:62px}.hvTally.t4 b{font-size:68px;color:#ffd04a}.hvTally.t5 b{font-size:76px;color:#fff7c9;-webkit-text-stroke-color:#a10d2c}
+.hvTally:is(.t4,.t5) small{top:-55px}.hvTally:is(.t4,.t5) span{top:55px}
+body[data-harveststage] .hvTally.fest{top:94%}.hvTally.fest b{font-size:36px;-webkit-text-stroke-width:7px}.hvTally.fest.t3 b{font-size:42px}.hvTally.fest.t5 b{font-size:50px}.hvTally.fest small{display:none}
+.hvTally.hop b{animation:hvHop .22s ease-out}
+/* 해가 넘어가면 하늘이 어두워지고 불꽃이 선명해진다 */
+.hvSky.eve{background:linear-gradient(#0d1238,#2c1f55 52%,#7b3550 86%,#e0763f);opacity:0;transition:opacity .7s}
+.hvNight .hvSky.eve{opacity:1}
+.hvNight .hvValley{filter:brightness(.45) saturate(.8)}
+.hvNight .hvField{filter:brightness(.5)}
+.hvNight :is(.hvClock,.hvSun){opacity:0;transition:opacity .4s}
+.hvNight .hvFeast i.on svg{filter:drop-shadow(0 0 9px #ffc24a) brightness(1.2)}
 /* 신명: 가득 차면 해가 멈춘다 */
 .hvJoy{--k:0%;display:flex;align-items:center;gap:7px;height:18px;margin-bottom:8px}
 .hvJoy b{font:800 14px/1 var(--serif);color:#ffd98a;letter-spacing:-.02em}
@@ -182,7 +217,7 @@ body[data-harveststage] #harvestCue[data-mode=go] .harvestCueCard strong{font-si
 
 @media(max-height:700px){
   .hvTools button{height:52px}.hvTools button span,.hvTools svg{width:28px;height:28px}
-  .hvJoy{height:15px;margin-bottom:5px}.hvJoy span{height:12px}.hvMeters{height:27px}.hvMeters>div{height:25px}
+  .hvFeast{height:20px;margin:-3px auto 3px}.hvFeast :is(span,i){height:20px}.hvFeast svg{height:20px}.hvJoy{height:15px;margin-bottom:5px}.hvJoy span{height:12px}.hvMeters{height:27px}.hvMeters>div{height:25px}
   .hvTools{margin-top:7px}body[data-harveststage] #harvestDeck{padding-top:8px;padding-bottom:calc(7px + var(--ns-foot))}
   .hvSeed{width:28px;height:28px}.hvSeed .herb-illustration{width:24px;height:24px}
   .hvClock{width:42px;height:42px;margin:-21px 0 0 -21px}.hvClock b{font-size:22px}.hvClock.hurry b{font-size:32px}.hvClock:before{inset:-9px}
@@ -191,6 +226,8 @@ body[data-harveststage] #harvestCue[data-mode=go] .harvestCueCard strong{font-si
   .hvMeters{gap:4px}.hvMeters>div{padding:0 6px;gap:3px}.hvTop .nsTitle b{font-size:17px}.hvDoses span i{width:12px}
   .hvTools{gap:5px}.hvTools button b{font-size:12.5px}
 }
+@keyframes hvLit{0%{transform:scale(.6)}30%{transform:scale(2.1) rotate(-9deg)}60%{transform:scale(1.5) rotate(7deg)}100%{transform:none}}
+@keyframes hvHop{0%{transform:translate(-50%,-50%) scale(1.32)}100%{transform:translate(-50%,-50%)}}
 @keyframes hvBeat{0%{transform:scale(1.75)}45%{transform:scale(.94)}100%{transform:scale(1)}}
 @keyframes hvPlus{0%{opacity:0;transform:translateY(12px) scale(.6)}25%{opacity:1;transform:translateY(0) scale(1.2)}100%{opacity:0;transform:translateY(-26px)}}
 @keyframes hvSpin{to{transform:rotate(1turn)}}

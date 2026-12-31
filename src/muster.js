@@ -7,7 +7,7 @@ const Muster=(()=>{
   'use strict';
   const N=7,SIZE=N*N,LAP_PAY=3,PAID_LAPS=3;
   // Lines picked on the field that each bring one more turn of the board. One turn is always free.
-  const TURNS=[7,13,37];
+  const TURNS=[7,17,47];
   /* 7×7 수확판의 가로 7줄, 세로 7줄, 대각선 2줄. 한 줄의 일곱 칸을 모두 한 번 이상 거두면 빙고. */
   const LINES=(()=>{
     const out=[];
