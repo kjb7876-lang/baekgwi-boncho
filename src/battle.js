@@ -174,7 +174,7 @@ const Battle = (() => {
     if(cuts.size>24)cuts.clear();
     for(const c of cuts.values()){
       const q=(t-c.t)/CUT;if(!(q>=0&&q<1))continue;
-      const a=Math.atan2(c.y-c.cy,c.x-c.cx),R=Math.hypot(c.x-c.cx,c.y-c.cy),o=1-q*q,k=c.k;
+      const a=Math.atan2(c.y-c.cy,c.x-c.cx),R=Math.hypot(c.x-c.cx,c.y-c.cy),o=(1-q*q)*hush(c.x,c.y),k=c.k;
       g.save();g.translate(c.cx,c.cy);g.rotate(a);
       if(c.stab){
         const tip=R+(8+12*q)*k,tail=R-(62-34*q)*k,mid=tail+(tip-tail)*.68;
@@ -494,7 +494,8 @@ const Battle = (() => {
   function glare(g,key,strength,tilt=0,pose=null){
     const alpha=g.globalAlpha;
     g.globalCompositeOperation='lighter';g.globalAlpha=alpha*strength;
-    CombatSprites.draw(g,key,76,tilt,pose);
+    // The light falls on the body only; what it conjures up shines by itself.
+    if(pose?.act)pose.act.bare=true;CombatSprites.draw(g,key,76,tilt,pose);if(pose?.act)pose.act.bare=false;
     g.globalCompositeOperation='source-over';g.globalAlpha=alpha;
   }
   // Render-only gait memory: how fast each foe is moving on screen and when it last swung.
@@ -518,23 +519,34 @@ const Battle = (() => {
     m.lunge=k>=0&&k<1?Math.sin(Math.PI*Math.min(1,k*1.6))*(1-k):0;
     return m;
   }
+  // The one at work on its art this frame. What our side lands on it meanwhile is drawn smaller, so the movement can be read.
+  let star=null;
+  const hush=(x,y)=>star&&Math.hypot(x-star.x,y-star.y)<star.r?1-.5*star.shine:1;
   function foeArt(g,e,t,preview=false,ghost=null){
     const h=e.horn||1,boss=!!e.boss,col=e.color||'#af6b57';
     const fall=ghost?clamp(1-ghost.life/ghost.max,0,1):0;
     const born=preview||ghost?1:clamp((e.age||0)/(boss?.5:lens.tall?.62:.26),0,1);
     const scale=(boss?1.56:e.grade===2?1.44:e.elite?1.24:e.tiny?.65:1)*(0.91+((e.y||230)-180)/420)*lens.k*(boss&&lens.tall?1.08:1);
     const drift=Math.sin(t*2+(e.id||0)*1.8),flutter=Math.sin(t*4.2+(e.id||0));
-    const gait=preview||ghost?null:stride(e,t),ranked=Arts.mine(e),great=(boss||ranked)&&gait?DuelScene.pose(e):null;if(great&&(boss||e.grade===2))DuelScene.tread(e,gait);
+    const gait=preview||ghost?null:stride(e,t),ranked=Arts.mine(e),great=(boss||ranked)&&gait?DuelScene.pose(e):null,key=CombatSprites.enemyKey(e);if(great&&(boss||e.grade===2))DuelScene.tread(e,gait);
     // The trunk rolls once a pace, leans into the walk, and is thrown back by a blow.
     const jolt=clamp((e.hit||0)/.17,0,1),wade=gait?gait.move:0;
-    const pose=gait?follow(e,{face:-1,step:gait.phase,move:wade,breath:.016*Math.sin(t*2.2+(e.id||0)),wave:t*(.7+.55*wade)+(e.id||0)*.29,
+    let pose=gait?follow(e,{face:-1,step:gait.phase,move:wade,breath:.016*Math.sin(t*2.2+(e.id||0)),wave:t*(.7+.55*wade)+(e.id||0)*.29,
       lean:.07*wade+.028*wade*Math.sin(gait.phase*2)+.018*(1-wade)*drift+.42*gait.lunge-.18*gait.windup-(boss?.05:.17)*jolt+(great?.lean||0),stance:Math.max(gait.lunge,.5*gait.windup),
       shift:[-24*gait.lunge+7*gait.windup+(great?.x||0),-3*gait.lunge+3*gait.windup+(great?.y||0)]},t,(boss?4:9)*jolt*jolt):null;
-    g.save();g.translate(e.x,lens.gy(e.y));g.scale(scale,scale);
+    if((boss||ranked)&&typeof BossActs!=='undefined'&&BossActs.ready(key)){
+      // It moves by its own joints; the push and the lean of a flat figure stay out of it.
+      if(pose)pose.act={...DuelScene.act(e,gait),jolt};else if(ghost)pose=BossActs.fallen(e,fall);
+    }
+    const at=lens.gy(e.y+(great?DuelScene.leap(e):0)),shine=great&&!preview&&!ghost?DuelScene.limelight(e):0;if(shine>.2&&(!star||star.shine<shine))star={x:e.x,y:at-34*scale,r:58*scale,shine};
+    g.save();g.translate(e.x,at-(great?.hop||0));g.scale(scale,scale);
     // Spirit fire marks the ones that decide the night.
     if((boss||e.elite)&&!preview&&!ghost&&!CombatFX.thrifty()){
       const beat=.5+.12*Math.sin(t*3.1+(e.id||0));
-      const fire=boss?DuelScene.aura(e):ranked&&Arts.open(e)?'#ffd27a':ranked&&e.channel>0?ArtsScene.light(e):col;NightScene.glow(g,0,-34,boss?74:52,fire,beat*(boss?.62:.5));NightScene.glow(g,0,0,boss?52:38,fire,beat*.55,(boss?18:13)*lens.flat*.72);
+      const fire=boss?DuelScene.aura(e):ranked&&Arts.open(e)?'#ffd27a':ranked&&e.channel>0?ArtsScene.light(e):col;
+      // At its art it stands against a light of its own, or a dark body would be lost on a dark field.
+      if(shine>0)NightScene.glow(g,6,-40,(62+26*shine),fire,.62*shine,(56+20*shine));
+     NightScene.glow(g,0,-34,boss?74:52,fire,beat*(boss?.62:.5));NightScene.glow(g,0,0,boss?52:38,fire,beat*.55,(boss?18:13)*lens.flat*.72);
     }
     if(ghost)g.globalAlpha=boss?clamp((1-fall)/.17,0,1):clamp((1-fall)/.34,0,1);
     else if(born<1)g.globalAlpha=born;
@@ -573,14 +585,14 @@ const Battle = (() => {
     }
     if(e.shield>0){g.strokeStyle='rgba(164,208,189,.66)';g.lineWidth=1.8;g.beginPath();g.ellipse(0,-27,23,30,-.12,0,TAU);g.stroke();}
     g.save();if(!pose)g.rotate(flutter*.025);
-    const spriteKey=CombatSprites.enemyKey(e),painted=CombatSprites.draw(g,spriteKey,76,0,pose);
-    if(painted&&pose){const tip=CombatSprites.weaponTip();if(tip){
+    const painted=CombatSprites.draw(g,key,76,0,pose);
+    if(painted&&gait){const tip=CombatSprites.weaponTip();if(tip){
       // The foe's transform here is translate, scale and a small bob; read the point back from the canvas.
       const m=g.getTransform?.(),inv=m&&typeof m.a==="number"&&fieldInverse;if(inv){const dx=m.a*tip[0]+m.c*tip[1]+m.e,dy=m.b*tip[0]+m.d*tip[1]+m.f;
         trace(e,inv.a*dx+inv.c*dy+inv.e,inv.b*dx+inv.d*dy+inv.f,t,gait.lunge>.05);}}}
-    if(!painted)foeInk(g,e,t,h,col);
+    if(!painted)foeInk(g,e,t,h,col);else if(shine>0&&!CombatFX.thrifty())glare(g,key,.42*shine,0,pose);
     const white=ghost?.6*clamp(1-fall*5,0,1):preview?0:Math.min(.42,(e.hit||0)*2.6);
-    if(painted&&white>0&&!CombatFX.thrifty())glare(g,spriteKey,white,0,pose);
+    if(painted&&white>0&&!CombatFX.thrifty())glare(g,key,white,0,pose);
     const lift=painted?Math.max(0,CombatSprites.top-71.25):0;
     if(e.campaignFinal&&e.phase===2)CampaignEnemies.contractArt(g,e,path,line);
     g.restore();
@@ -1165,7 +1177,7 @@ const Battle = (() => {
     }else if(what==='land'){
       if(o.how==='slam')return;
       if(o.how==='art'){fx(e.x,e.y-38,'hex',e.color,2.4);notify(b,name,Duel.style(e).harm);return;}
-      fx(e.x,e.y-38,'ray','#e1987b',4,146,219);
+      fx(e.x,e.y-38,'ray','#e1987b',1.4,146,219);fx(146,219,'impact','#ff9a6a',3.2);
       notify(b,name,o.lost?'성문 내구 −'+Math.ceil(o.lost):'빛의 방패가 피해를 흡수했습니다.');
     }else if(what==='turn'){
       fx(e.x,e.y-30,'hex',e.color,2);CombatFX.phaseShift(e);CombatFX.announce(e.phase===3?'마지막 고비':'둘째 고비',e.name+' · '+e.trait,e.color,1.8);
@@ -1558,7 +1570,7 @@ const Battle = (() => {
   let blasts=1;
   // x,y and x2,y2 arrive in drawing coordinates; a flash is ink shapes with light added on top.
   function drawFX(g,f,x,y,x2,y2){
-    const k=lens.k,dx=x2-x,dy=y2-y;let t=clamp(1-f.life/f.max,0,1),s=(f.size||1)*k;
+    const k=lens.k,dx=x2-x,dy=y2-y;let t=clamp(1-f.life/f.max,0,1),s=(f.size||1)*k*(f.hand?1:hush(x2??x,y2??y));
     // A salvo walks across the field from the wall outward, no two bursts alike, instead of a dozen flashes in one frame.
     if(f.kind==='explosion'&&blasts>3){const odd=(f.x*.137+f.y*.311)%1,late=clamp((f.x-280)/560,0,1)*.3+odd*.1;if(t<late)return;t=(t-late)/(1-late);s*=.7+.66*((f.x*.071+f.y*.193)%1);}
     const out=1-t;
@@ -1971,9 +1983,9 @@ const Battle = (() => {
     }
     if(live && b?.fields)for(const f of b.fields){const y=lens.gy(f.y);ellipse(g,f.x,y,f.r,12*lens.flat,'rgba(127,162,103,.32)');if(tall)for(let i=0;i<4;i++)ellipse(g,f.x+Math.sin(i*2.3+t*.6)*f.r*.6,y+Math.cos(i*1.7)*9,7+3*Math.sin(t*2+i),4,'rgba(178,206,140,.34)');}
     const actors=S.units.filter(u=>u.slot>=0&&u.slot<9).map(u=>{const c=cell(u.slot);return {p:camp&&CampScene.held(u.slot)||{x:c.x,y:lens.gy(c.y)},u};});
-    if(live)for(const e of b?.enemies||[])actors.push({p:{x:e.x,y:lens.gy(e.y)},e});
+    if(live)for(const e of b?.enemies||[])actors.push({p:{x:e.x,y:lens.gy(e.y+DuelScene.leap(e)+DuelScene.front(e))},e});
     if(live)for(const ghost of CombatFX.ghosts())actors.push({p:{x:ghost.e.x,y:lens.gy(ghost.e.y)},e:ghost.e,ghost});
-    actors.sort((a,c)=>a.p.y-c.p.y);
+    actors.sort((a,c)=>a.p.y-c.p.y);star=null;
     for(const item of actors){
       if(item.u)heroArt(g,item.u,item.p,t);else foeArt(g,item.e,t,!live||!!item.ghost,item.ghost);
     }

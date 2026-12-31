@@ -17,6 +17,7 @@ Source directives:
     @@svg(src/x.svg)@@       data: URI of a small drawing kept as text, which compresses far better than base64
     @@asset(src/x.webp)@@    a URL: assets/x.<hash>.webp on the web, a data: URI in the single file
     @@actors(src/x.json)@@   sprite catalogue as {id: URL}
+    @@puppets(src/x.json)@@  the jointed foes: where each part lies on its sheet, and the sheet's URL
     @@late(src/x.js)@@       a whole script element for something no first screen needs: on the web its own file, run once the page
                              stands, so readers of its globals ask "typeof X" first; in the single file it stays inline
 """
@@ -33,7 +34,7 @@ ASSETS = SOURCE / "assets"
 DIST = ROOT / "dist"
 OUTPUT = DIST / "index.html"
 WORKER = SOURCE / "sw.js"
-DIRECTIVE = re.compile(r"@@(text|base64|json|table|recipes|actors|asset|late|svg)\((src/[a-z0-9./-]+)\)@@")
+DIRECTIVE = re.compile(r"@@(text|base64|json|table|recipes|actors|asset|late|puppets|svg)\((src/[a-z0-9./-]+)\)@@")
 MIME = {".webp": "image/webp", ".png": "image/png", ".svg": "image/svg+xml", ".woff2": "font/woff2",
         ".mp3": "audio/mpeg", ".ogg": "audio/ogg", ".m4a": "audio/mp4", ".wav": "audio/wav", ".pack": "application/octet-stream"}
 # Whole lines only, so a "//" or "/*" inside a string or after code is never touched.
@@ -194,6 +195,8 @@ class Bundle:
                 data = as_lines(without_echoes(without_ids(data)))
             if kind == "actors":
                 data = {entry["id"]: self.asset((ROOT / entry["path"]).resolve()) for entry in data if entry["group"] != "herb"}
+            if kind == "puppets":
+                data = {key: {"src": self.asset((ROOT / one["path"]).resolve()), **{k: v for k, v in one.items() if k != "path"}} for key, one in data.items()}
             # JSON is embedded inside a script element; a record may contain HTML text.
             return json.dumps(data, ensure_ascii=False, separators=(",", ":")).replace("<", "\\u003c")
 

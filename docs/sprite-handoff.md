@@ -35,7 +35,7 @@ node --test tests/*.test.cjs
 - `src/combat-sprites.js`가 적의 처방, 귀약수의 약재, 백귀무당의 단계를 읽어 그림을 고른다. `src/battle.js`와 `src/campaign/enemies.js`가 전장과 목사를 그린다. 캔버스에서 해독 중이거나 실패한 그림에는 기존 먹선 렌더러가 동작한다.
 - `src/roster.js`의 능력치 화면에는 전투와 같은 아군 원화가 나온다. `src/game.css`, `src/puzzle.js`, `src/ingredient-view.js`에서 생강 아이콘을 공유한다. 건강·생강즙·포제품은 각각 기존 이름과 구분을 유지한다.
 - `tests/combat-sprites.test.cjs`는 실제 장부와 적 데이터를 통해 그림 선택, 캐시, 캔버스 동작을 검사한다. `tests/sprite-assets.test.cjs`는 원본 크기, 투명 채널, 게임용 파일, 단일 HTML 내장을 검사한다.
-- 인물은 정지 원화다. 이동, 피격, 성급·봉인·보호막 이펙트는 게임 코드가 그린다. 병종의 성급 수치와 저장 형식은 기존 게임 로직을 따른다.
+- 졸개와 아군은 정지 원화다. 이름을 걸고 나오는 귀신 37종은 원화를 관절로 나눈 몸을 쓰므로, 그 원화를 바꾸면 `python3 scripts/boss_puppets.py --only <이름>`도 다시 돌린다([동작 그림 문서](boss-motion-2026-12-31.md)). 이동, 피격, 성급·봉인·보호막 이펙트는 게임 코드가 그린다. 병종의 성급 수치와 저장 형식은 기존 게임 로직을 따른다.
 
 ## 다음 작업을 시작할 때
 

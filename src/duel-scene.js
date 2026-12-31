@@ -27,6 +27,7 @@ const DuelScene=(()=>{
     }
     if(what==='wind'){m.struck=undefined;sound('windup',e.move==='last'?2:e.move==='curse'?1:0);return;}
     if(what==='land'){
+      m.blow=o.how||e.move||'slam';
       const art=o.how==='art',last=o.how==='last'||art;
       if(o.how==='curse'){CombatFX.shake(.5);return;}
       const rows=e.aim===3?[0,1,2]:[e.aim];
@@ -70,8 +71,27 @@ const DuelScene=(()=>{
       p.lean=.24*down-.24*roar;p.y=5*down-6*roar;squash=1-.12*down;grow=1+.13*roar;p.x=Math.sin(clock*52)*jitter*roar;
     }
     const k=1-Math.exp(-clamp(clock-m.at,0,.1)*15);m.at=clock;
+    // A blow meant for another row is struck there: it springs across just before the blow lands and walks back after it.
+    const row=e.aim>=0&&e.aim<3&&['slam','last','rush','rime','root'].includes(e.move)?207+e.aim*47-e.y:0,near=e.channel>0?clamp((1-e.channel/(e.windup||4)-.88)/.1,0,1):hit<.6?1:0;
+    m.leap=(m.leap||0)+(row*near-(m.leap||0))*(near?Math.min(1,k*1.7):k*.6);p.hop=Math.abs(m.leap)>1&&e.channel>0?Math.sin(Math.PI*clamp(m.leap/(row||1),0,1))*26:0;
     m.grow+=(grow-m.grow)*k;m.squash+=(squash-m.squash)*k;p.grow=m.grow;p.squash=m.squash;
     return p;
+  }
+  // What its body is doing, for the jointed figures: which movement, and how far into it.
+  function act(e,gait){
+    const w=clamp(1-e.channel/(e.windup||4),0,1),m=mark(e),o={t:clock,id:e,calm:CombatFX.calm(),step:gait.phase,walk:gait.move,draw:gait.windup,jab:gait.lunge,state:'idle',tremble:0};
+    if(e.boss?Duel.open(e):Arts.open(e))o.state='open',o.q=since(e,'broken');
+    else if(e.boss&&Duel.turning(e))o.state='turn',o.q=since(e,'turn'),o.tremble=o.q>.6&&o.q<1.4?1:0;
+    else if(e.channel>0&&e.move)o.state='wind',o.move=e.move,o.q=w,o.tremble=clamp((w-.5)/.4,0,1);
+    else if(since(e,'land')<1.6)o.state='hit',o.move=m.blow,o.q=since(e,'land');
+    if(o.state!=='idle')o.walk=o.draw=o.jab=0;
+    return o;
+  }
+  // How much of the stage it holds: rises with its warning, stands while the blow lands, and is given back.
+  function limelight(e){
+    if(!(e.hp>0)||e.gone)return 0;
+    if(e.channel>0)return clamp((1-e.channel/(e.windup||4))*2.4,0,1);
+    return clamp(1.5-since(e,'land')*2.1,0,1);
   }
   const chief=b=>(b?.enemies||[]).filter(e=>e.boss&&e.hp>0&&!e.gone&&e.channel>0&&e.move).sort((a,c)=>a.channel-c.channel)[0];
   function trail(g,pts,color,width){g.strokeStyle=color;g.lineWidth=width;g.beginPath();pts.forEach(([x,y],i)=>i?g.lineTo(x,y):g.moveTo(x,y));g.stroke();}
@@ -124,7 +144,7 @@ const DuelScene=(()=>{
   function stone(g,x,y,r,turn,color){g.save();g.translate(x,y);g.rotate(turn);g.fillStyle=color;g.beginPath();g.moveTo(-r,-r*.4);g.lineTo(-r*.1,-r);g.lineTo(r,-r*.2);g.lineTo(r*.5,r*.8);g.lineTo(-r*.7,r*.6);g.closePath();g.fill();g.restore();}
   // Dust, ice, mire, breath or bells running down the row from the foe to the line.
   function blow(g,a,l){
-    if(a.age<.16)for(const r of a.rows){const y=l.gy(207+r*47)-14*l.k;NightScene.glow(g,(a.x+196)/2,y,(a.x-196)*.62+60,'#ffd9a8',1.1*(1-a.age/.16),46*l.k);}
+    if(a.age<.16)for(const r of a.rows){const y=l.gy(207+r*47)-14*l.k;NightScene.glow(g,(a.x+196)/2,y,(a.x-196)*.62+60,'#ffd9a8',(.72-.12*a.rows.length)*(1-a.age/.16),46*l.k);}
     const k=l.k*1.35,n=CombatFX.thrifty()?4:8,color=tint[a.kind];
     for(const r of a.rows){
       const y=l.gy(207+r*47)+4;
@@ -198,6 +218,6 @@ const DuelScene=(()=>{
   }
   // The colour of the fire round it: its own, or lamplight while it stands open.
   const aura=e=>Duel.open(e)?'#ffd27a':e.color||'#af6b57';
-  const note=(what,e)=>{mark(e)[what]=clock;};
-  return {dial,note,brush:{clamp,out,chance,oval,trail,smoke,add},step,show,tread,pose,ground,over,aura,reset,since,state:()=>({acts:acts.length,scars:scars.length,dim})};
+  const note=(what,e)=>{const m=mark(e);m[what]=clock;if(what==='land')m.blow=e.move;};
+  return {dial,note,brush:{clamp,out,chance,oval,trail,smoke,add},step,show,tread,pose,act,limelight,leap:e=>marks.get(e)?.leap||0,front:e=>(e.boss||e.grade)&&since(e,'land')<.6?20:0,ground,over,aura,reset,since,state:()=>({acts:acts.length,scars:scars.length,dim})};
 })();
