@@ -201,7 +201,7 @@ const DuelScene=(()=>{
   }
   // The hand of the clock over one who winds up, and one small flame for every hit it takes. Returns where it stands.
   function dial(g,l,e,up,r){
-      const w=clamp(1-e.channel/(e.windup||4),0,1),x=l.tall?Math.min(e.x,l.f.left+l.f.span-r-14):e.x,y=l.gy(e.y)-up,need=e.need||2,got=e.breakHits||0;
+      const w=clamp(1-e.channel/(e.windup||4),0,1),x=l.tall?Math.min(e.x,l.f.left+l.f.span-r-14):e.x,y=l.gy(e.y+(marks.get(e)?.leap||0))-up,need=e.need||2,got=e.breakHits||0;
       oval(g,x,y,r+3.5,r+3.5,'rgba(16,12,11,.78)');
       g.strokeStyle='rgba(255,190,150,.25)';g.lineWidth=4;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();
       g.strokeStyle=w>.7?'#ff7650':'#ffab7e';g.beginPath();g.arc(x,y,r,-Math.PI/2,-Math.PI/2+TAU*Math.max(.003,1-w));g.stroke();

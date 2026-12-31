@@ -72,3 +72,17 @@ test('그림이 오기 전에는 몸을 쓰지 않고, 그리기는 난수와 �
   assert.equal(g.run('JSON.stringify(S)'),before);
   const js=require('node:fs').readFileSync('src/boss-acts.js','utf8');assert.doesNotMatch(js,/rngn?\(|Math\.random|\bS\./);
 });
+
+test('다른 줄로 뛰어드는 보스는 보이는 자리를 눌러도, 떠나온 줄을 눌러도 등불에 맞는다',()=>{
+  const g=openGame();g.run('S.cleared=9;nextWave()');beginNight(g);
+  g.run(`globalThis.leaper=S.battle.enemies.find(e=>e.boss)||Object.assign(S.battle.enemies[0],{boss:true});
+    S.battle.enemies.splice(0,99,leaper);Object.assign(leaper,{x:430,y:207,hp:9e6,maxHp:9e6,move:'slam',aim:2,windup:3,channel:.06,need:9});
+    for(let i=0;i<30;i++){DuelScene.step(1/60);DuelScene.pose(leaper);}0`);
+  const leap=g.run('DuelScene.leap(leaper)');assert.ok(leap>80,'leap '+leap);
+  const canvas='{getBoundingClientRect:()=>({left:0,top:0,width:900,height:350})}';
+  for(const y of [207,207+leap]){
+    g.run('S.battle.charms=3');
+    const at=g.read(`(()=>{const v=Battle.view(900,350);return {x:(430-v.x)*v.sx,y:(${y}-24-v.y)*v.sy};})()`);
+    assert.equal(g.run(`Battle.strike(${canvas},{clientX:${at.x},clientY:${at.y}})`),true,'tap on '+y);
+  }
+});

@@ -2035,7 +2035,9 @@ const Battle = (() => {
     for(const e of b.enemies){
       if(e.hp<=0||e.gone)continue;
       // One that is working at an art pulls a near tap towards it: that is the one the finger means.
-      const d=Math.hypot(e.x-x,(l.gy(e.y)-(l.tall?34*l.k*(e.boss?1.5:1):24)-y)*.9)/(l.tall&&e.boss?1.5:1)/(e.channel>0?1.7:1);
+      // A foe in the middle of a leap can be touched where it is seen as well as on the row it left.
+      const off=at=>Math.abs(l.gy(at)-(l.tall?34*l.k*(e.boss?1.5:1):24)-y),leap=DuelScene.leap(e);
+      const d=Math.hypot(e.x-x,Math.min(off(e.y),leap?off(e.y+leap):Infinity)*.9)/(l.tall&&e.boss?1.5:1)/(e.channel>0?1.7:1);
       if(d<score){score=d;best=e;}
     }
     if(!best)return false;
