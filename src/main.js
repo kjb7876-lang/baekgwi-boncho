@@ -121,10 +121,10 @@ function addXP(n){S.xp+=n;let threshold=12+S.level*8;while(S.xp>=threshold){cons
 function onKill(e){
  Campaign.onKill(e);S.kills++;const b=S.battle;b.killsThisWave=(b.killsThisWave||0)+1;
  // A pack pays by the handful, so a crowded night does not mint coins.
- if(e.pack){b.packFell=(b.packFell||0)+1;e.coin=b.packFell%Math.round(Battle.tune.packPay*Battle.watches()/3)===0;if(e.coin){Purse.earn('kill',1);addXP(1);}return;}
+ if(e.pack){b.packFell=(b.packFell||0)+1;e.coin=b.packFell%Battle.packPay()===0;if(e.coin){Purse.earn('kill',1);addXP(1);}return;}
  b.leadFell=(b.leadFell||0)+1;
- // A night of more watches brings more foes, not more coins: past the vanguard only so many of them pay as three watches would.
- const vanguard=!e.tiny&&b.leadFell<=5,n=3/Battle.watches(),pays=Math.floor(b.leadFell*n)>Math.floor((b.leadFell-1)*n);
+ // A night of more watches brings more foes, not more coins: past the vanguard only so many of them pay as a night of three watches would.
+ const vanguard=!e.tiny&&b.leadFell<=5,n=1/Battle.chiefs(),pays=Math.floor(b.leadFell*n)>Math.floor((b.leadFell-1)*n);
  const pay=e.boss?18:e.elite?8:vanguard?2:pays?1:0;if(pay){Purse.earn('kill',pay);addXP(e.boss?10:e.elite?5:pay);}
 }
 function hurtWall(n){if(S.phase!=='combat'||n<=0)return;if(typeof Masonry!=='undefined')n*=Masonry.guard();n=Battle.gateHarm(n);S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall>0&&S.wall<S.maxWall*.3)Battle.rally();if(S.wall===0){S.meta.falls=(S.meta.falls||0)+1;S.phase='loss';Annals.fall();Journey.endRun('loss');openPanel('result');Ceremony.loss();saveGame()}}

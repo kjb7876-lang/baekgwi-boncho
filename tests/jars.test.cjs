@@ -102,7 +102,9 @@ test('졸개는 엽전을 찍어 내지 않는다',()=>{
   const game=openGame();
   beginNight(game);
   const before=game.run('S.gold');
-  game.run("for(let i=0;i<14;i++)onKill({pack:true,tiny:true})");
+  // 첫날 밤의 떼를 모두 잡아도 두 닢이다.
+  const packs=game.run('S.battle.plan.filter(e=>e.pack).length');assert.ok(packs>=50,'떼 '+packs);
+  game.run("for(let i=0;i<"+packs+";i++)onKill({pack:true,tiny:true})");
   assert.equal(game.run('S.gold')-before,2);
 });
 

@@ -558,8 +558,11 @@ const Battle = (() => {
       if(great)g.scale(great.grow*(2-great.squash),great.grow*great.squash);
     }
     // Ink trails are tapered brush marks, offset from the mask to preserve its silhouette.
-    path(g,'M-10 -13Q1 -25 16 -19q19 4 28 -7q-4 12 -22 14q14 2 24 -3q-11 12 -33 10q11 5 20 2q-10 11 -31 2Z','rgba(37,42,39,.48)');
-    path(g,'M-2 -37Q7 -50 23 -48q19 -2 22 -14q4 14 -13 21q5 0 15 -4q-7 11 -23 12Z','rgba(42,45,42,.45)');
+    // The small ones run as a mass and go without, which keeps a swarm cheap to draw.
+    if(!e.pack){
+      path(g,'M-10 -13Q1 -25 16 -19q19 4 28 -7q-4 12 -22 14q14 2 24 -3q-11 12 -33 10q11 5 20 2q-10 11 -31 2Z','rgba(37,42,39,.48)');
+      path(g,'M-2 -37Q7 -50 23 -48q19 -2 22 -14q4 14 -13 21q5 0 15 -4q-7 11 -23 12Z','rgba(42,45,42,.45)');
+    }
     if(e.shield>0){g.strokeStyle='rgba(164,208,189,.66)';g.lineWidth=1.8;g.beginPath();g.ellipse(0,-27,23,30,-.12,0,TAU);g.stroke();}
     g.save();if(!pose)g.rotate(flutter*.025);
     const spriteKey=CombatSprites.enemyKey(e),painted=CombatSprites.draw(g,spriteKey,76,0,pose);
@@ -716,12 +719,15 @@ const Battle = (() => {
     siegeBase:8,siegeGrow:.15,siegeCap:12,siegeBeat:1.6, // a boss at the gate
     leak:6,leakElite:16,leakTiny:4,leakSiege:4,
     // Every beat brings a pack of small foes behind its leaders. They fall to a stray blow but come in numbers.
-    packBase:6,packBoss:4,packGrow:.4,packCap:8,packLast:2,packHp:.16,packHarm:.26,packLeak:1,packPay:7,packEdge:596,packRush:1.4, // packPay: every 7th pays a coin
+    packBase:6,packBoss:4,packGrow:.4,packCap:8,packLast:2,packHp:.13,packHarm:.22,packLeak:1,packPay:7,packEdge:596,packRush:1.4, // packPay: every 7th pays a coin
+    // A second pack runs in on the heels of the first, on another lane, from the very first night: [day, how many].
+    wake:[[1,9],[3,8]],wakeAt:1.7,
+    chiefs:[[1,1.17],[3,1.33],[11,1.67]],           // leaders of a whole night, against the three watches countBase was set for
     // [day of this run, share of health]: a squad that eats and hires outgrows plain growth between the first and the third
     // boss, so the middle nights carry more than the ends. It follows the day, not the threat: after a restart the threat
     // runs ahead of the days, and a ten-day squad must not meet the weight meant for a twenty-day one.
     // The morning cards (plans.js) add up over a run, so the weight grows with them: without cards it peaked at 1.3.
-    swell:[[1,1],[2,1.05],[3,1.35],[6,1.5],[13,1.58],[21,1.68],[30,1.86],[45,2.4]],
+    swell:[[1,1],[2,1.05],[3,1.35],[6,1.5],[13,1.53],[21,1.56],[30,1.74],[45,2.4]],
     grudgePay:3,                                    // coins each step of the grudge pays at dawn
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
@@ -739,9 +745,10 @@ const Battle = (() => {
     if(CampaignEnemies.leadBoss())ramped=Math.max(ramped,floor*tune.finalShare);
     return Math.max(w,Math.round(ramped));
   }
-  // 경(更): the night is kept in watches. The first two nights have three beats; from the third there are more, with a lull
-  // before the last and heaviest one.
-  function watches(){return kind()==='boss'||S.wave<3?3:S.wave<11?4:5;}
+  // 경(更): the night is kept in watches: four on the first two nights, five from the third, with a lull before the last and
+  // heaviest one. A boss night has three.
+  function watches(){return kind()==='boss'?3:S.wave<3?4:5;}
+  const since=(points,day=S.wave)=>points.reduce((v,[from,n])=>day>=from?n:v,points[0][1]);
   const WATCH={3:['초경','삼경','오경'],4:['초경','이경','삼경','오경'],5:['초경','이경','삼경','사경','오경']};
   const SHARE={3:[.33,.32,.35],4:[.24,.25,.2,.31],5:[.19,.21,.16,.2,.24]};
   function threatWave(){const t=Number(S.battle?.threat);return Number.isFinite(t)&&t>=1?t:campaignThreat();}
@@ -750,17 +757,22 @@ const Battle = (() => {
   function rngn(){return rng();}
   function leaders(threat){
     const total=(threat===1?6:tune.countBase+Math.floor(threat*tune.countGrow))+(kind()==='judgment'?4:0)+curve().count;
-    return Math.round(Math.min(tune.countCap,Math.max(4,total))*watches()/3);
+    return Math.round(Math.min(tune.countCap,Math.max(4,total))*(kind()==='boss'?1:since(tune.chiefs)));
   }
   function packSize(threat,last,lull){
     // A boss brings only a guard: a wall of small foes would keep every shot off it.
     return kind()==='boss'?tune.packBoss:Math.min(tune.packCap,tune.packBase+Math.floor(threat*tune.packGrow))+(last?tune.packLast:lull?-tune.packLast:0)+curve().crowd;
   }
+  const wake=()=>kind()==='boss'?0:Math.max(0,since(tune.wake)+curve().crowd);
+  // Small foes of the whole night, before the last watch's extra and the lull's rest, which cancel out.
+  const packs=threat=>watches()*(packSize(threat)+wake());
+  // One small foe in so many leaves a coin, so that a night pays the same however many of them it brings.
+  function packPay(){const t=threatWave();return Math.max(1,Math.round(tune.packPay*packs(t)/(3*packSize(t))));}
   // The health that will march tonight, for the camp's odds. Nothing is drawn from the seeded rng.
   function forecast(){
     const threat=campaignThreat(),n=leaders(threat);let hp=0;
     for(let i=0;i<n;i++){const spec=wavespec(S.wave,i);hp+=foeHealth(spec,false,threat)*(spec.boss?tune.bossWeigh/tune.bossHp:1);}
-    return {hp:hp+(watches()*packSize(threat)+(watches()===3&&kind()!=='boss'?tune.packLast:0))*foeHealth({pack:true},true,threat),kind:kind(),threat};
+    return {hp:hp+packs(threat)*foeHealth({pack:true},true,threat),kind:kind(),threat};
   }
   // Telegraphed beats, one for each watch. Spawn positions and lanes are committed before the player sees the warning.
   function planWave(){
@@ -768,7 +780,7 @@ const Battle = (() => {
     const n=watches(),lanes=Array.from({length:n},()=>Math.floor(rngn()*3));
     const groups=SHARE[n].slice(0,-1).map(k=>Math.max(2,Math.floor(count*k)));
     groups.push(Math.max(2,count-groups.reduce((a,b)=>a+b,0)));
-    const beats=kind()==='boss'?tune.bossBeats:threat===1&&n===3?[0,5.2,12.2]:(trials?tune.trialBeats:tune.beats).slice(0,n);
+    const beats=kind()==='boss'?tune.bossBeats:(trials?tune.trialBeats:tune.beats).slice(0,n);
     const events=[];
     for(let group=0;group<n;group++){
       const near=w>=2&&(group===1||group===3&&n>4);
@@ -791,6 +803,8 @@ const Battle = (() => {
       const side=head.lane===1?(rngn()<.5?0:2):1;
       for(let i=0;i<size;i++)out.push({at:head.at+.35+.06*i,lane:i<6?head.lane:side,group:head.group,first:false,near:head.near,
         x:Math.min(head.x+16,tune.packEdge)+(i%6>>1)*21+rngn()*12,dy:(i%2?15:-7)+rngn()*7,pack:true});
+      for(let i=0;i<wake();i++)out.push({at:head.at+tune.wakeAt+.07*i,lane:(side+(i>3?1:0))%3,group:head.group,first:false,near:false,
+        x:tune.packEdge+(i%6>>1)*21+rngn()*12,dy:(i%2?15:-7)+rngn()*7,pack:true});
     }
     return out.map((ev,i)=>[ev,i]).sort((a,b)=>a[0].at-b[0].at||a[1]-b[1]).map(p=>p[0]);
   }
@@ -920,13 +934,14 @@ const Battle = (() => {
       if(lane>=0)return make('잠행 첩보',laneName[lane]+' · 담장 너머에서 발자국을 찾아냈습니다. 해당 길에 수비병을 세우거나 밤에 지휘 북을 울리세요.');
       if(k==='judgment')return make('심판 예고','11초 안에 선봉장을 쓰러뜨려 총돌격을 끊어 내세요.');
       if(k==='boss')return make('보스 예고','대응 처방으로 주술을 끊거나 빛의 방패를 세울 채비를 하세요.');
-      return make('행군 예고',S.wave===1?'오늘 밤 세 차례 몰려옵니다.':'두 번째 습격은 진형 가까이에서 나타납니다.');
+      return make('행군 예고',S.wave===1?'오늘 밤 네 차례 몰려옵니다.':'두 번째 습격은 진형 가까이에서 나타납니다.');
     }
     const raid=raidStatus();
     const enemies=(b.enemies||[]).filter(e=>e.hp>0&&!e.gone),boss=enemies.find(e=>e.boss);
     const chanting=enemies.filter(e=>e.boss&&e.channel>0).sort((a,c)=>a.channel-c.channel)[0];
     if(chanting)return {...make(Duel.title(chanting),'등불 · '+(b.pastor?'축귀 · ':'')+chanting.castRx+'으로 끊기 '+chanting.breakHits+'/'+(chanting.need||2),chanting.channel,true),chant:true};
     if(raid?.open)return make('성문 잠행',laneName[raid.lane]+' 지휘 북 · 제한시간에 차단',raid.seconds,true);
+    if(!enemies.length&&b.spawned>=b.total)return make('방어 성공','');
     if(b.message&&b.messageUntil>b.elapsed)return make(b.message,b.messageDetail||'',null,true);
     if(k==='judgment'&&b.verdict==='pending')return make('심판 · 선봉장','선봉장을 처치하면 총돌격 해제',Math.max(0,11-b.elapsed),11-b.elapsed<=4);
     const incoming=(b.plan||[]).slice(b.spawned).find(ev=>ev.first);
@@ -936,7 +951,6 @@ const Battle = (() => {
     const nearest=enemies.reduce((a,e)=>!a||e.x<a.x?e:a,null);
     if(nearest&&nearest.x<337)return make('방어선 접근',nearest.name+' · '+laneName[clamp(Math.round((nearest.y-210)/47),0,2)],null,true);
     if(boss&&boss.castAt>boss.age)return make('보스 주술 예고',boss.rx+' 준비',boss.castAt-boss.age);
-    if(!enemies.length&&!incoming)return make('방어 성공','');
     if(incoming)return make(incoming.near?'다음 매복':'다음 공세',laneName[incoming.lane]+' · '+(incoming.near?'진형 앞에서 출현':'후속 병력 도착'),Math.max(0,incoming.at-b.elapsed));
     return make(k==='judgment'?'심판 잔당':'잔여 병력',enemies.length+'마리를 저지하세요.');
   }
@@ -1946,5 +1960,5 @@ const Battle = (() => {
     }
     return best;
   }
-  return {rally,watches,WATCH,tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+  return {rally,packPay,chiefs:()=>kind()==='boss'?1:since(tune.chiefs),watches,WATCH,tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();
