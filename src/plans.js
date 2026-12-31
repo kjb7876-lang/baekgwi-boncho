@@ -7,7 +7,7 @@ const Plans=(()=>{
   const STAGE={w:'날씨',h:'수확',c:'야영',n:'방어'};
   // What a card can change: the part of the day that shows it, and its words. # is a signed number, % a signed share.
   const KEY={gentle:['w','나쁜 날씨 없음'],sun:['h','해 #초'],power:['h','빛나는 약재 #개'],specialRadius:['h','꽃폭죽 #칸 넓게'],joy:['h','신명 가득 찬 시작'],
-    luck:['c','징집 운 #'],draw:['c','장정 #명'],gold:['c','엽전 #냥'],jar:['n','탕약 단지 #개'],dose:['n','약 먹은 병사 공격 %'],charm:['n','등불 #번'],
+    luck:['c','깃발 운 #'],draw:['c','모병 #번'],flag:['c','깃발 확률 %'],kin:['c','합칠 두 병종 몫 #배'],spare:['c','한 칸 다시 거저 #번'],gold:['c','엽전 #냥'],jar:['n','탕약 단지 #개'],dose:['n','약 먹은 병사 공격 %'],charm:['n','등불 #번'],
     barrage:['n','포격 #번'],volley:['n','전군 강화 #초'],gunPower:['n','포수 공격 %'],attackSpeed:['n','공격 속도 %'],range:['n','사거리 %'],eliteDamage:['n','정예·보스 피해 %'],
     areaDamage:['n','폭발 피해 %'],hp:['n','병사 체력 %'],gate:['n','성문 방비 %'],foe:['n','주술귀 체력 %']};
   // Seals of one family open these for the rest of the run.
@@ -50,6 +50,9 @@ const Plans=(()=>{
     ['drill','camp','R:warsash','사흘 조련',{luck:-1},'seed',{volley:17,hp:.17}],
     ['stand','camp','N:orders','배수진',{volley:17,gate:.17,foe:FOE},'risk'],
     ['banner','camp','R:summons','의병 깃발',{hp:.13},'gold'],
+    ['flags','camp','N:rush','펄럭이는 깃발',{flag:.07}],
+    ['kin','camp','R:auto','고향 사람들',{kin:2},'gold'],
+    ['second','brew','R:folio','한 번 더 기회',{spare:1,flag:.01},'gold'],
     ['keeper','camp','R:badge','든든한 문지기',{gate:.13},'gold'],
     ['fb','field brew','J','약초 넘치는 솥',{jar:2},'gold'],
     ['fg','field gun','R:bamboo','풍년 화약',{barrage:1,power:3},'gold'],

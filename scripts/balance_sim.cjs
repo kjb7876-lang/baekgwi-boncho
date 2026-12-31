@@ -6,6 +6,7 @@
  *   node scripts/balance_sim.cjs --days          # also print the day-by-day curve (standard, steady)
  *   node scripts/balance_sim.cjs --seeds 12 --json out.json
  *   node scripts/balance_sim.cjs --first 30 --seeds 40   # the first attempt only, stopped at its first loss
+ *   node scripts/balance_sim.cjs --first 30 --from 40 --seeds 20   # twenty more games, none of the first forty
  *
  * The players below only call the same functions the buttons call. They never edit gold,
  * stock, units, enemies or the campaign ledger. They stand in for three kinds of play, not for
@@ -25,7 +26,7 @@
  * Whatever the night's helper does by itself (Captain.night: prayers, drums, rite, order cards, jars) happens for every policy.
  * Every morning one of the three plan cards (src/plans.js) is taken: the doctor's pick, or with PICK=field|brew|gun|camp a card of that
  * family whenever one lies there, PICK=random any of the three, PICK=card:<id> that card whenever it lies there, PICK=none no card power at all.
- * Every policy gets the free evening muster (two soldiers, odds from the yut throw and the field bingo) and its
+ * Every policy gets the free turns of the evening board (one, and more for the lines picked on the field) and its
  * automatic merges and formation, and buys extra draws while it keeps its hiring reserve. Hiring from the merchant only works from day 3. steady and keen also spend
  * coins at night (cannon, ward, emergency levy) while they keep 30 / 10 coins in reserve, and build the wall from day 5.
  * steady and keen throw a brewed jar (src/jars.js) into any crowd of three; idle never throws.
@@ -135,11 +136,13 @@ globalThis.SimPlayer=(()=>{
       Masonry.moveTo(best.x,best.rot);Masonry.drop();
     }
   }
+  // One square of a row that just missed is worth another try when it is at least a one in six chance.
+  function reach(reserve){(S.day.muster?.turns||[]).forEach((t,i)=>{const n=Muster.near(i);if(n&&n.p>=.17&&S.gold>=n.cost+reserve)Muster.again(i);});}
   function camp(p){
     if(p.thumb){
       if(p.direct&&typeof Agency!=='undefined'){S.meta.byMyself={sell:true,buy:true,wall:true,town:true};Economy.act('lots');Dosing.buy();if(Masonry.start())wall();}
       for(let n=0;n<60;n++){const offer=MobilePlay.campNudge();if(!offer)break;offer.act();}
-      if(p.draws)while(Muster.canExtra()&&S.gold>=Muster.extraCost())Muster.extra();
+      if(p.draws){reach(0);while(Muster.canExtra()&&S.gold>=Muster.extraCost()){Muster.extra();reach(0);}}
       return 0;
     }
     Economy.act('herb:감초');Economy.act('buy');Campaign.act('supply');
@@ -161,6 +164,7 @@ globalThis.SimPlayer=(()=>{
     if(p.merc&&S.gold>60)Roster.hireMerc();
     // Before the merchant opens, the evening muster's paid extra draw is the only way to add soldiers.
     for(let n=0;n<Muster.EXTRA_MAX&&Muster.canExtra()&&S.gold>=Muster.extraCost()+reserve;n++)Muster.extra();
+    reach(reserve);
     for(const star of [1,2])for(const t of Object.keys(Roster.heroes))while(S.units.filter(u=>u.type===t&&u.star===star&&!u.contractEnd).length>=3){if(!Roster.fuse(t,star))break;}
     if(p.build){
       for(const id of ['training','wall','arsenal','brew','library']){
@@ -374,7 +378,7 @@ if(require.main===module&&process.argv[2]==='--child'){
 }else if(require.main===module){
   const args=process.argv.slice(2);
   const opt=k=>{const i=args.indexOf('--'+k);return i>=0?args[i+1]:null;};
-  const seeds=Array.from({length:Number(opt('seeds'))||6},(_,i)=>18210321+i*7919);
+  const seeds=Array.from({length:Number(opt('seeds'))||6},(_,i)=>18210321+(i+(Number(opt('from'))||0))*7919);
   const diffs=(opt('difficulty')||'story,standard,hard').split(',');
   const pols=(opt('policy')||'idle,steady,keen').split(',');
   const jobs=[];

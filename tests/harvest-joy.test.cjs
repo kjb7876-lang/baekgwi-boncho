@@ -140,7 +140,7 @@ test('온 밭을 거두면 새 바퀴가 시작되고 앞 바퀴의 빙고 줄�
   game.run('Muster.stamp([48])');
   assert.equal(game.run('Muster.bingo()'),16);assert.ok(part<16);
   assert.equal(game.run('S.gold')-gold,3);assert.equal(game.run('Muster.stamped(0)'),false);
-  assert.equal(game.run('Muster.fieldLuck(14)'),4);assert.equal(game.run('Muster.fieldLuck(500)'),5);
+  assert.equal(game.run('Muster.turnsOf(16)'),3);assert.equal(game.run('Muster.turnsOf(500)'),4);
 });
 
 test('새 이랑을 열어도 모아 둔 힘과 새참은 판에 남는다',()=>{

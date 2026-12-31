@@ -56,7 +56,8 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | CC0 녹음 묶음(자르기·음량·출처 기록) | `scripts/sound_pack.py`, `src/sound-bank.js`, `src/assets/sound/*.pack`, `docs/sound-sources.json` |
 | 출처별 처방 및 제제 목록 | `src/data/` |
 | 실제 구성과 게임용 재료 연결 | `src/ingredients.js`, `src/prescription.js` |
-| 새벽마다 고르는 방책 카드: 카드 38장, 갈래의 인장, 나올 확률, 다시 뽑기 값 | `src/plans.js`의 `DECK`, `LEVELS`, `weight()`, `goldChance()`. 다른 파일은 `Plans.mod(이름)`으로 힘만 읽는다. 겉모습은 `src/plans.css`, 새벽 화면은 `src/dawn-desk.js` |
+| 새벽마다 고르는 방책 카드: 카드 41장, 갈래의 인장, 나올 확률, 다시 뽑기 값 | `src/plans.js`의 `DECK`, `LEVELS`, `weight()`, `goldChance()`. 다른 파일은 `Plans.mod(이름)`으로 힘만 읽는다. 겉모습은 `src/plans.css`, 새벽 화면은 `src/dawn-desk.js` |
+| 저녁마다 돌리는 모병 판: 아홉 칸, 다섯 줄, 깃발, 돌리는 횟수, 한 칸 다시 | `src/muster.js`의 `TURNS`, `REEL`, `prizes()`. 도는 화면은 `src/muster-scene.js`, `src/muster-scene.css`. 설명은 `docs/muster-board-2026-12-31.md` |
 | 넘친 약재를 달인 탕약 단지: 개수, 던지기, 남은 단지의 새벽 회복 | `src/jars.js`. 터지는 자리와 세기는 `src/battle.js`의 `hurl()`과 `tune.jar*` |
 | 밤마다 우두머리 뒤에 붙는 졸개 떼의 수와 세기 | `src/battle.js`의 `addPacks()`와 `tune.pack*` |
 | 약재 퍼즐, 군영, 장터 | `src/puzzle.js`, `src/roster.js`, `src/economy.js` |

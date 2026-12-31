@@ -28,7 +28,7 @@ const HarvestStage=(()=>{
       '<div class="hvClock" id="hvClock" role="timer" aria-label="남은 수확 시간"><b id="hvSecs"></b></div><ol class="hvNeeds" id="hvNeeds" aria-label="오늘 밭의 약재"></ol>';
     deck=document.createElement('div');deck.id='harvestDeck';
     deck.innerHTML='<div class="hvRow"><div class="hvJoy" id="hvJoy" role="progressbar" aria-label="신명"><b>신명</b><span><u></u></span><em id="hvJoyNote"></em></div><div class="hvChance" id="hvChance"><small>밤 승산</small><b id="hvChanceNum"></b></div></div><div class="hvMeters"><div class="hvDoses" id="hvDoses"><small id="hvDoseName">약첩</small><span id="hvPacks"></span><b id="hvDoseNum"></b></div>'+
-      '<div class="hvLink" id="hvLink"><small>속수확</small><i></i><i></i><i></i></div><div class="hvBingo" id="hvBingo"><small>밭 빙고</small><b id="hvBingoNum">0</b><small>줄</small></div></div>'+
+      '<div class="hvLink" id="hvLink"><small>속수확</small><i></i><i></i><i></i></div><div class="hvBingo" id="hvBingo" aria-label="저녁에 모병 판을 돌리는 횟수"><small>모병</small><b id="hvBingoNum">1</b><small>번</small><u id="hvBingoWay"></u></div></div>'+
       '<div class="hvTools"><button type="button" id="hvHint" onclick="HarvestStage.hint()"><span>'+art.hint+'</span><b>힌트</b></button><button type="button" id="hvHelp" onclick="HarvestStage.help()"><span>'+art.help+'</span><b>두레 +'+Weather.HELP+'초</b></button>'+
       '<button type="button" id="hvTurn" onclick="HarvestStage.turn()"><span>'+art.turn+'</span><b>다음 이랑</b></button></div>'+
       '<div class="nsRest" id="hvRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="hvRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속 거두기</button><button type="button" class="hvLeave" id="hvLeave" onclick="HarvestStage.finish()">오늘은 여기까지 · 해넘이로</button><div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div>'+SaveRoom.rest()+'</div></div>';
@@ -160,7 +160,8 @@ const HarvestStage=(()=>{
     const link=el('hvLink'),count=h.linkCount||0;
     if(link._n!==count){link._n=count;[...link.querySelectorAll('i')].forEach((n,i)=>n.classList.toggle('on',i<count));if(count)kick(link,'got',300);}
     const v=count?Math.round(clamp((h.linkLeft||0)/5,0,1)*100)+'%':'0%';if(link._v!==v){link._v=v;link.style.setProperty('--left',v);}
-    const b=Muster.bingo();if(text('hvBingoNum',b)&&b>lastBingo)kick(el('hvBingo'),'got',700);lastBingo=b;
+    const b=Muster.bingo(),turns=Math.max(1,Muster.turnsOf(b)+Plans.mod('draw'));if(text('hvBingoNum',turns)&&b>lastBingo)kick(el('hvBingo'),'got',900);lastBingo=b;
+    const way=Math.round(Muster.toward(b)*100),bar=el('hvBingoWay');if(bar._w!==way){bar._w=way;bar.style.setProperty('--way',way+'%');}
     const help=el('hvHelp'),used=h.skillUsed,turn=el('hvTurn');
     if(help.disabled!==!!(used||Weather.preparing()))help.disabled=!!(used||Weather.preparing());
     flag(help,'hot',!used&&!Weather.preparing()&&Weather.remaining()<8);
