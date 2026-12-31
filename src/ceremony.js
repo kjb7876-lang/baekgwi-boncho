@@ -63,9 +63,10 @@ const Ceremony=(()=>{
   // A tap anywhere brings the whole result forward. Leaving takes the button, because a player
   // who was still sending prayers a moment ago must not tap the dawn away.
   function rush(){
-    if(!root||done||performance.now()-born<650)return false;
+    if(!root||done&&kind!=='reel'||performance.now()-born<650)return false;
     if(kind==='home'&&Homeward.hurry())return true;
     if(kind==='brew')return BrewScene.hurry();
+    if(kind==='reel')return MusterScene.hurry();
     root.classList.add('rush');for(const t of timers.splice(0))clearTimeout(t);
     for(const step of steps.slice())act(step);
     for(const c of counts)c.t0=-1e9;
@@ -185,16 +186,17 @@ const Ceremony=(()=>{
     const picked=Object.entries(h.byHerb||{}).filter(([,v])=>v>0).sort((a,b)=>b[1]-a[1]),total=picked.reduce((a,[,v])=>a+Math.floor(v),0);
     const need=Math.max(1,S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length),doses=Math.min(need,Dosing.grown()),coins=S.day.purse?.in?.field||0,lines=h.bingo||0,best=S.meta.fieldBest||0;
     const pile=[];for(let i=0;pile.length<Math.min(15,total)&&i<60;i++){const p=picked[i%picked.length];if(p&&(i<picked.length||p[1]>i))pile.push(p[0]);}
-    const came=(m?.draws||[]).slice(0,4).map((d,i)=>{const t=Muster.TIERS[d.tier],name=Roster.heroes[d.type].name;
-      return '<div class="cmComer '+t.tone+'" style="--i:'+i+'"><i style="'+url(sprite(d.type))+'"></i><b>'+(d.uid==null?t.name+' '+esc(name):esc(Annals.name(d)))+'</b>'+(d.uid==null?'':'<span>'+t.name+' '+esc(name)+'</span>')+'<small>'+(d.refund?'자리 없음 · +'+d.refund+'냥':'★'.repeat(t.star))+'</small></div>';}).join('');
+    // What the field has earned for the evening board: one turn is free, each mark reached adds one.
+    const marks=[0,...Muster.TURNS],turns=m?.free||0,plan=turns-Muster.turnsOf(lines);
+    const came=turns?'<p class="cmTurns">'+marks.map((k,i)=>'<i class="'+(lines>=k?'on':'')+'" style="--i:'+i+'"><b>'+(k?k+'줄':'거저')+'</b></i>').join('')+(plan>0?'<i class="on plan" style="--i:4"><b>방책 +'+plan+'</b></i>':'')+'</p>':'';
     return raise('harvest',{label:Daybook.dayName(S.wave)+' 수확 정산',back:'<div class="cmDusk"><i class="cmSky"></i><i class="cmSun"></i><i class="cmHills" style="'+url(HarvestStage.pictures[0])+'"></i><i class="cmGround"></i></div>',auto:1100,
       body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘</small>'+title('오늘의 수확')+'</header>'+
         '<div class="cmHaul"><div class="cmPile" aria-hidden="true">'+pile.map((id,i)=>'<i style="--i:'+i+';--x:'+HEAP[i][0]+'%;--y:'+HEAP[i][1]+'%;--r:'+(((i*53)%70)-35)+'deg">'+HerbArt.svg(id)+'</i>').join('')+'</div>'+basket+'<p class="cmTotal"><b id="cmHerbs">0</b><em>개</em></p>'+(h.newBest?'<strong class="cmBest">신기록!</strong>':best>total?'<small class="cmBest old">최고 '+won(best)+'개</small>':'')+'</div>'+
         '<div class="cmSeals">'+seal('藥','약첩 다 채움',doses>=need,0)+seal('豊','온 밭 한 바퀴',h.laps>0,1)+seal('興',h.joys>1?'신명 '+h.joys+'번':'신명',h.joys>0,2)+'</div>'+
-        (came?'<div class="cmCame"><h3>저녁 징집'+(m.merged?' · 합성 '+m.merged+'회':'')+'</h3><div>'+came+'</div></div>':'')+
-        '<footer><div class="cmCard">'+cellOf('밭 엽전','cmCoins','냥','gold')+'<div class="'+(doses>=need?'clean':'')+'"><small>약첩</small><p><b>'+doses+'/'+need+'</b><em>명분</em></p></div>'+cellOf('밭 빙고','cmLines','줄')+(Jars.made()?'<div class="jar"><small>탕약 단지</small><p><b>'+Jars.made()+'</b><em>개</em></p></div>':'')+'</div>'+go('밤 준비하기')+'</footer>',
+        (came?'<div class="cmCame"><h3>저녁 모병 판 <b>'+turns+'번</b></h3>'+came+'</div>':'')+
+        '<footer><div class="cmCard">'+cellOf('밭 엽전','cmCoins','냥','gold')+'<div class="'+(doses>=need?'clean':'')+'"><small>약첩</small><p><b>'+doses+'/'+need+'</b><em>명분</em></p></div>'+cellOf('밭 빙고','cmLines','줄')+(Jars.made()?'<div class="jar"><small>탕약 단지</small><p><b>'+Jars.made()+'</b><em>개</em></p></div>':'')+'</div>'+go(turns?'모병 판으로':'밤 준비하기')+'</footer>',
       steps:[[80,()=>{show('s1')();play('whoosh');}],[300,()=>{show('s2')();count('cmHerbs',total,900);play('match',2);}],[620,()=>play('match',4)],[940,()=>play('match',6)],
-        [1180,()=>{show('s3')();count('cmCoins',coins,480,v=>'+'+won(v));count('cmLines',lines,480);play('chink',3);if(doses>=need||h.laps||h.joys)play('stamp');}],...(h.newBest?[[1300,()=>play('star',2)]]:[]),...(came?[[1560,()=>{show('s4')();play('drum');}],[1880,()=>play((m?.draws||[]).some(d=>d.tier==='elite'||d.tier==='legend')?'fusion':'recruit')]]:[]),[2150,show('s6')]]});
+        [1180,()=>{show('s3')();count('cmCoins',coins,480,v=>'+'+won(v));count('cmLines',lines,480);play('chink',3);if(doses>=need||h.laps||h.joys)play('stamp');}],...(h.newBest?[[1300,()=>play('star',2)]]:[]),...(came?[[1560,()=>{show('s4')();play('drum');}],[1880,()=>play('recruit')]]:[]),[2150,show('s6')]]});
   }
 
   /* ── 밤을 맞기 전: 오늘 처방을 달여 나눠 마신다. 그림은 brew-scene.js가 그리고, 누르지 않아도 밤으로 넘어간다 ── */
@@ -333,6 +335,8 @@ const Ceremony=(()=>{
     if(what==='same')return close(()=>RunBook.retry(true));
     if(what==='endless')return close(()=>enterEndless());
     if(what==='book')return close(()=>openPanel('result'));
+    // The board takes the place of the harvest at once, so the camp behind does not give away who came.
+    if(kind==='harvest'&&MusterScene.open())return;
     return close();
   }
 
@@ -353,5 +357,5 @@ const Ceremony=(()=>{
     play(k==='night'?'drum':'whoosh');
     return true;
   }
-  return {night,harvest,brew,relic:treasure,choose,loss,victory,chapter,home,curtain,able,letters:title,nth,go:pick,rush,open:()=>!!root,covers:()=>(kind==='home'||kind==='brew'||kind==='chapter')&&!root.classList.contains('bye'),kind:()=>kind,ready:()=>done};
+  return {raise,close,night,harvest,brew,relic:treasure,choose,loss,victory,chapter,home,curtain,able,letters:title,nth,go:pick,rush,open:()=>!!root,covers:()=>(kind==='home'||kind==='brew'||kind==='chapter')&&!root.classList.contains('bye'),kind:()=>kind,ready:()=>done};
 })();

@@ -38,7 +38,7 @@ test('이름과 사초는 전투의 난수도 결과도 건드리지 않는다',
 
 test('싸우는 도중에 저장하고 다시 열어도 그 밤의 공이 사라지지 않는다',()=>{
   const storage=new Map(),game=openGame({storage});beginNight(game);
-  game.run('for(let i=0;i<2000&&S.phase==="combat"&&(S.battle.killsThisWave||0)<3;i++)tick(.05);saveGame()');
+  game.run('for(let i=0;i<2000&&S.phase==="combat"&&((S.battle.killsThisWave||0)<3||!Object.keys(CombatFX.tolls()).length);i++)tick(.05);saveGame()');
   assert.equal(game.run('S.phase'),'combat');
   const before=game.read('({k:CombatFX.tolls(),sum:CombatFX.credits()})');
   assert.ok(Object.values(before.k).reduce((a,n)=>a+n,0)>0,'먼저 쓰러뜨린 적이 있어야 한다');

@@ -4,17 +4,45 @@ const assert=require('node:assert/strict');
 const {openGame}=require('./game-runtime.cjs');
 const {beginHarvest,enterCamp,beginNight}=require('./support.cjs');
 
-test('징집 확률은 운 점수마다 합이 1이고 운이 오를수록 정예·명장이 늘어난다',()=>{
+// The three evenings of a board are fixed by hand here, so that the rules can be read off them.
+const board=(game,cells)=>game.read(`Muster.prizes(Muster.wins(${JSON.stringify(cells)}))`);
+
+test('모병 판 한 칸의 확률은 합이 1이고, 운이 오를수록 깃발과 한 줄 확률이 오른다',()=>{
+  const game=openGame(),types=['guard','gunner','healer','hunter','cannon'];
+  const table=[0,2,5,8,10].map(L=>{
+    const bag=game.read(`Muster.bag(${JSON.stringify(types)},${L})`);
+    assert.ok(Math.abs(bag.reduce((a,[,p])=>a+p,0)-1)<1e-9);assert.ok(bag.every(([,p])=>p>0));
+    return {flag:bag[0][1],...game.read(`Muster.odds(${L})`)};
+  });
+  for(let i=1;i<table.length;i++)assert.ok(table[i].flag>table[i-1].flag&&table[i].row>table[i-1].row);
+  assert.ok(table[0].row>.12&&table[0].row<.2);assert.ok(table[4].legend<.05);
+});
+
+test('화면에 적힌 한 줄 확률은 게임의 난수로 실제 돌린 결과와 맞는다',()=>{
+  const game=openGame();enterCamp(game);
+  const seen=game.read(`(()=>{const m=S.day.muster,b=Muster.bag(m.types,m.score);let hit=0;const N=12000;
+    const one=()=>{let r=rng();for(const [id,p] of b){if(r<p)return id;r-=p;}return b[b.length-1][0];};
+    for(let i=0;i<N;i++)if(Muster.prizes(Muster.wins(Array.from({length:9},one))).some(p=>p.tier))hit++;
+    return {real:hit/N,said:Muster.odds(m.score,m.types).row};})()`);
+  assert.ok(Math.abs(seen.real-seen.said)<.02,`${seen.real} ${seen.said}`);
+});
+
+test('한 줄은 정예, 같은 병종 두 줄과 깃발 셋은 명장, 엽전 줄은 엽전이다',()=>{
   const game=openGame();
-  const table=game.read('[0,1,2,3,4,5,6,7,8,9,10].map(L=>Muster.odds(L))');
-  for(const o of table){
-    assert.ok(Math.abs(o.legend+o.elite+o.merc+o.common-1)<1e-9);
-    for(const v of Object.values(o))assert.ok(v>=0);
-  }
-  assert.deepEqual(table[0],{legend:0,elite:.06,merc:.12,common:.82});
-  assert.equal(table[7].legend,0);
-  assert.ok(Math.abs(table[10].legend-.03)<1e-9&&Math.abs(table[10].elite-.31)<1e-9);
-  for(let L=1;L<=10;L++)assert.ok(table[L].elite>table[L-1].elite&&table[L].common<table[L-1].common);
+  assert.deepEqual(board(game,['guard','guard','guard','hunter','coin','healer','cannon','hunter','gunner']),[{tier:'elite',type:'guard'}]);
+  assert.deepEqual(board(game,['guard','flag','guard','hunter','coin','healer','cannon','hunter','gunner']),[{tier:'elite',type:'guard'}]);
+  assert.deepEqual(board(game,['guard','hunter','guard','coin','guard','healer','guard','hunter','guard']),[{tier:'legend',type:'guard'}]);
+  assert.deepEqual(board(game,['flag','flag','flag','hunter','coin','healer','cannon','hunter','gunner']),[{tier:'legend',type:null}]);
+  assert.equal(board(game,['coin','coin','coin','hunter','guard','healer','cannon','hunter','gunner'])[0].coins,17);
+  assert.deepEqual(board(game,['guard','hunter','guard','hunter','coin','healer','cannon','hunter','gunner']),[]);
+});
+
+test('낮 밭의 빙고 줄이 저녁에 돌리는 횟수를 정한다',()=>{
+  const game=openGame(),marks=game.read('Muster.TURNS');
+  assert.equal(game.run('Muster.turnsOf(0)'),1);
+  marks.forEach((k,i)=>{assert.equal(game.run(`Muster.turnsOf(${k-1})`),1+i);assert.equal(game.run(`Muster.turnsOf(${k})`),2+i);});
+  assert.equal(game.run('Muster.turnsOf(500)'),1+marks.length);assert.equal(game.run('Muster.toward(500)'),1);
+  assert.ok(game.run(`Muster.toward(${marks[0]-1})`)<1);
 });
 
 test('밭 빙고는 일곱 칸을 모두 거둔 가로·세로·대각선만 센다',()=>{
@@ -28,7 +56,7 @@ test('밭 빙고는 일곱 칸을 모두 거둔 가로·세로·대각선만 센
   assert.equal(game.run(`Muster.countLines(${JSON.stringify('1'.repeat(6)+'0'.repeat(43))})`),0);
 });
 
-test('수확 교환으로 거둔 칸에 도장이 찍히고 해질녘에 두 명이 저절로 징집된다',()=>{
+test('수확 교환으로 거둔 칸에 도장이 찍히고 해 질 녘에 모병 판이 돌아 병사가 온다',()=>{
   const game=openGame();
   beginHarvest(game);
   game.run('tick(1);tick(1);tick(1)');
@@ -41,33 +69,54 @@ test('수확 교환으로 거둔 칸에 도장이 찍히고 해질녘에 두 명
   game.run('Weather.tick(200)');
   assert.equal(game.run('S.day.stage'),'camp');
   const m=game.read('S.day.muster');
-  assert.equal(m.draws.length,2);
+  assert.equal(m.turns.length,m.free);assert.equal(m.free,game.run('Muster.turnsOf(S.day.harvest.bingo)'));
+  for(const t of m.turns){assert.equal(t.cells.length,9);assert.ok(t.got.length||t.coins,'빈손은 없다');}
+  assert.equal(m.types.length,5);assert.equal(new Set(m.types).size,5);
   assert.ok(m.score>=0&&m.score<=10);
-  assert.equal(m.score,(m.yut??2)+m.field);
+  assert.equal(m.score,Math.min(10,(m.yut??2)+m.plan));
   // 같은 날 다시 들어와도 한 번만 뽑는다.
   game.run('Muster.muster()');
-  assert.equal(game.read('S.day.muster.draws').length,2);
-  const after=game.run('S.units.length');
-  const refunded=m.draws.filter(d=>d.refund).length;
-  assert.ok(after>=before+2-refunded-2*m.merged,'징집 인원');
+  assert.equal(game.read('S.day.muster.turns').length,m.free);
+  const after=game.run('S.units.length'),came=game.read('Muster.drawn()'),gone=came.filter(d=>d.refund||d.left).length;
+  assert.ok(after>=before+came.length-gone-2*m.merged,'모병 인원');
   // 자동 진형: 출전 한도까지 채우고, 근접병은 앞줄에 선다.
   const field=game.read('S.units.filter(u=>u.slot<9).map(u=>({type:u.type,slot:u.slot}))');
   assert.equal(field.length,Math.min(game.run('Roster.cap()'),game.run('S.units.length')));
   for(const u of field)if(['guard','swordsman'].includes(u.type))assert.equal(u.slot%3,2,'근접병 앞줄');
-  assert.match(game.run('Muster.campCard()'),/저녁 징집/);
+  assert.match(game.run('Muster.campCard()'),/저녁 모병/);
 });
 
-test('한 번 더 징집은 엽전을 내고 쓸수록 값이 오르며 하루 네 번까지다',()=>{
+test('모병 판 한 번 더는 엽전을 내고 쓸수록 값이 오르며 하루 세 번까지다',()=>{
   const game=openGame();enterCamp(game);
   game.run('S.gold=500');
-  const first=game.run('Muster.extraCost()');
-  assert.ok(game.run('Muster.extra()'));
-  assert.equal(game.run('S.gold'),500-first);
+  const first=game.run('Muster.extraCost()'),turn=game.read('Muster.extra()');
+  assert.equal(turn.cells.length,9);
+  assert.equal(game.run('S.gold'),500-first+turn.coins+turn.got.reduce((a,d)=>a+(d.refund||0)+(d.left?.pay||0),0));
   assert.ok(game.run('Muster.extraCost()')>first);
-  // 대기석이 차면 멈추므로 자리를 비워 가며 네 번까지 확인한다.
   for(let i=0;i<5;i++){game.run('S.units=S.units.filter(u=>u.slot<9)');game.run('Muster.extra()');}
-  assert.equal(game.run('S.day.muster.extra'),4);
+  assert.equal(game.run('S.day.muster.extra'),3);
   assert.equal(game.run('Muster.canExtra()'),false);
+});
+
+test('하나가 모자란 줄은 그 칸만 판마다 한 번 다시 돌리고, 적힌 확률이 그대로 맞는다',()=>{
+  const game=openGame();enterCamp(game);
+  game.run(`S.gold=500;S.day.muster.types=['guard','gunner','healer','hunter','cannon'];S.day.muster.turns[0]={cells:['guard','guard','coin','hunter','healer','cannon','gunner','hunter','coin'],rows:[],got:[],coins:0}`);
+  const near=game.read('Muster.near(0)'),bag=game.read('Muster.bag(S.day.muster.types,S.day.muster.score)'),p=k=>bag.find(b=>b[0]===k)[1];
+  assert.equal(near.cell,2);assert.deepEqual(near.rows,[0]);
+  assert.ok(Math.abs(near.p-(p('guard')+p('flag')))<1e-9);
+  const cells=game.read('S.day.muster.turns[0].cells');
+  const t=game.read('Muster.again(0)');
+  assert.equal(t.cells.filter((c,i)=>c!==cells[i]&&i!==2).length,0,'다른 칸은 그대로');
+  assert.ok(game.run('S.gold')<500);
+  assert.equal(game.run('Muster.near(0)'),null);assert.equal(game.run('Muster.again(0)'),false);
+});
+
+test('모병 판이 없던 저장도 저녁에 온 사람을 그대로 읽는다',()=>{
+  const game=openGame();enterCamp(game);
+  game.run("S.day.muster={score:5,draws:[{tier:'common',type:'guard'},{tier:'elite',type:'healer'}],merged:0,extra:1}");
+  assert.equal(game.run('Muster.drawn().length'),2);assert.equal(game.run('Muster.canExtra()'),false);assert.equal(game.run('Muster.extra()'),false);
+  assert.equal(game.run('Muster.near(0)'),null);assert.equal(game.run('MusterScene.left()'),0);
+  game.run('hud()');
 });
 
 test('상인이 열리기 전에는 엽전 고용이 막히고 셋째 날부터 열린다',()=>{

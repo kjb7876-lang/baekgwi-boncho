@@ -58,7 +58,7 @@ test('고른 카드는 그날의 밭과 야영과 밤을 바꾼다',()=>{
   const camp=pick=>{const g=openGame();later(g,2);deal(g,pick);enterCamp(g);return g;};
   const plain=camp('horn'),pot=camp('pot'),notice=camp('notice');
   assert.equal(pot.run('Jars.made()'),Math.min(7,plain.run('Jars.made()')+3));
-  assert.equal(notice.run('S.day.muster.draws.length'),plain.run('S.day.muster.draws.length')+1);
+  assert.equal(notice.run('S.day.muster.free'),plain.run('S.day.muster.free')+1);
   assert.equal(notice.run('S.day.muster.score'),Math.min(10,plain.run('S.day.muster.score')+1));
 
   const night=pick=>{const g=openGame();later(g,2);deal(g,pick);beginNight(g);return g;};
@@ -162,7 +162,7 @@ test('방책이 생기기 전에 시작한 판은 지나온 날만큼 인장을 
 
 test('카드의 수는 행운의 셋과 일곱으로만 적고, 모든 카드가 말로 읽힌다',()=>{
   const game=openGame(),cards=game.read('Object.values(Plans.deck).map(c=>[c.id,c.kind,Plans.words(c.mods).concat(c.later?Plans.words(c.later):[]),Plans.face(c.id,0)])');
-  assert.equal(cards.length,38);
+  assert.equal(cards.length,41);
   for(const [id,kind,words,face] of cards){
     assert.ok(words.length&&words.every(w=>!/[#%]$|undefined|NaN/.test(w.replace(/\d%$/,''))),id+' '+words);
     assert.ok(!/undefined|NaN/.test(face),id);

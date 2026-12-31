@@ -1,0 +1,78 @@
+/* 저녁 모병 판(src/muster-scene.js): 옻칠한 게시판에 아홉 칸이 세로로 돈다. */
+.cm-reel{--side:min(84vw,40vh,372px)}
+.cm-reel .cmFlash{display:none}
+.cm-reel .cmBody{justify-content:space-evenly;gap:6px;padding-top:calc(3.4vh + env(safe-area-inset-top,0px))}
+.cm-reel .cmTitle{font-size:min(13vw,6.8vh,60px)}
+.cm-reel .cmKicker{margin-bottom:5px}
+.mrDim{position:absolute;inset:0;z-index:2;background:radial-gradient(70% 46% at 50% 45%,#2a120a66,#140a0ad9)}
+.cm .mrOdds{display:flex;justify-content:center;gap:7px;margin-top:9px}
+.mrOdds span{padding:4px 11px 5px;border-radius:13px;background:#1a0f08d1;font-size:12.5px;font-weight:700;color:#e8d5ad}
+.mrOdds b{font:900 15px/1 var(--serif);color:#ffd873;font-variant-numeric:tabular-nums}
+.mrBoard{position:relative;z-index:2;padding:7px 11px;border-radius:16px;border:3px solid #1c0a05;background:linear-gradient(#8f2a18,#6a1a0f 45%,#4c1009);box-shadow:0 0 0 2.5px #d8a24a,0 5px 0 4px #2b0f07,0 18px 34px #000a,inset 0 0 0 2px #c4623a66}
+.mrBoard>.cmRays{position:absolute;left:50%;top:50%;width:190vmax;height:190vmax;margin:-95vmax 0 0 -95vmax;z-index:-1;opacity:0;transition:opacity .35s}
+.mrBoard.hit>.cmRays{opacity:.4}.mrBoard.top>.cmRays{opacity:1}
+.mrLamps{display:flex;justify-content:space-between;padding:0 3px 6px}.mrLamps.b{padding:6px 3px 0}
+.mrLamps u{width:9px;height:9px;border-radius:50%;background:#5a2a12;box-shadow:inset 0 0 0 1.5px #2b1006}
+.mrBoard.run .mrLamps u{background:#ffcf5e;animation:mrLamp .5s steps(1) infinite}.mrBoard.run .mrLamps u:nth-child(2n){animation-delay:-.25s}
+.mrBoard.tense .mrLamps u{background:#ff8a3c;animation-duration:.22s}
+.mrBoard:is(.hit,.top) .mrLamps u{background:#ffe07a;box-shadow:0 0 8px #ffc64a}
+.mrBoard.top .mrLamps u{animation:mrLamp .24s steps(1) infinite}.mrBoard.top .mrLamps u:nth-child(2n){animation-delay:-.12s}
+@keyframes mrLamp{0%{opacity:1}50%{opacity:.28}}
+.mrReels{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:3px;width:var(--side);height:var(--side);border-radius:9px;overflow:hidden;background:#2a0f07;box-shadow:0 0 0 2px #2a0f07}
+.mrReels:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(#1a080590,#1a080500 7%,#1a080500 96%,#1a080566)}
+.mrReel{position:relative;overflow:hidden}
+.mrStrip{position:absolute;inset:0 0 auto;will-change:transform}
+.mrTile{--hue:#8a4a22;position:relative;box-sizing:border-box;height:calc(var(--side)/3);padding:3px 3px 0;border:1.5px solid #2a0f07;border-radius:9px;background:linear-gradient(#fff8e2,#ecd29a);box-shadow:inset 0 0 0 1.5px #fff8;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.mrTile i{flex:1;display:grid;place-items:center;width:100%;min-height:0;border-radius:6px;background-repeat:no-repeat}
+.mrTile i.man{flex:none;width:auto;height:calc(var(--side)/3 - 25px);aspect-ratio:1;background-color:transparent}
+.mrTile svg{width:66%;height:auto;max-height:94%}
+.mrTile b{flex:none;width:calc(100% + 6px);margin-bottom:-1px;padding:2px 0 4px;font:800 13px/1.15 var(--serif);letter-spacing:-.04em;white-space:nowrap;color:#fff8e2;background:var(--hue);background-blend-mode:multiply;text-shadow:0 1px 1px #0009;box-shadow:inset 0 20px 0 #2a0f0740}
+.mrTile.who{background:linear-gradient(#fff8e2e6,#ecd29a99),var(--hue)}
+.mrTile.flag{background:linear-gradient(#ffe9a6,#f0b04a)}.mrTile.flag b{background:#b8361c}
+.mrTile.coin{background:linear-gradient(#f3ead2,#cdb88c)}.mrTile.coin b{background:#7d5a22}
+.mrTile.hope{animation:mrHope .42s ease-in-out infinite alternate}
+@keyframes mrHope{from{box-shadow:inset 0 0 0 3px #ffb52e}to{box-shadow:inset 0 0 0 3px #fff3b8,inset 0 0 18px #ffb52e}}
+.mrTile.win,.mrTile.who.win{animation:mrWin .4s cubic-bezier(.2,.8,.3,1.2) both;box-shadow:inset 0 0 0 3.5px #ff9d1f,inset 0 0 20px #ffd36e;background:linear-gradient(#fffdf0,#ffdf83)}
+@keyframes mrWin{0%{transform:none}45%{transform:scale(1.07)}100%{transform:none}}
+.mrTile.near:after{content:"";position:absolute;inset:2px;border-radius:7px;border:2.5px dashed #d2451f;animation:mrNear .8s ease-in-out infinite alternate}
+@keyframes mrNear{from{opacity:.35}}
+.mrTile.turn.on i{animation:mrFlip .09s ease-out both}
+@keyframes mrFlip{from{transform:translateY(-34%);opacity:.3}}
+.mrLines{position:absolute;inset:0;z-index:2;width:100%;height:100%;pointer-events:none;overflow:visible}
+.mrLines path{fill:none;stroke:#fff1a8;stroke-width:7;stroke-linecap:round;stroke-dasharray:300;opacity:.85;filter:drop-shadow(0 0 5px #ff8a1f);animation:mrLine .32s ease-out both}
+@keyframes mrLine{from{stroke-dashoffset:300}to{stroke-dashoffset:0}}
+.cm .mrCall{position:absolute;z-index:4;left:-20px;right:-20px;bottom:-19px;display:grid;justify-items:center;pointer-events:none}
+.mrCall span{display:flex;align-items:center;gap:8px;padding:5px 18px 7px;border:2px solid #ffe3a0;border-radius:8px;background:linear-gradient(90deg,#8f2110,#c5381f 25% 75%,#8f2110);box-shadow:0 3px 0 #4b1208,0 9px 18px #0009;font:900 21px/1.1 var(--serif);color:#fff6dd;animation:mrCall .32s cubic-bezier(.2,.8,.3,1.25) both}
+.mrCall span.top{margin-bottom:-13px;font-size:30px;padding:6px 26px 9px}
+.mrCall span.join{border-color:#d6f0b0;background:linear-gradient(90deg,#2d5a22,#4f8a35 25% 75%,#2d5a22);box-shadow:0 3px 0 #17300f,0 9px 18px #0009}
+.mrCall em{font:900 .72em/1 var(--sans);font-style:normal;letter-spacing:-.06em;color:#ffe07a}
+@keyframes mrCall{from{opacity:0;transform:scale(1.7)}}
+.mrTray{list-style:none;position:relative;z-index:2;display:flex;justify-content:center;gap:5px;width:100%;max-width:440px;min-height:62px;margin:12px 0 0;padding:0}
+.mrTray li{flex:0 1 52px;min-width:0;display:grid;justify-items:center;gap:2px}
+.mrTray li i{width:100%;max-width:46px;aspect-ratio:1;border-radius:50%;border:2px solid #c9b083;background-color:#6d7f5f;background-repeat:no-repeat;box-shadow:0 2px 5px #0009}
+.mrTray li small{font:800 11px/1 var(--sans);letter-spacing:-.06em;color:#ffd96e;text-shadow:0 1px 2px #000;white-space:nowrap}
+.mrTray .merc i{border-color:#7fc0ea;background-color:#3f719c}
+.mrTray .elite i{border-color:#ffcf5c;background-color:#a86a10;box-shadow:0 0 12px #ffcf5cb0}
+.mrTray .legend i{border-color:#ffe9a0;background-color:#b32c14;box-shadow:0 0 0 2px #ff7a3c,0 0 18px #ff7a3c}
+.mrTray .in{animation:mrIn .36s calc(var(--i)*110ms) cubic-bezier(.2,.8,.3,1.2) both}
+@keyframes mrIn{from{opacity:0;transform:translateY(-46px) scale(1.4)}}
+.mrTray .none{flex:none;align-self:center;padding:5px 14px 6px;border-radius:13px;background:#1a0f08b8;font-size:12.5px;color:#e8d5ad}
+.mrSide{display:flex;gap:9px;width:min(100%,360px);min-height:50px}
+.mrSide button{flex:1;display:grid;gap:2px;align-content:center;justify-items:center;min-height:50px;padding:5px 6px 6px;border:1.5px solid #a98a55;border-radius:11px;background:#1b120ce6;color:#f3e3bd}
+.mrSide b{font:800 15px/1.15 var(--serif)}.mrSide small{font:600 12px/1.2 var(--sans);color:#d9c79c;white-space:nowrap}
+.mrSide .hot{border-color:#ff9d4a;background:linear-gradient(#7d2814,#4f150a);color:#fff0cf}.mrSide .hot small{color:#ffd9a0}
+.mrSide button:disabled{opacity:.5}
+.cm-reel .cmGo.calm{filter:saturate(.5) brightness(.9)}.cm-reel .cmGo.calm:after{display:none}
+.still .mrTile,.still .mrLines path,.still .mrLamps u,.still .mrTray li,.still .mrCall span{animation:none!important}
+.thrift .mrLines path{filter:none}
+@media(max-height:700px){.cm-reel .cmTitle{font-size:min(11vw,5.8vh)}.mrTray{min-height:52px}.mrTray li{flex-basis:42px}.cm .mrOdds{margin-top:6px}}
+/* 해 질 녘 정산의 예고: 낮 밭이 벌어 준 돌리기 */
+.cmCame h3 b{color:#ffd873}
+.cm .cmTurns{display:flex;justify-content:center;gap:7px}
+.cmTurns i.plan{width:auto;padding:0 10px;background:linear-gradient(#b8862f,#7a5212)}
+.cmTurns i{display:grid;place-items:center;width:clamp(52px,15vw,66px);height:44px;border:2px dashed #fff6;border-radius:11px;background:#1a0f0866;color:#fff9;opacity:0}
+.cmTurns b{font:900 15px/1 var(--serif)}
+.cmTurns i.on{border:2.5px solid #ffe3a0;background:linear-gradient(#b23a22,#7c2414);color:#fff3d2;box-shadow:0 3px 0 #4b1208,0 6px 14px #0007}
+.s4 .cmTurns i{animation:cmStamp .32s calc(var(--i)*120ms) cubic-bezier(.2,.8,.3,1.2) both}
+.s4 .cmTurns i:not(.on){animation:cmFade .3s calc(var(--i)*120ms) both}
+@media(max-height:620px){.cm-reel{--side:min(80vw,38vh)}.cm-reel .cmKicker{display:none}.cm-reel .cmBody{gap:4px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}}

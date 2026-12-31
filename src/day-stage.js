@@ -159,28 +159,16 @@ const DayStage=(()=>{
     flag(el('dsGo'),'calm',!!s.tier&&!done);skip('');
   }
   /* ── 야영: 해 질 녘 전장. 그림은 battle.js와 camp-scene.js가 그리고 여기는 카드와 단추만 얹는다 ── */
-  let levy={m:null,from:0,n:0};
-  // The harvest screen has already shown the first two; anyone paid for after that turns over here.
-  function deal(m){
-    if(!m)return -1;
-    if(levy.m!==m)levy={m,from:m.draws.length,n:m.draws.length};
-    if(m.draws.length>levy.n){
-      levy.from=levy.n;levy.n=m.draws.length;
-      m.draws.slice(levy.from).forEach((d,i)=>{
-        setTimeout(()=>{if(on==='camp'&&typeof sfx==='function')sfx('paper');},90+i*430);
-        setTimeout(()=>{if(on!=='camp')return;if(typeof sfx==='function')sfx({legend:'fever',elite:'relic'}[d.tier]||'recruit');if(typeof haptic==='function')haptic(d.tier==='common'?'match':'success');},330+i*430);
-      });
-    }
-    return levy.from;
-  }
+  // Tonight's newcomers hang in the sky, the best first. The board itself is muster-scene.js.
   function cards(m){
-    const from=deal(m);if(from<0)return '';
-    return '<div class="dsLevy"><p><b>저녁 징집</b> 운수 '+m.score+'/10'+(m.merged?' · <em>합치기 '+m.merged+'번</em>':'')+leavers(m)+'</p><ol class="dsCards" data-n="'+m.draws.length+'">'+m.draws.map((d,i)=>{
+    const all=Muster.drawn(m);if(!all.length||MusterScene.wants())return '';
+    const rank=['legend','elite','merc','common'],list=all.slice().sort((a,b)=>rank.indexOf(a.tier)-rank.indexOf(b.tier)).slice(0,6);
+    return '<div class="dsLevy"><p><b>저녁 모병</b> '+all.length+'명'+(m.merged?' · <em>합치기 '+m.merged+'번</em>':'')+leavers(all)+'</p><ol class="dsCards" data-n="'+list.length+'">'+list.map(d=>{
       const t=Muster.TIERS[d.tier];
-      return '<li class="'+d.tier+(i>=from?' deal':'')+'" style="--i:'+Math.max(0,i-from)+'"><div><span class="bk" aria-hidden="true">徵</span><span class="ft"><i style="'+NightStage.face(d.type,.5,60,50)+'"></i><small>'+t.name+(d.refund?'':' '+'★'.repeat(t.star))+'</small><b>'+(d.refund?'+'+d.refund+'냥':Roster.heroes[d.type].name.split(' ').pop())+'</b></span></div></li>';
+      return '<li class="'+d.tier+'"><div><span class="ft"><i style="'+NightStage.face(d.type,.5,60,50)+'"></i><small>'+t.name+(d.refund?'':' '+'★'.repeat(t.star))+'</small><b>'+(d.refund?'+'+d.refund+'냥':Roster.heroes[d.type].name.split(' ').pop())+'</b></span></div></li>';
     }).join('')+'</ol></div>';
   }
-  function leavers(m){const gone=m.draws.filter(d=>d.left);return gone.length?' · 귀향 '+gone.length+'명 +'+gone.reduce((a,d)=>a+d.left.pay,0)+'냥':'';}
+  function leavers(all){const gone=all.filter(d=>d.left);return gone.length?' · 귀향 '+gone.length+'명 +'+gone.reduce((a,d)=>a+d.left.pay,0)+'냥':'';}
   const line=()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0).length;
   function tiles(){
     const list=[],add=(...a)=>list.push(tile(...a));
@@ -192,7 +180,7 @@ const DayStage=(()=>{
     }
     else add('dose','약첩',able+'/'+n+'명',"openPanel('brew')",{short:lack>0,full:'오늘 밤 약첩'});
     const more=Muster.canExtra(),price=Muster.extraCost();
-    add('levy','징집',more?price:'마침','DayStage.levy()',{cost:more,idle:!more,poor:more&&S.gold<price,full:'한 번 더 징집'});
+    add('levy','모병',more?price:'마침','DayStage.levy()',{cost:more,idle:!more,poor:more&&S.gold<price,full:'모병 판 한 번 더'});
     if(Unlocks.open('heroes'))add('hire','고용',(S.recruitOffers||[]).length?(S.recruitOffers||[]).length+'명 옴':'빈 명단',"openPanel('heroes')",{full:'상인에게 영웅 고용'});
     const hurt=S.wall<S.maxWall,build=typeof Masonry!=='undefined'&&Masonry.available();
     if(hurt||!build)add('wall','성벽',hurt?Purse.repairCost():'온전','DayStage.mend()',{cost:hurt,idle:!hurt,poor:hurt&&S.gold<Purse.repairCost(),full:hurt?'성벽 수리':'성벽'});
@@ -244,7 +232,7 @@ const DayStage=(()=>{
   let feats={day:null,list:[],gain:0,done:false,draws:0};
   function feat(got,done){
     if(on!=='camp')return;
-    if(feats.day!==S.day||feats.done)feats={day:S.day,list:[],gain:0,done:false,draws:S.day.muster?.draws.length||0};
+    if(feats.day!==S.day||feats.done)feats={day:S.day,list:[],gain:0,done:false,draws:Muster.drawn().length};
     if(got){
       const last=feats.list.find(f=>f.kind===got.kind);if(last)last.n++;else feats.list.push({kind:got.kind,n:1});
       feats.gain+=got.gain;
@@ -262,11 +250,12 @@ const DayStage=(()=>{
     return '<div class="dsFeats'+(feats.done?' done':'')+'"><b>'+(feats.done?'채비 끝':'채비하는 중')+'</b><ol>'+feats.list.map(f=>'<li class="'+f.kind+'"><span>'+TILE[FEAT[f.kind][0]]+'</span>'+FEAT[f.kind][1]+(f.n>1?' <em>×'+f.n+'</em>':'')+'</li>').join('')+'</ol>'+(feats.done&&feats.gain>Captain.might()*.02?'<strong>전투력 +'+feats.gain.toLocaleString('ko-KR')+'</strong>':'')+(feats.done&&S.day.agency?.fee?'<small>맡긴 수수료 '+S.day.agency.fee+'냥 · 직접 하면 0냥</small>':'')+'</div>';
   }
   function camp(){
+    board();
     const s=Battle.status(),nudge=MobilePlay.campNudge(),boss=/보스|결전/.test(s.label);
     root.dataset.sky='dusk';root.dataset.step='';
     text('dsPlace',Battlefields.current().name+' · '+(DayClimate.current()?.label||'맑음'));
     // The deeds hang in the sky until another card is drawn.
-    const busy=feats.day===S.day&&feats.list.length>0&&feats.draws===(S.day.muster?.draws.length||0);flag(root,'busy',busy);
+    const busy=feats.day===S.day&&feats.list.length>0&&feats.draws===Muster.drawn().length;flag(root,'busy',busy);
     setHTML('dsMain',busy?deeds():'<div class="dsRibbon'+(boss?' boss':'')+'"><i>'+(boss?'鬼':/심판/.test(s.label)?'判':'夜')+'</i><div><b>'+s.label+'</b><small>'+s.detail+'</small></div></div>'+(Plans.chip('n')||Plans.chip('c'))+cards(S.day.muster));
     const pick=chosen(),open=handy();flag(root,'picking',!!pick);
     el('dsMight').hidden=!!pick&&!open;might();
@@ -277,10 +266,13 @@ const DayStage=(()=>{
     text('dsGoLabel',run?'한꺼번에 마치기':nudge?'알아서 채비하기':'야간 방어 시작');goNote(run||!nudge?'':fee?'모두 맡기기 · 수수료 '+fee+'냥쯤':'고용 · 합치기 · 약재 · 수리까지');flag(el('dsGo'),'calm',run);
     // Beside it: straight into the night while there is something to prepare, one more card once there is not.
     if(run)skip('');else if(nudge)skip('바로\n밤으로',startWave);
-    else skip(Muster.canExtra()&&S.gold>=price?'한 명 더\n'+price+'냥':'',recruit);
+    else skip(Muster.canExtra()&&S.gold>=price?'모병 판\n'+price+'냥':'',recruit);
   }
   const short=()=>kick(el('dsPurse'),'short',420);
-  function recruit(){if(paused())return;if(Muster.canExtra()&&S.gold<Muster.extraCost())short();if(Muster.extra())hud();}
+  function recruit(){if(paused())return;if(Muster.canExtra()&&S.gold<Muster.extraCost())short();MusterScene.more();hud();}
+  // A game loaded in the middle of the board picks it up where it was left.
+  let calling=0;
+  function board(){if(calling||!MusterScene.wants())return;calling=setTimeout(()=>{calling=0;if(MusterScene.wants())MusterScene.open();},500);}
   function vend(){if(paused())return;Economy.act('lots');hud();}
   function mend(){if(paused())return;if(S.wall>=S.maxWall){toast('성벽이 아직 온전합니다.');return;}if(!Purse.repair())short();hud();}
   function sendRest(){

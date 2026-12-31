@@ -37,7 +37,7 @@ const PLAYER=`globalThis.__field=(day,think)=>{
     tick(.05);
   }
   Muster.stamp=reap;const h=S.day.harvest;
-  return {...r,done:S.day.stage==='camp',moves:h.moves,gold:S.day.purse?.in?.field||0,herbs:all()-had,jars:Jars.made(),luck:Muster.fieldLuck(h.bingo||0),joys:h.joys,merged:h.merged,meals:h.served,laps:h.laps};
+  return {...r,done:S.day.stage==='camp',moves:h.moves,gold:S.day.purse?.in?.field||0,herbs:all()-had,jars:Jars.made(),luck:Muster.turnsOf(h.bingo||0),joys:h.joys,merged:h.merged,meals:h.served,laps:h.laps};
 };`;
 
 function field({day,seed,think,difficulty}){
