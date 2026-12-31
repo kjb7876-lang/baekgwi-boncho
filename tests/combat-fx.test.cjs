@@ -36,8 +36,7 @@ test('보스가 나타나면 이름 현판이 걸리고 쓰러지면 잔상·느
   assert.ok(after.splats>0&&after.trauma>.8&&after.flash>0&&after.slow>0);
   assert.equal(game.run('CombatFX.ghosts()[0].e.name'),boss.name);
   // Slow motion is measured in real time by the frame loop and always runs out.
-  assert.equal(game.run('CombatFX.pace(.3)'),.3);
-  assert.equal(game.run('CombatFX.pace(.3)'),.3);
+  for(let i=0;i<3;i++)assert.equal(game.run('CombatFX.pace(.3)'),.3);
   assert.equal(game.run('CombatFX.pace(.3)'),1);
 });
 

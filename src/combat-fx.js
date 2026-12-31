@@ -7,7 +7,7 @@ const CombatFX=(()=>{
   const clamp=(n,a,b)=>Math.max(a,Math.min(b,n));
   const motion=typeof window!=='undefined'&&window.matchMedia?window.matchMedia('(prefers-reduced-motion: reduce)'):null;
   let ghosts=[],splats=[],numbers=[],ticks=[],loot=[],hurt=new Map(),streak=0,streakLeft=0,purse=null;
-  let trauma=0,clock=0,last=NaN,flash=0,wallGlow=0,slow=0,banner=null,lastBuzz=-Infinity,seed=1821,blows=new WeakMap();
+  let trauma=0,clock=0,last=NaN,flash=0,wallGlow=0,slow=0,drag=.3,banner=null,lastBuzz=-Infinity,seed=1821,blows=new WeakMap();
   const spare={};
   const calm=()=>!!motion?.matches;
   const thrifty=()=>typeof S!=='undefined'&&S?.meta?.graphics==='economy';
@@ -25,6 +25,10 @@ const CombatFX=(()=>{
     try{navigator.vibrate(pattern);}catch{}
   }
   function shake(amount){if(!calm())trauma=Math.min(1,trauma+amount);}
+  // A foot coming down: felt, but it never piles up on a shake already running.
+  function thump(amount){if(!calm())trauma=Math.max(trauma,amount);}
+  // The moment of contact is held: the fight runs at `rate` for this many real seconds.
+  function hold(seconds,rate=.3){if(!calm()&&seconds>slow){slow=seconds;drag=rate;}}
   function spatter(x,y,color,count,force=1){
     const n=thrifty()?Math.ceil(count/2):count;
     for(let i=0;i<n;i++){
@@ -71,11 +75,11 @@ const CombatFX=(()=>{
   }
   function kill(e){
     if(ghosts.length>=MAX_GHOSTS)ghosts.shift();
-    const life=e.boss?1.25:e.elite?.86:.7;
+    const life=e.boss?2.3:e.elite?.86:.7;
     ghosts.push({e:{...e,hit:0,shield:0},life,max:life,burst:.16});
     spatter(e.x,e.y-26,e.color||'#af6b57',e.boss?16:e.elite?9:e.tiny?3:5,e.boss?1.5:1);
     drop(e);Fray.fall(e);if(!e.tiny||e.pack)chain();
-    if(e.boss){tale().boss={key:CombatSprites.enemyKey(e),name:e.name||'',by:blows.get(e)};shake(.95);flash=.5;if(!calm())slow=.5;buzz([40,50,90]);}
+    if(e.boss){tale().boss={key:CombatSprites.enemyKey(e),name:e.name||'',by:blows.get(e)};shake(.95);flash=.5;slow=0;hold(.8);buzz([40,50,90]);}
     else if(e.elite){shake(.5);buzz(26);}
   }
   function wall(lost,y=250){
@@ -94,7 +98,7 @@ const CombatFX=(()=>{
   function bossEnter(e,label){
     announce(e.name,label+' · '+e.trait,e.color);buzz([30,40,60]);
   }
-  const hush=()=>{banner=null;};
+  const hush=()=>{banner=null;},naming=()=>!!banner;
   function phaseShift(e){
     shake(.6);flash=Math.max(flash,.3);spatter(e.x,e.y-34,e.color||'#c88573',10,1.3);buzz([24,30,24]);
   }
@@ -103,18 +107,20 @@ const CombatFX=(()=>{
     // The fight stands still while a leader is being shown.
     if(typeof BossScene!=='undefined'&&!BossScene.pace())return 0;
     if(slow<=0)return 1;
-    slow-=dt;return .3;
+    slow-=dt;return drag;
   }
   function step(t){
     const dt=Number.isFinite(last)?clamp(t-last,0,.1):0;last=t;
     if(!dt)return;
     clock+=dt;
-    const speed=typeof S!=='undefined'&&S?.speed===2?2:1,gdt=dt*speed*(slow>0?.3:1);
+    const speed=typeof S!=='undefined'&&S?.speed===2?2:1,gdt=dt*speed*(slow>0?drag:1);
+    if(typeof DuelScene!=='undefined')DuelScene.step(gdt);
     trauma=Math.max(0,trauma-dt*1.9);flash=Math.max(0,flash-dt);wallGlow=Math.max(0,wallGlow-dt);
     for(const [uid,left] of hurt){if(left<=dt)hurt.delete(uid);else hurt.set(uid,left-dt);}
     for(const gh of ghosts){
       gh.life-=gdt;
-      if(gh.e.boss&&gh.life>.25){
+      if(gh.e.boss&&gh.life<.95&&!gh.down){gh.down=true;if(typeof DuelScene!=='undefined')DuelScene.show('fall',gh.e);}
+      if(gh.e.boss&&gh.life>.95){
         gh.burst-=gdt;
         if(gh.burst<=0){gh.burst=.16;spatter(gh.e.x+(scatter()-.5)*44,gh.e.y-20-scatter()*60,gh.e.color||'#c88573',4,1.2);}
       }
@@ -243,6 +249,6 @@ const CombatFX=(()=>{
     if(flash>0){g.fillStyle='rgba(255,243,214,'+(.4*Math.min(1,flash/.5)).toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);}
     if(banner)paintBanner(g,v);
   }
-  return {reset,calm,shake,spatter,number,tally,credit,credits,blow,deeds:()=>told(),tolls:()=>told().k,downs:()=>told().f,felled:t=>told(t).boss,kill,wall,allyHit,hurtOf,announce,hush,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
+  return {reset,calm,shake,thump,hold,buzz,spatter,number,tally,credit,credits,blow,deeds:()=>told(),tolls:()=>told().k,downs:()=>told().f,felled:t=>told(t).boss,kill,wall,allyHit,hurtOf,announce,hush,naming,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
     thrifty,ghosts:()=>ghosts,setPurse(x,y){purse=x==null?null:[x,y];},state:()=>({ghosts:ghosts.length,splats:splats.length,numbers:numbers.length,trauma,flash,slow,banner:banner?{title:banner.title,detail:banner.detail}:null})};
 })();

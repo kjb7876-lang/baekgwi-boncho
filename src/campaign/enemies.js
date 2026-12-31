@@ -39,13 +39,12 @@ const CampaignEnemies=(()=>{
   function phase(e,n){
     const p=phases[n];
     e.phase=n;e.rx=p.rx;e.rxs=[p.rx];e.trait=p.trait;e.color=p.color;e.secondaryKey=n===3?'frost':'';
-    e.channel=0;e.breakHits=0;e.castAt=e.age+5.6;e.cool=.4;e.skillClock=1.25;e.phaseUntil=(e.age||0)+.8;
+    e.channel=0;e.breakHits=0;e.cool=.4;e.skillClock=1.25;
     if(n===2)e.seals=2;
     if(n===3)e.shield=0;
     return p.label;
   }
   function floor(e){
-    if(e.age<Number(e.phaseUntil||0))return e.hp;
     return e.phase===1?e.maxHp*.68:e.phase===2?e.maxHp*.34:0;
   }
   function nextPhase(e){

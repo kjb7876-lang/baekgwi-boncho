@@ -235,7 +235,7 @@ function hud(){
  signal.hidden=a!=='combat'&&S.day.stage!=='camp';signal.dataset.level=status.alert?'urgent':status.kind;
  if(a==='combat'&&status.alert){
    const tag=S.wave+'|'+status.label;
-   if(warnedEvent!==tag){if((status.label==='성문 저주'||status.label==='매복 출현'))sfx('alarm');warnedEvent=tag}
+   if(warnedEvent!==tag){if(status.label==='매복 출현')sfx('alarm');warnedEvent=tag}
  }else warnedEvent='';
  $('fieldArt').dataset.alarm=a==='combat'&&Number.isFinite(b.lastBreach)&&b.elapsed-b.lastBreach<.65?'hit':status.alert?'warn':'quiet';
  const phaseLabel=a==='combat'&&status.kind==='judgment'?'심판 군세':p;
