@@ -295,6 +295,8 @@ const Battle = (() => {
   // What holds a soldier caught by a great foe's art: ice, a coffin, a spell from above, or a ringing head. The ring overhead runs out with it.
   function snare(g,u,t){
     const how=u._bondage,left=clamp(u._bound,0,1),y=-34,bright=CombatFX.thrifty()?()=>{}:(r,color,a)=>NightScene.glow(g,0,y,r,color,a);
+    // Drawn fresh every frame, so it stays out of the store of brush paths.
+    const strand=(x0,y0,cx,cy,x1,y1,color,w)=>{g.strokeStyle=color;g.lineWidth=w;g.beginPath();g.moveTo(x0,y0);g.quadraticCurveTo(cx,cy,x1,y1);g.stroke();};
     g.save();g.globalAlpha=Math.min(1,.35+left);g.lineJoin='round';g.lineCap='round';
     if(how==='ice'){
       bright(46,'#9fe4ff',.4);
@@ -305,20 +307,21 @@ const Battle = (() => {
       path(g,'M-15 5L-21 -34L-10 -62L10 -62L21 -34L15 5Z','rgba(33,20,16,.72)','#a98254',2.4);
       path(g,'M-19 -22L18 -31M-17 -9L17 -17M-20 -36L18 -46',null,'#d9c79c',2.6);
       path(g,'M0 -62V5',null,'rgba(20,11,9,.9)',1.6);
-      for(let i=0;i<3;i++){const x=(i-1)*12;path(g,'M'+x+' -62q'+(4*Math.sin(t*2+i)).toFixed(1)+' -9 '+(6*Math.sin(t*1.7+i)).toFixed(1)+' -17',null,'#efe7d2',2.4);}
+      for(let i=0;i<3;i++){const x=(i-1)*12;strand(x,-62,x+4*Math.sin(t*2+i),-71,x+6*Math.sin(t*1.7+i),-79,'#efe7d2',2.4);}
     }else if(how==='thrall'){
       bright(40,'#d77cc0',.45);
-      for(const [x,h] of [[-13,-30],[0,-52],[13,-30]])path(g,'M'+x+' '+h+'Q'+(x+5*Math.sin(t*3+x)).toFixed(1)+' -84 '+(x*.35).toFixed(1)+' -128',null,'rgba(232,150,212,.85)',1.5);
+      for(const [x,h] of [[-13,-30],[0,-52],[13,-30]])strand(x,h,x+5*Math.sin(t*3+x),-84,x*.35,-128,'rgba(232,150,212,.85)',1.5);
       ellipse(g,-3,-50,1.9,1.5,'#ff9be6');ellipse(g,4,-50,1.9,1.5,'#ff9be6');
     }else for(let i=0;i<3;i++){
-      const a=t*5+i*TAU/3;path(g,'M0 -4l1.3 2.700 2.900.4-2.100 2 .5 2.900L0 2.600l-2.600 1.400.5-2.900-2.100-2 2.900-.4z'.replace(/^M0 -4/,'M'+(Math.cos(a)*13).toFixed(1)+' '+(-67+Math.sin(a)*4).toFixed(1)),'#ffe08a','#5b3a12',.8);
+      const a=t*5+i*TAU/3;g.save();g.translate(Math.cos(a)*15,-70+Math.sin(a)*4);path(g,'M0 -5.5L1.6 -1.8L5.5 -1.5L2.5 1.1L3.5 5L0 2.9L-3.5 5L-2.5 1.1L-5.5 -1.5L-1.6 -1.8Z','#ffe08a','#5b3a12',.8);g.restore();
     }
     g.restore();
   }
+  const girth=u=>(.94+Math.floor(u.slot/3)*.055+Math.min(2,(u.star||1)-1)*.075)*lens.k;
   function heroArt(g,u,p,t) {
     const star=u.star||1,tall=lens.tall;
     const fired=(u._fire||0)>.08,stunned=u.hp<=0,fight=S.phase==='combat';
-    const scale=(.94+Math.floor(u.slot/3)*.055+Math.min(2,star-1)*.075)*lens.k;
+    const scale=girth(u);
     g.save();g.translate(p.x,p.y);g.scale(scale,scale);
     ellipse(g,0,1,21,5*lens.flat,'rgba(10,18,15,.42)');
     if(stunned){g.globalAlpha=.5;g.rotate(-.79);g.translate(-2,3);}
@@ -354,7 +357,6 @@ const Battle = (() => {
       }
     }}
     if(!painted)heroInk(g,u,star,fired);
-    if(fight&&u._bound>0&&!stunned)snare(g,u,t);
     if(painted&&pain>0&&!CombatFX.thrifty())glare(g,u.type,pain*.6,0,pose);
     const crown=painted?-CombatSprites.top-3:-64;
     // Rank is told in camp and on the cards below. Over a fight it was twenty-seven gold stars competing with the blades.
@@ -1861,6 +1863,8 @@ const Battle = (() => {
     for(const item of actors){
       if(item.u)heroArt(g,item.u,item.p,t);else foeArt(g,item.e,t,!live||!!item.ghost,item.ghost);
     }
+    // What holds a soldier is seen over whoever stands in front of him.
+    if(live)for(const {u,p} of actors)if(u?._bound>0&&u.hp>0){const k=girth(u);g.save();g.translate(p.x,p.y);g.scale(k,k);snare(g,u,t);g.restore();}
     if(camp)CampScene.over(g,lens,t);
     if(live&&b){drawTrails(g,t,'#f2b3a0');drawCuts(g,t);}
     if(live&&b){
