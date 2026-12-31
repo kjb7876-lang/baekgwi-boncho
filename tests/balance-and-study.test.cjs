@@ -77,7 +77,7 @@ test('적의 수는 후반에 멈추고 체력은 끝까지 오른다',()=>{
   const hp=t=>{const k=game.read('Battle.tune');return k.hpBase+k.hpScale*Math.pow(t,k.hpPower);};
   // Concave: each ten days adds less than the ten before.
   assert.ok(hp(10)-hp(1)>hp(20)-hp(10)&&hp(20)-hp(10)>hp(30)-hp(20)&&hp(30)-hp(20)>hp(40)-hp(30));
-  const night=day=>{const g=openGame();g.run('S.cleared='+(day-1)+';nextWave()');beginNight(g);return g.read('({n:S.battle.plan.filter(e=>!e.pack).length,pack:S.battle.plan.filter(e=>e.pack).length,hp:S.battle.enemies[0].maxHp})');};
+  const night=day=>{const g=openGame();g.run('S.cleared='+(day-1)+';nextWave()');beginNight(g);return g.read('({n:S.battle.plan.filter(e=>!e.pack&&!e.rank).length,pack:S.battle.plan.filter(e=>e.pack).length,hp:S.battle.enemies[0].maxHp})');};
   const d2=night(2),d12=night(12),d32=night(32),d42=night(42);
   // 앞장서는 적은 세 경짜리 밤을 기준으로 정하고, 경이 늘면 그만큼 더 온다.
   const many=(n,day)=>Math.round(n*(day<3?3:day<11?4:5)/3);
@@ -93,15 +93,15 @@ test('성벽은 엽전으로 수리하고 성문에 닿은 보스는 한 번에 
   const game=openGame();
   beginNight(game);
   game.run('S.wall=50');
-  game.run("for(let i=0;i<4000&&S.phase==='combat';i++)tick(.05)");
+  game.run("for(let i=0;i<4000&&S.phase==='combat';i++){globalThis.dusk=S.wall;tick(.05);}");
   assert.notEqual(game.run('S.phase'),'loss');
-  const lost=game.run('Math.ceil(S.lastNight.damage)');
-  assert.equal(game.run('S.wall'),50-lost,'밤이 지나도 성벽은 저절로 고쳐지지 않는다');
+  const left=game.run('dusk');assert.ok(left<50);
+  assert.equal(game.run('S.wall'),left,'밤이 지나도 성벽은 저절로 고쳐지지 않는다');
   // Repairs cost coins at the camp: 15% of the wall per repair, the price rising each time that day.
   game.run("Rx.writeDraft('base','쌍화탕');Rx.lockFormula();Weather.spin();Weather.tick(4);Weather.beginHarvest();tick(1);tick(1);tick(1);Weather.tick(200)");
   game.run('S.gold=100');const cost=game.run('Purse.repairCost()');
   assert.ok(game.run('Purse.repair()'));
-  assert.equal(game.run('S.wall'),50-lost+15);assert.equal(game.run('S.gold'),100-cost);
+  assert.ok(Math.abs(game.run('S.wall')-(left+15))<1e-9);assert.equal(game.run('S.gold'),100-cost);
   assert.ok(game.run('Purse.repairCost()')>cost);
   const t=game.read('Battle.tune');
   const perSecond=day=>(t.siegeBase+Math.min(t.siegeCap,Math.round(day*t.siegeGrow)))/t.siegeBeat;

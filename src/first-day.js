@@ -66,7 +66,8 @@ const FirstDay=(()=>{
   }
   // By night the card sits under the battlefield, beside the command drum it points to.
   function hud(){
-    const html=markup(),night=S?.phase==='combat';
+    // By night it has said its piece after a while and leaves the sky to the fight.
+    const night=S?.phase==='combat',html=night&&S.battle?.elapsed>15?'':markup();
     for(const [id,mine] of [['firstDayGuide',!night],['firstDayGuideNight',night]]){
       const host=document.getElementById(id);
       if(!host)continue;

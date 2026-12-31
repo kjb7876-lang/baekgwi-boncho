@@ -36,9 +36,9 @@ const Jars=(()=>{
   /* 밤 */
   const night=()=>S.phase==='combat'&&!!S.battle;
   function ready(){const b=S.battle;return night()&&left()>0&&b.elapsed>=(b.jarReady||0);}
-  function toss(x,y){
+  function toss(x,y,auto=false){
     if(!ready()||(typeof paused==='function'&&paused()))return false;
-    if(!Battle.hurl(x,y))return false;
+    if(!Battle.hurl(x,y,auto))return false;
     book().used++;S.battle.jarReady=S.battle.elapsed+GAP;armed=false;S.meta.jarThrown=true;
     if(typeof sfx==='function')sfx('whoosh');
     return true;
@@ -68,7 +68,7 @@ const Jars=(()=>{
     const full=S.mode==='auto';
     if(!Captain.free()||!ready()||b.elapsed<(b.jarAuto||0)||holding()||!full&&b.elapsed<(b.jarHand??-OWN)+OWN)return false;
     const spot=Battle.crowd();if(!spot||spot.x>230&&(spot.n<(full?AUTO_CROWD:AUTO_CROWD+3)||!full&&spot.x>520))return false;
-    b.jarAuto=b.elapsed+AUTO_WAIT;return toss(spot.x,spot.y);
+    b.jarAuto=b.elapsed+AUTO_WAIT;return toss(spot.x,spot.y,true);
   }
   // What was not thrown is shared out among the soldiers in the morning.
   function dawn(){

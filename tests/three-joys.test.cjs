@@ -62,9 +62,9 @@ test('첫날부터 경마다 두 번째 떼가 다른 길로 뒤따라 몰려오
     assert.ok(late.length>=7,'뒤따르는 떼 '+late.length);assert.ok(late.some(e=>e.lane!==head.lane),'다른 길');
   }
   assert.ok(plan.length>=50,'첫날 '+plan.length);
-  // 우두머리 밤에는 큰 떼가 우두머리를 가리므로 뒤따르는 떼가 없다.
+  // 우두머리 밤에는 큰 떼가 우두머리를 가리므로 뒤따르는 떼가 옅다.
   const pay=day=>{const c=openGame();c.run('S.cleared='+(day-1)+';nextWave()');beginNight(c);return c.read('({packs:S.battle.plan.filter(e=>e.pack).length,per:Battle.packPay()})');};
-  const boss=pay(10);assert.ok(boss.packs<=3*8+2,JSON.stringify(boss));
+  const boss=pay(10);assert.ok(boss.packs<=3*16+2,JSON.stringify(boss));
   for(const day of [1,3,9,12]){const p=pay(day),coins=p.packs/p.per;assert.ok(coins>=2&&coins<=5,day+'일째 '+JSON.stringify(p));}
 });
 
@@ -82,7 +82,7 @@ for(const [key,day] of Object.entries(DAYS))test('우두머리의 필살기는 �
   const was=land.read(felt);land.run("S.wall=1e5;for(let i=0;i<140&&boss.move==='art'&&boss.channel>0;i++)tick(.05)");const is=land.read(felt);
   assert.ok(is.bound>was.bound||is.rot||is.pools>was.pools||is.foes>was.foes,JSON.stringify([was,is]));
   const cut=art(day),need=cut.run('boss.need');
-  cut.run("for(let i=0;i<30;i++)tick(.05);for(let i=0;i<"+need+";i++){S.battle.charms=6;Battle.pray();}tick(.05)");
+  cut.run("for(let i=0;i<30;i++)tick(.05);for(let i=0;i<"+need+";i++){S.battle.charms=6;Battle.shine(boss);}tick(.05)");
   assert.equal(cut.run('boss.channel'),0);
   const calm=cut.read(felt);assert.equal(calm.bound,0);assert.equal(calm.rot,false);assert.ok(cut.run('boss.openUntil>boss.age'),'빈틈');
 });

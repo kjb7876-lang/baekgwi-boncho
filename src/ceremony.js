@@ -119,7 +119,7 @@ const Ceremony=(()=>{
 
   /* ── 밤을 지킨 새벽 ── */
   function night(n,flawless,finale=false){
-    if(finale&&able())Homeward.fetch();
+    if(finale&&able()&&typeof Homeward!=='undefined')Homeward.fetch();
     const credits=CombatFX.credits(n.deeds),total=credits.reduce((a,c)=>a+c.sum,0),rank=u=>credits.find(c=>c.uid===u.uid)?.sum||0;
     const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>rank(b)-rank(a)||b.star-a.star),best=total>0&&team.length>1?team[0]:null;
     const share=n.damage/Math.max(1,S.maxWall),boss=CombatFX.felled(n.deeds),last=n.number===30&&!S.endless,teaser=Pacing.teaser(n.number),relic=S.phase==='relic';
@@ -306,8 +306,9 @@ const Ceremony=(()=>{
   }
 
   /* ── 귀향: 두루마리가 다 지나간 자리에 제목과 명단이 선다. 그림과 걸음은 homeward.js가 그린다 ── */
+  // Its script comes after the first screen (@@late in shell.html). Without it the ending opens as plain text.
   function home(again=false){
-    if(!able())return false;
+    if(!able()||typeof Homeward==='undefined')return false;
     const team=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>b.star-a.star),towns=S.meta.campaign?.record?.length||0,kin=team.flatMap(u=>Annals.mate(u.uid));
     const names=team.map(u=>'<span>'+esc(Annals.name(u))+'<s>'+'★'.repeat(u.star||1)+'</s></span>').join('')+'<span>목사</span><span>선교사</span>';
     const up=raise('home',{label:'귀향',back:'<div class="hwRoll" id="hwRoll"><div class="hwView"><canvas id="hwScroll" aria-hidden="true"></canvas></div><i class="rod l"></i><i class="rod r"></i></div>',

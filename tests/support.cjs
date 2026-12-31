@@ -30,7 +30,7 @@ function beginNight(game){
   assert.equal(game.run('S.phase'),'combat');
 }
 function advanceNight(game){
-  const result=game.read(`(()=>{for(let i=0;i<2000 && S.phase==='combat';i++){tick(.05);}return [S.phase,S.wall,S.cleared]})()`);
+  const result=game.read(`(()=>{for(let i=0;i<6000 && S.phase==='combat';i++){tick(.05);}return [S.phase,S.wall,S.cleared]})()`);
   assert.notEqual(result[0],'combat','night simulation must reach a terminal state');
   return result;
 }

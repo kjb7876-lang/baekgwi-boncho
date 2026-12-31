@@ -107,9 +107,12 @@ const NightScene=(()=>{
         else if(!afar&&foes.length>=5){x=f.cx+4;z=1.045;}
         else if(afar&&age>1.1)x=f.cx+clamp(rear()+187-f.cx,0,74);
       }
-      if(Number.isFinite(b.clearAt)){z=1.06;x=f.cx-8;ease=2;}
-      const fallen=typeof CombatFX!=='undefined'?CombatFX.ghosts().find(gh=>gh.e.boss):null;
-      if(fallen){x=f.cx+clamp((fallen.e.x-f.cx)*.5,-60,110);y=mix(f.cy,l.gy(fallen.e.y)-30,.5);z=1.17;ease=5;}
+      // A boss of the second rank gets a lean of the camera, never a pan: the line may be fighting at the gate while it casts.
+      const second=!boss&&foes.find(e=>e.grade===2&&(e.age<1.8||e.channel>0&&e.artNo===1||Arts.open(e)));
+      if(second){x=f.cx+clamp((second.x-f.cx)*.24,-30,62);z=second.channel>0?1.055:1.07;ease=second.channel>0?1.7:3.4;}
+      if(Number.isFinite(b.clearAt)){z=1.12;x=f.cx-8;ease=2;}
+      const fallen=typeof CombatFX!=='undefined'?CombatFX.ghosts().find(gh=>gh.e.boss||gh.e.grade===2):null;
+      if(fallen){const all=fallen.e.boss;x=f.cx+clamp((fallen.e.x-f.cx)*.5,-60,all?110:70);y=mix(f.cy,l.gy(fallen.e.y)-30,all?.5:.3);z=all?1.17:1.1;ease=5;}
     }
     const k=1-Math.exp(-dt*ease);
     // Close enough counts as arrived, so a resting camera really rests (see plate below).
