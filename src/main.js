@@ -18,7 +18,7 @@ function setDifficulty(id){
 }
 function difficultyPanel(){
  const desc={story:'<em>처음이거나 여유롭게 즐길 때</em>적이 적고 느리며, 약이 모자라도 진영이 조금만 무뎌집니다. 약밭 '+Weather.SUN.story+'초, 밤마다 영웅 체력 20% 회복.',
-  standard:'<em>권장 · 밭일과 약방 살림을 함께 꾸릴 때</em>첫 이틀은 배우는 날입니다. 셋째 날부터는 거둔 만큼 싸웁니다. 약이 모자란 밤에는 온 진영이 느려지고, 열흘마다 오는 우두머리는 뒤로 갈수록 거세집니다. 약밭 '+Weather.SUN.standard+'초, 체력 10% 회복.',
+  standard:'<em>권장 · 밭일과 약방 살림을 함께 꾸릴 때</em>첫 이틀은 배우는 날입니다. 셋째 날부터는 거둔 만큼 싸웁니다. 약이 모자란 밤에는 온 진영이 느려지고, 중간보스는 술법을 하나, 보스는 둘, 열흘마다 오는 스테이지 보스는 셋을 쓰고 뒤로 갈수록 거세집니다. 약밭 '+Weather.SUN.standard+'초, 체력 10% 회복.',
   hard:'<em>표준이 손에 익은 뒤에</em>적이 많고 단단하며 걸음이 빠릅니다. 셋째 날부터 성문이 위태롭고, 열흘째부터는 어둠을 타고 잠행이 스며듭니다. 약밭 '+Weather.SUN.hard+'초, 체력 7% 회복.'};
  return '<p>새벽 정찰 단계에서 하루 난이도를 정합니다. 첫날에는 수확 시간 7초를 더 받습니다.</p><div class="difficultyList">'+Object.keys(difficultyNames).map(k=>'<button aria-pressed="'+(S.difficulty===k)+'" '+(S.phase==='prep'&&S.day.stage==='intel'?'':'disabled')+' onclick="setDifficulty(\''+k+'\')"><strong>'+difficultyNames[k]+'</strong><span>'+desc[k]+'</span></button>').join('')+'</div><p>'+grudgeRule()+'</p><p>'+mercyRule()+'</p>';
 }
@@ -125,7 +125,7 @@ function onKill(e){
  b.leadFell=(b.leadFell||0)+1;
  // A night of more watches brings more foes, not more coins: past the vanguard only so many of them pay as a night of three watches would.
  const vanguard=!e.tiny&&b.leadFell<=5,n=1/Battle.chiefs(),pays=Math.floor(b.leadFell*n)>Math.floor((b.leadFell-1)*n);
- const pay=e.boss?18:e.elite?8:vanguard?2:pays?1:0;if(pay){Purse.earn('kill',pay);addXP(e.boss?10:e.elite?5:pay);}
+ const pay=e.boss?18:e.grade===1?3:e.elite?8:vanguard?2:pays?1:0;if(pay){Purse.earn('kill',pay);addXP(e.boss?10:e.grade===1?2:e.elite?5:pay);}
 }
 function hurtWall(n){if(S.phase!=='combat'||n<=0)return;if(typeof Masonry!=='undefined')n*=Masonry.guard();n=Battle.gateHarm(n);S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall>0&&S.wall<S.maxWall*.3)Battle.rally();if(S.wall===0){S.meta.falls=(S.meta.falls||0)+1;S.phase='loss';Annals.fall();Journey.endRun('loss');openPanel('result');Ceremony.loss();saveGame()}}
 function startWave(){

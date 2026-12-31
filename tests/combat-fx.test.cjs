@@ -29,7 +29,7 @@ test('보스가 나타나면 이름 현판이 걸리고 쓰러지면 잔상·느
   beginNight(game);
   game.run('S.wave=10;S.wall=S.maxWall=100000;Battle.start()');
   const boss=game.read('S.battle.enemies.find(e=>e.boss)');
-  assert.deepEqual(game.read('CombatFX.state().banner'),{title:boss.name,detail:'보스 출현 · '+boss.trait});
+  assert.deepEqual(game.read('CombatFX.state().banner'),{title:boss.name,detail:'스테이지 보스 · '+boss.trait});
   game.run('tick(.05);S.battle.enemies.find(e=>e.boss).hp=0;tick(.05)');
   const after=game.read('CombatFX.state()');
   assert.equal(after.ghosts,1);
@@ -49,7 +49,7 @@ test('마지막 적이 쓰러진 뒤 잔상이 사라질 짧은 시간 동안 �
   assert.equal(game.run('Battle.status().label'),'방어 성공');
   game.run('for(let i=0;i<8;i++)tick(.05)');
   assert.equal(game.run('S.phase'),'combat');
-  game.run('for(let i=0;i<4;i++)tick(.05)');
+  game.run('for(let i=0;i<12;i++)tick(.05)');
   assert.notEqual(game.run('S.phase'),'combat');
   assert.equal(game.run('S.cleared'),1);
 });

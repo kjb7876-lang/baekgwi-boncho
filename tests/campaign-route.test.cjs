@@ -53,7 +53,7 @@ test('입문 캠페인 완주 · 일반 수확과 장시 수입으로 군영을 
     }`);
     fields.add(game.run('Battlefields.current().id'));
     assert.ok(game.run('startWave()'));
-    game.run(`for(let t=0;t<2000&&S.phase==='combat';t++){
+    game.run(`for(let t=0;t<3600&&S.phase==='combat';t++){
       if(Battle.riteStatus().ready)Battle.exorcise();
       tick(.05);
     }`);

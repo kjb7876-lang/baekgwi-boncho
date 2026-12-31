@@ -48,7 +48,7 @@ const BossLines=(()=>{
   function over(e,stage){
     if(stage)return e.name+' '+stage+'단계';
     if(e.campaignFinal)return Daybook.dayName(S.wave)+' 밤 · 백두산 결전';
-    return e.boss?Daybook.dayName(S.wave)+' 밤 · 보스 출현':Battlefields.current().name;
+    return e.boss?Daybook.dayName(S.wave)+' 밤 · 스테이지 보스':(Arts.grade(e)?'보스 · ':'첫 조우 · ')+Battlefields.current().name;
   }
   function say(b,kind,e,text,note,stage,label){
     if(!b||!text)return false;
@@ -70,8 +70,8 @@ const BossLines=(()=>{
   function enter(b,e){
     if(!e||!b)return e;
     let key='';
-    if((e.boss||e.commanderNode)&&has(e.name))key=e.name;
-    else if(!b.regionSpoke&&(key=regional(e)))b.regionSpoke=true;
+    if((e.boss||e.commanderNode||e.lord)&&has(e.name))key=e.name;
+    else if(!b.regionSpoke&&!Battle.rankSpec({rank:2})?.commanderNode&&(key=regional(e)))b.regionSpoke=true;
     if(key){e.speaks=key;say(b,'enter',e,lines[key].enter,counter(e));}
     return e;
   }

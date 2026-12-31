@@ -23,11 +23,12 @@ const Captain=(()=>{
     if(doses===undefined){doses=team.length;if(S.phase==='prep'){const p=Dosing.plan();doses-=p.want-p.have;}}
     doses=Math.min(doses,team.length);
     // A line that is short of medicine is slower as a whole, not only where a dose is missing (Dosing.drag).
-    return Math.round(SCALE*(1-SHORT*(Dosing.hunger().line??1)*(1-doses/Math.max(1,team.length)))*team.map(u=>worth(u,line)).sort((a,b)=>b-a).reduce((sum,v,i)=>{
+    const lack=(Dosing.hunger().line??1)*(1-doses/Math.max(1,team.length));
+    return Math.round(SCALE*(1-SHORT*lack)*Math.exp(-LACK*lack)*team.map(u=>worth(u,line)).sort((a,b)=>b-a).reduce((sum,v,i)=>{
       const d=i<doses?fed:Dosing.hunger();return sum+v*d.damage/d.incoming;},0));
   }
-  /* 오늘 밤 승산: 성문을 15% 넘게 잃지 않고 밤을 넘길 확률. 미리 치러 본 밤 이천여 번을 로지스틱 회귀로 맞춘 식이다(docs/three-joys-2026-12-31.md). */
-  const ODDS={slope:3.17,foe:2.65,base:-.14,boss:-1.89,judgment:-.18},SHORT=.45;
+  /* 오늘 밤 승산: 성문을 15% 넘게 잃지 않고 밤을 넘길 확률. 미리 치러 본 밤 이천오백 번을 로지스틱 회귀로 맞춘 식이다(docs/four-ranks-2026-12-31.md). */
+  const ODDS={slope:2.12,foe:1.86,base:1.52,boss:-2.41,judgment:-.43},SHORT=.45,LACK=1;
   function foe(){
     const f=Battle.forecast();
     return Math.max(1,Math.round(Math.exp((ODDS.foe*Math.log(f.hp)-ODDS.base-(ODDS[f.kind]||0))/ODDS.slope)));
@@ -149,7 +150,7 @@ const Captain=(()=>{
   // Which paid help would count right now, if any. It is only pointed out.
   function advice(){
     const b=S.battle;if(S.phase!=='combat'||!b)return '';
-    const live=b.enemies.filter(e=>e.hp>0&&!e.gone),near=live.some(e=>e.x<300||e.boss&&e.channel>0);
+    const live=b.enemies.filter(e=>e.hp>0&&!e.gone),near=live.some(e=>e.x<300||e.channel>0);
     if(S.wall<S.maxWall*.5&&S.gold>=Purse.repairCost())return 'repair';
     if(near&&!((b.wardHP||0)>0)&&S.gold>=Muster.wardCost())return 'ward';
     if(live.filter(e=>e.x<623).length>=9&&!((b.gunStock||0)>0)&&S.gold>=Purse.cannonCost())return 'cannon';

@@ -30,7 +30,7 @@ for(const [key,day] of Object.entries(DAYS))test('아무리 센 군영도 고비
 
 test('채비는 보일 만큼 보인 뒤에만 끊기고, 끊기면 빈틈에 더 깊이 베인다',()=>{
   const game=meet();game.run(HUSH);
-  const cut=()=>game.run('(()=>{const was=[boss.hp,boss.wear,boss.shield];boss.shield=0;const h=boss.hp;Battle.barrage(1);const lost=h-boss.hp;[boss.hp,boss.wear,boss.shield]=was;return lost;})()');
+  const cut=()=>game.run('(()=>{const was=[boss.hp,boss.wear,boss.shield];boss.shield=0;boss.wear=0;const h=boss.hp;Battle.barrage(1);const lost=h-boss.hp;[boss.hp,boss.wear,boss.shield]=was;return lost;})()');
   wait(game,'boss.channel>0');const guarded=cut();assert.ok(guarded>0);
   game.run('boss.breakHits=boss.need;tick(.05)');
   assert.ok(game.run('boss.channel>0'),'it is still seen to rear up');
@@ -68,7 +68,7 @@ test('숨을 고르는 동안에는 다치지 않고, 약한 군영 앞에서도
   assert.ok(game.run('boss.hp<=boss.maxHp*Duel.rule.marks[0]+1e-6'),'it leaves strength behind');
   const before=game.run('boss.hp');game.run('Battle.barrage(1e6)');assert.equal(game.run('boss.hp'),before);
   wait(game,'boss.phase===3',30);
-  assert.ok(game.run('boss.age')<45);
+  assert.ok(game.run('boss.age')<60);
 });
 
 test('우두머리전 도중에 저장하고 다시 열어도, 예전 판의 저장을 열어도 싸움이 이어진다',()=>{

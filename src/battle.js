@@ -308,6 +308,14 @@ const Battle = (() => {
       path(g,'M-19 -22L18 -31M-17 -9L17 -17M-20 -36L18 -46',null,'#d9c79c',2.6);
       path(g,'M0 -62V5',null,'rgba(20,11,9,.9)',1.6);
       for(let i=0;i<3;i++){const x=(i-1)*12;strand(x,-62,x+4*Math.sin(t*2+i),-71,x+6*Math.sin(t*1.7+i),-79,'#efe7d2',2.4);}
+    }else if(how==='thread'||how==='rope'){
+      const rope=how==='rope';if(!rope)bright(44,'#ff3f52',.5);
+      for(let i=0;i<4;i++){const y0=-14-i*13;strand(-17,y0,0,y0+(i%2?9:-7)+1.5*Math.sin(t*5+i),17,y0-3,rope?'#5a4023':'rgba(120,10,26,.9)',rope?5.4:4);strand(-17,y0,0,y0+(i%2?9:-7)+1.5*Math.sin(t*5+i),17,y0-3,rope?'#d9b77e':'#ff5a68',rope?2.4:1.8);}
+    }else if(how==='root'){
+      for(let i=0;i<5;i++){const x=-18+i*9,s=i%2?1:-1;strand(x,4,x+s*15,-22,x*.3+s*3,-46-i%2*9,'#2f2413',5.4);strand(x,4,x+s*15,-22,x*.3+s*3,-46-i%2*9,'#8d9c58',2.4);}
+    }else if(how==='sleep'){
+      bright(38,'#93abff',.4);
+      for(let i=0;i<3;i++){const q=(t*.55+i/3)%1;g.save();g.globalAlpha*=Math.sin(Math.PI*q);g.translate(10+q*15,-62-q*30);g.rotate(.25*Math.sin(t*2+i));g.font='800 '+(9+8*q).toFixed(1)+'px Seogwan, serif';g.textAlign='center';g.lineWidth=2.4;g.strokeStyle='#1c2446';g.strokeText('꿈',0,0);g.fillStyle='#dfe6ff';g.fillText('꿈',0,0);g.restore();}
     }else if(how==='thrall'){
       bright(40,'#d77cc0',.45);
       for(const [x,h] of [[-13,-30],[0,-52],[13,-30]])strand(x,h,x+5*Math.sin(t*3+x),-84,x*.35,-128,'rgba(232,150,212,.85)',1.5);
@@ -514,9 +522,9 @@ const Battle = (() => {
     const h=e.horn||1,boss=!!e.boss,col=e.color||'#af6b57';
     const fall=ghost?clamp(1-ghost.life/ghost.max,0,1):0;
     const born=preview||ghost?1:clamp((e.age||0)/(boss?.5:lens.tall?.62:.26),0,1);
-    const scale=(boss?1.56:e.elite?1.2:e.tiny?.65:1)*(0.91+((e.y||230)-180)/420)*lens.k*(boss&&lens.tall?1.08:1);
+    const scale=(boss?1.56:e.grade===2?1.44:e.elite?1.24:e.tiny?.65:1)*(0.91+((e.y||230)-180)/420)*lens.k*(boss&&lens.tall?1.08:1);
     const drift=Math.sin(t*2+(e.id||0)*1.8),flutter=Math.sin(t*4.2+(e.id||0));
-    const gait=preview||ghost?null:stride(e,t),great=boss&&gait?DuelScene.pose(e):null;if(great)DuelScene.tread(e,gait);
+    const gait=preview||ghost?null:stride(e,t),ranked=Arts.mine(e),great=(boss||ranked)&&gait?DuelScene.pose(e):null;if(great&&(boss||e.grade===2))DuelScene.tread(e,gait);
     // The trunk rolls once a pace, leans into the walk, and is thrown back by a blow.
     const jolt=clamp((e.hit||0)/.17,0,1),wade=gait?gait.move:0;
     const pose=gait?follow(e,{face:-1,step:gait.phase,move:wade,breath:.016*Math.sin(t*2.2+(e.id||0)),wave:t*(.7+.55*wade)+(e.id||0)*.29,
@@ -526,7 +534,7 @@ const Battle = (() => {
     // Spirit fire marks the ones that decide the night.
     if((boss||e.elite)&&!preview&&!ghost&&!CombatFX.thrifty()){
       const beat=.5+.12*Math.sin(t*3.1+(e.id||0));
-      const fire=boss?DuelScene.aura(e):col;NightScene.glow(g,0,-34,boss?74:52,fire,beat*(boss?.62:.5));NightScene.glow(g,0,0,boss?52:38,fire,beat*.55,(boss?18:13)*lens.flat*.72);
+      const fire=boss?DuelScene.aura(e):ranked&&Arts.open(e)?'#ffd27a':ranked&&e.channel>0?ArtsScene.light(e):col;NightScene.glow(g,0,-34,boss?74:52,fire,beat*(boss?.62:.5));NightScene.glow(g,0,0,boss?52:38,fire,beat*.55,(boss?18:13)*lens.flat*.72);
     }
     if(ghost)g.globalAlpha=boss?clamp((1-fall)/.17,0,1):clamp((1-fall)/.34,0,1);
     else if(born<1)g.globalAlpha=born;
@@ -578,10 +586,9 @@ const Battle = (() => {
     g.restore();
     if(e.hit>0&&!ghost){const alpha=g.globalAlpha;g.globalAlpha=alpha*Math.min(.8,e.hit*5);path(g,'M-18 -37l10 2 -2 -7 5 6 7 -9 -3 10 14 -2 -11 6 4 5 -10 -4 -5 8 1 -8 -10 1Z','#fff1be');g.globalAlpha=alpha;}
     if(e.elite&&!ghost){
-      const green=S.battle?.verdict==='broken';
-      g.save();g.translate(0,-lift);
-      path(g,'M-7 -73l7 -8 7 8-7 8Z',green?'#a1c0a1':'#d3a654','#3a3527',1.3);
-      line(g,[[-3,-73],[0,-77],[3,-73],[0,-69],[-3,-73]],'#71532d',.8);
+      // One lozenge for a mid-boss, two for a boss.
+      g.save();g.translate(0,-lift);const two=e.grade===2;
+      for(const x of two?[-7.5,7.5]:[0]){path(g,'M'+(x-6.5)+' -74l6.5 -8 6.5 8-6.5 8Z',two?'#e2603f':'#d3a654','#2b1a12',1.5);path(g,'M'+(x-2.5)+' -74l2.5 -3.500 2.5 3.500-2.5 3.500Z','#fff0c4');}
       g.restore();
     }
     if(!preview){
@@ -646,9 +653,9 @@ const Battle = (() => {
   // 2026-12-27: one press now places, merges and builds as well as a patient hand did, so 표준 and 악몽 were set again
   // (docs/easy-camp-2026-12-27.md).
   const curves={
-    story:{vitality:.85,swell:1,pace:.90,count:-1,crowd:0,harm:1.3,impact:.76,hunger:{damage:.77,incoming:1.13,line:.5},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4,from:7}},
-    standard:{vitality:1.25,swell:2.2,pace:1,count:0,crowd:0,harm:1.8,impact:1,hunger:{damage:.5,incoming:1.3,line:1},mercy:.07,brace:{from:.3,share:.35},grudge:{step:.3,max:6,from:3}},
-    hard:{vitality:1.3,swell:1.4,pace:1.2,count:2,crowd:1,harm:1.9,impact:1.1,hunger:{damage:.5,incoming:1.3,line:1},mercy:0,brace:{from:.5,share:.7},grudge:{step:.28,max:6,from:3}}
+    story:{mids:0,vitality:.85,swell:1,pace:.90,count:-1,crowd:0,harm:1.3,impact:.76,hunger:{damage:.77,incoming:1.13,line:.5},mercy:.07,brace:{from:.2,share:.3},grudge:{step:.06,max:4,from:7}},
+    standard:{mids:0,vitality:1.25,swell:2.2,pace:1,count:0,crowd:0,harm:1.8,impact:1,hunger:{damage:.5,incoming:1.3,line:1},mercy:.07,brace:{from:.3,share:.35},grudge:{step:.3,max:6,from:3}},
+    hard:{mids:1,vitality:1.3,swell:1.25,pace:1.2,count:2,crowd:1,harm:1.9,impact:1.1,hunger:{damage:.5,incoming:1.3,line:1},mercy:0,brace:{from:.5,share:.7},grudge:{step:.28,max:6,from:3}}
   };
   const MERCY_CAP=5;
   // Falling again and again makes the gate a little sturdier, until a run is won. 악몽 gives nothing away.
@@ -711,23 +718,27 @@ const Battle = (() => {
     countBase:6,countGrow:.8,countCap:24,           // enemies in an ordinary night
     finalShare:.75,                                 // share of the campaign floor the declared final battle is fought at
     rampStart:.2,rampRate:1.25,                     // after a restart: share of the campaign floor on the first night, then threat gained per night
-    bossHp:9,                                       // a boss's health, in ordinary foes. It has to outlast three stands (duel.js)
+    bossHp:13.2,                                     // a boss's health, in ordinary foes. It has to outlast three stands (duel.js)
     bossWeigh:5.7,                                  // what it counts for in the camp's odds, which were fitted on nights of win or loss
-    beats:[0,5,11.6,18.4,25.4],trialBeats:[0,4.3,11,17.8,24.6], // latest arrival of each watch; an empty field calls the next one sooner
-    bossRank:.35,                                   // extra health for every boss met before this one in the run
-    bossBeats:[0,15,30],                            // latest arrival of the three beats of a boss night; each turn of the fight calls the next one sooner
-    siegeBase:8,siegeGrow:.15,siegeCap:12,siegeBeat:1.6, // a boss at the gate
-    leak:6,leakElite:16,leakTiny:4,leakSiege:4,
+    beats:[0,10.5,22.5,35.5,48],trialBeats:[0,13,25,37,49], // latest arrival of each watch; an empty field calls the next one sooner
+    bossRank:.44,                                   // extra health for every boss met before this one in the run
+    bossBeats:[0,26,52],                            // latest arrival of the three beats of a boss night; each turn of the fight calls the next one sooner
+    siegeBase:8,siegeGrow:.15,siegeCap:12,siegeBeat:1.6,siegeRise:.06, // a boss at the gate
+    leak:6,leakElite:16,leakChief:26,leakTiny:4,leakSiege:4,
     // Every beat brings a pack of small foes behind its leaders. They fall to a stray blow but come in numbers.
     packBase:6,packBoss:4,packGrow:.4,packCap:8,packLast:2,packHp:.13,packHarm:.22,packLeak:1,packPay:7,packEdge:596,packRush:1.4, // packPay: every 7th pays a coin
-    // A second pack runs in on the heels of the first, on another lane, from the very first night: [day, how many].
-    wake:[[1,9],[3,8]],wakeAt:1.7,
+    // More packs run in on the heels of the first, each on another lane, so a watch keeps coming: [day, [[seconds after, how many], …]].
+    wake:[[1,[[1.7,9],[5.2,8],[8.8,7]]],[3,[[1.7,8],[4.9,8],[8.2,7]]]],
+    // Mid-bosses lead the watches in the middle of a night, a mid-boss or a boss the last one. [day, how many before the last watch]
+    bossWake:[[6,4],[12,4],[18,4]],                         // on a boss night the tides stay thin, for the same reason as packBoss
+    mids:[[1,0],[3,1],[5,2],[13,3]],midHp:3,chiefHp:6.2,earlyRank:[[1,.7],[3,.55],[6,.7],[10,.9],[14,1]],midWeigh:3,chiefWeigh:6.2,verdict:24,
+    cock:88,cockBoss:104,cockEvery:16,              // the first cock: seconds into a night after which every blow on both sides grows, doubling each so many
     chiefs:[[1,1.17],[3,1.33],[11,1.67]],           // leaders of a whole night, against the three watches countBase was set for
     // [day of this run, share of health]: a squad that eats and hires outgrows plain growth between the first and the third
     // boss, so the middle nights carry more than the ends. It follows the day, not the threat: after a restart the threat
     // runs ahead of the days, and a ten-day squad must not meet the weight meant for a twenty-day one.
     // The morning cards (plans.js) add up over a run, so the weight grows with them: without cards it peaked at 1.3.
-    swell:[[1,1],[2,1.05],[3,1.35],[6,1.5],[13,1.53],[21,1.56],[30,1.74],[45,2.4]],
+    swell:[[1,1],[2,1.05],[3,1.32],[6,1.52],[10,1.62],[13,1.72],[21,1.82],[30,2],[45,2.6]],
     grudgePay:3,                                    // coins each step of the grudge pays at dawn
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
@@ -747,6 +758,8 @@ const Battle = (() => {
   }
   // 경(更): the night is kept in watches: four on the first two nights, five from the third, with a lull before the last and
   // heaviest one. A boss night has three.
+  // The watches of the middle that a mid-boss leads, the third first.
+  const MIDWAY=[2,1,3];
   function watches(){return kind()==='boss'?3:S.wave<3?4:5;}
   const since=(points,day=S.wave)=>points.reduce((v,[from,n])=>day>=from?n:v,points[0][1]);
   const WATCH={3:['초경','삼경','오경'],4:['초경','이경','삼경','오경'],5:['초경','이경','삼경','사경','오경']};
@@ -763,15 +776,17 @@ const Battle = (() => {
     // A boss brings only a guard: a wall of small foes would keep every shot off it.
     return kind()==='boss'?tune.packBoss:Math.min(tune.packCap,tune.packBase+Math.floor(threat*tune.packGrow))+(last?tune.packLast:lull?-tune.packLast:0)+curve().crowd;
   }
-  const wake=()=>kind()==='boss'?0:Math.max(0,since(tune.wake)+curve().crowd);
+  const wake=()=>kind()==='boss'?tune.bossWake:since(tune.wake).map(([at,n])=>[at,Math.max(0,n+curve().crowd)]);
   // Small foes of the whole night, before the last watch's extra and the lull's rest, which cancel out.
-  const packs=threat=>watches()*(packSize(threat)+wake());
+  const packs=threat=>watches()*(packSize(threat)+wake().reduce((n,t)=>n+t[1],0));
   // One small foe in so many leaves a coin, so that a night pays the same however many of them it brings.
   function packPay(){const t=threatWave();return Math.max(1,Math.round(tune.packPay*packs(t)/(3*packSize(t))));}
   // The health that will march tonight, for the camp's odds. Nothing is drawn from the seeded rng.
   function forecast(){
-    const threat=campaignThreat(),n=leaders(threat);let hp=0;
-    for(let i=0;i<n;i++){const spec=wavespec(S.wave,i);hp+=foeHealth(spec,false,threat)*(spec.boss?tune.bossWeigh/tune.bossHp:1);}
+    const threat=campaignThreat(),n=leaders(threat),weigh=[1,tune.midWeigh/tune.midHp,tune.chiefWeigh/tune.chiefHp,tune.bossWeigh/tune.bossHp];let hp=0;
+    const add=spec=>{hp+=foeHealth(spec,false,threat)*weigh[Arts.grade(spec)];};
+    for(let i=0;i<n;i++)add(wavespec(S.wave,common(i,n)));
+    for(const r of ranks())add(rankSpec(r));
     return {hp:hp+packs(threat)*foeHealth({pack:true},true,threat),kind:kind(),threat};
   }
   // Telegraphed beats, one for each watch. Spawn positions and lanes are committed before the player sees the warning.
@@ -781,15 +796,21 @@ const Battle = (() => {
     const groups=SHARE[n].slice(0,-1).map(k=>Math.max(2,Math.floor(count*k)));
     groups.push(Math.max(2,count-groups.reduce((a,b)=>a+b,0)));
     const beats=kind()==='boss'?tune.bossBeats:(trials?tune.trialBeats:tune.beats).slice(0,n);
-    const events=[];
+    const events=[],heads=ranks();let index=0;
     for(let group=0;group<n;group++){
       const near=w>=2&&(group===1||group===3&&n>4);
       const advance=S.difficulty==='hard'&&w>=10?Math.min(76,32+(w-10)*2):0;
       const x=near?(w>=3?544-advance:639):group===0?644:646; // just past the edge of a phone's view
+      // A stage boss and a vanguard open the night; every other rank walks in once its watch has begun.
+      for(const r of heads.filter(r=>r.group===group)){
+        const opens=group===0;
+        events.push({at:beats[group]+(opens?0:1.4),lane:opens?lanes[group]:(lanes[group]+1)%3,group,first:opens,near:false,x:646+rngn()*8,rank:r.rank,k:r.k||0});
+      }
+      const led=heads.some(r=>r.group===0)&&group===0;
       for(let i=0;i<groups[group];i++){
         const lane=i<2?lanes[group]:(lanes[group]+i-1)%3;
         const at=beats[group]+Math.min(.70,2.4/groups[group])*i;
-        events.push({at,lane,group,first:i===0,near,x:x+Math.min(3,i)*19+rngn()*24,n:events.length});
+        events.push({at:led?at+.5:at,lane,group,first:i===0&&!led,near,x:x+Math.min(3,i)*19+rngn()*24,n:common(index++,count)});
       }
     }
     return addPacks(Battlefields.plan(events),threat);
@@ -803,8 +824,8 @@ const Battle = (() => {
       const side=head.lane===1?(rngn()<.5?0:2):1;
       for(let i=0;i<size;i++)out.push({at:head.at+.35+.06*i,lane:i<6?head.lane:side,group:head.group,first:false,near:head.near,
         x:Math.min(head.x+16,tune.packEdge)+(i%6>>1)*21+rngn()*12,dy:(i%2?15:-7)+rngn()*7,pack:true});
-      for(let i=0;i<wake();i++)out.push({at:head.at+tune.wakeAt+.07*i,lane:(side+(i>3?1:0))%3,group:head.group,first:false,near:false,
-        x:tune.packEdge+(i%6>>1)*21+rngn()*12,dy:(i%2?15:-7)+rngn()*7,pack:true});
+      wake().forEach(([late,many],tide)=>{for(let i=0;i<many;i++)out.push({at:head.at+late+.07*i,lane:(side+tide+(i>3?1:0))%3,group:head.group,first:false,near:false,
+        x:tune.packEdge+(i%6>>1)*21+rngn()*12,dy:(i%2?15:-7)+rngn()*7,pack:true});});
     }
     return out.map((ev,i)=>[ev,i]).sort((a,b)=>a[0].at-b[0].at||a[1]-b[1]).map(p=>p[0]);
   }
@@ -812,6 +833,31 @@ const Battle = (() => {
     const size=S.day?.number===w?S.day.cohortSize:null;
     return Number.isInteger(size)&&size>0&&size<=FOES.length?size:FOES.length;
   }
+  /* 네 등급. 졸개와 여느 적 위에 중간보스(술법 하나), 보스(둘), 스테이지 보스(셋)가 선다. 누가 언제 오는지는 날짜와 전장이
+     정하므로 정찰, 승산, 전투가 모두 같은 이름을 읽는다. */
+  // The second rank: a region's commander, the last guard of a stronghold, the vanguard of a judgment, or a chief every third night.
+  function chief(w=S.wave){
+    const lead=wavespec(w,0);if(lead.boss)return null;
+    if(lead.elite)return {...lead,grade:2,vanguard:kind()==='judgment'};
+    return w%3||w<3?null:{...lead,name:lead.name+' 두령',elite:true,grade:2};
+  }
+  // The first rank: one of the handmade ghosts at the head of its pack. The first of a night is tonight's own, so tonight's formula answers it.
+  function captain(w,k){
+    const base=k?FOES[(w*5+k*7+(S.seed||0)%11)%FOES.length]:baseSpec(w,1);
+    return {...base,name:base.name+' 대장',elite:true,boss:false,grade:1};
+  }
+  // Which of them come tonight, and with which watch.
+  function ranks(){
+    const n=watches(),k=kind(),top=chief(),out=[];
+    if(k==='boss')return [{rank:3,group:0},{rank:1,group:1,k:0},{rank:1,group:2,k:1}];
+    if(k==='judgment')out.push({rank:2,group:0});
+    for(let i=0;i<Math.min(since(tune.mids)+curve().mids,n-2);i++)out.push({rank:1,group:MIDWAY[i],k:i+1});
+    out.push(top&&k!=='judgment'?{rank:2,group:n-1}:{rank:1,group:n-1,k:0});
+    return out;
+  }
+  const rankSpec=ev=>ev.rank===3?wavespec(S.wave,0):ev.rank===2?chief():captain(S.wave,ev.k||0);
+  // Whoever leads the night comes as one of the ranks; an ordinary foe takes the place it left at the head of the line.
+  const common=(i,count)=>i===0&&(wavespec(S.wave,0).boss||wavespec(S.wave,0).elite)?count:i;
   function wavespec(w,index=0){return Battlefields.decorate(CampaignEnemies.decorate(baseSpec(w,index),w,index,FOES),w,index);}
   function baseSpec(w,index=0){
     const boss=bossOf(w);
@@ -843,7 +889,7 @@ const Battle = (() => {
   function bossRank(spec){return clamp(Math.floor((S.wave||1)/10)+(spec.campaignFinal?1:0),1,5);}
   function foeHealth(spec,small,w){
     const stage=Math.min(w,100000),hardened=S.difficulty==='hard'&&w>=10&&(spec.boss||spec.elite)?1.16:1;
-    return hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?tune.bossHp*(1+tune.bossRank*(bossRank(spec)-1)):spec.elite?3.35:1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(spec.boss?1:1+curve().grudge.step*grudge())*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell)*(1+Plans.mod('foe'));
+    return hardened*(tune.hpBase+tune.hpScale*Math.pow(stage,tune.hpPower))*(spec.boss?tune.bossHp*(1+tune.bossRank*(bossRank(spec)-1)):spec.grade===2?tune.chiefHp*between(tune.earlyRank,S.wave||1):spec.elite?tune.midHp*between(tune.earlyRank,S.wave||1):1)*(spec.pack?tune.packHp:small?.42:spec.boss||spec.elite?1:tune.leadHp)*(w===1?1:1.05+Math.min(.18,stage*.016))*curve().vitality*(spec.boss?1:1+curve().grudge.step*grudge())*(1+(between(tune.swell,Math.max(1,S.wave||1))-1)*curve().swell)*(1+Plans.mod('foe'));
   }
   function makeEnemy(spec,x,y,small=false){
     const b=S.battle,w=threatWave(),hp=foeHealth(spec,small,w);
@@ -854,15 +900,15 @@ const Battle = (() => {
       armor:(spec.key==='armor'||spec.key==='charge'?4.6:spec.boss?3:1.4)+Math.min(12,w*.095),
       speed:(spec.key==='fast'?55:spec.key==='siege'?46:spec.boss?30:36)*(1+Math.min(.3,w*.007))*(w===1?1.06:1.27)*curve().pace*(small&&!spec.pack?1.13:1)};
     if(spec.fieldTrait){e.secondaryKey=spec.fieldTrait;if(spec.fieldTrait==='armor')e.armor+=3;if(spec.fieldTrait==='fast')e.speed*=1.14;}
-    if(spec.boss){e.rank=bossRank(spec);Duel.enter(e);}
+    if(spec.boss){e.rank=bossRank(spec);Duel.enter(e);}else if(e.grade)Arts.enter(e);
     if(has(e,'ward'))e.shield=hp*.32;
     return e;
   }
   function has(e,key){return e.key===key||e.secondaryKey===key;}
   function spawn(spec,x,y,small=false){
-    const b=S.battle;if(!b||b.enemies.length>=MAX_ENEMIES)return null;
+    const b=S.battle;if(!b||b.enemies.length>=MAX_ENEMIES&&!Arts.grade(spec))return null;
     const e=makeEnemy(spec,x,y,small);b.enemies.push(e);
-    if(e.boss)CombatFX.bossEnter(e,e.campaignFinal?'백두산 결전':'보스 출현');
+    if(e.boss)CombatFX.bossEnter(e,e.campaignFinal?'백두산 결전':'스테이지 보스');else if(Arts.mine(e)){ArtsScene.enter(e);if(e.grade===1&&b.spawned)notify(b,'중간보스 출현',e.name+' · 대응 약첩 '+e.rx);}
     return e;
   }
   function spawnWave(index){
@@ -870,7 +916,7 @@ const Battle = (() => {
     if(!event)return null;
     const y=207+event.lane*47;
     if(event.pack){const e=spawn(packSpec(S.wave),event.x,y+event.dy,true);if(e)e.tempo=threatWave()===1?0:event.near?.65:tune.packRush;return e;}
-    const e=spawn(wavespec(S.wave,event.n??index),event.x,y+rngn()*7);
+    const e=spawn(event.rank?rankSpec(event):wavespec(S.wave,event.n??index),event.x,y+rngn()*7);
     if(e&&event.near)e.tempo=threatWave()===1?0:.65;
     BossLines.enter(S.battle,e);
     return e;
@@ -909,16 +955,18 @@ const Battle = (() => {
     BossLines.phase(S.battle,e,next,name);
     notify(S.battle,name,next===2?'계약이 두 겹 남아 있습니다. 축귀로 끊어 내세요.':'계약이 산산조각 났습니다. 재에 휩싸인 노파를 막아 내세요.');
   }
+  // Of all who are working at an art, the one that matters most: the higher rank, then the nearer blow.
+  const casting=list=>list.filter(e=>e.channel>0&&e.hp>0&&!e.gone).sort((a,c)=>Arts.grade(c)-Arts.grade(a)||a.channel-c.channel)[0];
   function exorcise(automatic=false){
     const b=S.battle;
     if(!riteStatus().ready||(!automatic&&paused()))return false;
     const living=b.enemies.filter(e=>e.hp>0&&!e.gone);
-    const e=living.find(e=>e.campaignFinal)||living.find(e=>e.boss)||living.reduce((a,c)=>c.x<a.x?c:a);
+    const e=living.find(e=>e.campaignFinal)||living.find(e=>e.boss)||casting(living)||living.reduce((a,c)=>c.x<a.x?c:a);
     const supported=S.units.some(u=>u.slot>=0&&u.slot<9&&u.hp>0&&holdsCounter(u,e.rx));
     const altar=e.campaignFinal&&e.phase===2;
     b.riteAt=b.elapsed+(altar?3.2:6.5);b.riteGlow=b.elapsed+.9;b.prayers=(b.prayers||0)+1;
     if(altar){e.seals=Math.max(0,(e.seals??2)-(supported?2:1));e.stun=Math.max(e.stun||0,.65);}
-    if(e.boss&&e.channel>0)chip(e,e.move==='art'?2:9);
+    if(e.channel>0)chip(e,e.move==='art'?2:9,automatic?'help':'hand');
     CombatFX.number(e.x,e.y-62,damage(e,(11+Math.min(threatWave(),200)*.8)*(supported?1.6:1),.85),'#f1e2b0');
     if(e.campaignFinal)advanceMudang(e);
     fx(155,202,'ray','#e6d5aa',2.5,e.x,e.y-36);fx(e.x,e.y-34,'grace','#fff0bd',1.7);
@@ -932,18 +980,18 @@ const Battle = (() => {
       const lane=shadowLane();
       if(CampaignEnemies.leadBoss())return make('백두산 결전','시근귀 소환 → 축귀로 계약 두 겹 해제 → 재의 한기. 대응 약첩을 품은 영웅이 축귀를 거듭니다.');
       if(lane>=0)return make('잠행 첩보',laneName[lane]+' · 담장 너머에서 발자국을 찾아냈습니다. 해당 길에 수비병을 세우거나 밤에 지휘 북을 울리세요.');
-      if(k==='judgment')return make('심판 예고','11초 안에 선봉장을 쓰러뜨려 총돌격을 끊어 내세요.');
+      if(k==='judgment')return make('심판 예고',tune.verdict+'초 안에 선봉장을 쓰러뜨려 총돌격을 끊어 내세요.');
       if(k==='boss')return make('보스 예고','대응 처방으로 주술을 끊거나 빛의 방패를 세울 채비를 하세요.');
       return make('행군 예고',S.wave===1?'오늘 밤 네 차례 몰려옵니다.':'두 번째 습격은 진형 가까이에서 나타납니다.');
     }
     const raid=raidStatus();
     const enemies=(b.enemies||[]).filter(e=>e.hp>0&&!e.gone),boss=enemies.find(e=>e.boss);
-    const chanting=enemies.filter(e=>e.boss&&e.channel>0).sort((a,c)=>a.channel-c.channel)[0];
-    if(chanting)return {...make(Duel.title(chanting),'등불 · '+(b.pastor?'축귀 · ':'')+chanting.castRx+'으로 끊기 '+chanting.breakHits+'/'+(chanting.need||2),chanting.channel,true),chant:true};
+    const chanting=casting(enemies);
+    if(chanting)return {...make(Arts.title(chanting),'등불 · '+(b.pastor?'축귀 · ':'')+chanting.castRx+'으로 끊기 '+chanting.breakHits+'/'+(chanting.need||2),chanting.channel,true),chant:true,brief:'등불이나 탕약을 던져 막기 '+chanting.breakHits+'/'+(chanting.need||2)};
     if(raid?.open)return make('성문 잠행',laneName[raid.lane]+' 지휘 북 · 제한시간에 차단',raid.seconds,true);
     if(!enemies.length&&b.spawned>=b.total)return make('방어 성공','');
     if(b.message&&b.messageUntil>b.elapsed)return make(b.message,b.messageDetail||'',null,true);
-    if(k==='judgment'&&b.verdict==='pending')return make('심판 · 선봉장','선봉장을 처치하면 총돌격 해제',Math.max(0,11-b.elapsed),11-b.elapsed<=4);
+    if(k==='judgment'&&b.verdict==='pending')return make('심판 · 선봉장','선봉장을 처치하면 총돌격 해제',Math.max(0,tune.verdict-b.elapsed),tune.verdict-b.elapsed<=5);
     const incoming=(b.plan||[]).slice(b.spawned).find(ev=>ev.first);
     if(incoming&&incoming.at-b.elapsed<=3)return make(incoming.near?'매복 출현':'증원 도착',laneName[incoming.lane]+(incoming.near?' · 전방 안개':' · 주술귀 집결'),Math.max(0,incoming.at-b.elapsed),true);
     if(boss?.campaignFinal&&boss.phase===2&&(boss.seals||0)>0)return make('악령의 계약 '+boss.seals+'겹','축귀로 계약 해제 · 사물탕 지원 영웅이 있으면 두 겹 해제',null,true);
@@ -1005,10 +1053,10 @@ const Battle = (() => {
   const JAR_FLIGHT=.42;
   // The puddle is an ellipse: about one lane deep, so the choice of lane matters.
   const inJar=(e,j,k=1)=>Math.hypot((e.x-j.x)/(tune.jarWide*k),(e.y-j.y)/(tune.jarDeep*k))<=1;
-  function hurl(x,y){
+  function hurl(x,y,auto=false){
     const b=S.battle;if(S.phase!=='combat'||!b||!Number.isFinite(x)||!Number.isFinite(y))return false;
     x=clamp(x,150,880);y=clamp(y,196,316);
-    (b.jars=b.jars||[]).push({x,y,at:b.elapsed+JAR_FLIGHT});
+    (b.jars=b.jars||[]).push({x,y,at:b.elapsed+JAR_FLIGHT,...(auto?{auto}:{})});
     fx(160,300,'jar','#c8844e',1,x,y);const last=b.fx[b.fx.length-1];if(last?.kind==='jar')last.hand=1;
     return true;
   }
@@ -1022,7 +1070,8 @@ const Battle = (() => {
       for(const e of b.enemies){
         if(e.hp<=0||e.gone||!inJar(e,j))continue;
         const dealt=damage(e,raw*(e.boss?tune.jarBoss:1),.7);hits++;
-        if(e.boss){if(e.channel>0)chip(e);}else{e.soaked=tune.jarSoak;e.stun=Math.max(e.stun,.3);}
+        if(e.channel>0)chip(e,1,j.auto?'help':'hand');
+        if(!e.boss){e.soaked=tune.jarSoak;e.stun=Math.max(e.stun,.3);}
         CombatFX.number(e.x,e.y-(e.tiny?40:58),dealt,'#ffd9a0',e.tiny?.8:1.1);
       }
       b.jarHits=(b.jarHits||0)+hits;
@@ -1034,20 +1083,42 @@ const Battle = (() => {
   function crowd(){
     const live=(S.battle?.enemies||[]).filter(e=>e.hp>0&&!e.gone&&e.x<650);let best=null;
     for(const a of live){
-      const near=live.filter(e=>inJar(e,a,.8)),n=near.length+near.filter(e=>e.boss||e.elite).length;
+      const near=live.filter(e=>inJar(e,a,.8)),n=near.length+near.filter(e=>e.boss||e.elite).length+(near.some(e=>e.channel>0)?3:0);
       if(!best||n>best.n||n===best.n&&a.x<best.a.x)best={n,a,near};
     }
     if(!best)return null;
     const mean=k=>best.near.reduce((s,e)=>s+e[k],0)/best.near.length;
     return {n:best.n,x:Math.max(152,mean('x')-(best.a.stun>0?0:best.a.speed*JAR_FLIGHT)),y:mean('y')};
   }
-  // A counted hit on a boss that is winding up. Enough of them and the blow never falls (Duel.step); the rite counts for all.
-  function chip(e,n=1){e.breakHits=Math.min(e.need||2,(e.breakHits||0)+n);}
+  // A counted hit on one that is winding up. Enough of them and the blow never falls (Duel.step, Arts.step); the rite counts for all.
+  // The formula that answers it wears the art thin by itself, but the last hit has to come from a hand: a lamp, a jar or the rite.
+  // The night's helper (Captain) may finish only some of them by itself (`helped`, settled when the art begins), so arts are seen and a finger counts.
+  function chip(e,n=1,by='hand'){const need=e.need||2,was=e.breakHits||0,all=by==='hand'||by==='help'&&e.helped!==false;e.breakHits=Math.max(was,Math.min(all?need:need-1,was+n));}
   const row=u=>Math.floor(u.slot/3);
+  // Something that goes on after the art that began it: thorns from the sky, a burning lane. Kept in the night itself, so it survives a reload.
+  function storm(e,s){
+    const b=S.battle;(b.storms=b.storms||[]).push({clock:s.every,n:0,...s,foe:{rx:e.rx,rxs:e.rxs,key:e.key,secondaryKey:e.secondaryKey,color:e.color,elite:true}});
+  }
+  function stormTurn(b,dt){
+    if(!b.storms?.length)return;
+    for(const s of b.storms){
+      s.clock-=dt;if(s.clock>0)continue;s.clock+=s.every;s.left--;
+      const line=kit.line(),hit=s.kind==='fire'?line.filter(u=>row(u)===s.lane):line.length?[line[(s.n*4)%line.length]]:[];s.n++;
+      for(const u of hit){harmUnit(u,might(s.foe)*s.power,s.foe);ArtsScene.drop(s.kind,cell(u.slot),s.foe.color);}
+    }
+    b.storms=b.storms.filter(s=>s.left>0);
+  }
   // What the rules of the great fight (duel.js) may do to the field.
   const kit={
+    day:()=>S.wave||1,luck:()=>rngn(),late,
     line:()=>S.units.filter(u=>u.slot>=0&&u.slot<9&&u.hp>0),rowOf:row,laneOf:e=>laneOf(e),
-    front(){return Math.max(202,...kit.line().map(u=>cell(u.slot).x));},
+    front(lane=3){return Math.max(202,...kit.line().filter(u=>lane===3||row(u)===lane).map(u=>cell(u.slot).x));},
+    row:n=>kit.line().filter(u=>row(u)===n),those:ids=>kit.line().filter(u=>(ids||[]).includes(u.uid)),
+    worth:u=>Captain.strength([u]),close:u=>closeTypes.includes(u.type),
+    foes:()=>S.battle.enemies.filter(e=>e.hp>0&&!e.gone),bind:(u,e,sec,how)=>bind(u,e,sec,how),storm:(e,s)=>storm(e,s),
+    swamp(n){if(S.battle.fields.length<12)S.battle.fields.push({x:290,y:210+n*48,r:92,life:6});},
+    call(e,i){const o=spawn(packSpec(S.wave),e.x-18-(i%3)*20,clamp(e.y+(i%2?17:-13),200,308),true);if(o)o.tempo=2;},
+    twin(e,off){const o=spawn({...FOES[6],name:'갈라진 몸',rx:e.rx,color:e.color,campaignFamily:e.campaignFamily},e.x-14,clamp(e.y+off*2,200,308));if(o)o.tempo=2;},
     strike(u,e,share){harmUnit(u,might(e)*share,e);},
     chill(u,e,sec){u._slow=Math.max(u._slow||0,sec*(1-(outcomes(u,e).resist||0)));},
     pool(e){const lane=e.aim>=0&&e.aim<3?e.aim:laneOf(e);if(S.battle.fields.length<12)S.battle.fields.push({x:300,y:210+lane*48,r:84,life:5});},
@@ -1084,6 +1155,7 @@ const Battle = (() => {
   // The dose that answers this foe halves the time a soldier is held.
   function bind(u,e,sec,how){u._bound=Math.max(u._bound||0,sec*(1-.5*Math.min(1,outcomes(u,e).resist||0)));u._bondage=how;}
   function stage_(what,e,o){
+    if(!e.boss){tell(what,e,o);return;}
     const b=S.battle,name=Duel.title(e),line=kit.line().filter(u=>e.aim===3||row(u)===e.aim).map(u=>cell(u.slot).x);
     DuelScene.show(what,e,{...o,front:line.length?Math.max(...line)+6:236});
     if(what==='broken'){
@@ -1100,6 +1172,12 @@ const Battle = (() => {
       // The tall night's own gauge already names the new formula.
       if(typeof toast==='function'&&!NightStage.active())toast(e.name+' '+e.phase+'단계 · '+e.rx);
     }
+  }
+  // The same news from the two lower ranks.
+  function tell(what,e,o){
+    const b=S.battle,name=Arts.title(e);ArtsScene.show(what,e,o);
+    if(what==='broken'){b.interrupts=(b.interrupts||0)+1;notify(b,'빈틈!',name+' 차단 · 지금 몰아치세요');}
+    else if(what==='land'){b.suffered=(b.suffered||0)+1;notify(b,name,o.how==='gate'?(o.lost?'성문 내구 −'+Math.ceil(o.lost):'빛의 방패가 피해를 흡수했습니다.'):Arts.harm(e)||Arts.label(e)+' '+e.name);}
   }
   function info(){
     const b=S.battle,list=S.phase==='combat'&&b?b.enemies.filter(e=>e.hp>0):[];
@@ -1173,11 +1251,12 @@ const Battle = (() => {
   }
   function damage(e,raw,armorPierce=0){
     if(e.hp<=0)return 0;
-    if(e.boss){const through=Duel.taken(e);if(!through)return 0;raw*=through;}
+    const mine=Arts.mine(e);raw*=late();
+    if(e.boss){const through=Duel.taken(e);if(!through)return 0;raw*=through;}else if(mine)raw*=Arts.taken(e);
     let dmg=Math.max(.5,raw*20/(20+Math.max(0,e.armor)*(1-clamp(armorPierce,0,1))));
     const dealt=dmg;
     if(e.shield>0){const used=Math.min(e.shield,dmg);e.shield-=used;dmg-=used;}
-    const was=e.hp;e.hp=Math.max(e.boss?Math.min(e.hp,Duel.floor(e)):0,e.hp-dmg);e.hit=.17;if(e.boss)Duel.worn(e,was-e.hp);
+    const was=e.hp;e.hp=Math.max(e.boss?Math.min(e.hp,Duel.floor(e)):mine?Math.min(e.hp,Arts.floor(e)):0,e.hp-dmg);e.hit=.17;if(e.boss)Duel.worn(e,was-e.hp);else if(mine)Arts.worn(e,was-e.hp);
     if(e.campaignFinal)advanceMudang(e);
     if(e.hp<=0)CombatFX.blow(e,hand);
     return dealt;
@@ -1195,7 +1274,7 @@ const Battle = (() => {
     const dealt=damage(e,p.raw,p.pierce);CombatFX.credit(p.from,dealt);
     if(p.heavy)CombatFX.number(e.x,e.y-58,dealt,p.color);else CombatFX.tally(e.x,e.y-52,dealt);
     if(e.hp>0&&e.channel>0&&p.counterName===e.castRx){
-      chip(e);
+      chip(e,1,'shot');
     }
     if(p.aoe>0) {
       CombatFX.credit(p.from,area(e.x,e.y,p.aoe,p.raw*(p.areaFactor||1)*.73,e,p.pierce));
@@ -1282,15 +1361,19 @@ const Battle = (() => {
       p.ox=p.x;p.oy=p.y;p.x+=dx/d*move;p.y+=dy/d*move;active.push(p);
     }b.shots=active;
   }
+  /* 첫닭. 밤이 길어지면 날이 새기 전에 끝을 본다: 그때부터 양쪽의 타격이 함께 커지고 보호막과 재생은 옅어진다.
+     고치는 이와 막는 이만 남은 진영이 되살아나는 보호막 앞에서 끝없이 버티는 밤을 막는다. */
+  function late(){return 1+Math.max(0,(S.battle?.elapsed||0)-(kind()==='boss'?tune.cockBoss:tune.cock))/tune.cockEvery;}
   // One ordinary blow of this foe.
-  function might(e){return (6+Math.min(500,threatWave()*.62)+(e.boss?8:e.elite?3:0))*(e.pack?tune.packHarm:1)*curve().harm;}
+  function might(e){return late()*(6+Math.min(500,threatWave()*.62)+(e.boss?8:e.grade===2?6:e.elite?3:0))*(e.pack?tune.packHarm:1)*curve().harm;}
   function foeTurn(e,dt,units,weatherPace){
     if(e.soaked>0)e.soaked=Math.max(0,e.soaked-dt);
     e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.tempo=Math.max(0,e.tempo-dt);e.cool-=dt;e.skillClock-=dt;e.stun=Math.max(0,e.stun-dt);
     if(e.boss&&Duel.step(e,dt,kit)){if(e.campaignFinal)advanceMudang(e);return;}
+    if(Arts.mine(e)&&Arts.step(e,dt,kit))return;
     if(e.stun>0)return;
     const threat=might(e);
-    if(has(e,'regen'))e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.012*dt);
+    if(has(e,'regen'))e.hp=Math.min(e.maxHp,e.hp+e.maxHp*.012*dt/late());
     const nearby=units.filter(u=>u.hp>0).map(u=>({u,p:cell(u.slot)})).sort((a,b)=>dist(a.p,e)-dist(b.p,e));
     const target=nearby[0];
     if(e.skillClock<=0){
@@ -1339,32 +1422,46 @@ const Battle = (() => {
     if(e.x<=142){
       if(e.boss){
         e.x=142;e.siegeClock=(e.siegeClock||0)-dt;
-        if(e.siegeClock<=0){e.siegeClock=tune.siegeBeat;strikeWall(tune.siegeBase+Math.min(tune.siegeCap,Math.round(threatWave()*tune.siegeGrow)));fx(142,e.y-26,'explosion','#cc925f',1.3);}
+        if(e.siegeClock<=0){e.siegeClock=tune.siegeBeat;e.sieged=(e.sieged||0)+1;
+          // Every blow lands harder than the last: a night that cannot be won does not drag on.
+          strikeWall((tune.siegeBase+Math.min(tune.siegeCap,Math.round(threatWave()*tune.siegeGrow)))*(1+tune.siegeRise*(e.sieged-1)));fx(142,e.y-26,'explosion','#cc925f',1.3);}
       }else{
-        e.gone=true;strikeWall((e.elite?tune.leakElite:e.pack?tune.packLeak:e.tiny?tune.leakTiny:tune.leak)+(has(e,'siege')?tune.leakSiege:0));
+        e.gone=true;strikeWall((e.grade===2?tune.leakChief:e.elite?tune.leakElite:e.pack?tune.packLeak:e.tiny?tune.leakTiny:tune.leak)+(has(e,'siege')?tune.leakSiege:0));
         fx(142,e.y-26,'explosion','#cc925f',1);
       }
     }
   }
   // 기세: foes felled in quick succession lift the whole line. The 7th, 17th and 37th in a row bring golden, harder shots for a while.
-  const MOMENTUM=[[7,3],[17,5],[37,7]],LULL=2.6;
+  const MOMENTUM=[[7,3],[17,5],[37,7],[77,7]],LULL=2.6;
   function momentum(b){
     b.chain=b.elapsed-(b.chainAt??-9)<=LULL?(b.chain||0)+1:1;b.chainAt=b.elapsed;
-    const step=MOMENTUM.find(m=>m[0]===b.chain);if(!step||Dosing.drag().spent)return;
+    const step=MOMENTUM.find(m=>m[0]===b.chain)||(b.chain>77&&(b.chain-77)%40===0?[b.chain,7]:null);if(!step||Dosing.drag().spent)return;
     S.volleyBoost=Math.max(S.volleyBoost||0,step[1]);b.surges=(b.surges||0)+1;
     for(const u of S.units)if(u.slot>=0&&u.slot<9&&u.hp>0){const p=cell(u.slot);fx(p.x,p.y-20,'surge','#ffd679',1.2);}
     NightStage.surge(step[1]);
+    // From the 37th on the whole village answers: every bow and gun on the wall goes off at once.
+    if(step[0]>=37)b.volleyAt=b.elapsed+.35;
+  }
+  /* 전리품: 이름 있는 적은 쓰러지며 무언가를 떨군다. 무엇인지는 그때그때 다르고, 높은 자일수록 많이 떨군다. */
+  const SPOILS=[['jar',37],['lamp',33],['wall',23],['all',7]];
+  function spoils(b,e){
+    const n=[0,1,2,3][Arts.grade(e)];if(!n)return;const got=new Set();
+    for(let i=0;i<n;i++){let roll=rngn()*100;const [what]=SPOILS.find(([,k])=>(roll-=k)<0)||SPOILS[0];for(const w of what==='all'?['jar','lamp','wall']:[what])got.add(w);}
+    if(got.has('jar'))Jars.gift(1);
+    if(got.has('lamp')){b.charms=Math.max(b.charms??0,charmMax());b.charmClock=0;}
+    if(got.has('wall'))S.wall=Math.min(S.maxWall,S.wall+S.maxWall*.07);
+    CombatFX.spoil(e,[...got]);
   }
   function reap(b){
     const dead=b.enemies.filter(e=>e.hp<=0&&!e.gone);b.enemies=b.enemies.filter(e=>e.hp>0&&!e.gone);
     for(const e of dead){
-      if(e.elite&&b.verdict==='pending'){
+      if((e.vanguard||e.elite&&!e.grade)&&b.verdict==='pending'){
         b.verdict='broken';notify(b,'총돌격 저지','선봉장 처치 · 후속 병력 가속 해제');
       }
       if(e.commanderNode){S.meta.commanderRecord=S.meta.commanderRecord||{};S.meta.commanderRecord[e.commanderNode]=S.wave;}
       if(e.campaignFinal)for(let j=0;j<8;j++)fx(e.x-16+j*4,e.y-10-j*7,'ash','#c3beb0',1.4);
       BossLines.fall(b,e);
-      onKill(e);fx(e.x,e.y-25,'dissolve',e.color,1.1);CombatFX.kill(e);if(!e.tiny||e.pack)momentum(b);
+      onKill(e);fx(e.x,e.y-25,'dissolve',e.color,1.1);CombatFX.kill(e);spoils(b,e);if(!e.tiny||e.pack)momentum(b);
       if(e.boss)b.bossFell=true;
       if((has(e,'split')||e.key==='ooze')&&!e.tiny){
         for(const off of [-11,11])spawn({...FOES[6],name:'작은 습체귀'},e.x+8,e.y+off,true);
@@ -1374,13 +1471,15 @@ const Battle = (() => {
   function step(dt){
     const b=S.battle;if(!b||b.finished||S.phase!=='combat')return false;
     restorePlan(b);b.elapsed+=dt;
+    if(!b.cock&&late()>1&&b.enemies.length){b.cock=true;notify(b,'첫닭이 웁니다','날이 새기 전에 끝을 봅니다 · 양쪽의 타격이 점점 커집니다');if(typeof sfx==='function')sfx('drum');}
+    if(b.volleyAt&&b.elapsed>=b.volleyAt){b.volleyAt=0;barrage(1);if(typeof sfx==='function')sfx('cannon');}
     shadowTurn(b);
     if(S.phase!=='combat')return false;
     while(b.spawned<b.total&&b.plan[b.spawned].at<=b.elapsed)spawnWave(b.spawned++);
     const weather=climate();
     if((b.charms??CHARM_MAX)<charmMax()){b.charmClock=(b.charmClock||0)+dt;if(b.charmClock>=CHARM_TIME){b.charmClock=0;b.charms=(b.charms??0)+1;}}
     Captain.night();
-    Battlefields.step(dt);supportTurn(b,dt);jarTurn(b);Plans.salvo(b);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
+    Battlefields.step(dt);supportTurn(b,dt);jarTurn(b);stormTurn(b,dt);Plans.salvo(b);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
     const next=b.plan[b.spawned];
     const signaled=b.plan.slice(b.spawned).find(ev=>ev.first);
     if(signaled&&signaled.at-b.elapsed<=4.5&&signaled.noticeAt==null)signaled.noticeAt=b.elapsed;
@@ -1397,7 +1496,7 @@ const Battle = (() => {
       for(let i=b.spawned;i<b.total;i++)b.plan[i].at-=shift;
       next.advanced=true;
     }
-    if(b.verdict==='pending'&&b.elapsed>=11){
+    if(b.verdict==='pending'&&b.elapsed>=tune.verdict){
       b.verdict='failed';
       notify(b,'총돌격 발동','선봉장 지휘 · 남은 주술귀 이동속도 +32%');
     }
@@ -1413,7 +1512,7 @@ const Battle = (() => {
     for(const f of b.fx)f.life-=dt;b.fx=b.fx.filter(f=>f.life>0);
     if(b.spawned>=b.total && !b.enemies.length && S.phase==='combat'){
       // The last foe is allowed to fall before the night closes and dawn replaces the field.
-      if(!Number.isFinite(b.clearAt))b.clearAt=b.elapsed+(b.bossFell?2.1:.5);
+      if(!Number.isFinite(b.clearAt)){b.clearAt=b.elapsed+(b.bossFell?2.1:.9);if(!b.bossFell)CombatFX.finale();}
       if(b.elapsed>=b.clearAt){b.finished=true;return true;}
     }
     return false;
@@ -1861,7 +1960,7 @@ const Battle = (() => {
       Battlefields.paint(g,path,line);
       CampaignScenery.atmosphere(g,Campaign.nodeId(),t,S.meta.graphics==='economy',motionPreference?.matches);
     }
-    if(live&&b){DuelScene.ground(g,lens,b,v,t);drawSignals(g,b,t);}
+    if(live&&b){DuelScene.ground(g,lens,b,v,t);ArtsScene.ground(g,lens,b,v,t);drawSignals(g,b,t);}
     if(live&&b?.pastor){g.save();if(tall){const y=lens.gy(231);g.translate(NightScene.wallX(lens.f,y)+40*lens.k,y);g.scale(lens.k,lens.k);g.translate(-156,-235);}CampaignEnemies.pastorArt(g,t,path,line,ellipse,(b.riteGlow||0)>b.elapsed);g.restore();}
     // The missionary keeps the lamp from the first night: on the shop's porch behind the line on a tall phone, below it on a wide field. It flares while a prayer is falling.
     if(live&&b){
@@ -1889,7 +1988,7 @@ const Battle = (() => {
         const x=tip?tip.x:hand?v.x+v.w*.5:f.x,y=tip?tip.y:hand?v.y+v.h*.9:lens.ay(f.y);
         drawFX(g,f,x,y,f.x2,lens.ay(f.y2));
       }
-      DuelScene.over(g,lens,b,t);
+      ArtsScene.over(g,lens,b,t);DuelScene.over(g,lens,b,t);
     }
     drawWeather(g,weather.id,t,tall?v:null);
     // Fireflies over the night path, with daylight carried by the sky wash.
@@ -1922,7 +2021,8 @@ const Battle = (() => {
     let best=null,score=l.tall?66:44;
     for(const e of b.enemies){
       if(e.hp<=0||e.gone)continue;
-      const d=Math.hypot(e.x-x,(l.gy(e.y)-(l.tall?34*l.k*(e.boss?1.5:1):24)-y)*.9)/(l.tall&&e.boss?1.5:1);
+      // One that is working at an art pulls a near tap towards it: that is the one the finger means.
+      const d=Math.hypot(e.x-x,(l.gy(e.y)-(l.tall?34*l.k*(e.boss?1.5:1):24)-y)*.9)/(l.tall&&e.boss?1.5:1)/(e.channel>0?1.7:1);
       if(d<score){score=d;best=e;}
     }
     if(!best)return false;
@@ -1930,11 +2030,13 @@ const Battle = (() => {
     bless(best);if(typeof haptic==='function')haptic('match');
     return true;
   }
-  function bless(best){
+  // A lamp for this one foe, if one is lit.
+  function shine(e){if(!e||e.hp<=0||!((S.battle?.charms??CHARM_MAX)>0))return false;bless(e);return true;}
+  function bless(best,by='hand'){
     const b=S.battle;b.charms=(b.charms??CHARM_MAX)-1;
     const raw=(12+Math.min(threatWave(),150)*1.4)*(1+.08*Math.min(10,S.level-1));
     const dealt=damage(best,raw,.5);best.stun=Math.max(best.stun||0,.3);
-    if(best.hp>0&&best.channel>0)chip(best);
+    if(best.hp>0&&best.channel>0)chip(best,1,by);
     for(const u of S.units)if(u._bound>0)u._bound=Math.max(.01,u._bound-1);
     fx(160,226,'prayer','#f3d27a',1.25,best.x,best.y-26);const thrown=b.fx[b.fx.length-1];if(thrown?.kind==='prayer')thrown.hand=1;
     CombatFX.number(best.x,best.y-58,dealt,'#ffdf8a',1.25);CombatFX.shake(.16);
@@ -1945,7 +2047,7 @@ const Battle = (() => {
   function pray(){
     const b=S.battle;if(S.phase!=='combat'||!b||(b.charms??CHARM_MAX)<CHARM_MAX)return false;
     const live=b.enemies.filter(e=>e.hp>0&&!e.gone&&e.x<623);if(!live.length)return false;
-    bless(live.find(e=>e.boss&&e.channel>0)||live.reduce((a,e)=>e.x<a.x?e:a));return true;
+    bless(casting(live)||live.reduce((a,e)=>e.x<a.x?e:a),'help');return true;
   }
   function pick(canvas,ev){
     const {l,x,y}=tapPoint(canvas,ev),k=l.tall?l.k:1;
@@ -1960,5 +2062,5 @@ const Battle = (() => {
     }
     return best;
   }
-  return {rally,packPay,chiefs:()=>kind()==='boss'?1:since(tune.chiefs),watches,WATCH,tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+  return {ranks,rankSpec,casting,shine,rally,packPay,chiefs:()=>kind()==='boss'?1:since(tune.chiefs),watches,WATCH,tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();

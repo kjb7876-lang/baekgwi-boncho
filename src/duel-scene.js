@@ -5,7 +5,7 @@ const DuelScene=(()=>{
   const TAU=Math.PI*2,clamp=(n,a,b)=>Math.max(a,Math.min(b,n)),out=k=>1-(1-k)*(1-k)*(1-k);
   // What each blow throws up from the ground.
   const matter={summon:'rock',charge:'rock',iceking:'ice',ooze:'slime',plague:'fog',mudang:'bell'};
-  const tint={rock:'#c4a17d',ice:'#c3e7f0',slime:'#b3c97c',fog:'#c99a86',bell:'#dcb0d2'};
+  const tint={blood:'#d8434a',root:'#a58352',rock:'#c4a17d',ice:'#c3e7f0',slime:'#b3c97c',fog:'#c99a86',bell:'#dcb0d2'};
   const chance=i=>{const n=Math.sin(i*127.1+11.7)*43758.5453;return n-Math.floor(n);};
   let clock=0,acts=[],scars=[],dim=0,marks=new WeakMap(),seen=null;
   const mark=e=>{let m=marks.get(e);if(!m){m={grow:1,squash:1,at:clock};marks.set(e,m);}return m;};
@@ -62,10 +62,10 @@ const DuelScene=(()=>{
     }
     const hit=since(e,'land');
     if(hit<.85){const q=1-hit/.85,f=q*q;p.lean+=.5*f;p.x-=40*f;p.y+=4*f;squash=1-.13*f;grow=1+.07*f;}
-    if(Duel.open(e)){
+    if(e.boss?Duel.open(e):Arts.open(e)){
       const b=clamp(since(e,'broken')/.4,0,1);
       p.lean=-.32*(1-b)+.29*b;p.x=15*(1-b);p.y=5*b+Math.sin(clock*2.6)*1.2;squash=1-.07*b;
-    }else if(Duel.turning(e)){
+    }else if(e.boss&&Duel.turning(e)){
       const q=since(e,'turn'),down=q<.5?Math.sin(Math.PI*q):0,roar=q>=.5?Math.sin(Math.PI*clamp((q-.5)/1.2,0,1)):0;
       p.lean=.24*down-.24*roar;p.y=5*down-6*roar;squash=1-.12*down;grow=1+.13*roar;p.x=Math.sin(clock*52)*jitter*roar;
     }
@@ -131,22 +131,23 @@ const DuelScene=(()=>{
       for(let i=0;i<n;i++){
         const s=a.seed+r*31+i*7,x=a.x-(a.x-196)*(i+.5)/n,q=clamp((a.age-i*.035)/(.62+.3*chance(s)),0,1);if(q<=0||q>=1)continue;
         const fade=1-q,up=out(q);
-        if(a.kind==='ice'){
+        if(a.kind==='ice'||a.kind==='root'){
+          const deep=a.kind==='root';
           const h=(34+26*chance(s))*k*(q<.18?q/.18:q>.6?(1-q)/.4:1),w=7*k,tilt=(chance(s+1)-.5)*13;
-          g.fillStyle='rgba(150,205,222,.86)';g.beginPath();g.moveTo(x-w,y);g.lineTo(x+tilt,y-h);g.lineTo(x+w,y+2);g.closePath();g.fill();
-          g.fillStyle='rgba(238,251,255,.85)';g.beginPath();g.moveTo(x-w*.1,y);g.lineTo(x+tilt,y-h);g.lineTo(x+w*.5,y+1);g.closePath();g.fill();
+          g.fillStyle=deep?'rgba(70,50,30,.95)':'rgba(150,205,222,.86)';g.beginPath();g.moveTo(x-w,y);g.lineTo(x+tilt,y-h);g.lineTo(x+w,y+2);g.closePath();g.fill();
+          g.fillStyle=deep?'rgba(150,120,70,.9)':'rgba(238,251,255,.85)';g.beginPath();g.moveTo(x-w*.1,y);g.lineTo(x+tilt,y-h);g.lineTo(x+w*.5,y+1);g.closePath();g.fill();
         }else if(a.kind==='bell'){
           g.strokeStyle='rgba(224,178,214,'+(.75*fade).toFixed(3)+')';g.lineWidth=2.4;g.beginPath();g.ellipse(x,y-20*k,(8+26*up)*k*.55,(8+26*up)*k,0,0,TAU);g.stroke();
         }else if(a.kind==='fog'){
           smoke(g,x-34*q,y-(14+14*up)*k,(34+34*up)*k,(20+14*up)*k,'150,92,78',.8*fade);
           smoke(g,x-24*q+9,y-(22+17*up)*k,(20+20*up)*k,(13+10*up)*k,'226,182,152',.55*fade);
         }else{
-          const slime=a.kind==='slime';
-          smoke(g,x+(chance(s+2)-.5)*16*up,y-(8+24*up)*k,(20+30*up)*k,(15+20*up)*k,slime?'96,122,58':'150,122,94',.85*fade);
+          const slime=a.kind==='slime'||a.kind==='blood';
+          smoke(g,x+(chance(s+2)-.5)*16*up,y-(8+24*up)*k,(20+30*up)*k,(15+20*up)*k,a.kind==='blood'?'134,28,34':slime?'96,122,58':'150,122,94',.85*fade);
           if(!slime)smoke(g,x+(chance(s+5)-.5)*22,y-(14+30*up)*k,(11+18*up)*k,(9+13*up)*k,'214,188,152',.6*fade);
           for(let j=0;j<3;j++){
             const c=chance(s+j*3+4),px=x+(c-.6)*58*q,py=y-(Math.sin(Math.PI*Math.min(1,q*1.15))*(28+34*chance(s+j)))*k,rr=(2.6+3.8*c)*k;
-            g.globalAlpha=Math.min(1,fade*2.4);if(slime)oval(g,px,py,rr*.8,rr*1.2,color);else stone(g,px,py,rr,q*7+c*5,j?'#51443a':'#8b745c');g.globalAlpha=1;
+            g.globalAlpha=Math.min(1,fade*2.4);if(slime)trail(g,[[px,py],[px+(c-.6)*13*k*(1-q),py-(9-20*q)*k*.8]],j?color:a.kind==='blood'?'#8f1c26':'#6d8440',rr*.8);else stone(g,px,py,rr,q*7+c*5,j?'#51443a':'#8b745c');g.globalAlpha=1;
           }
         }
       }
@@ -175,8 +176,12 @@ const DuelScene=(()=>{
       }
     }
     const e=chief(b);
-    if(e){
-      const w=clamp(1-e.channel/(e.windup||4),0,1),r=(l.tall?20:14),x=e.x,y=l.gy(e.y)-(l.tall?160*k:112),need=e.need||2,got=e.breakHits||0;
+    if(e){const y=dial(g,l,e,l.tall?160*k:112,l.tall?20:14);if(e.move!=='art'||e.channel<3.2)ArtsScene.label(g,l,e.x,y-(l.tall?40:28),Duel.title(e),'#ff8a5c');}
+    g.restore();
+  }
+  // The hand of the clock over one who winds up, and one small flame for every hit it takes. Returns where it stands.
+  function dial(g,l,e,up,r){
+      const w=clamp(1-e.channel/(e.windup||4),0,1),x=l.tall?Math.min(e.x,l.f.left+l.f.span-r-14):e.x,y=l.gy(e.y)-up,need=e.need||2,got=e.breakHits||0;
       oval(g,x,y,r+3.5,r+3.5,'rgba(16,12,11,.78)');
       g.strokeStyle='rgba(255,190,150,.25)';g.lineWidth=4;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();
       g.strokeStyle=w>.7?'#ff7650':'#ffab7e';g.beginPath();g.arc(x,y,r,-Math.PI/2,-Math.PI/2+TAU*Math.max(.003,1-w));g.stroke();
@@ -189,10 +194,10 @@ const DuelScene=(()=>{
         if(lit){g.fillStyle='#ffe6a3';g.fill();}else{g.strokeStyle='rgba(255,222,176,.85)';g.lineWidth=1.8;g.stroke();}g.restore();
       }
       if(e.need>3){g.fillStyle='#ffe6bd';g.font='800 '+(r*1.1).toFixed(0)+'px Seogwan, serif';g.textAlign='center';g.textBaseline='middle';g.fillText(Math.max(0,need-got),x,y+1);}
-    }
-    g.restore();
+      return y;
   }
   // The colour of the fire round it: its own, or lamplight while it stands open.
   const aura=e=>Duel.open(e)?'#ffd27a':e.color||'#af6b57';
-  return {step,show,tread,pose,ground,over,aura,reset,since,state:()=>({acts:acts.length,scars:scars.length,dim})};
+  const note=(what,e)=>{mark(e)[what]=clock;};
+  return {dial,note,brush:{clamp,out,chance,oval,trail,smoke,add},step,show,tread,pose,ground,over,aura,reset,since,state:()=>({acts:acts.length,scars:scars.length,dim})};
 })();

@@ -73,7 +73,7 @@ const NightStage=(()=>{
       '<span class="nsPurse" id="nsPurse" aria-label="보유 엽전"><i class="nsCoin"></i><b id="nsGold"></b></span>'+
       '<button type="button" class="nsBtn nsSpeed" id="nsSpeed" onclick="toggleSpeed()" aria-label="전투 배속 변경"></button></div>'+
       '<div class="nsWave" id="nsWave"><div class="nsTrack"><i id="nsOut"></i><i id="nsDone"></i><span id="nsPips"></span></div><b id="nsLeft"></b></div>'+
-      '<div class="nsBoss" id="nsBoss" hidden><i class="nsBossFace" id="nsBossFace"></i><div><span class="nsBossName"><b id="nsBossName"></b><small id="nsBossNote"></small></span><span class="nsBossBar"><i class="lag" id="nsBossLag"></i><i class="hp" id="nsBossHp"></i><i class="sh" id="nsBossSh"></i></span></div></div>'+
+      '<div class="nsBoss" id="nsBoss" hidden><i class="nsBossFace" id="nsBossFace"></i><div><span class="nsBossName"><i id="nsBossRank"></i><b id="nsBossName"></b><small id="nsBossNote"></small></span><span class="nsBossBar"><i class="lag" id="nsBossLag"></i><i class="hp" id="nsBossHp"></i><i class="sh" id="nsBossSh"></i></span></div></div>'+
       '<div class="nsSignal" id="nsSignal"><b id="nsSigTitle"></b><span id="nsSigText"></span><em id="nsSigClock"></em></div>'+
       '<div class="nsIntro" id="nsIntro" aria-hidden="true"></div>'+
       '<div class="nsStreak" id="nsStreak" aria-hidden="true"><b></b><span>연속 퇴치</span></div><div class="nsSurge" id="nsSurge" aria-hidden="true"><b>기세!</b><span>공격 +30%</span></div>'+
@@ -147,27 +147,30 @@ const NightStage=(()=>{
     for(const p of el('nsPips').children||[])if(p.dataset?.i)flag(p,'gone',(b.spawned||0)>+p.dataset.i);
   }
   function boss(b){
-    const e=living(b).find(o=>o.boss),box=el('nsBoss');
+    // The highest rank on the field holds the gauge; of two alike, the one that is casting, then the nearer.
+    const e=living(b).filter(o=>Arts.grade(o)&&(o.boss||o.x<640)).sort((a,c)=>Arts.grade(c)-Arts.grade(a)||(c.channel>0)-(a.channel>0)||a.x-c.x)[0],box=el('nsBoss');
     if(!e){if(!box.hidden)box.hidden=true;bossId=null;return;}
     if(bossId!==e.id+'|'+e.phase){
       const same=String(bossId).split('|')[0]===String(e.id);
-      bossId=e.id+'|'+e.phase;box.hidden=false;const cuts=Duel.cuts(e);box.style.setProperty('--cut1',cuts[0]*100+'%');box.style.setProperty('--cut2',cuts[1]*100+'%');box.style.setProperty('--boss',e.color||'#c57e69');
+      bossId=e.id+'|'+e.phase;box.hidden=false;const cuts=e.boss?Duel.cuts(e):e.grade===2?[.67,.34]:[.5,.5];box.dataset.rank=Arts.grade(e);text('nsBossRank',Arts.label(e));box.style.setProperty('--cut1',cuts[0]*100+'%');box.style.setProperty('--cut2',cuts[1]*100+'%');box.style.setProperty('--boss',e.color||'#c57e69');
       const src=window.ACTOR_SPRITES?.[CombatSprites.enemyKey(e)];el('nsBossFace').style.backgroundImage=src?'url('+src+')':'';
       if(!same)kick(box,'enter',700);
     }
     text('nsBossName',e.name);
-    text('nsBossNote',e.channel>0?Duel.title(e)+' '+Math.ceil(e.channel)+'초 · 등불로 끊기 '+(e.breakHits||0)+'/'+(e.need||2):Duel.open(e)?'빈틈 · 지금 몰아치세요':e.campaignFinal&&e.phase===2&&e.seals>0?'계약 '+e.seals+'겹':'대응 '+e.rx);
-    flag(box,'channel',e.channel>0);flag(box,'open',Duel.open(e));flag(box,'turn',Duel.turning(e));
+    // The lower ranks have a narrow gauge; the ribbon beneath it carries the count.
+    text('nsBossNote',e.channel>0?Arts.title(e)+(e.boss?' '+Math.ceil(e.channel)+'초 · '+(e.breakHits||0)+'/'+(e.need||2):''):(e.boss?Duel.open(e):Arts.open(e))?(e.boss?'빈틈 · 지금 몰아치세요':'빈틈!'):e.campaignFinal&&e.phase===2&&e.seals>0?'계약 '+e.seals+'겹':'대응 '+e.rx);
+    flag(box,'channel',e.channel>0);flag(box,'open',e.boss?Duel.open(e):Arts.open(e));flag(box,'turn',e.boss&&Duel.turning(e));
     const k=e.hp/e.maxHp;width('nsBossHp',k);width('nsBossLag',k);width('nsBossSh',(e.shield||0)/e.maxHp);
   }
   // Coming-up notices stay small; only what needs a hand grows into a red ribbon.
   function signal(){
     const s=Battle.status(),box=el('nsSignal'),secs=Number.isFinite(s.seconds)?Math.max(0,Math.ceil(s.seconds)):'';
     const quiet=!s.alert&&secs==='';
-    text('nsSigTitle',s.label);text('nsSigText',quiet?'':s.detail);text('nsSigClock',secs===''?'':secs);
+    // The art's own name stands over the one who casts it; here is only what to do about it.
+    text('nsSigTitle',s.chant?'지금 끊으세요':s.label);text('nsSigText',quiet?'':s.chant?s.brief:s.detail);text('nsSigClock',secs===''?'':secs);
     flag(box,'alert',s.alert);flag(box,'quiet',quiet);
     // A boss is speaking, or its next stand is being named, where this ribbon hangs; its own gauge still counts the blow down.
-    flag(hudEl,'speech',CombatFX.naming()||!!el('fieldVfx').querySelector('.bossLine'));
+    flag(hudEl,'naming',CombatFX.naming());flag(hudEl,'speech',CombatFX.naming()||!!el('fieldVfx').querySelector('.bossLine'));
     flag(el('fieldArt'),'coach',!el('firstDayGuideNight').hidden);
     const key=s.alert?s.label:'';
     if(key!==signalKey){signalKey=key;if(key)kick(box,'pop',420);}
@@ -254,7 +257,7 @@ const NightStage=(()=>{
     const n=el('nsIntro'),boss=S.wave%10===0||CampaignEnemies.leadBoss();
     if((b.elapsed||0)>.8||boss)return;
     const judge=S.wave%10===5,beats=(b.plan||[]).filter(p=>p.first).length;
-    n.innerHTML='<b>'+Daybook.dayName(S.wave).replace(/날$/,'밤')+'</b><span>'+Battlefields.current().name+'</span><small>'+(judge?'심판의 밤 · 11초 안에 선봉장을 쓰러뜨리세요':beats+'차례 습격 · 주술귀 '+b.total+'마리')+'</small>'+(Dosing.lack()>0?'<em>약첩 '+b.doses.hungry+'명분 모자람 · '+Dosing.toll(Dosing.lack())+'</em>':'');
+    n.innerHTML='<b>'+Daybook.dayName(S.wave).replace(/날$/,'밤')+'</b><span>'+Battlefields.current().name+'</span><small>'+(judge?'심판의 밤 · '+Battle.tune.verdict+'초 안에 선봉장을 쓰러뜨리세요':beats+'차례 습격 · 주술귀 '+b.total+'마리 · '+[1,2].map(n=>[Arts.NAMES[n],(b.plan||[]).filter(p=>p.rank===n).length]).filter(r=>r[1]).map(r=>r[0]+' '+r[1]).join(' · '))+'</small>'+(Dosing.lack()>0?'<em>약첩 '+b.doses.hungry+'명분 모자람 · '+Dosing.toll(Dosing.lack())+'</em>':'');
     clearTimeout(introTimer);n.className='nsIntro';void n.offsetWidth;n.className='nsIntro show';
     introTimer=setTimeout(()=>{n.className='nsIntro';},2500);
   }

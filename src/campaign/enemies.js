@@ -17,10 +17,15 @@ const CampaignEnemies=(()=>{
     const node=Campaign.nodeId(),region=places.get(node);
     if(!index){
       if(leadBoss())return {...base,...phases[1],name:'백귀무당',boss:true,elite:false,key:'mudang',horn:25,campaignFinal:true};
-      if(base.boss||!region?.rx||S.day.catalogueCommission)return base;
+      if(base.boss||!region||S.day.catalogueCommission||!region.rx&&(w<3||!region.boss))return base;
       // Keep the lead committed for this day even after its commander is defeated.
       const marked=S.meta.commanderRecord?.[node]||0;
       if(marked&&marked!==w&&w%3!==0)return base;
+      // Two kinds of leader: one that is fought with its own formula, and the ghost of the region's story, met with tonight's.
+      if(!region.rx){
+        const herb=herbs.find(h=>region.boss.startsWith(h));
+        return {...base,name:region.boss,elite:true,campaignFamily:region.ghost,commanderNode:node,...(herb?{campaignHerb:herb,horn:26+herbs.indexOf(herb)}:{horn:region.ghost==='시근귀'?30:29})};
+      }
       const source=foes.find(f=>f.rx===region.rx);
       return {...(source||base),name:region.boss,elite:true,campaignFamily:'간부귀',commanderNode:node};
     }
