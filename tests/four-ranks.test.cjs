@@ -88,6 +88,18 @@ test('쓰러진 중간보스와 보스는 등급만큼 전리품을 떨구고 �
   assert.ok(g.run('Jars.left()')<=g.run('Jars.MAX'));
 });
 
+test('탕약 일곱을 다 빚어 던진 밤에도 전리품 단지는 손에 들어오고, 이미 가득하면 등불이 대신한다',()=>{
+  // Twelve mid-bosses fall one after another; each time the reel's word is held against the jars in hand.
+  const fell=used=>{
+    const g=on(9);g.run("globalThis.log=[];CombatFX.spoil=(e,list)=>log.push([list.includes('jar'),Jars.left()-had]);globalThis.one=S.battle.enemies[0]");
+    g.run("for(let i=0;i<12;i++){S.day.jars={spare:Jars.cost(7),used:"+used+"};globalThis.had=Jars.left();S.battle.enemies.push({...one,id:9000+i,hp:0,gone:false,elite:true,grade:1,key:'armor'});tick(.05);}");
+    return g.read('log');
+  };
+  const spent=fell(7),full=fell(0);assert.equal(spent.length,12);assert.ok(spent.some(x=>x[0]));
+  for(const [jar,gain] of spent)assert.equal(gain,jar?1:0);
+  for(const [jar,gain] of full){assert.equal(jar,false);assert.equal(gain,0);}
+});
+
 test('밤이 길어지면 첫닭이 울고 양쪽 타격이 커져, 막기만 하는 진영의 밤도 끝난다',()=>{
   const g=on(15);
   // Only a healer and shields are left, before foes whose shields keep coming back.

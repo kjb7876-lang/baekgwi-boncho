@@ -277,7 +277,9 @@ test('표준 캠페인은 버튼으로 할 수 있는 행동만으로 완주되�
   const {campaign}=require('../scripts/balance_sim.cjs');
   const run=campaign({seed:18210321,difficulty:'standard',policy:'steady',maxDays:120});
   assert.equal(run.finished,true,'표준 난이도 완주');
-  assert.ok(run.losses<=4,'패배 '+run.losses);
+  // Since the nights grew twice as long and harder (docs/four-ranks-2026-12-31.md) a plain hand loses 2-6 nights on the way
+  // (mean 3.7, 16 whole campaigns, every one finished). It was 1-4 before.
+  assert.ok(run.losses<=6,'패배 '+run.losses);
   const last=run.nights.at(-1),floor=1+Math.floor(43*.55);
   assert.equal(last.kind,'boss');
   assert.ok(last.threat>=Math.round(floor*.75),'결전 위협도 '+last.threat);
