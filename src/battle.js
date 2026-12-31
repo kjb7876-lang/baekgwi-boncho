@@ -1447,7 +1447,8 @@ const Battle = (() => {
   function spoils(b,e){
     const n=[0,1,2,3][Arts.grade(e)];if(!n)return;const got=new Set();
     for(let i=0;i<n;i++){let roll=rngn()*100;const [what]=SPOILS.find(([,k])=>(roll-=k)<0)||SPOILS[0];for(const w of what==='all'?['jar','lamp','wall']:[what])got.add(w);}
-    if(got.has('jar'))Jars.gift(1);
+    // Seven jars in hand already: the lamps are filled instead, so what the reel shows is always what was given.
+    if(got.has('jar')&&!Jars.gift(1)){got.delete('jar');got.add('lamp');}
     if(got.has('lamp')){b.charms=Math.max(b.charms??0,charmMax());b.charmClock=0;}
     if(got.has('wall'))S.wall=Math.min(S.maxWall,S.wall+S.maxWall*.07);
     CombatFX.spoil(e,[...got]);

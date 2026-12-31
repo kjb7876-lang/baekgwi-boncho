@@ -2272,7 +2272,8 @@ if(e.x<=142){if(e.boss){e.x=142;e.siegeClock=(e.siegeClock||0)-dt;if(e.siegeCloc
 const MOMENTUM=[[7,3],[17,5],[37,7],[77,7]],LULL=2.6;function momentum(b){b.chain=b.elapsed-(b.chainAt??-9)<=LULL?(b.chain||0)+1:1;b.chainAt=b.elapsed;const step=MOMENTUM.find(m=>m[0]===b.chain)||(b.chain>77&&(b.chain-77)%40===0?[b.chain,7]:null);if(!step||Dosing.drag().spent)return;S.volleyBoost=Math.max(S.volleyBoost||0,step[1]);b.surges=(b.surges||0)+1;for(const u of S.units)if(u.slot>=0&&u.slot<9&&u.hp>0){const p=cell(u.slot);fx(p.x,p.y-20,'surge','#ffd679',1.2);}
 NightStage.surge(step[1]);if(step[0]>=37)b.volleyAt=b.elapsed+.35;}
 const SPOILS=[['jar',37],['lamp',33],['wall',23],['all',7]];function spoils(b,e){const n=[0,1,2,3][Arts.grade(e)];if(!n)return;const got=new Set();for(let i=0;i<n;i++){let roll=rngn()*100;const [what]=SPOILS.find(([,k])=>(roll-=k)<0)||SPOILS[0];for(const w of what==='all'?['jar','lamp','wall']:[what])got.add(w);}
-if(got.has('jar'))Jars.gift(1);if(got.has('lamp')){b.charms=Math.max(b.charms??0,charmMax());b.charmClock=0;}
+if(got.has('jar')&&!Jars.gift(1)){got.delete('jar');got.add('lamp');}
+if(got.has('lamp')){b.charms=Math.max(b.charms??0,charmMax());b.charmClock=0;}
 if(got.has('wall'))S.wall=Math.min(S.maxWall,S.wall+S.maxWall*.07);CombatFX.spoil(e,[...got]);}
 function reap(b){const dead=b.enemies.filter(e=>e.hp<=0&&!e.gone);b.enemies=b.enemies.filter(e=>e.hp>0&&!e.gone);for(const e of dead){if((e.vanguard||e.elite&&!e.grade)&&b.verdict==='pending'){b.verdict='broken';notify(b,'총돌격 저지','선봉장 처치 · 후속 병력 가속 해제');}
 if(e.commanderNode){S.meta.commanderRecord=S.meta.commanderRecord||{};S.meta.commanderRecord[e.commanderNode]=S.wave;}
@@ -2823,7 +2824,7 @@ return {toll,spoiled,grown,lack,drag,state,factor,specials,specialCount,isSpecia
 <script>const Jars=(()=>{const MAX=7,STEP=7,GAP=.7,HEAL=.07,AUTO_CROWD=3,AUTO_WAIT=3,OWN=7;let armed=false,armedNight=null;function book(){const d=S.day;if(!d)return {spare:0,used:0};return d.jars||(d.jars={spare:0,used:0});}
 function init(){const d=S.day,num=n=>Number.isFinite(n)&&n>0?n:0;armed=false;if(d)d.jars={spare:num(d.jars?.spare),used:Math.floor(num(d.jars?.used))};}
 const cost=n=>STEP*n*(n+1)/2;function made(){const s=book().spare;let n=0;while(n<MAX&&s>=cost(n+1))n++;return n;}
-const left=()=>Math.max(0,made()-book().used);function gift(n){const m=made();if(n>0)book().spare+=cost(Math.min(MAX,m+n))-cost(m);}
+const left=()=>Math.max(0,made()-book().used);function gift(n){const had=left(),m=made(),more=Math.min(MAX,m+Math.max(0,n))-m;if(more>0)book().spare+=cost(m+more)-cost(m);book().used=Math.max(0,book().used-Math.max(0,n-more));return left()-had;}
 function progress(){const n=made(),need=STEP*(n+1);return n>=MAX?{n,have:need,need,full:true}:{n,have:Math.floor(book().spare-cost(n)),need,full:false};}
 function lack(id){const name=S.day?.formula?.base||Rx.current(),cost=Rx.materialCost(name)||{};const need=(Dosing.fieldCost(cost).cost[id]||0)-(cost[id]||0)*(S.rx.stock[name]||0);return Math.max(0,need-(S.inventory[id]||0));}
 function gather(picked,short){if(S.day?.stage!=='harvest'||!(picked>short))return 0;const before=made();book().spare+=picked-Math.max(0,short);const more=made()-before;if(more){if(typeof fieldMessage==='function')fieldMessage('탕약 단지 '+made()+'개째 · 밤에 던집니다');if(typeof sfx==='function')sfx('jar',0);}

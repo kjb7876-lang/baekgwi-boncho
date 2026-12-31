@@ -15,7 +15,12 @@ const Jars=(()=>{
   function made(){const s=book().spare;let n=0;while(n<MAX&&s>=cost(n+1))n++;return n;}
   const left=()=>Math.max(0,made()-book().used);
   // Whole jars from this morning's card, on top of what the field filled.
-  function gift(n){const m=made();if(n>0)book().spare+=cost(Math.min(MAX,m+n))-cost(m);}
+  // Jars won, not brewed: past the seventh of the day they take the place of one already thrown. Answers how many came to hand.
+  function gift(n){
+    const had=left(),m=made(),more=Math.min(MAX,m+Math.max(0,n))-m;
+    if(more>0)book().spare+=cost(m+more)-cost(m);
+    book().used=Math.max(0,book().used-Math.max(0,n-more));return left()-had;
+  }
   function progress(){const n=made(),need=STEP*(n+1);return n>=MAX?{n,have:need,need,full:true}:{n,have:Math.floor(book().spare-cost(n)),need,full:false};}
   // How many of this herb tonight's doses still lack; a dose already brewed asks for none.
   // Read before the harvest goes into the cabinet.
