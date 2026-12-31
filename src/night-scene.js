@@ -93,7 +93,10 @@ const NightScene=(()=>{
       // First the boss alone, then a step back that keeps both it and the line in sight until it has walked in.
       if(boss&&(boss.age||0)<2.1){x=f.cx+clamp(boss.x-f.cx-168,0,230);y=mix(f.cy,l.gy(boss.y)-34,.4);z=1.1;ease=3.4;}
       else if(boss&&boss.x>575){x=f.cx+clamp(rear()+173-f.cx,66,112);z=.94;}
-      else if(boss&&boss.channel>0){x=f.cx+clamp((boss.x-f.cx)*.2,-30,60);z=1.045;}
+      // At a turn the picture closes on the boss; while it winds up it leans in slowly, and stays close as long as it is open.
+      else if(boss&&Duel.turning(boss)){x=f.cx+clamp((boss.x-f.cx)*.55,-40,90);y=mix(f.cy,l.gy(boss.y)-34,.45);z=1.15;ease=4.2;}
+      else if(boss&&boss.channel>0){x=f.cx+clamp((boss.x-f.cx)*.24,-30,60);z=boss.move==='last'?1.09:1.06;ease=1.5;}
+      else if(boss&&Duel.open(boss)){x=f.cx+clamp((boss.x-f.cx)*.3,-30,70);z=1.075;ease=4;}
       else{
         const lead=foes.reduce((a,e)=>!a||e.x<a.x?e:a,null);
         // While they are still coming the picture leans up the road, so the shooting happens in the middle of the screen

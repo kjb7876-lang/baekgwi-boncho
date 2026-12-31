@@ -149,13 +149,13 @@ const NightStage=(()=>{
     if(!e){if(!box.hidden)box.hidden=true;bossId=null;return;}
     if(bossId!==e.id+'|'+e.phase){
       const same=String(bossId).split('|')[0]===String(e.id);
-      bossId=e.id+'|'+e.phase;box.hidden=false;box.style.setProperty('--boss',e.color||'#c57e69');
+      bossId=e.id+'|'+e.phase;box.hidden=false;const cuts=Duel.cuts(e);box.style.setProperty('--cut1',cuts[0]*100+'%');box.style.setProperty('--cut2',cuts[1]*100+'%');box.style.setProperty('--boss',e.color||'#c57e69');
       const src=window.ACTOR_SPRITES?.[CombatSprites.enemyKey(e)];el('nsBossFace').style.backgroundImage=src?'url('+src+')':'';
       if(!same)kick(box,'enter',700);
     }
     text('nsBossName',e.name);
-    text('nsBossNote',e.channel>0?'성문 저주 '+Math.ceil(e.channel)+'초 · 등불로 끊기 '+(e.breakHits||0)+'/2':e.campaignFinal&&e.phase===2&&e.seals>0?'계약 '+e.seals+'겹':'대응 '+e.rx);
-    flag(box,'channel',e.channel>0);
+    text('nsBossNote',e.channel>0?Duel.title(e)+' '+Math.ceil(e.channel)+'초 · 등불로 끊기 '+(e.breakHits||0)+'/'+(e.need||2):Duel.open(e)?'빈틈 · 지금 몰아치세요':e.campaignFinal&&e.phase===2&&e.seals>0?'계약 '+e.seals+'겹':'대응 '+e.rx);
+    flag(box,'channel',e.channel>0);flag(box,'open',Duel.open(e));flag(box,'turn',Duel.turning(e));
     const k=e.hp/e.maxHp;width('nsBossHp',k);width('nsBossLag',k);width('nsBossSh',(e.shield||0)/e.maxHp);
   }
   // Coming-up notices stay small; only what needs a hand grows into a red ribbon.
@@ -164,8 +164,8 @@ const NightStage=(()=>{
     const quiet=!s.alert&&secs==='';
     text('nsSigTitle',s.label);text('nsSigText',quiet?'':s.detail);text('nsSigClock',secs===''?'':secs);
     flag(box,'alert',s.alert);flag(box,'quiet',quiet);
-    // A boss is speaking where this ribbon hangs; its own gauge still counts the curse down.
-    flag(hudEl,'speech',!!el('fieldVfx').querySelector('.bossLine'));
+    // A boss is speaking, or its next stand is being named, where this ribbon hangs; its own gauge still counts the blow down.
+    flag(hudEl,'speech',CombatFX.naming()||!!el('fieldVfx').querySelector('.bossLine'));
     flag(el('fieldArt'),'coach',!el('firstDayGuideNight').hidden);
     const key=s.alert?s.label:'';
     if(key!==signalKey){signalKey=key;if(key)kick(box,'pop',420);}

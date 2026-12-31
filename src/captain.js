@@ -24,7 +24,7 @@ const Captain=(()=>{
       const d=i<doses?fed:Dosing.hunger();return sum+v*d.damage/d.incoming;},0));
   }
   /* 오늘 밤 성문이 무사할 확률. 미리 수천 번 치러 본 밤을 로지스틱 회귀로 맞춘 식이다(docs/easy-camp-2026-12-27.md). */
-  const ODDS={slope:3.47,foe:2.24,base:-6.96,boss:-1.01,judgment:-.34};
+  const ODDS={slope:3.47,foe:2.24,base:-6.96,boss:-1.89,judgment:-.34};
   function foe(){
     const f=Battle.forecast();
     return Math.max(1,Math.round(Math.exp((ODDS.foe*Math.log(f.hp)-ODDS.base-(ODDS[f.kind]||0))/ODDS.slope)));

@@ -125,14 +125,21 @@ test('백두산의 세 단계·축귀·계약 해제는 별도 조건이며 보�
   const game=openGame();armFinal(game);beginNight(game);
   const currentBoss='S.battle.enemies.find(e=>e.campaignFinal)';
   const boss=()=>game.read(currentBoss);
-  const advance=()=>game.run('for(let i=0;i<24;i++)tick(.05)');
+  // However hard it is struck, a form gives way only after its great blow has been seen (duel.js).
+  const press=(g,until)=>{for(let i=0;i<500&&!g.run(until);i++)g.run('S.wall=S.maxWall;Battle.barrage(100000);tick(.05)');assert.ok(g.run(until),until);};
   assert.equal(boss().phase,1);
   assert.equal(boss().name,'백귀무당');
-  advance();game.run('Battle.barrage(100000);tick(.05)');
-  assert.equal(boss().phase,2);
+  game.run('tick(.05);Battle.barrage(100000);tick(.05)');
+  assert.equal(boss().phase,1);
+  game.run('S.battle.riteAt=1e9');
+  press(game,currentBoss+'.phase===2');
   assert.equal(boss().seals,2);
-  advance();game.run('Battle.barrage(100000);tick(.05)');
+  // Without the rite the contract holds, blow or no blow.
+  game.run('S.battle.riteAt=1e9');
+  press(game,currentBoss+'.shown');
+  game.run('for(let i=0;i<40;i++){S.wall=S.maxWall;S.battle.riteAt=1e9;Battle.barrage(100000);tick(.05)}');
   assert.equal(boss().phase,2);
+  game.run('S.battle.riteAt=0');
   assert.ok(boss().hp>0);
   assert.ok(game.run('Battle.exorcise()'));
   assert.equal(boss().seals,1);
@@ -143,9 +150,8 @@ test('백두산의 세 단계·축귀·계약 해제는 별도 조건이며 보�
   assert.equal(replay.run(currentBoss+'.seals'),1);
   replay.run('for(let i=0;i<300&&!Battle.riteStatus().ready;i++)tick(.05)');
   assert.ok(replay.run('Battle.exorcise()'));
-  replay.run('Battle.barrage(100000);tick(.05)');
-  assert.equal(replay.run(currentBoss+'.phase'),3);
-  replay.run('for(let i=0;i<24;i++)tick(.05);Battle.barrage(100000)');
+  press(replay,currentBoss+'.phase===3');
+  press(replay,'!!S.day.campaign.finalSlain');
   assert.equal(replay.run('S.day.campaign.finalSlain'),true);
   assert.equal(replay.run('S.meta.campaign.finished'),false);
   replay.run('for(let i=0;i<1500&&S.phase==="combat";i++){Battle.barrage(100000);tick(.05)}');

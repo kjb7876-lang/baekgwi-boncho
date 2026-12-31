@@ -182,9 +182,15 @@ globalThis.SimPlayer=(()=>{
   function night(p){
     const seen=new Map();let ticks=0,sum=0,most=0,jars=0;
     const brewed=typeof Jars==='undefined'?0:Jars.left();
-    const b0=S.battle;
+    const b0=S.battle;let chief=null;
     while(S.phase==='combat'&&ticks++<4000){
       const b=S.battle;
+      // The great foe of a boss night: how long it stood, how near the gate it came, when each form began, what the gate lost to it.
+      const big=b.enemies.find(e=>e.boss&&e.hp>0);
+      if(big&&!chief)chief={name:big.name,hp:Math.round(big.maxHp),from:b.elapsed,to:b.elapsed,near:big.x,forms:[],wall:0,down:0};
+      if(big){chief.to=b.elapsed;chief.near=Math.min(chief.near,Math.round(big.x));if(big.phase>1&&!chief.forms[big.phase-2])chief.forms[big.phase-2]=Math.round((b.elapsed-chief.from)*10)/10;
+        chief.low=Math.min(chief.low??1,...S.units.filter(u=>u.slot<9).map(u=>Math.max(0,u.hp)/Roster.stats(u).hp));
+        chief.wall=Math.round((b.wallDamage||0)*10)/10;chief.down=S.units.filter(u=>u.slot<9&&u.hp<=0).length;}
       for(const e of b.enemies)if(!seen.has(e.id))seen.set(e.id,e.maxHp);
       if(Battle.riteStatus().ready)Battle.exorcise();
       const near=b.enemies.filter(e=>!e.gone&&e.hp>0&&e.x<623).length; // what a phone shows
@@ -203,7 +209,8 @@ globalThis.SimPlayer=(()=>{
       tick(.05);
     }
     let hp=0;for(const v of seen.values())hp+=v;
-    return {hit:Math.round((b0.wallDamage||0)*10)/10,jars,brewed,foes:ticks?sum/ticks:0,most,enemies:seen.size,enemyHp:Math.round(hp),seconds:Math.round((b0.elapsed||0)*10)/10,stuck:S.phase==='combat'};
+    if(chief){chief.life=Math.round((chief.to-chief.from)*10)/10;chief.fell=!!b0.bossFell;chief.breaks=b0.interrupts||0;chief.heavy=b0.heavy||null;}
+    return {...(chief?{chief}:{}),hit:Math.round((b0.wallDamage||0)*10)/10,jars,brewed,foes:ticks?sum/ticks:0,most,enemies:seen.size,enemyHp:Math.round(hp),seconds:Math.round((b0.elapsed||0)*10)/10,stuck:S.phase==='combat'};
   }
   function squad(){
     const team=S.units.filter(u=>u.slot<9);
@@ -227,7 +234,7 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
   if(process.env.CURVE)game.run(`if(Battle.curves)Object.assign(Battle.curves[${JSON.stringify(difficulty)}],${process.env.CURVE})`);
   if(process.env.HOOK)game.run(process.env.HOOK);
   if(difficulty!=='standard')game.run(`setDifficulty(${JSON.stringify(difficulty)})`);
-  const nights=[];let losses=0,days=0,run=1;
+  const nights=[],saves=[];let losses=0,days=0,run=1;
   while(days<(first||maxDays)&&!game.run('S.meta.campaign.finished')){
     const phase=game.run('S.phase');
     if(phase==='loss'){losses++;if(first)break;run++;game.run('restart()');if(difficulty!=='standard')game.run(`setDifficulty(${JSON.stringify(difficulty)})`);continue;}
@@ -250,6 +257,8 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
     const fed=game.run('SimPlayer.camp(__p)');
     const odds=game.read('typeof Captain==="undefined"?null:({ours:Captain.might(),foe:Battle.forecast().hp,p:Captain.odds(),stars:S.units.map(u=>u.star),jars:Jars.left()})');
     const before=game.read('({day:S.wave,gold:Math.floor(S.gold),wall:S.wall,maxWall:S.maxWall,node:Campaign.nodeId(),field:Battlefields.current().id,fields:Battlefields.total(),level:S.level,score:S.day.formula?.score??null,squad:SimPlayer.squad()})');
+    // Boss nights can be kept as they stood at the camp, to be fought again under other numbers (scripts/boss_lab.cjs).
+    if(process.env.SAVES&&game.run("Battle.forecast().kind==='boss'"))saves.push({day:game.run('S.wave'),final:!!game.run('CampaignEnemies.leadBoss()'),state:game.run('JSON.stringify(S)')});
     if(!game.run('startWave()'))throw Error('night did not start on day '+days);
     const purse=game.read('({in:{...S.day.purse?.in},out:{...S.day.purse?.out}})');
     const threat=game.run('S.battle.threat'),kind=game.run('Battle.status().kind'),doses=game.read('S.battle.doses||null');
@@ -259,7 +268,7 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
     nights.push({n:days,run,...before,odds,merged:game.run('S.day?.muster?.merged||0'),goldAtCamp:goldBefore,purse,harvest:field,threat,kind,fed,doses,...fight,won:after.phase!=='loss',wallLost:Math.round((before.wall-after.wall)*10)/10,
       wallAfter:after.wall,dead:after.dead,cleared:after.fields>before.fields});
   }
-  return {seed,difficulty,policy,finished:!!game.run('S.meta.campaign.finished'),days,losses,nights};
+  return {seed,difficulty,policy,finished:!!game.run('S.meta.campaign.finished'),days,losses,nights,...(saves.length?{saves}:{})};
 }
 
 const mean=a=>a.length?a.reduce((x,y)=>x+y,0)/a.length:0;
@@ -313,6 +322,19 @@ function printFirst(all,upTo){
   for(const [key,runs] of Object.entries(all))for(const b of firstAttempt(runs,upTo).bands)
     console.log([key.padEnd(16),('제'+b.days+'일').padEnd(8),fmt(b.hit*100).padStart(4),fmt(b.dent,1).padStart(5),fmt(b.low*100).padStart(4),fmt(b.down*100).padStart(4),fmt(b.seconds).padStart(4),fmt(b.gold).padStart(5),String(b.lost).padStart(3)].join(' | '));
 }
+// Boss nights: how long the great foe stood and what the night cost.
+function printChiefs(all){
+  console.log('\n우두머리 밤: 밤수 / 선 시간 초 (하위 10%, 가운데, 상위 10%) / 지켜 낸 비율 % / 성문을 맞은 밤 % / 한 밤 성벽 손실 % / 쓰러진 병사 % / 가장 가까이 온 x / 전투 초');
+  for(const [key,runs] of Object.entries(all)){
+    const ns=runs.flatMap(r=>r.nights.filter(n=>n.chief));
+    const rows=[['모두',ns],...[[10,10],[20,20],[30,30],[31,999]].map(([a,b])=>[a===b?'제'+a+'일':'그 뒤',ns.filter(n=>n.day>=a&&n.day<=b&&n.chief.name!=='백귀무당')]),['결전',ns.filter(n=>n.chief.name==='백귀무당')]];
+    for(const [label,list] of rows){
+      if(!list.length)continue;const life=list.filter(n=>n.chief.fell).map(n=>n.chief.life).sort((a,b)=>a-b),at=q=>life[Math.min(life.length-1,Math.floor(life.length*q))];
+      console.log([key.padEnd(16),label.padEnd(5),String(list.length).padStart(4),[.1,.5,.9].map(q=>fmt(at(q),1).padStart(5)).join(' '),fmt(100*mean(list.map(n=>n.won?1:0))).padStart(4),fmt(100*mean(list.map(n=>n.hit>0?1:0))).padStart(4),
+        fmt(mean(list.map(n=>100*n.hit/n.maxWall)),1).padStart(5),fmt(mean(list.map(n=>100*n.dead/Math.max(1,n.squad.n))),1).padStart(5),fmt(mean(list.map(n=>n.chief.near))).padStart(4),fmt(mean(list.map(n=>n.seconds)),1).padStart(5)].join(' | '));
+    }
+  }
+}
 function printCurve(title,rows){
   console.log('\n'+title);
   console.log('수복전장 | 밤수 | 위협 | 적수 | 화면의 적 | 단지(던짐/달임) | 적체력합 | 출전 | 성급합 | 화력/초 | 전투초 | 승률 | 성벽손실 | 엽전 | 조응');
@@ -351,9 +373,11 @@ if(require.main===module&&process.argv[2]==='--child'){
   const jobs=[];
   for(const d of diffs)for(const p of pols)for(const seed of seeds)jobs.push({seed,difficulty:d,policy:p,maxDays:Number(opt('max'))||140,first:Number(opt('first'))||0});
   sweep(jobs,Number(opt('jobs'))||4).then(results=>{
+    if(process.env.SAVES)fs.writeFileSync(process.env.SAVES,JSON.stringify(results.flatMap(r=>(r.saves||[]).map(o=>({...o,difficulty:r.difficulty,policy:r.policy,seed:r.seed})))));
+    for(const r of results)delete r.saves;
     const all={};
     for(const r of results)(all[r.difficulty+'/'+r.policy]=all[r.difficulty+'/'+r.policy]||[]).push(r);
-    if(opt('first')){printFirst(all,Number(opt('first')));if(opt('json'))fs.writeFileSync(opt('json'),JSON.stringify(all));return;}
+    if(opt('first')){printFirst(all,Number(opt('first')));printChiefs(all);if(opt('json'))fs.writeFileSync(opt('json'),JSON.stringify(all));return;}
     console.log('난이도   | 운영   | 완주  | 평균일수 | 패배(평균·최소–최대) | 밤 승률 | 승리한 밤 성벽손실 | 최고 엽전 | 종료 엽전');
     for(const [key,runs] of Object.entries(all)){
       const [d,p]=key.split('/'),s=summarize(runs),ls=runs.map(r=>r.losses);
@@ -366,8 +390,9 @@ if(require.main===module&&process.argv[2]==='--child'){
       const l=lossProfile(all[key]);
       console.log('패배 '+l.count+'회 · 보통 밤 '+l.kinds.normal+' / 심판 '+l.kinds.judgment+' / 보스 '+l.kinds.boss+' · 성벽 60% 이상을 하룻밤에 잃은 패배 '+l.oneNight+' · 패배한 날짜 중앙값 제'+l.medianWave+'일 · 첫 출전에서 '+l.firstRunLosses+'회');
     }
+    printChiefs(all);
     const out=opt('json');
     if(out)fs.writeFileSync(out,JSON.stringify(Object.fromEntries(Object.entries(all).map(([k,runs])=>[k,{summary:summarize(runs),curve:curve(runs),losses:lossProfile(runs),runs:runs.map(r=>({seed:r.seed,finished:r.finished,days:r.days,losses:r.losses,...(args.includes('--nights')?{nights:r.nights}:{})}))}])),null,1));
   });
 }
-module.exports={campaign,summarize,curve,lossProfile,firstAttempt,POLICIES};
+module.exports={PLAYER,campaign,summarize,curve,lossProfile,firstAttempt,POLICIES};

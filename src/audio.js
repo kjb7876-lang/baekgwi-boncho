@@ -203,6 +203,12 @@ const Sound=(()=>{
     stage:[.5,(o,t)=>run(o,[BRIGHT[5],BRIGHT[7],BRIGHT[8]],t,.11,.11,.8)],
     wave:[.5,(o,t)=>{kung(o,t,.34);kung(o,t+.22,.26);kung(o,t+.38,.36);deok(o,t+.38,.12);tone(o,'sawtooth',146.8,t+.05,{attack:.08,hold:.5,decay:.25,gain:.06,from:138,glide:.2,filter:'lowpass',cut:700})}],
     alarm:[.6,(o,t)=>[0,.12,.24].forEach(d=>clang(o,t+d,.07))],
+    // The great foe: n is the blow it draws up (0 a strike, 1 the curse on the gate, 2 its last).
+    windup:[.5,(o,t,n)=>{const len=n===1?3.8:n?3.4:2.4;drone(o,n===1?77.8:55,t,len-.4,.08);for(let i=0,at=0;at<len;i++,at+=Math.max(.13,.46-.05*i))kung(o,t+at,.1+.24*at/len);if(n===1)[0,.12,.24].forEach(d=>clang(o,t+d,.06))}],
+    slam:[.4,(o,t,n)=>{tone(o,'sine',30,t,{from:150,glide:.18,gain:.42,decay:n?.9:.6});hiss(o,t,{gain:.3,decay:.4,filter:'lowpass',cut:1000,sweep:120});kung(o,t,.4);if(n)gong(o,t+.04,.24,65)}],
+    sunder:[.3,(o,t)=>{clang(o,t,.09);clang(o,t+.05,.06);kung(o,t,.34);bell(o,1567.98,t+.06,.07);bell(o,2349.32,t+.14,.05)}],
+    roar:[.8,(o,t)=>{tone(o,'sawtooth',58,t,{attack:.12,from:104,glide:.6,hold:.5,decay:.6,gain:.15,filter:'lowpass',cut:520,vibrato:.05,rate:19});gong(o,t,.2,73);kung(o,t+.1,.36);kung(o,t+.5,.4)}],
+    tread:[.26,(o,t)=>{tone(o,'sine',36,t,{from:96,glide:.07,gain:.2,decay:.18});hiss(o,t,{gain:.05,decay:.08,filter:'lowpass',cut:500})}],
     cannon:[.14,(o,t)=>{tone(o,'sine',38,t,{from:118,glide:.2,gain:.3,decay:.34});hiss(o,t,{gain:.2,decay:.22,filter:'lowpass',cut:900,sweep:140})}],
     // A shell lands; n when it is a heavy one.
     blast:[.12,(o,t)=>{tone(o,'sine',44,t,{from:140,glide:.12,gain:.2,decay:.25});hiss(o,t,{gain:.16,decay:.2,filter:'lowpass',cut:1300,sweep:200})}],
@@ -268,6 +274,15 @@ const Sound=(()=>{
     hit:[['timber','rock','rubble'],(o,t)=>{hit(o,Math.random()<.5?'timber':'rock',t,{gain:.42,rate:.92,must:1});hit(o,'rubble',t+.04,{gain:.2});bass(o,t,.16,130,56,.2)}],
     kill:[['wraith','thud'],(o,t)=>{if(t-lastWraith>.16){lastWraith=t;hit(o,'wraith',t,{gain:.34,rate:.95,loose:.18});}hit(o,'thud',t,{gain:.3,rate:.9});hit(o,'steam',t+.02,{gain:.22,rate:1.25,len:.45,release:.35})}],
     boss:[['dread','roar'],(o,t)=>{FX.boss[1](o,t);hit(o,'dread',t,{gain:.75,must:1});hit(o,'roar',t+.35,{gain:.6,rate:.72,must:1});hit(o,'taiko',t,{gain:.7,must:1});duck(t,.35,2.2)}],
+    windup:[['taiko','dread'],(o,t,n)=>{
+      const len=n===1?3.8:n?3.4:2.4;hit(o,'dread',t,{gain:n?.55:.4,rate:n===1?1.1:.86,len,release:.5,must:1});drone(o,n===1?77.8:55,t,len-.4,.06);
+      for(let i=0,at=.1;at<len;i++,at+=Math.max(.14,.5-.05*i))hit(o,'taiko',t+at,{gain:.14+.4*at/len,rate:.86+.14*at/len,must:1});
+      if(n===1)[0,.12,.24].forEach(d=>clang(o,t+d,.055));
+    }],
+    slam:[['boom','rubble','taiko','collapse'],(o,t,n)=>{hit(o,'boom',t,{gain:.85,rate:.8,must:1});hit(o,'taiko',t,{gain:.85,rate:.7,must:1});hit(o,'collapse',t+.02,{gain:n?.7:.4,rate:.9,must:1});[.08,.3].forEach(d=>hit(o,'rubble',t+d,{gain:.4,rate:.85}));bass(o,t,.36,120,30,.6);if(n){hit(o,'thunder',t+.05,{gain:.6,must:1});gong(o,t,.2,65);}duck(t,.35,n?1.8:1)}],
+    sunder:[['clash','timber','taiko'],(o,t)=>{hit(o,'clash',t,{gain:.6,rate:.72,must:1});hit(o,'timber',t+.01,{gain:.65,rate:.8,must:1});hit(o,'taiko',t,{gain:.6,must:1});[1567.98,2349.32].forEach((f,i)=>bell(o,f,t+.06+i*.08,.07));duck(t,.45,.7)}],
+    roar:[['roar','taiko','dread'],(o,t)=>{hit(o,'roar',t+.12,{gain:.85,rate:.6,must:1});hit(o,'dread',t,{gain:.45,rate:.8,must:1});[0,.34,.68].forEach((d,i)=>hit(o,'taiko',t+d,{gain:.5+.14*i,rate:.8,must:1}));duck(t,.35,1.8)}],
+    tread:[['thud','taiko'],(o,t)=>{hit(o,'thud',t,{gain:.34,rate:.55,loose:.08});hit(o,'taiko',t,{gain:.17,rate:.6,loose:.05})}],
     bossdown:[['roar','thunder','boom'],(o,t)=>{hit(o,'roar',t,{gain:.65,rate:.66,must:1});hit(o,'boom',t+.12,{gain:.6,must:1});hit(o,'thunder',t+.15,{gain:.45,must:1});FX.bossdown[1](o,t+.45);duck(t,.35,1.8)}],
     clear:[['cymbal','taiko'],(o,t)=>{FX.clear[1](o,t);hit(o,'taiko',t,{gain:.5,must:1});hit(o,'cymbal',t+.52,{gain:.26});duck(t,.55,1)}],
     victory:[['cymbal','taiko'],(o,t)=>{FX.victory[1](o,t);hit(o,'taiko',t,{gain:.7,must:1});hit(o,'cymbal',t+1.1,{gain:.4,must:1});hit(o,'taiko',t+1.1,{gain:.65,must:1});duck(t,.4,2.6)}],
@@ -325,7 +340,9 @@ const Sound=(()=>{
   function heat(){
     if(S.phase==='combat'){
       const live=(S.battle?.enemies||[]).filter(e=>e.hp>0&&!e.gone),near=live.reduce((m,e)=>Math.max(m,clip((640-e.x)/330,0,1)),0);
-      return clip(.5*near+.35*clip(live.length/9,0,1)+.5*clip(1.3-1.9*(S.wall||0)/(S.maxWall||1),0,1),0,1);
+      // Against a boss every stand is fought hotter than the one before.
+      const chief=live.find(e=>e.boss),stand=chief?.17*(Duel.act(chief)-1)+(chief.channel>0?.15:0):0;
+      return clip(stand+.5*near+.35*clip(live.length/9,0,1)+.5*clip(1.3-1.9*(S.wall||0)/(S.maxWall||1),0,1),0,1);
     }
     if(S.phase!=='prep'||S.day.stage!=='harvest'||Weather.preparing())return 0;
     return Joy.fever()?1:clip((Joy.DUSK+4-Weather.remaining())/11,0,1);
