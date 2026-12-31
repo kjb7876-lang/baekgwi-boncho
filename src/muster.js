@@ -97,7 +97,8 @@ const Muster=(()=>{
   /* 화면에 적는 확률. 줄이 서로 칸을 나눠 써서 식으로 풀기 번거로우므로, 저만의 주사위로 같은 판을 7천 번 돌려 센다. 게임의 난수는 건드리지 않는다. */
   const known=new Map();
   function odds(score,types){
-    const b=types?bag(types,score):[['flag',Math.min(.3,REEL.flag+REEL.luck*score)],['coin',REEL.coin],...'abcde'.split('').map(t=>[t,(1-REEL.coin-Math.min(.3,REEL.flag+REEL.luck*score))/5])];
+    // Before dusk nobody knows who will answer, but the day's cards already weigh on the board.
+    const b=bag(types||[...'abcde'],score);
     const key=b.map(x=>x[1].toFixed(4)).join();if(known.has(key))return known.get(key);
     let state=0x37a1,row=0,legend=0;const own=()=>{state=(state+0x6d2b79f5)>>>0;let x=Math.imul(state^(state>>>15),state|1);x^=x+Math.imul(x^(x>>>7),x|61);return ((x^(x>>>14))>>>0)/4294967296;},N=7000;
     for(let n=0;n<N;n++){const got=prizes(wins(Array.from({length:9},()=>draw(b,own)))).filter(p=>p.tier);if(got.length)row++;if(got.some(p=>p.tier==='legend'))legend++;}
@@ -195,7 +196,9 @@ const Muster=(()=>{
     if(n.cost&&!Purse.pay('muster',n.cost)){toast('엽전 '+n.cost+'냥이 모자랍니다.');return false;}
     const m=S.day.muster,t=m.turns[i],had=t.rows.map(r=>r.row);
     t.cells[n.cell]=draw(bag(m.types,m.score));t.nudged=true;t.at=n.cell;m.again=(m.again||0)+1;
-    t.rows=wins(t.cells);const won=t.rows.filter(r=>!had.includes(r.row));reward(t,prizes(won),m.types);
+    t.rows=wins(t.cells);const won=t.rows.filter(r=>!had.includes(r.row)),old=t.rows.filter(r=>had.includes(r.row)).map(r=>r.kind);
+    // The second row of a kind calls a master, also when it comes one square later than the first.
+    reward(t,prizes(won).map(p=>p.tier==='elite'&&old.includes(p.type)?{...p,tier:'legend'}:p),m.types);
     seat(m,t);return t;
   }
 
@@ -276,7 +279,7 @@ const Muster=(()=>{
   function rules(){
     const o=[0,2,5,7].map(L=>{const x=odds(L);return '운 '+L+': 깃발 '+pct(x.flag)+' · 한 줄 '+pct(x.row)+' · 명장 '+pct(x.legend);}).join('<br>');
     return '<p>해 질 녘마다 아홉 칸짜리 모병 판을 돌립니다. 한 번은 거저이고, 낮 밭의 빙고(일곱 칸을 모두 거둔 가로·세로·대각선)가 '+TURNS.join('줄, ')+'줄이 될 때마다 한 번씩 더 돌립니다. 가로 세 줄과 대각선 두 줄 가운데 한 줄에 같은 병종 셋이 서면 별 둘 정예가, 같은 병종이 두 줄이면 별 셋 명장이 옵니다. 깃발은 어느 병종으로도 치고, 깃발 셋이면 명장입니다. 줄이 가운데를 지나지 않으면 가운데 칸에 선 사람도 함께 옵니다.</p>'+
-      '<p>깃발이 나올 확률은 아침 윷(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)과 방책의 운을 더해 정합니다.</p><p>'+o+'</p><p>판에는 다섯 병종이 나오고, 합치기에 가까운 병종 둘은 꼭 들어갑니다. 하나가 모자란 줄이 있으면 판마다 한 번 그 칸만 다시 돌릴 수 있고, 맞을 확률이 단추에 적힙니다. 엽전을 내면 저녁마다 '+EXTRA_MAX+'번까지 더 돌립니다.</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 확률은 게임 장치일 뿐 실제 인물의 능력과 무관합니다.</p>';
+      '<p>깃발이 나올 확률은 아침 윷(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)과 방책의 운을 더해 정합니다.</p><p>'+o+'</p><p>판에는 다섯 병종이 나오고, 합치기에 가까운 병종 둘은 꼭 들어갑니다. 하나가 모자란 줄이 있으면 판마다 한 번 그 칸만 다시 돌릴 수 있고, 맞을 확률이 단추에 적힙니다. 그렇게 같은 병종의 둘째 줄이 서도 명장이 옵니다. 엽전을 내면 저녁마다 '+EXTRA_MAX+'번까지 더 돌립니다.</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 확률은 게임 장치일 뿐 실제 인물의 능력과 무관합니다.</p>';
   }
   return {LINES,ROWS,REEL,TURNS,lines,fresh,turnsOf,toward,TIERS,EXTRA_MAX,extra,extraCost,canExtra,near,again,odds,bag,wins,prizes,luck,bingo,stamp,stamped,muster,drawn,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
 })();

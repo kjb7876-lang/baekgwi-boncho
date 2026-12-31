@@ -116,6 +116,23 @@ test('하나가 모자란 줄은 그 칸만 판마다 한 번 다시 돌리고, 
   assert.equal(game.run('Muster.near(0)'),null);assert.equal(game.run('Muster.again(0)'),false);
 });
 
+test('한 칸 다시로 같은 병종의 둘째 줄이 서면 정예가 아니라 명장이 온다',()=>{
+  const game=openGame();enterCamp(game);
+  // 가운데 가로줄은 이미 섰고, 내려가는 대각선은 오른쪽 아래 한 칸만 비었다. 다음 칸은 꼭 별무사가 나오게 난수를 고정한다.
+  game.run(`S.gold=500;S.day.muster.types=['guard','gunner','healer','hunter','cannon'];S.day.muster.turns[0]={cells:['guard','hunter','healer','guard','guard','guard','cannon','healer','coin'],rows:[{row:1,kind:'guard'}],got:[],coins:0};
+    const b=Muster.bag(S.day.muster.types,S.day.muster.score),real=rng;let first=true;rng=()=>first?(first=false,b[0][1]+b[1][1]+b[2][1]/2):real();`);
+  assert.equal(game.run('Muster.near(0).cell'),8);
+  const t=game.read('Muster.again(0)');
+  assert.equal(t.cells[8],'guard');assert.deepEqual(t.got.map(d=>[d.tier,d.type]),[['legend','guard']]);
+});
+
+test('수확 중에 보이는 한 줄 확률도 오늘 방책까지 더한 값이다',()=>{
+  const game=openGame(),plain=game.read('Muster.odds(2)');
+  game.run("Plans.mod=(old=>k=>k==='flag'?.07:old(k))(Plans.mod)");
+  const lifted=game.read('Muster.odds(2)'),board=game.read("Muster.odds(2,['guard','gunner','healer','hunter','cannon'])");
+  assert.ok(lifted.row>plain.row+.08);assert.ok(Math.abs(lifted.row-board.row)<1e-9);assert.ok(Math.abs(lifted.flag-plain.flag-.07)<1e-9);
+});
+
 test('모병 판이 없던 저장도 저녁에 온 사람을 그대로 읽는다',()=>{
   const game=openGame();enterCamp(game);
   game.run("S.day.muster={score:5,draws:[{tier:'common',type:'guard'},{tier:'elite',type:'healer'}],merged:0,extra:1}");
