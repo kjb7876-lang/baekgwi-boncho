@@ -165,9 +165,11 @@ const Dosing=(()=>{
   // The merchant has whole doses of what the field grows for one soldier in three and no more: the rest has to come from the
   // day's harvest or the cabinet. Special herbs are his own trade and never run out.
   const share=()=>Math.ceil(need()/3);
+  // What he has already handed over today is counted by itself, so brewing or giving out a dose does not fill his cart again.
+  const left=()=>Math.max(0,share()-(S.day?.dealt||0));
   function plan(){
     const name=formula(),want=Math.max(0,squad().length-countFed()),stock=S.rx.stock[name]||0;
-    const brew=Math.max(0,want-stock),own=Math.max(0,grown(name)-stock),reach=early()?brew:Math.min(brew,Math.max(own,(S.day?.ownDoses??own)+share())),list=reach?shortfall(reach,name):[];
+    const brew=Math.max(0,want-stock),own=Math.max(0,grown(name)-stock),reach=early()?brew:Math.min(brew,own+left()),list=reach?shortfall(reach,name):[];
     return {name,want,brew,reach,short:brew-reach,have:early()?want:Math.min(want,ready(name)),list,cost:early()?0:bill(list),specials:specials(name),aid:early()&&list.length>0};
   }
   const countFed=()=>squad().filter(u=>state(u)==='fed').length;
@@ -181,13 +183,13 @@ const Dosing=(()=>{
   function buy(limit=Infinity,agent=false){
     if(!(S.phase==='prep'&&S.day?.stage==='camp')||early())return 0;
     const name=formula(),all=n=>n+(agent?Agency.cut(n):0);let bought=0,spent=0;limit=Math.min(limit,S.gold);
-    const want=plan().reach;S.day.ownDoses??=Math.max(0,grown(name)-(S.rx.stock[name]||0));
+    const want=plan().reach,own=Math.max(0,grown(name)-(S.rx.stock[name]||0));
     for(let d=1;d<=want;d++){
       const list=shortfall(d,name);if(!list.length)continue;
       const cost=bill(list);
       if(all(spent+cost)>limit)break;
       let ok=true;for(const r of list){const c=priceOf(r.id,r.n);if(!Economy.purchase(r.id,r.n,c)){ok=false;break;}Purse.note('herbs',c);spent+=c;}
-      if(!ok)break;bought=d;
+      if(!ok)break;bought=d;if(d>own)S.day.dealt=(S.day.dealt||0)+1;
     }
     if(agent)Agency.charge(Agency.cut(spent));
     if(bought)Campaign.onTrade();

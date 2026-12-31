@@ -30,6 +30,19 @@ test('첫 이틀은 고을이 모자란 약재를 대 주고, 셋째 날부터�
   for(let n=1;n<=line;n++)assert.ok(odds[n]>odds[n-1],n+'명분 '+odds);
 });
 
+test('약재상의 하루 몫은 산 약을 달이거나 먹여도 다시 차지 않는다',()=>{
+  const g=openGame();enterCamp(g);g.run('S.wave=S.day.number=6;S.gold=5000;'+EMPTY);
+  const n=g.run('Dosing.plan().want'),share=Math.ceil(n/3);assert.ok(n>share);
+  assert.equal(g.run('Dosing.buy()'),share);assert.equal(g.run('Dosing.buy()'),0);
+  // 달여서 약재 칸을 비워도, 병사에게 먹여도 더 팔지 않는다.
+  const name=g.run('Rx.current()');
+  for(let i=0;i<share;i++)g.run(`Rx.instant(${JSON.stringify(name)})`);
+  assert.equal(g.run(`S.rx.stock[${JSON.stringify(name)}]`),share);
+  assert.equal(g.run('Dosing.buy()'),0);
+  g.run(`Rx.give(${JSON.stringify(name)},S.units.find(u=>u.slot<9),false)`);
+  assert.equal(g.run('Dosing.buy()'),0);assert.equal(g.run('Dosing.plan().have'),share-1);
+});
+
 test('밤은 셋째 날 네 경, 열하루째 다섯 경으로 늘고 마지막 경이 가장 크다',()=>{
   const plan=day=>{const g=openGame();g.run('S.cleared='+(day-1)+';nextWave()');beginNight(g);return g.read('S.battle.plan.map(e=>[e.group,e.at,!!e.pack])');};
   for(const [day,n] of [[2,3],[3,4],[9,4],[11,5],[10,3]]){
