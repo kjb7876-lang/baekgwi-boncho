@@ -19,7 +19,7 @@ const wait=(game,until,most=60)=>{for(let i=0;i<most*20&&!game.run(until);i++)ga
 
 for(const [key,day] of Object.entries(DAYS))test('아무리 센 군영도 고비를 건너뛰지 못한다: '+key,()=>{
   const game=meet(day);assert.equal(game.run('boss.key'),key);
-  game.run("for(let i=0;i<4000&&boss.hp>0&&S.phase==='combat';i++){S.wall=S.maxWall;Battle.barrage(1e6);tick(.05)}");
+  game.run("for(let i=0;i<4000&&boss.hp>0&&S.phase==='combat';i++){S.wall=S.maxWall;Battle.barrage(1e6);tick(.05);}");
   assert.ok(game.run('boss.hp<=0'),'it does fall');
   const saw=game.read('saw'),turns=saw.filter(s=>s[0]==='turn').map(s=>s[2]);
   assert.deepEqual(turns,[2,3]);
@@ -39,6 +39,14 @@ test('채비는 보일 만큼 보인 뒤에만 끊기고, 끊기면 빈틈에 �
   assert.ok(game.run('Duel.open(boss)'));assert.equal(game.run('Battle.status().label'),'빈틈!');
   assert.ok(cut()>guarded*1.4,cut()+' > '+guarded);
   wait(game,'!Duel.open(boss)',5);assert.ok(cut()<guarded*1.1);
+});
+
+test('빈틈에 고비를 넘기면 숨을 고른 뒤에는 다시 버티고 선다',()=>{
+  const game=meet();game.run(HUSH);
+  wait(game,'boss.channel>0');game.run('boss.breakHits=boss.need');wait(game,'Duel.open(boss)',3);
+  game.run('boss.wear=0;Battle.barrage(1e6)');wait(game,'Duel.turning(boss)',2);
+  wait(game,'!Duel.turning(boss)',3);assert.equal(game.run('boss.phase'),2);
+  assert.equal(game.run('Duel.open(boss)'),false);
 });
 
 test('끊지 못한 내려찍기는 예고한 줄만 때리고 성문은 그대로다',()=>{

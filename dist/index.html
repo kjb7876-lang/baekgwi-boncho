@@ -1822,7 +1822,7 @@ function land(e,kit){const s=style(e),how=e.move;after(e);if(how!=='curse'){cons
 if(s.pool)kit.pool(e);if(how==='slam')for(let i=0;i<(s.brood||0);i++)kit.brood(e,i);}
 const lost=how==='slam'?0:kit.curse(e,how==='last'?.8:1);kit.show('land',e,{lost,how});}
 function broken(e,kit){after(e);e.stun=Math.max(e.stun||0,.9);e.openUntil=e.age+rule.open;kit.show('broken',e);}
-function pause(e,kit){e.turnUntil=e.age+rule.turn;e.castAt=e.age+rule.turn+of(rule.first,e);kit.breath(rule.breath);}
+function pause(e,kit){e.openUntil=0;e.turnUntil=e.age+rule.turn;e.castAt=e.age+rule.turn+of(rule.first,e);kit.breath(rule.breath);}
 function advance(e,kit){e.hp=Math.min(e.hp,of(rule.marks,e)*e.maxHp);e.phase=act(e)+1;kit.change(e);begin(e);pause(e,kit);kit.show('turn',e);}
 function step(e,dt,kit){if(!Number.isFinite(e.actAt)){e.blows=e.blows||0;begin(e);}
 e.wear=(e.wear||0)*Math.exp(-dt);if(turning(e))return true;if(e.channel>0){e.channel=Math.max(0,e.channel-dt);if((e.breakHits||0)>=(e.need||2)&&e.windup-e.channel>=rule.gather){broken(e,kit);return true;}

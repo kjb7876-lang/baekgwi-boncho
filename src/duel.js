@@ -71,7 +71,7 @@ const Duel=(()=>{
     after(e);e.stun=Math.max(e.stun||0,.9);e.openUntil=e.age+rule.open;kit.show('broken',e);
   }
   // Into the next stand. The last enemy changes its own form (CampaignEnemies.phase) and only borrows the pause.
-  function pause(e,kit){e.turnUntil=e.age+rule.turn;e.castAt=e.age+rule.turn+of(rule.first,e);kit.breath(rule.breath);}
+  function pause(e,kit){e.openUntil=0;e.turnUntil=e.age+rule.turn;e.castAt=e.age+rule.turn+of(rule.first,e);kit.breath(rule.breath);}
   function advance(e,kit){
     // Driven on by its own impatience it leaves strength behind, so a small line is not worn down for minutes.
     e.hp=Math.min(e.hp,of(rule.marks,e)*e.maxHp);e.phase=act(e)+1;kit.change(e);begin(e);pause(e,kit);kit.show('turn',e);}
