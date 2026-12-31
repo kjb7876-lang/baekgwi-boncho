@@ -1404,12 +1404,12 @@ const Battle = (() => {
     }
     return false;
   }
-  // 배수진: the first time in a night that the gate is nearly gone, every lamp is lit again and the line strikes harder for a while.
+  // 벼랑 끝: the first time in a night that the gate is nearly gone, every lamp is lit again and the line strikes harder for a while.
   function rally(){
     const b=S.battle;if(b.rallied||S.phase!=='combat')return;
     b.rallied=true;b.charms=charmMax();b.charmClock=0;S.volleyBoost=Math.max(S.volleyBoost||0,7);
     for(const u of kit.line()){const p=cell(u.slot);u._bound=0;u.hp=Math.min(Roster.stats(u).hp,u.hp+Roster.stats(u).hp*.17);fx(p.x,p.y-20,'surge','#ffd679',1.4);}
-    CombatFX.announce('배수진','등불이 모두 켜지고 7초 동안 공격 +30%','#ffcf73',1.7);NightStage.surge(7);
+    CombatFX.announce('벼랑 끝','등불이 모두 켜지고 7초 동안 공격 +30%','#ffcf73',1.7);NightStage.surge(7);
   }
   function barrage(strength=1){
     const b=S.battle;if(!b||S.phase!=='combat')return;

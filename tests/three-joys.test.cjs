@@ -1,5 +1,5 @@
 'use strict';
-// 거둔 만큼 싸운다(src/core-loops.js), 늘어난 밤(src/battle.js), 우두머리의 필살기(src/duel.js, battle.js), 배수진.
+// 거둔 만큼 싸운다(src/core-loops.js), 늘어난 밤(src/battle.js), 우두머리의 필살기(src/duel.js, battle.js), 벼랑 끝.
 const test=require('node:test');
 const assert=require('node:assert/strict');
 const {openGame}=require('./game-runtime.cjs');
@@ -65,7 +65,7 @@ test('우두머리는 뒤로 갈수록 필살기를 끊기 어렵고 맷집이 �
   assert.ok(a.need<b.need&&b.need<c.need,JSON.stringify([a,b,c]));assert.ok(a.hp<b.hp&&b.hp<c.hp);assert.deepEqual([a.rank,b.rank,c.rank],[1,2,3]);
 });
 
-test('배수진은 성문이 셋에 하나도 남지 않을 때 하룻밤에 한 번만 온다',()=>{
+test('벼랑 끝의 힘은 성문이 셋에 하나도 남지 않을 때 하룻밤에 한 번만 온다',()=>{
   const g=openGame();beginNight(g);g.run('S.wall=S.maxWall;S.volleyBoost=0');
   g.run('hurtWall(S.maxWall*.1)');assert.equal(g.run('S.volleyBoost'),0);
   g.run('S.wall=S.maxWall*.31;hurtWall(S.maxWall*.04)');assert.ok(g.run('S.volleyBoost')>=7);
