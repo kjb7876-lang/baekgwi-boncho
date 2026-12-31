@@ -43,14 +43,29 @@ test('약재상의 하루 몫은 산 약을 달이거나 먹여도 다시 차지
   assert.equal(g.run('Dosing.buy()'),0);assert.equal(g.run('Dosing.plan().have'),share-1);
 });
 
-test('밤은 셋째 날 네 경, 열하루째 다섯 경으로 늘고 마지막 경이 가장 크다',()=>{
+test('밤은 첫날부터 네 경, 셋째 날부터 다섯 경이고 마지막 경이 가장 크다',()=>{
   const plan=day=>{const g=openGame();g.run('S.cleared='+(day-1)+';nextWave()');beginNight(g);return g.read('S.battle.plan.map(e=>[e.group,e.at,!!e.pack])');};
-  for(const [day,n] of [[2,3],[3,4],[9,4],[11,5],[10,3]]){
+  for(const [day,n] of [[1,4],[2,4],[3,5],[9,5],[11,5],[10,3]]){
     const p=plan(day),size=Array.from({length:n},(_,i)=>p.filter(e=>e[0]===i).length);
     assert.equal(new Set(p.map(e=>e[0])).size,n,day+'일째');
     if(day>2&&day!==10)assert.equal(Math.max(...size),size.at(-1),day+'일째 '+size);
   }
-  assert.ok(Math.max(...plan(12).map(e=>e[1]))>Math.max(...plan(2).map(e=>e[1]))+8);
+  assert.ok(Math.max(...plan(1).map(e=>e[1]))>17,'첫날 밤도 길다');
+});
+
+test('첫날부터 경마다 두 번째 떼가 다른 길로 뒤따라 몰려오고, 한 밤의 엽전은 떼가 늘어도 그대로다',()=>{
+  const g=openGame();beginNight(g);
+  const plan=g.read('S.battle.plan.map(e=>({group:e.group,at:e.at,lane:e.lane,pack:!!e.pack,first:!!e.first}))');
+  for(let i=0;i<4;i++){
+    const watch=plan.filter(e=>e.group===i),head=watch.find(e=>e.first),late=watch.filter(e=>e.pack&&e.at>head.at+1.6);
+    assert.ok(watch.filter(e=>e.pack).length>=12,i+'번째 경 '+watch.length);
+    assert.ok(late.length>=7,'뒤따르는 떼 '+late.length);assert.ok(late.some(e=>e.lane!==head.lane),'다른 길');
+  }
+  assert.ok(plan.length>=50,'첫날 '+plan.length);
+  // 우두머리 밤에는 큰 떼가 우두머리를 가리므로 뒤따르는 떼가 없다.
+  const pay=day=>{const c=openGame();c.run('S.cleared='+(day-1)+';nextWave()');beginNight(c);return c.read('({packs:S.battle.plan.filter(e=>e.pack).length,per:Battle.packPay()})');};
+  const boss=pay(10);assert.ok(boss.packs<=3*8+2,JSON.stringify(boss));
+  for(const day of [1,3,9,12]){const p=pay(day),coins=p.packs/p.per;assert.ok(coins>=2&&coins<=5,day+'일째 '+JSON.stringify(p));}
 });
 
 const HUSH="Captain.night=()=>{};S.battle.riteAt=1e9;for(const u of S.units){u._cd=1e9;u.hp=u.maxHp=1e9;}S.battle.enemies=S.battle.enemies.filter(e=>e.boss);S.battle.spawned=S.battle.total;";
