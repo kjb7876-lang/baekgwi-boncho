@@ -233,6 +233,11 @@ const CombatSprites=(()=>{
     const footX=window.ACTOR_FOOT_X?.[key]??.5;
     // Power-saving graphics keep one flat picture per figure; the weapon tip is still reported.
     const thrifty=typeof CombatFX!=='undefined'&&CombatFX.thrifty();
+    // The great foes have bodies of their own (boss-acts.js), once their sheet has arrived. Slow phones get every movement too,
+    // with the cloth in one piece and nothing hanging in the air behind a blow.
+    const own=pose?.act&&BossActs.draw(g,key,side,thrifty?{...pose.act,plain:true}:pose.act);
+    if(own)tip=own.tip&&[own.tip[0],own.tip[1]*ratio];
+    else{
     const rig=pose&&!thrifty&&cut(key,image);
     if(!rig){
       g.drawImage(image,-side*footX,-side*(960/1024),side,side);
@@ -271,6 +276,7 @@ const CombatSprites=(()=>{
       }
       if(tipAt){const q=apply(mul(base,tipM),tipAt[0],tipAt[1]);tip=[q[0],q[1]*ratio];}
       g.restore();
+    }
     }
     if(reshape)g.restore();
     top=side*(960/1024)*ratio;

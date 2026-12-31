@@ -41,6 +41,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 피격·사망·보스 등장 연출, 화면 흔들림 | `src/combat-fx.js` (저장·난수와 무관한 표시 전용) |
 | 거둔 만큼 싸우는 규칙(약기 부족), 밤의 경 수, 날마다 느는 맷집, 필살기, 벼랑 끝 | `src/core-loops.js`의 `DRAG`, `src/battle.js`의 `watches()`, `tune.swell`, `kit.art()`, `rally()` ([왜 이 값인가](docs/three-joys-2026-12-31.md)) |
 | 네 등급(졸개, 중간보스, 보스, 스테이지 보스)과 술법: 이름, 하는 일, 예고, 끊는 수 | `src/arts.js`의 `SKIN`, `LORDS`, `LAND`, `rule`. 누가 언제 오는지는 `src/battle.js`의 `ranks()`와 `tune.mids`, 그림은 `src/arts-scene.js`(표시 전용). 설명은 `docs/four-ranks-2026-12-31.md` |
+| 보스 스킬의 몸동작: 조각, 관절, 자세 | `art-source/puppets/`, `src/data/boss-acts.json`, `src/data/foe-acts.json`, `src/boss-acts.js`. 고치는 법은 [동작 그림 문서](docs/boss-motion-2026-12-31.md) |
 | 우두머리전: 세 고비, 큰 공격과 끊는 법, 빈틈, 길이 | 규칙과 수치는 `src/duel.js`의 `rule`, 맷집은 `src/battle.js`의 `tune.bossHp`, 연출은 `src/duel-scene.js`(표시 전용). 수치를 바꾸면 `scripts/boss_lab.cjs`로 다시 잰다 ([왜 이 값인가](docs/boss-fight-2026-12-31.md)) |
 | 폰 세로 화면의 무대: 타이틀, 새벽 책상, 날씨 마당, 밭, 저녁 야영, 밤 전장 | `src/title.js`, `dawn-desk.js`와 `desk-scene.js`, `yut-scene.js`, `harvest-stage.js`와 `harvest-board.js`, `camp-scene.js`, `night-stage.js`와 `night-scene.js`. 낮 화면의 뼈대는 `day-stage.js` |
 | 밭 수확 퍼즐: 맞추기와 합치기 규칙, 신명·새참·다섯 약재, 해의 길이, 엽전 값 | `src/puzzle.js`, `src/joy.js`, `src/weather.js`의 `SUN`, `src/core-loops.js`의 `FIELD` ([왜 이 값인가](docs/harvest-2026-12-26.md)) |

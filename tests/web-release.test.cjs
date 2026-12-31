@@ -30,11 +30,12 @@ test('서비스 워커 목록과 게임이 가리키는 원화 파일이 배포 
   (function walk(dir){for(const n of fs.readdirSync(dir)){const f=path.join(dir,n);fs.statSync(f).isDirectory()?walk(f):onDisk.push(path.relative(root,f).split(path.sep).join('/'));}})(path.join(root,'assets'));
   assert.deepEqual(release.assets,onDisk.sort());
   const game=openGame(),wanted=game.read('OfflineArt.wanted()');
-  // 46 actors, 40 authored fields, the shared first field, three regional fallbacks, seven title layers, 19 large faces of the leaders and three packs of recordings.
-  assert.equal(wanted.length,121);
+  // 46 actors, 40 authored fields, the shared first field, three regional fallbacks, seven title layers, 19 large faces of the leaders, three packs of recordings
+  // and 37 jointed bodies of the great foes.
+  assert.equal(wanted.length,158);
   for(const source of wanted){assert.ok(release.assets.includes(source),source);assert.ok(artBytes(source).length>0);}
-  // Besides the artwork there are only the home-screen icon, the heading font and the two scripts that run after the page (the study text, the closing scroll).
-  assert.deepEqual(release.assets.filter(name=>!wanted.includes(name)).map(name=>name.replace(/\.[0-9a-f]{10}/,'')),['assets/app-icon.png','assets/herb-efficacy.js','assets/herbs/saenggang.webp','assets/homeward.js','assets/seogwan.woff2']);
+  // Besides the artwork there are only the home-screen icon, the heading font and the three scripts that run after the page (the bodies in motion, the study text, the closing scroll).
+  assert.deepEqual(release.assets.filter(name=>!wanted.includes(name)).map(name=>name.replace(/\.[0-9a-f]{10}/,'')),['assets/app-icon.png','assets/boss-acts.js','assets/herb-efficacy.js','assets/herbs/saenggang.webp','assets/homeward.js','assets/seogwan.woff2']);
   // The worker must at least parse and register its three handlers.
   const heard=[];
   vm.runInNewContext(worker,{self:{registration:{scope:'https://example.test/game/'},location:{origin:'https://example.test'},addEventListener:type=>heard.push(type)},URL,caches:{},fetch(){},setTimeout});
