@@ -10,7 +10,7 @@ const DuelScene=(()=>{
   let clock=0,acts=[],scars=[],dim=0,marks=new WeakMap(),seen=null;
   const mark=e=>{let m=marks.get(e);if(!m){m={grow:1,squash:1,at:clock};marks.set(e,m);}return m;};
   const since=(e,k)=>{const m=marks.get(e);return m&&m[k]!==undefined?clock-m[k]:99;};
-  const sound=(key,n)=>{if(typeof sfx==='function')sfx(key,n);};
+  const sound=(key,n,e)=>{if(typeof sfx==='function')sfx(key,n,0,e?.id);};
   function add(a){if(acts.length>=26)acts.shift();acts.push({age:0,seed:acts.length*7+Math.floor(clock*10),...a});}
   function reset(){acts=[];scars=[];dim=0;marks=new WeakMap();}
   // Runs on the clock of the falling dead, so a held breath holds the dust as well.
@@ -24,21 +24,21 @@ const DuelScene=(()=>{
   function show(what,e,o={}){
     const m=mark(e),kind=matter[e.key]||'rock';m[what]=clock;
     if(what==='wind'&&e.move==='art'){
-      sound('roar');sound('windup',voice(e));add({what:'ring',x:e.x,y:e.y,color:e.color||'#c88573',r:210,life:.9});
+      sound('roar');sound('windup',voice(e),e);add({what:'ring',x:e.x,y:e.y,color:e.color||'#c88573',r:210,life:.9});
       CombatFX.cutIn(e,Duel.title(e),'등불 '+e.need+'번으로 끊으세요');return;
     }
-    if(what==='wind'){m.struck=undefined;sound('windup',voice(e));return;}
+    if(what==='wind'){m.struck=undefined;sound('windup',voice(e),e);return;}
     if(what==='land'){
       m.blow=o.how||e.move||'slam';
       const art=o.how==='art',last=o.how==='last'||art;
-      if(o.how==='curse'){CombatFX.shake(.5);sound('slam',voice(e));return;}
+      if(o.how==='curse'){CombatFX.shake(.5);sound('slam',voice(e),e);return;}
       const rows=e.aim===3?[0,1,2]:[e.aim];
-      CombatFX.shake(last?1:.86);CombatFX.hold(last?.16:.1,.05);CombatFX.buzz(last?[40,30,90]:[30,20,60]);sound('slam',voice(e));
+      CombatFX.shake(last?1:.86);CombatFX.hold(last?.16:.1,.05);CombatFX.buzz(last?[40,30,90]:[30,20,60]);sound('slam',voice(e),e);
       if(art){add({what:'tide',color:e.color||tint[kind],x:e.x,life:1.1});add({what:'ring',x:e.x-60,y:e.y,color:'#ffe9c6',r:300,life:.8});}
       add({what:'blow',kind,rows,x:e.x-20,life:1.25});add({what:'ring',x:e.x-26,y:e.y,color:tint[kind],r:last?190:120,life:.6});
       if(kind!=='fog'&&kind!=='bell')for(const n of rows){if(scars.length>5)scars.shift();scars.push({x:o.front??240,row:n,kind,left:9,seed:n*13+scars.length*5+1});}
     }else if(what==='broken'){
-      CombatFX.shake(.62);CombatFX.hold(.2,.07);CombatFX.buzz([24,20,24]);sound('sunder',voice(e));
+      CombatFX.shake(.62);CombatFX.hold(.2,.07);CombatFX.buzz([24,20,24]);sound('sunder',voice(e),e);
       add({what:'shards',x:e.x-14,y:e.y,life:.8});add({what:'ring',x:e.x-10,y:e.y,color:'#ffdf9a',r:104,life:.55});
     }else if(what==='turn'){
       CombatFX.hold(.55,.35);CombatFX.shake(.8);sound('roar');

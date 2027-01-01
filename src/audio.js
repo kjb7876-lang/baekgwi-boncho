@@ -299,11 +299,16 @@ const Sound=(()=>{
   function extend(make){for(const [key,[needs,recipe,fallback]] of Object.entries(make({hit,bass,duck,bell,clang,gong,drone,hiss,BRIGHT,DARK,was:k=>(REC[k]||FX[k])[1]}))){LATE[key]=[needs,recipe];if(fallback)FX[key]=fallback;}}
   const ALIAS={fire:'cannon',gun:'cannon'};
 
-  // side: where it happens, from -1 (left edge of the field) to 1.
-  function play(key,n,side){
+  // Silences what one foe is gathering, or what all of them are.
+  function still(who,t){for(const k in rising)if(who===undefined||k===String(who)){rising[k].gain.setTargetAtTime(0,t,.05);delete rising[k];}}
+  // side: where it happens, from -1 (left edge of the field) to 1. who: the foe that strikes, as two of them may gather the same art at once.
+  function play(key,n,side,who){
     key=ALIAS[key]||key;const fx=FX[key];
     if(!fx||!ctx||ctx.state!=='running'||!sfxOn()||document.hidden)return false;
-    const t=ctx.currentTime,id=typeof n==='string'?key+n:key;if(t-(recent[id]??-9)<fx[0])return false;
+    const t=ctx.currentTime,falls=/^(slam|sunder|bossdown)$/.test(key);
+    // What gathers before a great blow goes silent the moment the blow falls or is broken.
+    if(falls&&(who!==undefined||key==='bossdown'))still(who,t);
+    const id=typeof n==='string'?key+n:key;if(t-(recent[id]??-9)<fx[0])return false;
     recent[id]=t;lastPlay=t;if(key==='clear')lastClear=t;
     try{
       let out=sfxBus;
@@ -311,9 +316,7 @@ const Sound=(()=>{
         const pan=ctx.createStereoPanner();pan.pan.value=clip(side,-1,1)*.6;pan.connect(sfxBus);out=pan;
         setTimeout(()=>{try{pan.disconnect()}catch{}},7000);
       }
-      // What gathers before a great blow goes silent the moment the blow falls or is broken.
-      if(key==='windup'){const g=ctx.createGain();g.gain.value=.7;g.connect(out);out=rising[n]=g;setTimeout(()=>{try{g.disconnect()}catch{}},9000);}
-      else if(/^(slam|sunder|bossdown)$/.test(key))for(const k in rising)if(k===n||key==='bossdown'&&!n){rising[k].gain.setTargetAtTime(0,t,.05);delete rising[k];}
+      if(key==='windup'){still(who??n,t);const g=ctx.createGain();g.gain.value=.7;g.connect(out);out=rising[who??n]=g;setTimeout(()=>{try{g.disconnect()}catch{}},9000);}
       render(out,key,t+.005,n);
     }catch{}
     return true;

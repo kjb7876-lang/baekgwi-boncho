@@ -127,3 +127,20 @@ test('이름이 다른 큰 공격은 서로의 소리를 막지 않는다', () =
   const source = fs.readFileSync(path.resolve('src/audio.js'), 'utf8');
   assert.match(source, /id=typeof n==='string'\?key\+n:key/);
 });
+
+test('같은 술법을 둘이 함께 모으면, 하나를 끊어도 다른 하나의 예고만 남는다', () => {
+  const game = openGame();
+  game.run(`{
+    globalThis.faded=[];globalThis.now=10;let made=0;
+    const param=who=>({value:0,setTargetAtTime(v){if(v===0)faded.push(who);},setValueAtTime(){},linearRampToValueAtTime(){},exponentialRampToValueAtTime(){},cancelScheduledValues(){}});
+    const node=()=>{const id=++made;return new Proxy({connect(x){return x;},disconnect(){},start(){},stop(){},addEventListener(){}},{get(o,k){return k in o?o[k]:o[k]=param(id);},set(o,k,v){o[k]=v;return true;}});};
+    window.AudioContext=function(){return new Proxy({state:'running',sampleRate:8000,resume:()=>Promise.resolve(),createBuffer:(c,n)=>({duration:n/8000,getChannelData:()=>new Float32Array(n)})},{get(o,k){return k==='currentTime'?now:k in o?o[k]:k==='then'?undefined:String(k).startsWith('create')?node:k==='destination'?node():undefined;}});};
+    document.hidden=false;Sound.unlock();
+  }`);
+  const cut = code => { game.run('faded=[];now+=1'); const played = game.run(code); return [played, game.read('faded').length]; };
+  assert.deepEqual(cut("sfx('windup','veil',0,7)"), [true, 0]);
+  assert.deepEqual(cut("sfx('windup','veil',0,8)"), [true, 0], 'the second must not silence the first');
+  assert.deepEqual(cut("sfx('sunder','veil',0,8)"), [true, 1]);
+  assert.deepEqual(cut("sfx('slam','veil',0,8)"), [true, 0], 'already silent');
+  assert.deepEqual(cut("sfx('slam','veil',0,7)"), [true, 1]);
+});
