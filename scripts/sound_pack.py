@@ -7,7 +7,7 @@ RECORDINGS is a folder that holds these CC0 collections (only the files named be
     vcsl/...         Versilian Community Sample Library, github.com/sgossner/VCSL
     xiao/...         "Raw Beixiao audio" from OpenGameArt, unpacked
 
-Writes src/assets/sound/{fx,music,air}.pack and docs/sound-sources.json, which names the page, author,
+Writes src/assets/sound/{fx,foes,music,air}.pack and docs/sound-sources.json, which names the page, author,
 licence and SHA-256 of every recording used. Needs ffmpeg with libmp3lame, numpy and scipy.
 
 A pack is "BSP1", the length of a JSON index (uint32, little endian), the index, then MP3 clips end to end.
@@ -41,17 +41,21 @@ READ = {"gunshots", "ambient-bird-sounds", "80-cc0-rpg-sfx", "medieval-sound-eff
         "swish-bamboo-stick-weapon-swhoshes", "100-cc0-sfx-2", "40-cc0-water-splash-slime-sfx", "75-cc0-breaking-falling-hit-sfx",
         "25-cc0-bang-firework-sfx", "100-cc0-metal-and-wood-sfx", "battle-at-sea", "cave-in", "wind1", "amb-rain-loop-1",
         "rain-long-thunder", "fireplace-sound-loop", "fantasy-accessory-sfx-library", "moving-boulder", "monster-or-beast-sounds",
-        "sack-of-gold", "ghost-breath"}
+        "sack-of-gold", "ghost-breath", "ice-breakingshattering", "25-cc0-mud-sfx", "energy-drain", "big-scary-troll-sounds",
+        "80-cc0-creature-sfx"}
+# Part of "150 Combat Sound Effects" is the work of lentikula, whose own pages were read as well (2027-01-01): CC0, made without AI.
+BY_LENTIKULA = {"_s06.wav": "freecc0-basic-spell-impacts-sfx", "_s07.wav": "druid-spell-impacts", "_s08.wav": "healing-spell-impacts"}
 REPO = {"r": "opengameart-sound-effect", **{f"r-{n}": f"opengameart-sound-effect-{n}" for n in range(2, 13)}}
 
-fx, music, air = [], [], []
+fx, foes, music, air = [], [], [], []
 
 
-def cut(pack, group, name, at=(0,), seconds=1.0, *, low=40, high=16000, level=-15, ceiling=-1.0, pitch=1.0, fade=None, hz=None, lead=.004, snap=True):
-    """Queue one or more cuts of a recording. low/high: filter corners in Hz. level: loudest 50 ms, in dB RMS."""
+def cut(pack, group, name, at=(0,), seconds=1.0, *, low=40, high=16000, level=-15, ceiling=-1.0, pitch=1.0, fade=None, hz=None, lead=.004, snap=True, rise=.002, wide=False):
+    """Queue one or more cuts of a recording. low/high: filter corners in Hz. level: loudest 50 ms, in dB RMS.
+    wide: keep both channels."""
     for start in at:
         pack.append(dict(group=group, name=name, at=start, seconds=seconds, low=low, high=high, level=level, ceiling=ceiling,
-                         pitch=pitch, fade=fade if fade is not None else min(.12, seconds * .4), hz=hz, lead=lead, snap=snap))
+                         pitch=pitch, fade=fade if fade is not None else min(.12, seconds * .4), hz=hz, lead=lead, snap=snap, rise=rise, wide=wide))
 
 
 W = "Sabre Katana Blade on Blade.wav"
@@ -117,6 +121,42 @@ cut(fx, "draw", "Katana Draw Fast.wav", (.22,), .7, low=350, level=-19, fade=.35
 cut(fx, "pop", "fireplace-sound-loop/fire.wav", (26.48, 11.61, 18.44, 10.52), .13, low=500, level=-21)
 cut(fx, "arrow", "Scythian Recurve Arrow Passby.wav", (.76, 2.35, 2.87), .4, low=350, level=-20)
 
+# What the great foes do. The elements are in stereo and start a breath before their peak; src/foe-sounds.js also plays them backwards,
+# so that the same matter that strikes is heard gathering first.
+SPELL = "150gameeffectsounds/04_magic_spells/%s Spell Impact %d_s0%d.wav"
+for group, kind, pack, takes in (
+        ("frost", "Ice", 6, {1: .39, 2: .33, 4: .36, 5: .09}), ("flame", "Fire", 6, {1: .44, 2: .74, 4: .10, 5: .28}),
+        ("surge", "Water", 6, {1: .32, 2: .54, 3: .38}), ("quake", "Earth", 7, {1: .10, 2: .36, 4: .05, 5: .06}),
+        ("vine", "Plant", 7, {1: .17, 3: .32, 4: .46, 5: .50}), ("squall", "Wind", 7, {1: .42, 3: .20, 5: .15}),
+        ("hex", "Lightning", 6, {1: .42, 2: .88, 3: .15}), ("balm", "Healing", 8, {2: .20, 5: .32, 7: .18})):
+    for n, at in takes.items():
+        cut(foes, group, SPELL % (kind, n, pack), (at,), 1.7, low=32, level=-14 if group != "balm" else -19, fade=.7, rise=.012, snap=False, wide=True)
+for n in ("33", "4", "5"):
+    cut(foes, "rime", f"LedasLuzta{n}.ogg", (0,), .8, low=350, level=-19, fade=.3)
+for n in ("03", "04", "17", "19"):
+    cut(foes, "mire", f"mud_{n}.ogg", (0,), .75, low=70, level=-16, fade=.2)
+for n in ("creature_slime_02", "slime_09", "slime_10"):
+    cut(foes, "gore", f"{n}.ogg", (0,), .6, low=60, level=-16, fade=.2)
+cut(foes, "howl", "troll-roars_0.ogg", (1.84, 3.60, 7.06, 9.40), 1.5, low=50, level=-14, fade=.4)
+cut(foes, "growl", "troll-idle-noises_0.ogg", (5.62, 6.90, 9.98, 18.08), 1.1, low=45, level=-16, fade=.35)
+for n in ("03", "06", "07"):
+    cut(foes, "imp", f"80-CC0-creature-SFX*/monster_{n}.ogg", (0,), .8, low=70, level=-17, fade=.2)
+for n in ("01", "02", "03", "04"):
+    cut(foes, "bugs", f"80-CC0-creature-SFX*/bug_{n}.ogg", (0,), .5, low=300, level=-21, fade=.15)
+for n in ("01", "02", "03"):
+    cut(foes, "chain", f"80-CC0-RPG-SFX*/chain_{n}.ogg", (0,), .8, low=300, level=-20, fade=.25)
+for n in ("01", "02"):
+    cut(foes, "creak", f"wood_squeak_{n}.ogg", (0,), .8, low=120, level=-18, pitch=.55, fade=.2)
+for n in ("wood_cracking_03", "wood_cracking_04", "wood_breaking_01"):
+    cut(foes, "snap", f"{n}.ogg", (0,), .5, low=120, level=-16, pitch=.75, fade=.15)
+for n in ("01", "03", "06"):
+    cut(foes, "flare", f"spell_fire_{n}.ogg", (0,), 1.4, low=90, level=-18, pitch=.8, fade=.4)
+cut(foes, "jingle", "Sleighbells_Hit_rr1_Mid.wav", (0,), 1.4, low=900, level=-21, pitch=.8, fade=.8)
+cut(foes, "jingle", "sleighbell2_hit_loud.wav", (0,), 1.2, low=900, level=-21, pitch=.8, fade=.6)
+cut(foes, "hum", "Vibes_bowed_D4_rr1_Main.wav", (1.9,), 3.6, low=90, level=-20, fade=1.4, rise=.5, snap=False)
+cut(foes, "hum", "Vibes_bowed_E3_rr1_Main.wav", (1.8,), 3.6, low=70, level=-20, fade=1.4, rise=.5, snap=False)
+cut(foes, "drain", "qubodup-PowerDrain.ogg", (0,), 2.8, low=60, high=11000, level=-17, fade=.8)
+
 # 단소·가야금·장구·징을 대신하는 실제 악기. hz: the pitch that was measured, not the one in the file name.
 for name, hz in {"B1": 123.5, "D#2": 157.8, "F#2": 186.7, "G#2": 210.6, "B2": 250.3, "D#3": 313.2, "F#3": 369.1, "G#3": 414.2,
                  "B3": 493.6, "C#4": 554.8, "D#4": 623.5, "F#4": 737.2, "G#4": 828.7, "B4": 981.8}.items():
@@ -148,7 +188,7 @@ cut(music, "glitter", "BellTree_Stroke_6_Mid.wav", (0,), 2.4, low=900, level=-24
 cut(music, "cymbal", "*Clash Cymbals 2/cymbal_crash2_f*", (0,), 2.6, low=250, level=-18, fade=1.8)
 
 # Beds. src/audio.js overlaps the ends, so they need no perfect loop point.
-bed = dict(level=-24, fade=.02, snap=False, lead=0, ceiling=-6)
+bed = dict(level=-24, fade=.02, snap=False, lead=0, ceiling=-6, wide=True)
 cut(air, "crickets", "crickets_1.mp3", (.1,), 11.0, low=250, high=9000, **bed)
 cut(air, "birds", "birds-isaiah658_0.ogg", (.3,), 22, low=500, high=12000, **{**bed, "level": -23})
 cut(air, "breeze", "wind1/wind2.wav", (8,), 14, low=90, high=5000, **bed)
@@ -210,7 +250,7 @@ def make(base, job, channels):
     x = x[:int(job["seconds"] * RATE)].copy()
     out = min(len(x), max(1, int(job["fade"] * RATE)))
     x[-out:] *= np.cos(np.linspace(0, np.pi / 2, out))[:, None] ** 2
-    rise = int(.002 * RATE)
+    rise = int(job["rise"] * RATE)
     x[:rise] *= np.linspace(0, 1, rise)[:, None]
     x *= 10 ** (job["level"] / 20) / loudest(x)
     top = 10 ** (job["ceiling"] / 20)
@@ -228,10 +268,10 @@ def main():
     names, origin = index(base)
     ledger, OUT_BYTES = {}, 0
     OUT.mkdir(parents=True, exist_ok=True)
-    for title, jobs, channels in (("fx", fx, 1), ("music", music, 1), ("air", air, 2)):
+    for title, jobs in (("fx", fx), ("foes", foes), ("music", music), ("air", air)):
         jobs = [{**job, "file": file} for job in jobs for file in find(names, job["name"], job["group"])]
         with ThreadPoolExecutor() as pool:
-            made = list(pool.map(lambda job: make(base, job, channels), jobs))
+            made = list(pool.map(lambda job: make(base, job, 2 if job["wide"] else 1), jobs))
         clips, body = {}, b""
         for job, data in zip(jobs, made):
             clips.setdefault(job["group"], []).append([len(body), len(data)] + ([job["hz"]] if job["hz"] else []))
@@ -254,6 +294,10 @@ def describe(base, file, origin):
         _, repo, page, *_ = file.split("/")
         if origin[file][0] != digest:
             raise SystemExit(f"{file} differs from the mirror's own checksum")
+        for tail, original in BY_LENTIKULA.items():
+            if page == "150-combat-sound-effects" and file.endswith(tail):
+                return {**entry, "author": "lentikula", "page": OGA + page, "original": "https://lentikula.itch.io/" + original, "licence_seen_at": "page",
+                        "mirror": "https://github.com/zuujis-cc0/" + REPO[repo], "download": origin[file][1]}
         return {**entry, "author": AUTHORS[page], "page": OGA + page, "licence_seen_at": "page" if page in READ else "mirror", "mirror": "https://github.com/zuujis-cc0/" + REPO[repo], "download": origin[file][1].split(" → ")[0]}
     if file.startswith("vcsl/"):
         return {**entry, "author": "Versilian Studios and contributors", "page": "https://github.com/sgossner/VCSL", "licence_seen_at": "page"}

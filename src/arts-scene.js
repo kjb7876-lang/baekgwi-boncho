@@ -13,7 +13,7 @@ Object.assign(ArtsScene,(()=>{
   // In the order they were picked out, and the pairs sleepwalkers will make: the first of the line with the last.
   const called=e=>(e.prey||[]).map(id=>S.units.find(u=>u.uid===id&&u.slot<9&&u.hp>0)).filter(Boolean);
   const pairs=()=>{const a=men().sort((u,w)=>seat(w).x-seat(u).x);return a.slice(0,Math.min(3,a.length>>1)).map((u,i)=>[u,a[a.length-1-i]]);};
-  const sound=(key,n)=>{if(typeof sfx==='function')sfx(key,n);};
+  const sound=(key,n,e)=>{if(typeof sfx==='function')sfx(key,n,0,e?.id);};
   let acts=[],met=new WeakMap(),seen=null,clock=0;
   function push(a){if(acts.length>=30)acts.shift();acts.push({age:0,seed:acts.length*5+Math.floor(clock*10),...a});}
   function step(dt){clock+=dt;for(const a of acts)a.age+=dt;acts=acts.filter(a=>a.age<a.life);}
@@ -28,11 +28,11 @@ Object.assign(ArtsScene,(()=>{
     if(what==='wind'){
       DuelScene.note('wind',e);
       // Only the first showing of a boss's own art stops the fight for its name. After that everyone knows the face.
-      if(big&&e.artNo===1&&e.cast===2){sound('roar');CombatFX.cutIn(e,Arts.title(e),'등불 '+e.need+'번으로 끊으세요');}else sound('windup',e.artNo===1?2:0);
+      sound('windup',kind,e);if(big&&e.artNo===1&&e.cast===2){sound('roar');CombatFX.cutIn(e,Arts.title(e),'등불 '+e.need+'번으로 끊으세요');}
       add({what:'ring',x:e.x,y:e.y,color,r:big?150:110,life:.6});return;
     }
     DuelScene.note('land',e);const here=men(e.prey),rows=FIELD.includes(kind)?[0,1,2]:[e.aim];
-    CombatFX.shake(big?.85:.62);CombatFX.hold(big?.14:.09,.06);CombatFX.buzz(big?[30,24,70]:[24,16,40]);sound('slam',e.artNo===1?1:0);
+    CombatFX.shake(big?.85:.62);CombatFX.hold(big?.14:.09,.06);CombatFX.buzz(big?[30,24,70]:[24,16,40]);sound('slam',kind,e);
     const blow=(kind,rows,x=e.x-20)=>add({what:'blow',kind,rows,x,life:1.25});
     if(kind==='rush'){blow('rock',rows,Math.max(o.was||e.x,e.x+60));add({what:'ring',x:e.x-20,y:e.y,color,r:130,life:.6});}
     else if(kind==='dash')[0,1,2].forEach((n,i)=>push({what:'cut',row:n,x:Math.max(o.was||0,e.x+90),color,life:.5,age:-.1*i}));
@@ -58,7 +58,7 @@ Object.assign(ArtsScene,(()=>{
     else{add({what:'ring',x:e.x-20,y:e.y,color,r:170,life:.7});add({what:'dust',x:e.x-20,y:e.y,n:11,life:1});add({what:'shards',x:e.x-14,y:e.y,life:.7});}
   }
   // A tick of something that goes on: a thorn from the sky, a tongue of fire.
-  function drop(kind,p,color){push({what:kind==='fire'?'lick':'thorn',x:p.x,y:p.y,color:LIGHT[kind==='fire'?'inferno':'rain'],life:kind==='fire'?.5:.36});}
+  function drop(kind,p,color){const hot=kind==='fire'||kind==='blaze',what=hot?'lick':'thorn';sound(what);push({what,x:p.x,y:p.y,color:LIGHT[hot?'inferno':'rain'],life:hot?.5:.36});}
 
   const casters=b=>(b?.enemies||[]).filter(e=>Arts.mine(e)&&e.channel>0&&e.hp>0&&!e.gone).sort((a,c)=>Arts.grade(c)-Arts.grade(a)||a.channel-c.channel).slice(0,3);
   const fade=(c,a)=>NightScene.fade(c,a);

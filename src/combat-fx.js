@@ -105,7 +105,7 @@ const CombatFX=(()=>{
     if(e.boss){tale().boss={key:CombatSprites.enemyKey(e),name:e.name||'',by:blows.get(e)};shake(.95);flash=.5;slow=0;hold(.8);buzz([40,50,90]);}
     else if(e.elite){
       // One with a name falls inside a held breath: longer for a boss than for a mid-boss.
-      const big=e.grade===2;shake(big?.85:.6);hold(big?.5:.26,.12);buzz(big?[30,30,60]:26);if(big)flash=Math.max(flash,.26);if(typeof sfx==='function')sfx(big?'bossdown':'sunder');
+      const big=e.grade===2;shake(big?.85:.6);hold(big?.5:.26,.12);buzz(big?[30,30,60]:26);if(big)flash=Math.max(flash,.26);if(typeof sfx==='function')sfx(big?'bossdown':'sunder',e.move,0,e.id);
       if(typeof DuelScene!=='undefined'){DuelScene.brush.add({what:'ring',x:e.x,y:e.y,color:'#ffe3ad',r:big?230:150,life:.8});DuelScene.brush.add({what:'shards',x:e.x,y:e.y,life:.8});}
     }
   }

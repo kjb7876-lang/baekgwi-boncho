@@ -291,23 +291,32 @@ const Sound=(()=>{
   let lastWraith=-9;
   // Plays the recorded recipe when all its clips are in, else the synthesised one.
   function render(o,key,t,n){
-    const rec=REC[key];
-    if(rec&&!plain&&SoundBank.has(...rec[0]))rec[1](o,t,n);else FX[key][1](o,t,n);
+    const rec=[LATE[key],REC[key]].find(r=>r&&!plain&&SoundBank.has(...r[0]));
+    (rec||FX[key])[1](o,t,n);
   }
+  // src/foe-sounds.js, which no first screen needs, brings richer recipes for some of the keys above, and a few new ones.
+  const LATE={},rising={};
+  function extend(make){for(const [key,[needs,recipe,fallback]] of Object.entries(make({hit,bass,duck,bell,clang,gong,drone,hiss,BRIGHT,DARK,was:k=>(REC[k]||FX[k])[1]}))){LATE[key]=[needs,recipe];if(fallback)FX[key]=fallback;}}
   const ALIAS={fire:'cannon',gun:'cannon'};
 
-  // side: where it happens, from -1 (left edge of the field) to 1.
-  function play(key,n,side){
+  // Silences what one foe is gathering, or what all of them are.
+  function still(who,t){for(const k in rising)if(who===undefined||k===String(who)){rising[k].gain.setTargetAtTime(0,t,.05);delete rising[k];}}
+  // side: where it happens, from -1 (left edge of the field) to 1. who: the foe that strikes, as two of them may gather the same art at once.
+  function play(key,n,side,who){
     key=ALIAS[key]||key;const fx=FX[key];
     if(!fx||!ctx||ctx.state!=='running'||!sfxOn()||document.hidden)return false;
-    const t=ctx.currentTime;if(t-(recent[key]??-9)<fx[0])return false;
-    recent[key]=t;lastPlay=t;if(key==='clear')lastClear=t;
+    const t=ctx.currentTime,falls=/^(slam|sunder|bossdown)$/.test(key);
+    // What gathers before a great blow goes silent the moment the blow falls or is broken.
+    if(falls&&(who!==undefined||key==='bossdown'))still(who,t);
+    const id=typeof n==='string'?key+n:key;if(t-(recent[id]??-9)<fx[0])return false;
+    recent[id]=t;lastPlay=t;if(key==='clear')lastClear=t;
     try{
       let out=sfxBus;
       if(side&&ctx.createStereoPanner){
         const pan=ctx.createStereoPanner();pan.pan.value=clip(side,-1,1)*.6;pan.connect(sfxBus);out=pan;
         setTimeout(()=>{try{pan.disconnect()}catch{}},7000);
       }
+      if(key==='windup'){still(who??n,t);const g=ctx.createGain();g.gain.value=.7;g.connect(out);out=rising[who??n]=g;setTimeout(()=>{try{g.disconnect()}catch{}},9000);}
       render(out,key,t+.005,n);
     }catch{}
     return true;
@@ -477,7 +486,7 @@ const Sound=(()=>{
     if(!AC||meta().mute||(!sfxOn()&&!musicOn()))return;
     try{
       if(!ctx){graph(new AC());born=ctx.currentTime;timer=setInterval(beat,110);
-        SoundBank.load(ctx,'music').then(()=>SoundBank.load(ctx,'fx'));}
+        SoundBank.load(ctx,'music').then(()=>SoundBank.load(ctx,'fx')).then(()=>SoundBank.load(ctx,'foes'));}
       if(ctx.state!=='running'&&!document.hidden)ctx.resume().catch(()=>{});
     }catch{}
   }
@@ -494,7 +503,7 @@ const Sound=(()=>{
     document.addEventListener('visibilitychange',rest);
     // Ask for the recordings while the title is being read, unless the line is thin or the sound is off.
     const link=navigator.connection,thin=link&&(link.saveData||/2g/.test(link.effectiveType||''));
-    if(!thin&&!meta().mute)setTimeout(()=>{SoundBank.fetch('music');SoundBank.fetch('fx');},1200);
+    if(!thin&&!meta().mute)setTimeout(()=>{['music','fx','foes'].forEach(SoundBank.fetch);},1200);
   }
   function flip(key){
     const m=meta();
@@ -510,7 +519,7 @@ const Sound=(()=>{
   }
   // Renders a tune, an effect or a bed without speakers, for automated level checks. synth: leave the recordings out.
   async function preview(name,seconds=8,hot=0,synth=false,n){
-    if(!synth){const own=ctx||new OfflineAudioContext(1,1,44100);await SoundBank.load(own,'music');await SoundBank.load(own,'fx');}
+    if(!synth){const own=ctx||new OfflineAudioContext(1,1,44100);for(const name of ['music','fx','foes'])await SoundBank.load(own,name);}
     const item=!TUNES[name]&&!FX[name]&&await SoundBank.bed(ctx||new OfflineAudioContext(1,1,44100),name);
     const live=[ctx,master,sfxBus,musicBus,airBus,dip,grain,scene,sceneOut,plain,lastWraith],kept=new Map(airs);
     const off=new OfflineAudioContext(2,Math.ceil(seconds*44100),44100);
@@ -524,5 +533,5 @@ const Sound=(()=>{
     const made=await off.startRendering();
     return [made.getChannelData(0),made.getChannelData(1)];
   }
-  return {init,play,unlock,flip,settings,preview,muted:()=>!!meta().mute,effects:Object.keys(FX),recorded:Object.fromEntries(Object.entries(REC).map(([k,v])=>[k,v[0]])),tunes:Object.keys(TUNES),wave:ringing,RATE};
+  return {init,play,unlock,flip,settings,preview,muted:()=>!!meta().mute,extend,get effects(){return Object.keys(FX)},get recorded(){return Object.fromEntries([...Object.entries(REC),...Object.entries(LATE)].map(([k,v])=>[k,v[0]]))},tunes:Object.keys(TUNES),wave:ringing,RATE};
 })();
