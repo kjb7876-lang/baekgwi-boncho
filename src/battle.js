@@ -155,6 +155,11 @@ const Battle = (() => {
   function cell(slot){
     const row=Math.floor(slot/3),col=slot%3;return {x:202+col*80+row*15,y:210+row*48-col*3};
   }
+  // Where a soldier is seen: on the way, while sleepwalkers change places or walk home (`stroll` below).
+  function stand(u){
+    const c=cell(u.slot),w=S.battle?.stroll,from=w?.from[u.uid],q=w?clamp(w.age,0,1):1;if(from===undefined||q>=1||S.phase!=='combat')return c;
+    const f=cell(from),k=q*q*(3-2*q);return {x:f.x+(c.x-f.x)*k,y:f.y+(c.y-f.y)*k};
+  }
   // Render-only: where each soldier's weapon tip was last drawn, so shots and flashes leave the barrel.
   const tips=new Map();
   // A soldier's body language from the simulation's own clocks: _fire jumps to .32 on each attack and
@@ -523,6 +528,7 @@ const Battle = (() => {
   let star=null;
   const hush=(x,y)=>star&&Math.hypot(x-star.x,y-star.y)<star.r?1-.5*star.shine:1;
   function foeArt(g,e,t,preview=false,ghost=null){
+    if(e.fence){ArtsScene.fence(g,lens,e,t,ghost);return;}
     const h=e.horn||1,boss=!!e.boss,col=e.color||'#af6b57';
     const fall=ghost?clamp(1-ghost.life/ghost.max,0,1):0;
     const born=preview||ghost?1:clamp((e.age||0)/(boss?.5:lens.tall?.62:.26),0,1);
@@ -939,7 +945,7 @@ const Battle = (() => {
     const lane=shadowLane();
     if(lane>=0)b.shadowRaid={lane,rx:wavespec(S.wave,0).rx,open:4.8,end:8.8,power:8+Math.min(9,Math.floor(S.wave/4)),done:''};
     for(const u of S.units){
-      u._cd=.12+rngn()*.28;u._fire=0;u._slow=0;u._support=0;u._bound=0;
+      u._cd=.12+rngn()*.28;u._fire=0;u._slow=0;u._support=0;u._bound=u._hush=u._numb=u._blank=u._blaze=u._stiff=0;
       u.energy=Roster.skills?.[u.type]?.start||0;u.skillCasts=0;u.skillShield=0;u._skillGlow=0;
     }
     b.pastor=CampaignEnemies.active()&&Campaign.stageIndex()>=1;
@@ -1033,7 +1039,7 @@ const Battle = (() => {
       for(const u of S.units){
         if(u.slot<0||u.slot>8||u.hp<=0)continue;
         const p=cell(u.slot);
-        u.hp=Math.min(Roster.stats(u).hp,u.hp+3+2*n);
+        heal(u,3+2*n);
         fx(p.x,p.y-26,'grace','#b9d9a2',1.15);
       }
     }else if(type==='ward'){
@@ -1115,11 +1121,58 @@ const Battle = (() => {
     if(!b.storms?.length)return;
     for(const s of b.storms){
       s.clock-=dt;if(s.clock>0)continue;s.clock+=s.every;s.left--;
-      const line=kit.line(),hit=s.kind==='fire'?line.filter(u=>row(u)===s.lane):line.length?[line[(s.n*4)%line.length]]:[];s.n++;
+      const line=kit.line(),hit=s.kind==='blaze'?spread(line,s):s.kind==='fire'?line.filter(u=>row(u)===s.lane):line.length?[line[(s.n*4)%line.length]]:[];s.n++;
       for(const u of hit){harmUnit(u,might(s.foe)*s.power,s.foe);ArtsScene.drop(s.kind,cell(u.slot),s.foe.color);}
     }
     b.storms=b.storms.filter(s=>s.left>0);
   }
+  // Fire on the soldiers themselves: every third tick it leaps to the nearest one it has not touched yet. None left burning, and it is over.
+  function spread(line,s){
+    const hot=line.filter(u=>u._blaze>0);if(!hot.length){s.left=0;return hot;}
+    if(s.n%3===2){
+      const near=u=>Math.min(...hot.map(h=>dist(cell(h.slot),cell(u.slot)))),next=line.filter(u=>!u._blaze).sort((a,c)=>near(a)-near(c))[0];
+      if(next)next._blaze=1;
+    }
+    if(s.left<1)for(const u of line)u._blaze=0;
+    return hot;
+  }
+  /* 꿈결 걸음: 앞줄과 뒷줄이 자리를 맞바꾼다. 진짜 자리(home)를 기억해 두었다가 깨거나 밤이 끝나면 돌려보낸다. */
+  const AILS=['_hush','_numb','_blank'];
+  function stroll(e,sec){
+    const b=S.battle;rouse();const line=kit.line().sort((a,c)=>cell(c.slot).x-cell(a.slot).x),home={};
+    for(const u of line)bind(u,e,1.1,'sleep');
+    for(let i=0;i<Math.min(3,line.length>>1);i++){const a=line[i],c=line[line.length-1-i];home[a.uid]=a.slot;home[c.uid]=c.slot;[a.slot,c.slot]=[c.slot,a.slot];}
+    b.stroll={left:sec,age:0,home,from:{...home}};
+  }
+  // Everyone back to his own place. A recruit who has taken it meanwhile gets the other's.
+  function rouse(){
+    const w=S.battle?.stroll;if(!w?.home)return;const from={};
+    for(const [uid,slot] of Object.entries(w.home)){
+      const u=S.units.find(u=>String(u.uid)===uid);if(!u||u.slot===slot)continue;from[uid]=u.slot;
+      const other=S.units.find(o=>o.slot===slot);if(other)other.slot=u.slot;u.slot=slot;
+    }
+    S.battle.stroll={left:0,age:0,home:null,from};
+  }
+  const home=u=>S.battle?.stroll?.home?.[u.uid]??u.slot;
+  // What an art has left on the soldiers wears off by itself; a lamp takes two seconds of it at once, and puts out the fire on one.
+  function wane(dt){
+    const b=S.battle,w=b.stroll;for(const u of S.units)for(const k of AILS)if(u[k]>0)u[k]=Math.max(0,u[k]-dt);
+    if(w){w.age+=dt;if(w.home){w.left-=dt;if(w.left<=0)rouse();}else if(w.age>1)b.stroll=null;}
+  }
+  function relieve(all){
+    const b=S.battle,sec=all?99:2;
+    for(const u of S.units){if(u._bound>0)u._bound=all?0:Math.max(.01,u._bound-1);for(const k of AILS)if(u[k]>0)u[k]=Math.max(0,u[k]-sec);if(u._numb>0||all)u._stiff=0;}
+    for(const u of S.units.filter(u=>u._blaze>0).sort((a,c)=>a.hp-c.hp).slice(0,all?9:1))u._blaze=-1;
+    if(b.tiredUntil>b.elapsed)b.tiredUntil-=all?99:1.5;if(b.stroll?.home)b.stroll.left-=sec;
+    for(const e of b.enemies)if(e.link)e.link.left-=sec;
+  }
+  // The night is over, won or lost: everyone is in his own place and nothing of the arts follows him into the day.
+  function daybreak(){
+    rouse();if(S.battle)S.battle.tiredUntil=0;for(const u of S.units)u._hush=u._numb=u._blank=u._blaze=u._stiff=0;
+  }
+  const tired=()=>(S.battle?.tiredUntil||0)>(S.battle?.elapsed||0);
+  // No cure and no dose reaches a soldier whose name has been struck out.
+  function heal(u,n){if(!(u._blank>0))u.hp=Math.min(Roster.stats(u).hp,u.hp+n);}
   // What the rules of the great fight (duel.js) may do to the field.
   const kit={
     day:()=>S.wave||1,luck:()=>rngn(),late,
@@ -1132,11 +1185,19 @@ const Battle = (() => {
     call(e,i){const o=spawn(packSpec(S.wave),e.x-18-(i%3)*20,clamp(e.y+(i%2?17:-13),200,308),true);if(o)o.tempo=2;},
     twin(e,off){const o=spawn({...FOES[6],name:'갈라진 몸',rx:e.rx,color:e.color,campaignFamily:e.campaignFamily},e.x-14,clamp(e.y+off*2,200,308));if(o)o.tempo=2;},
     strike(u,e,share){harmUnit(u,might(e)*share,e);},
+    ail(u,e,key,sec){u[key]=Math.max(u[key]||0,sec*(1-.4*Math.min(1,outcomes(u,e).resist||0)));},
+    tire(sec){S.battle.tiredUntil=S.battle.elapsed+sec;},stroll:(e,sec)=>stroll(e,sec),
+    hurt:()=>kit.line().sort((a,c)=>a.hp/Roster.stats(a).hp-c.hp/Roster.stats(c).hp),
+    // From whoever stands nearest, always on to the next nearest.
+    hops(e){const left=kit.line(),out=[];for(let at=e;left.length;){left.sort((a,c)=>dist(cell(a.slot),at)-dist(cell(c.slot),at));const u=left.shift();out.push(u);at=cell(u.slot);}return out;},
+    ignite(e,power){S.battle.storms=(S.battle.storms||[]).filter(s=>s.kind!=='blaze');for(const u of S.units)u._blaze=0;for(const u of kit.those(e.prey))u._blaze=1;storm(e,{kind:'blaze',left:12,every:.6,power});},
+    // A hedge of roots before the line: the soldiers strike whatever stands nearest, so it takes their blows until it is cut or withers.
+    fence(e,n){const o=spawn({...FOES[6],name:'뿌리 울타리',key:'',rx:e.rx,color:'#8d9c58',fence:9},kit.front(n)+72,210+n*47,true);if(o)o.hp=o.maxHp=Math.max(1,e.maxHp*.1);},
     chill(u,e,sec){u._slow=Math.max(u._slow||0,sec*(1-(outcomes(u,e).resist||0)));},
     pool(e){const lane=e.aim>=0&&e.aim<3?e.aim:laneOf(e);if(S.battle.fields.length<12)S.battle.fields.push({x:300,y:210+lane*48,r:84,life:5});},
     brood(e,i){spawn(e.campaignFinal?{...FOES[2],name:'무당의 시근귀',key:'fast',campaignFamily:'시근귀'}:e.key==='ooze'?FOES[6]:{...FOES[0],name:'상여 시귀'},e.x-26-i*20,e.y+(i%2?-13:11),true);},
     curse(e,share){const before=S.wall;strikeWall((tune.curseBase+Math.min(tune.curseCap,Math.ceil(threatWave()/3)))*share);return before-S.wall;},
-    breath(share){for(const u of kit.line()){const full=Roster.stats(u).hp;u.hp=Math.min(full,u.hp+full*share);}},
+    breath(share){for(const u of kit.line())heal(u,Roster.stats(u).hp*share);},
     // Its second form answers to another formula; in the last one it falls back on the first, and both still count.
     change(e){
       if(e.phase===2){
@@ -1192,7 +1253,7 @@ const Battle = (() => {
     else if(what==='land'){b.suffered=(b.suffered||0)+1;notify(b,name,o.how==='gate'?(o.lost?'성문 내구 −'+Math.ceil(o.lost):'빛의 방패가 피해를 흡수했습니다.'):Arts.harm(e)||Arts.label(e)+' '+e.name);}
   }
   function info(){
-    const b=S.battle,list=S.phase==='combat'&&b?b.enemies.filter(e=>e.hp>0):[];
+    const b=S.battle,list=S.phase==='combat'&&b?b.enemies.filter(e=>e.hp>0&&!e.fence):[];
     if(list.length) return list.reduce((best,e)=>e.boss&&!best.boss?e:e.boss===best.boss&&e.x<best.x?e:best,list[0]);
     return wavespec(S.wave||1,0);
   }
@@ -1203,13 +1264,13 @@ const Battle = (() => {
     const life=kind==='ash'?1.5:kind==='jar'?JAR_FLIGHT:kind==='brew'?.9:kind==='slash'?.24:kind==='explosion'||kind==='grace'||kind==='surge'?.55:kind==='hex'?.7:kind==='prayer'?.62:kind==='slow'?.75:.34;
     f.push({x,y,x2,y2,kind,color,size,life,max:life});
   }
-  function outcomes(u,e) {return Rx.effects(u,e);}
+  function outcomes(u,e) {return Rx.effects(u._blank>0?{...u,rxBuff:null}:u,e);}
   function energyOf(u,tech){
-    if(!tech)return 0;
+    if(!tech||u._hush>0)return 0;
     return Number.isFinite(u.energy)?clamp(u.energy,0,tech.cost):tech.start;
   }
   function charge(u,tech,amount){
-    if(tech)u.energy=Math.min(tech.cost,energyOf(u,tech)+amount);
+    if(tech&&!(u._hush>0))u.energy=Math.min(tech.cost,energyOf(u,tech)+amount);
   }
   function haste(u,ex,weatherRate){
     const slow=u._slow>0?1+.48*(1-(ex.resist||0)):1;
@@ -1224,7 +1285,7 @@ const Battle = (() => {
     const ground=Battlefields.bonus(u);
     const dose=typeof Dosing!=='undefined'?Dosing.factor(u):null;
     const damageFactor=ground.damage*(ex.damage??1)*gun*(combat&&S.volleyBoost>0?1.3:1)*(focused?1.12:1)*
-      (enemy?.boss||enemy?.elite?(s.eliteDamage||1):1)*(dose?dose.damage:1);
+      (enemy?.boss||enemy?.elite?(s.eliteDamage||1):1)*(dose?dose.damage:1)*(tired()?.6:1);
     const incomingFactor=ground.incoming*35/(35+s.def)*(ex.defense??1)*(dose?dose.incoming:1);
     const speed=haste(combat?u:{},ex,climate().ally||1);
     return {attack:s.atk*damageFactor,attackSpeed:speed/Math.max(.12,s.period),damageFactor,
@@ -1238,7 +1299,7 @@ const Battle = (() => {
   }
   function aid(u,p,tech,stats){
     if(energyOf(u,tech)<tech.cost)return false;
-    const injured=S.units.filter(a=>a.slot>=0&&a.slot<9&&a.hp>0&&
+    const injured=S.units.filter(a=>a.slot>=0&&a.slot<9&&a.hp>0&&!(a._blank>0)&&
       a.hp<Roster.stats(a).hp-.05&&dist(p,cell(a.slot))<=stats.range);
     if(!injured.length)return false;
     const ally=lowest(injured),q=cell(ally.slot);
@@ -1253,7 +1314,7 @@ const Battle = (() => {
     const dose=typeof Dosing!=='undefined'?Dosing.factor(u):null;
     let dmg=Math.max(.8,amount*35/(35+stats.def)*(ex.defense??1)*Battlefields.bonus(u).incoming*(dose?dose.incoming:1));
     const guard=Math.min(u.skillShield||0,dmg);u.skillShield=(u.skillShield||0)-guard;dmg-=guard;
-    const shield=Math.min(u.rxShield||0,dmg);u.rxShield=(u.rxShield||0)-shield;dmg-=shield;
+    const shield=u._blank>0?0:Math.min(u.rxShield||0,dmg);u.rxShield=(u.rxShield||0)-shield;dmg-=shield;
     const lost=Math.min(u.hp,dmg);u.hp-=lost;
     const tech=Roster.skills?.[u.type];if(tech&&lost>0)charge(u,tech,Math.min(tech.taken,lost*.45));
     const c=cell(u.slot);fx(c.x,c.y-31,'impact',(guard||shield)?'#c0e4af':'#cb8b72',.7);
@@ -1263,15 +1324,23 @@ const Battle = (() => {
   }
   function damage(e,raw,armorPierce=0){
     if(e.hp<=0)return 0;
+    if(e.veil>0){e.veil--;e.hit=.17;return 0;}
     const mine=Arts.mine(e);raw*=late();
     if(e.boss){const through=Duel.taken(e);if(!through)return 0;raw*=through;}else if(mine)raw*=Arts.taken(e);
     let dmg=Math.max(.5,raw*20/(20+Math.max(0,e.armor)*(1-clamp(armorPierce,0,1))));
     const dealt=dmg;
     if(e.shield>0){const used=Math.min(e.shield,dmg);e.shield-=used;dmg-=used;}
+    if(e.link)dmg=shared(e,dmg);
     const was=e.hp;e.hp=Math.max(e.boss?Math.min(e.hp,Duel.floor(e)):mine?Math.min(e.hp,Arts.floor(e)):0,e.hp-dmg);e.hit=.17;if(e.boss)Duel.worn(e,was-e.hp);else if(mine)Arts.worn(e,was-e.hp);
     if(e.campaignFinal)advanceMudang(e);
     if(e.hp<=0)CombatFX.blow(e,hand);
     return dealt;
+  }
+  // The two at the other end of the thread bear nearly half of what it suffers. It does not kill them.
+  function shared(e,dmg){
+    const part=Math.min(dmg,e.hp)*.45;
+    for(const u of kit.those(e.link.ids)){const full=Roster.stats(u).hp,low=full*.12;if(u.hp>low)u.hp=Math.max(low,u.hp-full*part/e.maxHp*2.4);}
+    return dmg-part;
   }
   function area(x,y,r,raw,e0,pierce){
     let sum=0;S.battle.enemies.forEach(e=>{if(e!==e0&&dist(e,{x,y})<=r&&e.hp>0)sum+=damage(e,raw,pierce);});return sum;
@@ -1307,7 +1376,7 @@ const Battle = (() => {
     const empowered=cast&&tech.kind==='damage';
     const raw=m.attack+(empowered?m.skillPower:0);
     if(ex.purge||u.type==='exorcist'){
-      e.tempo=0;
+      e.tempo=0;if(e.veil>1)e.veil--;
       if(e.shield>0)e.shield=Math.max(0,e.shield-raw*(ex.purge?.35:.12*skill)-(empowered&&u.type==='exorcist'?m.skillPower:0));
       if(u.type==='exorcist'&&skill>1)e.stun=Math.max(e.stun,.06*skill);
     }
@@ -1333,6 +1402,8 @@ const Battle = (() => {
       if(typeof sfx==='function'){if(u.type==='cannon')sfx('cannon',0,side(p.x));else if(['gunner','marksman','hunter'].includes(u.type))sfx('shot',0,side(p.x));}
     }
     u._cd=Math.max(.12,stats.period);u._reload=u._cd;
+    // Frost climbs from the fingertips with every blow he deals: the third one freezes him.
+    if(u._numb>0&&(u._stiff=(u._stiff||0)+1)>2){u._stiff=0;u._bound=Math.max(u._bound||0,2.2);u._bondage='ice';}
     // Special attacks spend energy instead of charging themselves.
     if(!cast)charge(u,tech,tech?.gain||0);
   }
@@ -1379,7 +1450,9 @@ const Battle = (() => {
   // One ordinary blow of this foe.
   function might(e){return late()*(6+Math.min(500,threatWave()*.62)+(e.boss?8:e.grade===2?6:e.elite?3:0))*(e.pack?tune.packHarm:1)*curve().harm;}
   function foeTurn(e,dt,units,weatherPace){
+    if(e.fence){e.hit=Math.max(0,e.hit-dt);if((e.age+=dt)>e.fence)e.gone=true;return;}
     if(e.soaked>0)e.soaked=Math.max(0,e.soaked-dt);
+    if(e.mend>0){e.mend-=dt;e.hp=Math.min(e.maxHp,e.hp+e.maxHp*(Arts.grade(e)?.018:.16)*dt/late());}
     e.age+=dt;e.hit=Math.max(0,e.hit-dt);e.tempo=Math.max(0,e.tempo-dt);e.cool-=dt;e.skillClock-=dt;e.stun=Math.max(0,e.stun-dt);
     if(e.boss&&Duel.step(e,dt,kit)){if(e.campaignFinal)advanceMudang(e);return;}
     if(Arts.mine(e)&&Arts.step(e,dt,kit))return;
@@ -1492,7 +1565,7 @@ const Battle = (() => {
     const weather=climate();
     if((b.charms??CHARM_MAX)<charmMax()){b.charmClock=(b.charmClock||0)+dt;if(b.charmClock>=CHARM_TIME){b.charmClock=0;b.charms=(b.charms??0)+1;}}
     Captain.night();
-    Battlefields.step(dt);supportTurn(b,dt);jarTurn(b);stormTurn(b,dt);Plans.salvo(b);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
+    Battlefields.step(dt);wane(dt);supportTurn(b,dt);jarTurn(b);stormTurn(b,dt);Plans.salvo(b);updateHeroes(dt,b,weather.ally||1);updateShots(dt,b);reap(b);
     const next=b.plan[b.spawned];
     const signaled=b.plan.slice(b.spawned).find(ev=>ev.first);
     if(signaled&&signaled.at-b.elapsed<=4.5&&signaled.noticeAt==null)signaled.noticeAt=b.elapsed;
@@ -1526,7 +1599,7 @@ const Battle = (() => {
     if(b.spawned>=b.total && !b.enemies.length && S.phase==='combat'){
       // The last foe is allowed to fall before the night closes and dawn replaces the field.
       if(!Number.isFinite(b.clearAt)){b.clearAt=b.elapsed+(b.bossFell?2.1:.9);if(!b.bossFell)CombatFX.finale();}
-      if(b.elapsed>=b.clearAt){b.finished=true;return true;}
+      if(b.elapsed>=b.clearAt){daybreak();b.finished=true;return true;}
     }
     return false;
   }
@@ -1534,7 +1607,8 @@ const Battle = (() => {
   function rally(){
     const b=S.battle;if(b.rallied||S.phase!=='combat')return;
     b.rallied=true;b.charms=charmMax();b.charmClock=0;S.volleyBoost=Math.max(S.volleyBoost||0,7);
-    for(const u of kit.line()){const p=cell(u.slot);u._bound=0;u.hp=Math.min(Roster.stats(u).hp,u.hp+Roster.stats(u).hp*.17);fx(p.x,p.y-20,'surge','#ffd679',1.4);}
+    relieve(true);
+    for(const u of kit.line()){const p=cell(u.slot);heal(u,Roster.stats(u).hp*.17);fx(p.x,p.y-20,'surge','#ffd679',1.4);}
     CombatFX.announce('벼랑 끝','등불이 모두 켜지고 7초 동안 공격 +30%','#ffcf73',1.7);NightStage.surge(7);
   }
   function barrage(strength=1){
@@ -1982,7 +2056,7 @@ const Battle = (() => {
       light(g,22,-34,30+16*flare,'#ffd37a',.4+.3*flare+.05*Math.sin(t*7.3));CampaignEnemies.missionaryArt(g,path,line,ellipse);g.restore();
     }
     if(live && b?.fields)for(const f of b.fields){const y=lens.gy(f.y);ellipse(g,f.x,y,f.r,12*lens.flat,'rgba(127,162,103,.32)');if(tall)for(let i=0;i<4;i++)ellipse(g,f.x+Math.sin(i*2.3+t*.6)*f.r*.6,y+Math.cos(i*1.7)*9,7+3*Math.sin(t*2+i),4,'rgba(178,206,140,.34)');}
-    const actors=S.units.filter(u=>u.slot>=0&&u.slot<9).map(u=>{const c=cell(u.slot);return {p:camp&&CampScene.held(u.slot)||{x:c.x,y:lens.gy(c.y)},u};});
+    const actors=S.units.filter(u=>u.slot>=0&&u.slot<9).map(u=>{const c=stand(u);return {p:camp&&CampScene.held(u.slot)||{x:c.x,y:lens.gy(c.y)},u};});
     if(live)for(const e of b?.enemies||[])actors.push({p:{x:e.x,y:lens.gy(e.y+DuelScene.leap(e)+DuelScene.front(e))},e});
     if(live)for(const ghost of CombatFX.ghosts())actors.push({p:{x:ghost.e.x,y:lens.gy(ghost.e.y)},e:ghost.e,ghost});
     actors.sort((a,c)=>a.p.y-c.p.y);star=null;
@@ -2052,7 +2126,7 @@ const Battle = (() => {
     const raw=(12+Math.min(threatWave(),150)*1.4)*(1+.08*Math.min(10,S.level-1));
     const dealt=damage(best,raw,.5);best.stun=Math.max(best.stun||0,.3);
     if(best.hp>0&&best.channel>0)chip(best,1,by);
-    for(const u of S.units)if(u._bound>0)u._bound=Math.max(.01,u._bound-1);
+    relieve();
     fx(160,226,'prayer','#f3d27a',1.25,best.x,best.y-26);const thrown=b.fx[b.fx.length-1];if(thrown?.kind==='prayer')thrown.hand=1;
     CombatFX.number(best.x,best.y-58,dealt,'#ffdf8a',1.25);CombatFX.shake(.16);
     if(typeof sfx==='function')sfx('prayer');
@@ -2061,7 +2135,7 @@ const Battle = (() => {
   // The delegate prays only from a full hand, so the charges stay ready for a finger. A chanting boss comes first, then whoever is nearest the gate.
   function pray(){
     const b=S.battle;if(S.phase!=='combat'||!b||(b.charms??CHARM_MAX)<CHARM_MAX)return false;
-    const live=b.enemies.filter(e=>e.hp>0&&!e.gone&&e.x<623);if(!live.length)return false;
+    const live=b.enemies.filter(e=>e.hp>0&&!e.gone&&!e.fence&&e.x<623);if(!live.length)return false;
     bless(casting(live)||live.reduce((a,e)=>e.x<a.x?e:a),'help');return true;
   }
   function pick(canvas,ev){
@@ -2077,5 +2151,5 @@ const Battle = (() => {
     }
     return best;
   }
-  return {ranks,rankSpec,casting,shine,rally,packPay,chiefs:()=>kind()==='boss'?1:since(tune.chiefs),watches,WATCH,tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+  return {stand,home,daybreak,tired,ranks,rankSpec,casting,shine,rally,packPay,chiefs:()=>kind()==='boss'?1:since(tune.chiefs),watches,WATCH,tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();

@@ -119,6 +119,7 @@ function resolveTactics(result){
 }
 function addXP(n){S.xp+=n;let threshold=12+S.level*8;while(S.xp>=threshold){const seats=Roster.cap();S.xp-=threshold;S.level++;threshold=12+S.level*8;toast('약방 주인 '+S.level+'레벨 · 편성 성장');Pacing.levelUp(S.level,seats,Roster.cap())}}
 function onKill(e){
+ if(e.fence)return;
  Campaign.onKill(e);S.kills++;const b=S.battle;b.killsThisWave=(b.killsThisWave||0)+1;
  // A pack pays by the handful, so a crowded night does not mint coins.
  if(e.pack){b.packFell=(b.packFell||0)+1;e.coin=b.packFell%Battle.packPay()===0;if(e.coin){Purse.earn('kill',1);addXP(1);}return;}
@@ -127,7 +128,7 @@ function onKill(e){
  const vanguard=!e.tiny&&b.leadFell<=5,n=1/Battle.chiefs(),pays=Math.floor(b.leadFell*n)>Math.floor((b.leadFell-1)*n);
  const pay=e.boss?18:e.grade===1?3:e.elite?8:vanguard?2:pays?1:0;if(pay){Purse.earn('kill',pay);addXP(e.boss?10:e.grade===1?2:e.elite?5:pay);}
 }
-function hurtWall(n){if(S.phase!=='combat'||n<=0)return;if(typeof Masonry!=='undefined')n*=Masonry.guard();n=Battle.gateHarm(n);S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall>0&&S.wall<S.maxWall*.3)Battle.rally();if(S.wall===0){S.meta.falls=(S.meta.falls||0)+1;S.phase='loss';Annals.fall();Journey.endRun('loss');openPanel('result');Ceremony.loss();saveGame()}}
+function hurtWall(n){if(S.phase!=='combat'||n<=0)return;if(typeof Masonry!=='undefined')n*=Masonry.guard();n=Battle.gateHarm(n);S.wall=Math.max(0,S.wall-n);S.battle.wallDamage=(S.battle.wallDamage||0)+n;S.battle.lastBreach=S.battle.elapsed;if(S.wall>0&&S.wall<S.maxWall*.3)Battle.rally();if(S.wall===0){Battle.daybreak();S.meta.falls=(S.meta.falls||0)+1;S.phase='loss';Annals.fall();Journey.endRun('loss');openPanel('result');Ceremony.loss();saveGame()}}
 function startWave(){
  if(S.phase!=='prep'||S.day.stage!=='camp'||paused())return false;
  if(!S.units.some(u=>u.slot<9&&u.hp>0)){toast('살아 있는 영웅을 한 명 이상 배치하세요.');return false}
@@ -150,7 +151,7 @@ function waveAction(){
  }else if(S.phase==='relic')offerRelic();else if(['victory','loss'].includes(S.phase))openPanel('result');
 }
 function endWave(){
- if(S.phase!=='combat')return;const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0),hadGrudge=Battle.grudge()>0;const gold=5+Math.min(23,Math.floor(w/3))+(flawless?7:0)+Battle.settle(),calmed=hadGrudge&&!Battle.grudge();Purse.earn('night',gold);Dosing.dawn();Jars.dawn();addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
+ if(S.phase!=='combat')return;Battle.daybreak();const w=S.wave;const comparison=Daybook.comparison();S.cleared=w;const reliefIncome=Campaign.onWin();const campaignEnded=!!S.day.campaign?.ending;S.meta.best=Math.max(w,S.meta.best||0);const flawless=w%5===0&&!(S.battle.wallDamage>0),hadGrudge=Battle.grudge()>0;const gold=5+Math.min(23,Math.floor(w/3))+(flawless?7:0)+Battle.settle(),calmed=hadGrudge&&!Battle.grudge();Purse.earn('night',gold);Dosing.dawn();Jars.dawn();addXP(5+Math.floor(w/3));Journey.finishNight();Roster.onWave();Economy.onWave();
  const early=w<=2&&S.difficulty==='standard', heal=early?.16:recovery[S.difficulty].heal, revive=early?.25:recovery[S.difficulty].revive;
  for(const u of S.units){const h=Roster.stats(u).hp;u.hp=Math.min(h,Math.max(h*revive,u.hp+h*heal))}
  if(Battle.tune.repair>0)S.wall=Math.min(S.maxWall,S.wall+Math.round(S.maxWall*Battle.tune.repair));
