@@ -2,7 +2,7 @@
    scripts/sound_pack.py cuts and packs them. Nothing here is needed to play: until a pack has arrived, or if it
    never does, src/audio.js synthesises the same sounds. */
 const SoundBank=(()=>{
-  const PACKS={fx:'@@asset(src/assets/sound/fx.pack)@@',music:'@@asset(src/assets/sound/music.pack)@@',air:'@@asset(src/assets/sound/air.pack)@@'};
+  const PACKS={fx:'@@asset(src/assets/sound/fx.pack)@@',foes:'@@asset(src/assets/sound/foes.pack)@@',music:'@@asset(src/assets/sound/music.pack)@@',air:'@@asset(src/assets/sound/air.pack)@@'};
   const files={},bank={},last={},tries={},settled={};
   let voices=0;
   const MOST=30;
@@ -72,8 +72,18 @@ const SoundBank=(()=>{
     let tail=amp;
     if(o.cut){tail=ctx.createBiquadFilter();tail.type=o.filter||'lowpass';tail.frequency.value=o.cut;amp.connect(tail);rest.push(tail);}
     src.connect(amp);tail.connect(out);src.start(t,item.start);src.stop(t+len+.02);
-    voices++;
-    src.onended=()=>{voices=Math.max(0,voices-1);try{src.disconnect();rest.forEach(n=>n.disconnect());}catch{}};
+    // What is only booked for later does not take a place from what sounds now.
+    const now=t-ctx.currentTime<.4;if(now)voices++;
+    src.onended=()=>{if(now)voices=Math.max(0,voices-1);try{src.disconnect();rest.forEach(n=>n.disconnect());}catch{}};
+  }
+  // The same take played backwards swells instead of fading: it ends at t, where the blow falls.
+  function swell(ctx,out,item,t,rate,gain,o){
+    const b=item.buffer,end=b.duration-item.start,len=Math.min(o.len||end,end/rate-.01);
+    if(!item.back){
+      item.back=ctx.createBuffer(b.numberOfChannels,b.length,b.sampleRate);
+      for(let c=0;c<b.numberOfChannels;c++)item.back.getChannelData(c).set(b.getChannelData(c).slice().reverse());
+    }
+    start(ctx,out,{buffer:item.back,start:end-len*rate},Math.max(0,t-len),rate,gain,{...o,len,attack:len*.6,release:.03});
   }
   // One take out of several, never the same twice running, each time a touch different in pitch and weight.
   function hit(ctx,out,group,t,o={}){
@@ -81,7 +91,7 @@ const SoundBank=(()=>{
     if(voices>MOST&&!o.must)return true;
     let k=Math.floor(Math.random()*list.length);if(list.length>1&&k===last[group])k=(k+1)%list.length;last[group]=k;
     const loose=o.loose??.05,rate=(o.rate||1)*(1+(Math.random()*2-1)*loose);
-    start(ctx,out,list[k],t,rate,(o.gain??.5)*(.88+Math.random()*.24),o);
+    (o.back?swell:start)(ctx,out,list[k],t,rate,(o.gain??.5)*(.88+Math.random()*.24),o);
     return true;
   }
   // A note: the recording nearest in pitch, played a little faster or slower to land exactly on f.

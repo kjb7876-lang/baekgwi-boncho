@@ -13,11 +13,154 @@
   "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
  },
  {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_breaking_01.ogg",
+  "sha256": "83a0e17e536a17897d5915e88c9e70d0be06d0a43bb3a38f44314ada46b06a3e",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/snap"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_cracking_03.ogg",
+  "sha256": "9d0a3e8ee99fbf4e83472fcc26a48f834a6ac01c60769b9712e93f1e2a7f3116",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/snap"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_cracking_04.ogg",
+  "sha256": "9ac6d1ab3bce4a872bbde85fc1dc73f8243c1cfed95b0d135f3632be8b632e38",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/snap"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_squeak_01.ogg",
+  "sha256": "c6c90e02993b2e044937f344351b417aeff6841aa4cd683f208d85ececf23392",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/creak"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_squeak_02.ogg",
+  "sha256": "841793c92034e419afec66538f7cf08f0f36f307aa3a1a5aaf7b664a0a178dee",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/creak"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/25-cc0-mud-sfx/25-CC0-mud-sfx/mud_03.ogg",
+  "sha256": "de8fbd92a3b26c9758073b66119e125c19de64c965f21ef326a5abeeeed37de8",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/mire"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/25-cc0-mud-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/25-CC0-mud-sfx.zip"
+ },
+ {
+  "file": "oga/r-10/25-cc0-mud-sfx/25-CC0-mud-sfx/mud_04.ogg",
+  "sha256": "76e379bcb99931673c6cd8ecbdf8ec8d44e1bb843574b2800c0bbbb2b5224153",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/mire"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/25-cc0-mud-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/25-CC0-mud-sfx.zip"
+ },
+ {
+  "file": "oga/r-10/25-cc0-mud-sfx/25-CC0-mud-sfx/mud_17.ogg",
+  "sha256": "b88b7f23f274fe2478fd498e5aa743d2395be3dda203f1aba4784b5def839c53",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/mire"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/25-cc0-mud-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/25-CC0-mud-sfx.zip"
+ },
+ {
+  "file": "oga/r-10/25-cc0-mud-sfx/25-CC0-mud-sfx/mud_19.ogg",
+  "sha256": "b10e17befb4aa442b4560fe38c8640b0bd11bd0f93576124e7e1a53b9c742831",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/mire"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/25-cc0-mud-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/25-CC0-mud-sfx.zip"
+ },
+ {
   "file": "oga/r-10/40-cc0-water-splash-slime-sfx/water-splash-slime-sfx/bubble_01.ogg",
   "sha256": "1d03d72347019be889280efc6de5ca5ea439d0b24b235e6db87e5bf7583ecb2b",
   "licence": "CC0-1.0",
   "used": [
    "fx/bubble"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip"
+ },
+ {
+  "file": "oga/r-10/40-cc0-water-splash-slime-sfx/water-splash-slime-sfx/slime_09.ogg",
+  "sha256": "a3e04bf955878cc5316e9c480739504ee6fb2f7a3a94aba8ca4efa1c4b74fb3c",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/gore"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/water-splash-slime-sfx.zip"
+ },
+ {
+  "file": "oga/r-10/40-cc0-water-splash-slime-sfx/water-splash-slime-sfx/slime_10.ogg",
+  "sha256": "162ef7a48c3088c117bdd5c07d7eac76b790bd06412d85c1d5907ece86dafec1",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/gore"
   ],
   "author": "rubberduck",
   "page": "https://opengameart.org/content/40-cc0-water-splash-slime-sfx",
@@ -234,6 +377,136 @@
   "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
  },
  {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/bug_01.ogg",
+  "sha256": "a7afae8bd3b448184e92bbb6162702e86322e5df58045715176c450ba4bbea3a",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/bugs"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/bug_02.ogg",
+  "sha256": "7993707dcb082c4f9f297bec44f8aa276988d848f4cf10ea6046c1c45daee518",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/bugs"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/bug_03.ogg",
+  "sha256": "947dad474b93a2786455b1772184f79f4881cf8bf212353638a42f662c808b7b",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/bugs"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/bug_04.ogg",
+  "sha256": "478418f0d70667109145ca10d82e918c5eeb95c594be40186681179a883d64be",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/bugs"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/monster_03.ogg",
+  "sha256": "1208729886f3f66e7d8018e8880dff073275fd37b30e1016dd5b164161482df1",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/imp"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/monster_06.ogg",
+  "sha256": "6b8df01eb7821fb0fcf66b4683a8eb997ca728fded26b6937734b84ff05852f9",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/imp"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/monster_07.ogg",
+  "sha256": "5f7d40c4899f2e2e146fe8a0207597d4daf4d304a644ad2e8629057bc49a87e9",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/imp"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/chain_01.ogg",
+  "sha256": "d376caf0f61384b1d2e0b447f64f06be56d0ee0622ba70dd01cfdd78b3a10687",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/chain"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/chain_02.ogg",
+  "sha256": "dd3b753e54fd4e6ed94c36231d1950fafd681ff4a93462cfa3980099a6454ecb",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/chain"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/chain_03.ogg",
+  "sha256": "ae2247dc68aa85bca15d87355353b5858441644b6a65172e9659f4d0819b42d6",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/chain"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
   "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_roar_02.ogg",
   "sha256": "4da0cf77a3506e1b573ec40e3688dc66400d1734853510db357fb3f843cde242",
   "licence": "CC0-1.0",
@@ -260,6 +533,58 @@
   "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
  },
  {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_slime_02.ogg",
+  "sha256": "8c26b66076752b712dad7be704a3e4e11d3a49847fbd804ba7f858024ff33c8d",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/gore"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/spell_fire_01.ogg",
+  "sha256": "02fa3a2c6e79e868e546802f45127c5cdda69aba6d5a24ac997ea66f81a816cb",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/flare"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/spell_fire_03.ogg",
+  "sha256": "2e4edee4ff8d7898198f1ab5213e086965e14a665cb947d53759505e28ddd3e4",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/flare"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/spell_fire_06.ogg",
+  "sha256": "66fa753e8033d08f3837d6ef1706b0450297db68c0d4b21782a03fd9ae960d63",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/flare"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
   "file": "oga/r-10/ambient-bird-sounds/birds-isaiah658_0.ogg",
   "sha256": "359e4e3f9da9d75aac64cede511c7e3ef8b461f9d9f8c230f8f80e44c4b3e35f",
   "licence": "CC0-1.0",
@@ -271,6 +596,32 @@
   "licence_seen_at": "page",
   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
   "download": "https://opengameart.org/sites/default/files/birds-isaiah658_0.ogg"
+ },
+ {
+  "file": "oga/r-10/big-scary-troll-sounds/troll-idle-noises_0.ogg",
+  "sha256": "67d1e35bca545c9c17618333265deb90ed506d14e5b45ea730ef012695bd682a",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/growl"
+  ],
+  "author": "Darsycho",
+  "page": "https://opengameart.org/content/big-scary-troll-sounds",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/troll-idle-noises_0.ogg"
+ },
+ {
+  "file": "oga/r-10/big-scary-troll-sounds/troll-roars_0.ogg",
+  "sha256": "7dc09cc3c3e424b66ac564ac83ac89ee91885c964780694d13f2c4957ac813c7",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/howl"
+  ],
+  "author": "Darsycho",
+  "page": "https://opengameart.org/content/big-scary-troll-sounds",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/troll-roars_0.ogg"
  },
  {
   "file": "oga/r-10/gunshots/Black Powder.wav",
@@ -297,6 +648,19 @@
   "licence_seen_at": "mirror",
   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
   "download": "https://opengameart.org/sites/default/files/cooking_without_cover_01_0.ogg"
+ },
+ {
+  "file": "oga/r-11/energy-drain/qubodup-PowerDrain/qubodup-PowerDrain/ogg/qubodup-PowerDrain.ogg",
+  "sha256": "853067fb0e5b532a83eaa1ce3d06c59819ab7ca72445cc49b132fd938be0234a",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/drain"
+  ],
+  "author": "qubodup",
+  "page": "https://opengameart.org/content/energy-drain",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+  "download": "https://opengameart.org/sites/default/files/qubodup-PowerDrain.7z"
  },
  {
   "file": "oga/r-11/fantasy-accessory-sfx-library/accessory/sfx/bottle-clay-uncork-01.wav",
@@ -336,6 +700,45 @@
   "licence_seen_at": "page",
   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
   "download": "https://opengameart.org/sites/default/files/accessory.zip"
+ },
+ {
+  "file": "oga/r-11/ice-breakingshattering/IceShatters_0/IceShatters/LedasLuzta33.ogg",
+  "sha256": "fedcd280ffaea38c365647f131eaae71cf2b9e1721c2fce1b539884c9199074a",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/rime"
+  ],
+  "author": "IgnasD",
+  "page": "https://opengameart.org/content/ice-breakingshattering",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+  "download": "https://opengameart.org/sites/default/files/IceShatters_0.zip"
+ },
+ {
+  "file": "oga/r-11/ice-breakingshattering/IceShatters_0/IceShatters/LedasLuzta4.ogg",
+  "sha256": "81558c035953d4e595640be7ba1a645c47c6f4b72f38de43a44d36fa70d52b8c",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/rime"
+  ],
+  "author": "IgnasD",
+  "page": "https://opengameart.org/content/ice-breakingshattering",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+  "download": "https://opengameart.org/sites/default/files/IceShatters_0.zip"
+ },
+ {
+  "file": "oga/r-11/ice-breakingshattering/IceShatters_0/IceShatters/LedasLuzta5.ogg",
+  "sha256": "34adbcb652d578b870d5317ec974e9773266ddfd6b4bfc8499ec775e1712b603",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/rime"
+  ],
+  "author": "IgnasD",
+  "page": "https://opengameart.org/content/ice-breakingshattering",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-11",
+  "download": "https://opengameart.org/sites/default/files/IceShatters_0.zip"
  },
  {
   "file": "oga/r-11/monster-or-beast-sounds/monsters_or_beasts/Monsters or Beasts/Dieing Beast.wav",
@@ -1275,6 +1678,398 @@
   "download": "https://opengameart.org/sites/default/files/gold_sack.wav"
  },
  {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Earth Spell Impact 1_s07.wav",
+  "sha256": "ee2fd78dee9fca9fbe8261c08faa655f585a8116a14cc934d39ee584949d6915",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/quake"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Earth Spell Impact 1_s07.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Earth Spell Impact 2_s07.wav",
+  "sha256": "c8e3704eaed4f76b0418336a7da6f867299a6a00b3d74d0d98defe58a84882cb",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/quake"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Earth Spell Impact 2_s07.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Earth Spell Impact 4_s07.wav",
+  "sha256": "5fd2740d8ffac130306955da7b60cc2050a8384189e0a0214c4f72bf8812e364",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/quake"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Earth Spell Impact 4_s07.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Earth Spell Impact 5_s07.wav",
+  "sha256": "ea98cf356b476cdd38c9d18e23d6505cecfd92f89c5691d9f504045e8ecd3742",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/quake"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Earth Spell Impact 5_s07.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Fire Spell Impact 1_s06.wav",
+  "sha256": "39f98c3cd805332b523b42d47e29915157f1d73ac49fe7898eabff216a153a70",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/flame"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Fire Spell Impact 1_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Fire Spell Impact 2_s06.wav",
+  "sha256": "b7668181645eb9285850986eb2f2b753ba509a5ee211be295f2edafe1898e478",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/flame"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Fire Spell Impact 2_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Fire Spell Impact 4_s06.wav",
+  "sha256": "0fb3bf0f420578bc650fecb341a61f866c8483b8275bf4884d93ffdf9f691dad",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/flame"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Fire Spell Impact 4_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Fire Spell Impact 5_s06.wav",
+  "sha256": "f744960a424a942af15d39a68798cb6b3dbc1b21601f686e2bb72685277ffc47",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/flame"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Fire Spell Impact 5_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Healing Spell Impact 2_s08.wav",
+  "sha256": "831a754bef8fd595c3a2b75609a41394c41fff1b82bda23c01f3e731d4104530",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/balm"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/healing-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Healing Spell Impact 2_s08.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Healing Spell Impact 5_s08.wav",
+  "sha256": "19811aa35b861f6d304ff54da597c6117e08dda3cb8c952839e3343db01b1a20",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/balm"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/healing-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Healing Spell Impact 5_s08.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Healing Spell Impact 7_s08.wav",
+  "sha256": "ce2f70cad1799b9cac0d43204a266c0264ef2f6733592061ec9e5f15d5ea8828",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/balm"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/healing-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Healing Spell Impact 7_s08.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Ice Spell Impact 1_s06.wav",
+  "sha256": "4e25d6084cb59bf3f16c1b8916657f8195fda5d0f7350f4c3db580a47df23e80",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/frost"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Ice Spell Impact 1_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Ice Spell Impact 2_s06.wav",
+  "sha256": "95cdb781cf42ef5a5631348839f227d676970cb9198d93a47169eac6fede3111",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/frost"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Ice Spell Impact 2_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Ice Spell Impact 4_s06.wav",
+  "sha256": "9bf4c80097f7ee077adf58afb42f9dc873b6dbf50cc65eb23b5467ddb25f7a5b",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/frost"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Ice Spell Impact 4_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Ice Spell Impact 5_s06.wav",
+  "sha256": "25944f89343d8579cf268438a40ed6ac719c93d76ba2e2bea7c5834bd9e204c4",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/frost"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Ice Spell Impact 5_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Lightning Spell Impact 1_s06.wav",
+  "sha256": "d1d1f3a9cc3751220ee70fa60ab52ef45bd0077d8e80ad5bc83700c6ef72cc42",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/hex"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Lightning Spell Impact 1_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Lightning Spell Impact 2_s06.wav",
+  "sha256": "4abe70491a415166772d7ca8dfdbfb0b102096054dcb634dbc3724f65cafb646",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/hex"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Lightning Spell Impact 2_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Lightning Spell Impact 3_s06.wav",
+  "sha256": "09eb4b90f81eb9d76cdfcc0c7ba4654becb6f1e0c82ccd5bbc36be22fb868e8e",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/hex"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Lightning Spell Impact 3_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Plant Spell Impact 1_s07.wav",
+  "sha256": "8ee79493516e348e45774f16fb4c8e7ba982939c77ab9901dce0d82e61ae2b42",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/vine"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Plant Spell Impact 1_s07.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Plant Spell Impact 3_s07.wav",
+  "sha256": "9f71c6c662102803ec02418041e773a51edc0e45e94d20f596a6eb24f203e97d",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/vine"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Plant Spell Impact 3_s07.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Plant Spell Impact 4_s07.wav",
+  "sha256": "839c641d4c12622db3fe0d7ecb33dc23a95cbaf39f6bc724ff21915421c3b91a",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/vine"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Plant Spell Impact 4_s07.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Plant Spell Impact 5_s07.wav",
+  "sha256": "e455708be03513c6a65bdd521d8653f0659f4822b0b77ad4b3e31c4af1d7e0a4",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/vine"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Plant Spell Impact 5_s07.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Water Spell Impact 1_s06.wav",
+  "sha256": "25a6e78d2fd01456393359e4a09bd6f474cbe440701b515464fcfa7fc86250e5",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/surge"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Water Spell Impact 1_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Water Spell Impact 2_s06.wav",
+  "sha256": "98817e0b14239e61f2ac74278bbbd7eefccf03632139032fdec23a675dfb6ac0",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/surge"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Water Spell Impact 2_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Water Spell Impact 3_s06.wav",
+  "sha256": "f1a2e7552a4730ea28a0caa47ecb129386093af303420939f257afb717be41eb",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/surge"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/freecc0-basic-spell-impacts-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Water Spell Impact 3_s06.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Wind Spell Impact 1_s07.wav",
+  "sha256": "da9549fc91e83486914635d0968d7c5176175ef345dc3cd359ed8ce0a752cc36",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/squall"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Wind Spell Impact 1_s07.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Wind Spell Impact 3_s07.wav",
+  "sha256": "c231d28ffb1d62c12a0c3b34a86f7413133d3aec84bac011b93b9ec95e58b87c",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/squall"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Wind Spell Impact 3_s07.wav"
+ },
+ {
+  "file": "oga/r/150-combat-sound-effects/150gameeffectsounds/04_magic_spells/Wind Spell Impact 5_s07.wav",
+  "sha256": "953d53d29163521fb4365dccb279f7a14e88cdacdae6cc3b3d47bfb167d7b44e",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/squall"
+  ],
+  "author": "lentikula",
+  "page": "https://opengameart.org/content/150-combat-sound-effects",
+  "original": "https://lentikula.itch.io/druid-spell-impacts",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect",
+  "download": "https://opengameart.org/sites/default/files/150gameeffectsounds.zip → 04_magic_spells/Wind Spell Impact 5_s07.wav"
+ },
+ {
   "file": "vcsl/Aerophones/Edge-blown Aerophones/Renaissance Organ/8'/RenOrgan_8foot_Room_D2_rr1.wav",
   "sha256": "a2fd24fa6a5b6c4cc4e6d8213f8dc85391b6ce93c2f9b493c603c553d37f40c6",
   "licence": "CC0-1.0",
@@ -1753,6 +2548,50 @@
   "licence": "CC0-1.0",
   "used": [
    "music/chime"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Sleigh Bells/Sleighbells_Hit_rr1_Mid.wav",
+  "sha256": "cc424c298ac98a783ebf37ce6f2152a19b227ff89c5c20bc2462ddc8261fefc5",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/jingle"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Sleigh Bells/sleighbell2_hit_loud.wav",
+  "sha256": "356166c87916ef63bba6539a0d4eda1881d1ddb1ba8045668058e62b91fbcf17",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/jingle"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_D4_rr1_Main.wav",
+  "sha256": "b5a6ab0a6c51b446832bc3686e27a62489f3169182ad4c872698912536d1ece6",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/hum"
+  ],
+  "author": "Versilian Studios and contributors",
+  "page": "https://github.com/sgossner/VCSL",
+  "licence_seen_at": "page"
+ },
+ {
+  "file": "vcsl/Idiophones/Struck Idiophones/Vibraphone/Bowed/Vibes_bowed_E3_rr1_Main.wav",
+  "sha256": "bd41a203f16bf090677d8cc3ec0778c0f8865ae965cb0e5fe37c0a08ece8e09f",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/hum"
   ],
   "author": "Versilian Studios and contributors",
   "page": "https://github.com/sgossner/VCSL",

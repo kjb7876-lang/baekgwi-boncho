@@ -67,7 +67,7 @@ const pack = name => {
 };
 
 test('녹음 묶음은 빈틈없이 이어지고 모든 조각이 MP3로 시작한다', () => {
-  for (const name of ['fx', 'music', 'air']) {
+  for (const name of ['fx', 'foes', 'music', 'air']) {
     const {clips, body} = pack(name);
     let end = 0;
     for (const [group, list] of Object.entries(clips)) for (const [at, size, hz] of list) {
@@ -82,13 +82,13 @@ test('녹음 묶음은 빈틈없이 이어지고 모든 조각이 MP3로 시작�
 
 test('녹음을 쓰는 효과음은 묶음에 있는 소리만 찾고 합성 소리도 함께 갖는다', () => {
   const game = openGame(), recorded = game.read('Sound.recorded'), effects = game.read('Sound.effects');
-  const have = new Set(['fx', 'music'].flatMap(name => Object.keys(pack(name).clips)));
-  const source = fs.readFileSync(path.resolve('src/audio.js'), 'utf8');
+  const have = new Set(['fx', 'foes', 'music'].flatMap(name => Object.keys(pack(name).clips)));
+  const source = fs.readFileSync(path.resolve('src/audio.js'), 'utf8'), foes = fs.readFileSync(path.resolve('src/foe-sounds.js'), 'utf8');
   for (const [key, needs] of Object.entries(recorded)) {
     assert.ok(effects.includes(key), key);
     for (const group of needs) assert.ok(have.has(group), key + ' needs ' + group);
   }
-  const used = [...source.matchAll(/\b(?:hit\((?:o|out)|note\(out),'([a-z]+)'/g)].map(m => m[1]);
+  const used = [...(source + foes).matchAll(/\b(?:(?:hit|swell)\((?:o|out)|note\(out),'([a-z]+)'/g)].map(m => m[1]);
   assert.ok(used.length > 80);
   assert.deepEqual([...new Set(used)].filter(group => !have.has(group)), []);
   const beds = Object.keys(pack('air').clips), sky = source.slice(source.indexOf('function sky()'), source.indexOf('const LAP'));
@@ -99,7 +99,7 @@ test('녹음을 쓰는 효과음은 묶음에 있는 소리만 찾고 합성 소
 test('게임에 든 녹음은 하나도 빠짐없이 CC0 출처가 적혀 있다', () => {
   const ledger = JSON.parse(fs.readFileSync(path.resolve('docs/sound-sources.json'), 'utf8'));
   const named = new Set(ledger.flatMap(entry => entry.used));
-  for (const name of ['fx', 'music', 'air']) for (const group of Object.keys(pack(name).clips)) assert.ok(named.has(name + '/' + group), name + '/' + group);
+  for (const name of ['fx', 'foes', 'music', 'air']) for (const group of Object.keys(pack(name).clips)) assert.ok(named.has(name + '/' + group), name + '/' + group);
   const credits = fs.readFileSync(path.resolve('src/licenses.txt'), 'utf8');
   for (const entry of ledger) {
     assert.equal(entry.licence, 'CC0-1.0', entry.file);
@@ -107,4 +107,23 @@ test('게임에 든 녹음은 하나도 빠짐없이 CC0 출처가 적혀 있다
     assert.match(entry.page, /^https:\/\/(opengameart\.org\/content\/|github\.com\/sgossner\/VCSL)/);
     assert.ok(credits.includes(entry.author), entry.author + ' in src/licenses.txt');
   }
+});
+
+test('모든 술법과 우두머리의 큰 공격에 저마다의 소리가 있다', () => {
+  const foes = fs.readFileSync(path.resolve('src/foe-sounds.js'), 'utf8'), arts = fs.readFileSync(path.resolve('src/arts.js'), 'utf8'), duel = fs.readFileSync(path.resolve('src/duel.js'), 'utf8');
+  const part = (text, from, to) => { const a = text.indexOf(from); assert.ok(a >= 0, from); return text.slice(a, text.indexOf(to, a)); };
+  const keys = (text, shape) => [...text.matchAll(shape)].map(m => m[1]);
+  const matter = new Set(keys(part(foes, 'const M={', 'const KIND={'), /^    ([a-z]+):\{omen/gm));
+  const kinds = Object.fromEntries([...part(foes, 'const KIND={', 'const LORD=').matchAll(/\b([a-z]+):\['([a-z]+)',/g)].map(m => [m[1], m[2]]));
+  const lords = Object.fromEntries([...part(foes, 'const LORD={', '};').matchAll(/\b([a-z]+):\['([a-z]+)','([a-z]+)'\]/g)].map(m => [m[1], [m[2], m[3]]]));
+  const casts = keys(part(arts, 'const LAND={', '\n  };'), /^    ([a-z]+)\(/gm), chiefs = keys(part(duel, 'const styles={', '\n  };'), /^    ([a-z]+):\{/gm);
+  assert.ok(casts.length >= 18 && chiefs.length === 6);
+  assert.deepEqual(casts.filter(kind => !kinds[kind]), []);
+  assert.deepEqual(chiefs.filter(key => !lords[key]), []);
+  for (const name of [...Object.values(kinds), ...Object.values(lords).flat()]) assert.ok(matter.has(name), name);
+});
+
+test('이름이 다른 큰 공격은 서로의 소리를 막지 않는다', () => {
+  const source = fs.readFileSync(path.resolve('src/audio.js'), 'utf8');
+  assert.match(source, /id=typeof n==='string'\?key\+n:key/);
 });

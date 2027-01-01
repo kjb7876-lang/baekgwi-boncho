@@ -19,7 +19,7 @@ const About=(()=>{
       '<li>본초 전통 효능: 제작자가 여러 본초학 자료를 모아 전통 용어로 간추린 학습 요약입니다.</li>'+
       '<li>평양 괴질 기록: 『순조실록』 순조 21년 기사(국사편찬위원회 조선왕조실록 누리집).</li>'+
       '<li>참고한 옛 지도: 조선 육로는 「해좌전도」(19세기 목판본, 국립중앙도서관 등 소장), 동방 해로는 「천하여지도」(17세기, 서울역사박물관 소장 보물). 표현 방식만 따라 새로 그렸고 원본 그림은 넣지 않았습니다. 해안선은 Natural Earth 공개 자료입니다.</li>'+
-      '<li>효과음과 악기 소리: 누구나 상업적으로도 쓸 수 있게 공개된 CC0 녹음을 다듬어 썼습니다. 악기는 Versilian Community Sample Library와 pattingthestar, 효과음은 OpenGameArt의 MedicineStorm, rubberduck, qubodup, StarNinjas, artisticdude, Thimras 등 열아홉 분의 녹음입니다. 전체 이름은 아래 사용권 전문에 있습니다. 배경음악의 곡은 이 게임을 위해 새로 지었습니다.</li>'+
+      '<li>효과음과 악기 소리: 누구나 상업적으로도 쓸 수 있게 공개된 CC0 녹음을 다듬어 썼습니다. 악기는 Versilian Community Sample Library와 pattingthestar, 효과음은 OpenGameArt의 MedicineStorm, rubberduck, qubodup, StarNinjas, artisticdude, Thimras 등 스물두 분의 녹음입니다. 전체 이름은 아래 사용권 전문에 있습니다. 배경음악의 곡은 이 게임을 위해 새로 지었습니다.</li>'+
       '<li>인물·지역 원화와 전투 그림: 몽세기록소가 생성형 그림 도구로 만들고 고른 창작 그림입니다.</li>'+
       '<li>조총·천보총·화포는 역사적 시각 모티브이고, 등불의 빛·귀약·주술귀·축귀는 창작 설정입니다.</li>'+
       '</ul>'+

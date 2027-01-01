@@ -55,6 +55,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 약재·유물·메뉴 그림(코드로 그린 SVG) | `src/herb-art.js`, `src/relic-art.js`, `day-stage.js`의 `TILE` |
 | 운영 창(서랍)의 겉모습 | `src/sheet-skin.css`. 창 안 새 카드는 여기의 `--paper`, `--lacquer`, `--gild`를 쓴다 |
 | 효과음·배경음·환경음, 상황 따라 두꺼워지는 음악 | `src/audio.js` (`heat()`가 긴박함을 0~1로 읽는다). 녹음이 없으면 같은 소리를 합성한다 |
+| 보스와 중간보스 술법마다의 소리(재료별로 모이는 소리와 터지는 소리) | `src/foe-sounds.js` (첫 화면 뒤에 받는다) |
 | CC0 녹음 묶음(자르기·음량·출처 기록) | `scripts/sound_pack.py`, `src/sound-bank.js`, `src/assets/sound/*.pack`, `docs/sound-sources.json` |
 | 출처별 처방 및 제제 목록 | `src/data/` |
 | 실제 구성과 게임용 재료 연결 | `src/ingredients.js`, `src/prescription.js` |

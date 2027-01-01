@@ -19,24 +19,26 @@ const DuelScene=(()=>{
     for(const a of acts)a.age+=dt;acts=acts.filter(a=>a.age<a.life);
     for(const s of scars)s.left-=dt;scars=scars.filter(s=>s.left>0);
   }
+  // By this name src/foe-sounds.js knows what the blow is made of.
+  const voice=e=>e.boss?e.key+':'+e.move:e.move;
   function show(what,e,o={}){
     const m=mark(e),kind=matter[e.key]||'rock';m[what]=clock;
     if(what==='wind'&&e.move==='art'){
-      sound('roar');add({what:'ring',x:e.x,y:e.y,color:e.color||'#c88573',r:210,life:.9});
+      sound('roar');sound('windup',voice(e));add({what:'ring',x:e.x,y:e.y,color:e.color||'#c88573',r:210,life:.9});
       CombatFX.cutIn(e,Duel.title(e),'등불 '+e.need+'번으로 끊으세요');return;
     }
-    if(what==='wind'){m.struck=undefined;sound('windup',e.move==='last'?2:e.move==='curse'?1:0);return;}
+    if(what==='wind'){m.struck=undefined;sound('windup',voice(e));return;}
     if(what==='land'){
       m.blow=o.how||e.move||'slam';
       const art=o.how==='art',last=o.how==='last'||art;
-      if(o.how==='curse'){CombatFX.shake(.5);return;}
+      if(o.how==='curse'){CombatFX.shake(.5);sound('slam',voice(e));return;}
       const rows=e.aim===3?[0,1,2]:[e.aim];
-      CombatFX.shake(last?1:.86);CombatFX.hold(last?.16:.1,.05);CombatFX.buzz(last?[40,30,90]:[30,20,60]);sound('slam',last?1:0);
+      CombatFX.shake(last?1:.86);CombatFX.hold(last?.16:.1,.05);CombatFX.buzz(last?[40,30,90]:[30,20,60]);sound('slam',voice(e));
       if(art){add({what:'tide',color:e.color||tint[kind],x:e.x,life:1.1});add({what:'ring',x:e.x-60,y:e.y,color:'#ffe9c6',r:300,life:.8});}
       add({what:'blow',kind,rows,x:e.x-20,life:1.25});add({what:'ring',x:e.x-26,y:e.y,color:tint[kind],r:last?190:120,life:.6});
       if(kind!=='fog'&&kind!=='bell')for(const n of rows){if(scars.length>5)scars.shift();scars.push({x:o.front??240,row:n,kind,left:9,seed:n*13+scars.length*5+1});}
     }else if(what==='broken'){
-      CombatFX.shake(.62);CombatFX.hold(.2,.07);CombatFX.buzz([24,20,24]);sound('sunder');
+      CombatFX.shake(.62);CombatFX.hold(.2,.07);CombatFX.buzz([24,20,24]);sound('sunder',voice(e));
       add({what:'shards',x:e.x-14,y:e.y,life:.8});add({what:'ring',x:e.x-10,y:e.y,color:'#ffdf9a',r:104,life:.55});
     }else if(what==='turn'){
       CombatFX.hold(.55,.35);CombatFX.shake(.8);sound('roar');
