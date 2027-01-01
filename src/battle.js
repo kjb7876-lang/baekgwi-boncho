@@ -1017,11 +1017,21 @@ const Battle = (() => {
   function notify(b,title,detail){
     b.message=title;b.messageDetail=detail;b.messageUntil=b.elapsed+1.6;
   }
-  // What the blows now being wound up will take from the gate if nobody breaks them, as a share of it.
-  const omen=()=>(S.battle?.enemies||[]).reduce((n,e)=>n+(e.hp>0&&e.channel>0?(e.boss?Duel:Arts).bite(e):0),0);
+  // A share of the gate as the blow that takes it. Hunger and a hard campaign make it heavier, but never past `top`.
+  function curseBlow(share,top){const more=Dosing.drag().gate;return S.maxWall*Math.min(top,share*curve().impact*more)/curve().impact/more;}
+  const gateBlow=amount=>Math.max(1,Math.round(amount*curve().impact)),shield=(b,n)=>(b.wardTime||0)>0?Math.min(b.wardHP||0,n):0;
+  // What the blows now being wound up will take from the gate if nobody breaks them, as a share of it: counted exactly as they will land,
+  // through the ward and everything that makes the gate sturdier or weaker.
+  function omen(){
+    const b=S.battle;if(!b)return 0;let n=0;
+    for(const e of b.enemies){
+      if(!(e.hp>0&&e.channel>0))continue;
+      const share=(e.boss?Duel:Arts).bite(e);if(share>0)n+=gateBlow(curseBlow(share,e.boss?Duel.rule.top[e.move]:Arts.rule.bite.top));
+    }
+    n-=shield(b,n);return n>0?gateHarm(n*(typeof Masonry!=='undefined'?Masonry.guard():1))/S.maxWall:0;
+  }
   function strikeWall(amount){
-    const b=S.battle,damage=Math.max(1,Math.round(amount*curve().impact));
-    const absorbed=(b.wardTime||0)>0?Math.min(b.wardHP||0,damage):0;
+    const b=S.battle,damage=gateBlow(amount),absorbed=shield(b,damage);
     b.wardHP=Math.max(0,(b.wardHP||0)-absorbed);
     if(absorbed){b.blocked=(b.blocked||0)+absorbed;fx(150,227,'grace','#a9deb0',1.5);}
     if(damage>absorbed){hurtWall(damage-absorbed);CombatFX.wall(damage-absorbed);}
@@ -1193,7 +1203,7 @@ const Battle = (() => {
     pool(e){const lane=e.aim>=0&&e.aim<3?e.aim:laneOf(e);if(S.battle.fields.length<12)S.battle.fields.push({x:300,y:210+lane*48,r:84,life:5});},
     brood(e,i){spawn(e.campaignFinal?{...FOES[2],name:'무당의 시근귀',key:'fast',campaignFamily:'시근귀'}:e.key==='ooze'?FOES[6]:{...FOES[0],name:'상여 시귀'},e.x-26-i*20,e.y+(i%2?-13:11),true);},
     // A share of the whole gate, and never more than `top` of it on any difficulty.
-    curse(share,top){const before=S.wall,more=Dosing.drag().gate;strikeWall(S.maxWall*Math.min(top,share*curve().impact*more)/curve().impact/more);return before-S.wall;},
+    curse(share,top){if(!(share>0))return 0;const before=S.wall;strikeWall(curseBlow(share,top));return before-S.wall;},
     breath(share){for(const u of kit.line())heal(u,Roster.stats(u).hp*share);},
     // Its second form answers to another formula; in the last one it falls back on the first, and both still count.
     change(e){

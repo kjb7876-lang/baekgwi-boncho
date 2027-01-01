@@ -179,7 +179,7 @@ const NightStage=(()=>{
     width('nsWallHp',k);width('nsWallLag',k);
     const ward=(b.wardTime||0)>0?(b.wardHP||0):0;
     // The part of the gate that the blow now being wound up will take, if nobody breaks it.
-    const loss=clamp(Battle.omen()-ward/S.maxWall,0,k),om=el('nsWallOmen');if(loss>0)om.style.left=(100*(k-loss)).toFixed(1)+'%';width('nsWallOmen',loss);flag(box,'omen',loss>0);
+    const loss=clamp(Battle.omen(),0,k),om=el('nsWallOmen');if(loss>0)om.style.left=(100*(k-loss)).toFixed(1)+'%';width('nsWallOmen',loss);flag(box,'omen',loss>0);
     width('nsWallWard',ward/S.maxWall*1.6);
     text('nsWallNum',Math.ceil(S.wall)+' / '+S.maxWall+(ward?'  +'+Math.ceil(ward):''));
     flag(box,'mid',k<=.6&&k>.3);flag(box,'low',k<=.3);flag(hudEl,'peril',k<=.3&&S.phase==='combat');

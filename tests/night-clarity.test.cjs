@@ -42,9 +42,23 @@ test('끊지 못한 술법은 무엇이든 성문을 조금 깎고, 그 값은 �
 test('모든 예고는 3초를 넘게 보이고, 성문 막대는 그동안 깎일 몫을 미리 보여 준다',()=>{
   const g=on(17);
   for(const w of [...Object.values(g.read('Arts.rule.wind')),...Object.values(g.read('Duel.rule.wind'))])assert.ok(w>=3,String(w));
-  g.run(`S.battle.enemies.length=0;globalThis.e=Battle.rankSpec?{hp:10,maxHp:10,grade:1,artNo:0,move:'rush',channel:2,x:500,y:250}:null;S.battle.enemies.push(e)`);
-  assert.equal(g.run('Battle.omen()'),g.run('Arts.rule.bite.common'));
+  g.run(`S.battle.enemies.length=0;globalThis.e={hp:10,maxHp:10,grade:1,artNo:0,move:'rush',channel:2,x:500,y:250};S.battle.enemies.push(e)`);
+  assert.ok(g.run('Battle.omen()')>0);
   g.run('e.channel=0');assert.equal(g.run('Battle.omen()'),0);
+});
+
+test('성문 막대의 예고는 막지 못했을 때 실제로 깎이는 몫과 같다',()=>{
+  for(const tier of ['story','standard','hard'])for(const hungry of [0,9])for(const ward of [0,40,900])for(const [hurt,falls] of [[0,0],[700,3]]){
+    const g=on(17),where=[tier,hungry,ward,hurt].join();
+    g.run(`S.difficulty='${tier}';S.meta.falls=${falls};S.maxWall=1000;S.wall=1000-${hurt}/2;Object.assign(S.battle,{wallDamage:${hurt},wardHP:${ward},wardTime:${ward?9:0},doses:{fed:9-${hungry},hungry:${hungry}}})`);
+    g.run(`S.battle.enemies.length=0;globalThis.e={boss:true,key:'charge',rank:2,move:'last',phase:3,hp:9,maxHp:9,channel:2,x:500,y:250};S.battle.enemies.push(e)`);
+    const told=g.run('Battle.omen()*S.maxWall'),lost=g.run('Battle.curse(Duel.bite(e),Duel.rule.top.last)');
+    assert.ok(Math.abs(told-lost)<1e-6,where+' 예고 '+told+' 실제 '+lost);
+  }
+});
+
+test('성문을 깎지 않는 공격은 한 점도 깎지 않는다',()=>{
+  const g=on(17);g.run('S.battle.wardHP=0;S.battle.wardTime=0');assert.equal(g.run('Battle.curse(0,.12)'),0);
 });
 
 test('술법마다 그림말이 있고, 병사 머리 위에는 가장 무거운 병 하나만 뜬다',()=>{
