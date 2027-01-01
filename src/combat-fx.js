@@ -101,6 +101,7 @@ const CombatFX=(()=>{
     const life=e.boss?2.3:e.grade===2?1.3:e.elite?.95:.7;
     ghosts.push({e:{...e,hit:0,shield:0},life,max:life,burst:.16});
     spatter(e.x,e.y-26,e.color||'#af6b57',e.boss?16:e.elite?9:e.tiny?3:5,e.boss?1.5:1);
+    if(!e.boss&&typeof sfx==='function')sfx('kill',e.key,(e.x-450)/450);
     drop(e);Fray.fall(e);if(!e.tiny||e.pack){chain();mow(e);}
     if(e.boss){tale().boss={key:CombatSprites.enemyKey(e),name:e.name||'',by:blows.get(e)};shake(.95);flash=.5;slow=0;hold(.8);buzz([40,50,90]);}
     else if(e.elite){
@@ -116,7 +117,7 @@ const CombatFX=(()=>{
   }
   function allyHit(u,lost,down){
     if(lost>0)hurt.set(u.uid,.22);
-    if(down){tale().f[u.uid]=1;shake(.4);buzz([20,30,20]);}
+    if(down){if(typeof sfx==='function')sfx('fallen');tale().f[u.uid]=1;shake(.4);buzz([20,30,20]);}
   }
   function hurtOf(u){const left=hurt.get(u.uid)||0;return left>0?left/.22:0;}
   function announce(title,detail,color='#c88573',seconds=2.3){

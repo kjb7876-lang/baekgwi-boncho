@@ -462,7 +462,7 @@ const Sound=(()=>{
     if(!was||now.kills<was.kills||now.wave<was.wave)return;
     if(now.phase!==was.phase){if(now.phase==='loss')play('loss');else if(now.phase==='victory')play('victory');}
     if(boss&&!was.boss)play('boss');
-    if(now.kills>was.kills)play(was.boss&&!boss?'bossdown':'kill');
+    if(now.kills>was.kills&&was.boss&&!boss)play('bossdown');
     if(was.phase==='combat'&&now.wall<was.wall)play('hit');
     const quiet=ctx.currentTime-lastClear>1.5;
     if(now.phase==='prep'&&was.phase==='prep'){

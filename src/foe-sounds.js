@@ -24,7 +24,7 @@ Sound.extend(({hit,bass,duck,bell,clang,gong,drone,hiss,DARK,was})=>{
     wind:{omen(o,t,L){at([.1,.4,.62,.8].map(k=>k*L),t,(s,i)=>hit(o,'swing',s,{gain:.36+.08*i,rate:.42+.08*i}));swell(o,'squall',t+L,.6,1.6);},
       land(o,t,w){hit(o,'squall',t,{gain:.95*w,must:1});at([0,.1,.2],t,s=>hit(o,'swing',s,{gain:.7*w,rate:.8,must:1}));}},
     steel:{omen(o,t,L){hit(o,'draw',t+.1,{gain:.5,rate:.72,must:1});at([.5,.75].map(k=>k*L),t,s=>hit(o,'clash',s,{gain:.2,rate:.7}));swell(o,'squall',t+L,.4,1);},
-      land(o,t,w){at([0,.1,.2],t,(s,i)=>{hit(o,'swing',s,{gain:.7*w,rate:.85+.1*i,must:1});hit(o,'clash',s+.05,{gain:.55*w,rate:.72+.1*i,must:1});});hit(o,'quake',t+.2,{gain:.45*w});}},
+      land(o,t,w){at([0,.1,.2],t,(s,i)=>{hit(o,'swing',s,{gain:.7*w,rate:.85+.1*i,must:1});hit(o,'clash',s+.05,{gain:.4*w,rate:.72+.1*i,must:1});hit(o,'steel',s+.05,{gain:.4*w,rate:.8+.1*i,must:1});});hit(o,'quake',t+.2,{gain:.45*w});}},
     hex:{omen(o,t,L){hit(o,'hum',t,{gain:.6,rate:.5,len:L,release:.3,must:1});at([.15,.5,.78].map(k=>k*L),t,(s,i)=>hit(o,'wraith',s,{gain:.2+.06*i,rate:.6}));swell(o,'hex',t+L,.45,1.6,.85);},
       land(o,t,w){hit(o,'hex',t,{gain:.9*w,rate:.8,must:1});hit(o,'wraith',t+.06,{gain:.34*w,rate:.62});hit(o,'dread',t,{gain:.5*w});}},
     sleep:{omen(o,t,L){hit(o,'hum',t,{gain:.7,rate:.75,len:L,release:.4,must:1});at([.1,.38,.66].map(k=>k*L),t,(s,i)=>bell(o,DARK[[9,8,5][i]],s,.11));hit(o,'wail',t+L*.3,{gain:.3,rate:.7,len:L*.65,release:.6});},
@@ -70,6 +70,10 @@ Sound.extend(({hit,bass,duck,bell,clang,gong,drone,hiss,DARK,was})=>{
     if(LORD[who]){const [w,len]=MOVE[move]||MOVE.slam;return {m:M[LORD[who][move==='curse'?1:0]],w,len,more:move==='art'||move==='last'?OWN[who]:null,lord:true,last:move==='last'};}
     const [m,w,len,more]=KIND[who]||['stone',n===1?1.1:.9,n===1?3.4:2.6];return {m:M[m],w,len,more};
   }
+  // The last breath of a small foe, by its trait in src/battle.js: [clips, loudness, pitch] laid over the ghost that leaves every one of them.
+  const VOICE={armor:[['clatter',.34,.92],['bellow',.26,1.1]],siege:[['bellow',.4,1]],aura:[['moan',.4,.92]],regen:[['moan',.4,1.06]],ward:[['wraith',.3,.82],['rime',.16,.8]],
+    fast:[['shriek',.3,1.06]],ranged:[['spit',.36,.95]],split:[['slime',.46,.95]],slow:[['murmur',.42,.9]],frost:[['rime',.3,.9],['moan',.26,1.2]]};
+  let breath=-9;
   const NEEDS=['frost','hex','hum','taiko','boom'];
   return {
     windup:[NEEDS,(o,t,n)=>{
@@ -89,15 +93,34 @@ Sound.extend(({hit,bass,duck,bell,clang,gong,drone,hiss,DARK,was})=>{
       duck(t,w>.9?.3:.5,w>1.1?1.9:1.1);
     }],
     // Breaking the blow off: steel, splintering, and what had gathered runs out backwards.
-    sunder:[['frost','snap','clash','balm'],(o,t)=>{was('sunder')(o,t);hit(o,'snap',t,{gain:.7,must:1});hit(o,'quake',t+.02,{gain:.5,rate:1.2});hit(o,'balm',t+.05,{gain:.5,rate:1.1,must:1});}],
+    sunder:[['frost','snap','clash','balm','steel'],(o,t)=>{was('sunder')(o,t);hit(o,'snap',t,{gain:.7,must:1});hit(o,'steel',t,{gain:.5,rate:.74,must:1});hit(o,'quake',t+.02,{gain:.5,rate:1.2});hit(o,'balm',t+.05,{gain:.5,rate:1.1,must:1});}],
     roar:[['howl','taiko','dread'],(o,t)=>{hit(o,'howl',t+.1,{gain:1,rate:.72,must:1});hit(o,'roar',t+.14,{gain:.4,rate:.55,must:1});hit(o,'dread',t,{gain:.45,rate:.8,must:1});at([0,.34,.68],t,(s,i)=>hit(o,'taiko',s,{gain:.5+.12*i,rate:.8,must:1}));duck(t,.35,1.8);}],
     boss:[['howl','quake','dread'],(o,t)=>{was('boss')(o,t);hit(o,'howl',t+.3,{gain:.7,rate:.62,must:1});hit(o,'quake',t,{gain:.5,rate:.8,must:1});}],
     bossdown:[['howl','quake','balm'],(o,t)=>{was('bossdown')(o,t);hit(o,'howl',t,{gain:.8,rate:.58,must:1});hit(o,'quake',t+.5,{gain:.8,rate:.8,must:1});hit(o,'balm',t+1,{gain:.6,must:1});}],
     cannon:[['flame','boom'],(o,t)=>{was('cannon')(o,t);hit(o,'flame',t+.02,{gain:.2,rate:1.25,len:.9,release:.6});}],
     blast:[['flame','quake'],(o,t,n)=>{was('blast')(o,t,n);hit(o,n?'quake':'flame',t,{gain:n?.45:.22,rate:n?1:1.3});if(n)hit(o,'flame',t+.03,{gain:.42});}],
     jar:[['balm','surge'],(o,t,n)=>{was('jar')(o,t,n);if(n)hit(o,'surge',t,{gain:n>1?.5:.28,rate:1.2});if(n>1)hit(o,'flame',t,{gain:.4});}],
-    hit:[['quake','timber'],(o,t)=>{was('hit')(o,t);hit(o,'quake',t,{gain:.24,rate:1.25,len:.8,release:.5});}],
+    hit:[['quake','timber','gate'],(o,t)=>{was('hit')(o,t);hit(o,'gate',t,{gain:.42,loose:.09,must:1});hit(o,'quake',t,{gain:.24,rate:1.25,len:.8,release:.5});}],
     crumble:[['quake','collapse'],(o,t)=>{was('crumble')(o,t);hit(o,'quake',t,{gain:.7,rate:.75,must:1});hit(o,'quake',t+.6,{gain:.5,rate:.9,must:1});}],
+    kill:[['wraith','thud','moan'],(o,t,n)=>{
+      const own=VOICE[n];if(!own){was('kill')(o,t,n);return;}
+      if(t-breath>.13){breath=t;for(const [g,gain,rate] of own)hit(o,g,t,{gain,rate,loose:.13});hit(o,'wraith',t+.03,{gain:.17,rate:.95,loose:.18});}
+      hit(o,'thud',t,{gain:.28,rate:.9});hit(o,'steam',t+.02,{gain:.2,rate:1.25,len:.45,release:.35});
+    }],
+    // Steel on steel, a blade dragged along another, or a body.
+    sword:[['steel','edge','swing','thud','clash'],(o,t)=>{const r=Math.random();hit(o,'swing',t,{gain:.38});
+      if(r<.3)hit(o,'steel',t+.05,{gain:.3,loose:.09});else if(r<.45)hit(o,'clash',t+.05,{gain:.24,loose:.07});else if(r<.62)hit(o,'edge',t+.02,{gain:.3,loose:.09});else hit(o,'thud',t+.05,{gain:.32,rate:1.1});}],
+    recruit:[['edge','draw'],(o,t)=>{was('recruit')(o,t);hit(o,'edge',t+.05,{gain:.2});}],
+    chest:[['keys','latch'],(o,t)=>{hit(o,'keys',t,{gain:.4,must:1});was('chest')(o,t+.16);}],
+    prayer:[['cure','glitter'],(o,t)=>{was('prayer')(o,t);hit(o,'cure',t+.02,{gain:.17,loose:0});hit(o,'glitter',t+.06,{gain:.3,len:1,release:.6});}],
+    amen:[['cure','glitter'],(o,t)=>{was('amen')(o,t);hit(o,'cure',t+.5,{gain:.34,loose:0,must:1});}],
+    // A wound closes under a healer's hand.
+    heal:[['cure','balm'],(o,t)=>{hit(o,'cure',t,{gain:.24,loose:0});hit(o,'balm',t,{gain:.14,rate:1.3,len:1,release:.6});},[.9,(o,t)=>{bell(o,587.33,t,.05);bell(o,880,t+.1,.05);}]],
+    // One of ours goes down, armour and all.
+    fallen:[['clatter','moan','thud'],(o,t)=>{hit(o,'moan',t,{gain:.42,rate:1.28,must:1});hit(o,'clatter',t+.16,{gain:.6,rate:.95,must:1});hit(o,'thud',t+.14,{gain:.5,rate:.7,must:1});},[.25,(o,t)=>{bass(o,t,.2);hiss(o,t,{gain:.1,decay:.12,cut:900});}]],
+    // By day: stones are laid (n when a course is closed), posts are driven.
+    brick:[['brick','hammer'],(o,t,n)=>{hit(o,'brick',t,{gain:.6,must:1});hit(o,'hammer',t+.12,{gain:.36,rate:.9});if(n)at([.3,.44],t,(s,i)=>hit(o,'hammer',s,{gain:.5,rate:1+.08*i}));},[.06,(o,t)=>{bass(o,t,.14,150,70,.1);hiss(o,t,{gain:.1,decay:.04,cut:1500});}]],
+    build:[['hammer'],(o,t,n)=>{at([0,.13,.26],t,(s,i)=>hit(o,'hammer',s,{gain:.42+.08*i,rate:.92+.06*i,loose:.06}));was('match')(o,t+.26,n);},[.06,(o,t,n)=>was('match')(o,t,n)]],
     // The little rush of air under cards and doors is a real one as well.
     whoosh:[['squall','swing'],(o,t)=>{hit(o,'swing',t,{gain:.5,rate:.6});hit(o,'squall',t,{gain:.16,rate:1.5,len:.5,release:.35});}],
     gust:[['squall','wail'],(o,t)=>{hit(o,'squall',t,{gain:.5,rate:.8});hit(o,'wail',t+.05,{gain:.35,rate:.8,len:1.6,release:.8});hit(o,'swing',t,{gain:.4,rate:.42});}],

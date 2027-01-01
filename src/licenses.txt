@@ -13,7 +13,7 @@
    https://creativecommons.org/publicdomain/zero/1.0/
    악기: Versilian Studios and contributors (VCSL, github.com/sgossner/VCSL), pattingthestar
    효과음과 환경음(opengameart.org): Amarikah, artisticdude, Darsycho, IgnasD, isaiah658, Kresiek The Furry, kurt, lentikula, liltechdude, Luke.RUSTLTD,
-   MedicineStorm, PagDev, pauliuw, qubodup, rubberduck, StarNinjas, themightyglider, Thimras, TinyWorlds, Vehicle, Wolfgang_, WuxiaScrub
+   MedicineStorm, PagDev, pauliuw, qubodup, rubberduck, Someoneman, StarNinjas, themightyglider, Thimras, TinyWorlds, Vehicle, Wolfgang_, WuxiaScrub
    CC0는 표시 의무가 없지만 고마운 마음으로 이름을 적습니다. 이 사람들이 이 게임을 보증하거나 후원한다는 뜻은 아닙니다.
 
 ========================================================================

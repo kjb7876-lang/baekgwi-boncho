@@ -57,8 +57,8 @@ const Masonry=(()=>{
     for(const [dx,dy] of cells)g[(y+dy)*W+m.x+dx]='1';
     const before=courses(m.grid);
     m.grid=g.join('');m.placed++;m.left--;
-    if(typeof sfx==='function')sfx('move');
     const now=courses(m.grid);
+    if(typeof sfx==='function')sfx('brick',now>before?1:0);
     if(now>before&&typeof toast==='function')toast('성벽 '+now+'단 완성');
     m.kind=m.next;m.next=pick();m.rot=0;m.x=2;clamp();
     if(m.left<=0)finish('done');else save();

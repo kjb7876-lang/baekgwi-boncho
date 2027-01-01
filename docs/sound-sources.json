@@ -1,10 +1,127 @@
 [
  {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/hammer_01.ogg",
+  "sha256": "ebbeac7365b2b4f4eaa6829a3c09e0be46e20950f8322eb5c72a616679d6c482",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/hammer"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/hammer_03.ogg",
+  "sha256": "98052d53c8a27747fe08cc0a7e0e7ff75a260bd6bea7b6de49968840dccda090",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/hammer"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/hammer_04.ogg",
+  "sha256": "7fd6d4ab5a7fe6e0993b99fe91010271548bd319a50237f16120a431040ae169",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/hammer"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/keys_05.ogg",
+  "sha256": "d31aef529ad99479417b4968fa239cf4841f0ae7eba23933b19a476c7c3d2f07",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/keys"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/keys_06.ogg",
+  "sha256": "9f637b55456930eddaa9432ace31009d37c543b64738fa1ab8452d58b1c82123",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/keys"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
   "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/lock_open_01.ogg",
   "sha256": "f37728690c9559d32527b55e25102a1acb7beafdfab7ad12e099285d13d29e01",
   "licence": "CC0-1.0",
   "used": [
    "fx/latch"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/metal_falling_01.ogg",
+  "sha256": "84f68de4298918630f328087486619e4b80892f7655724f9d391af730b37cea0",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/clatter"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/metal_falling_02.ogg",
+  "sha256": "df317939deadccb4c1b4c83f7b18d549cb0b4d46ed996607d703f1a6122fea6f",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/clatter"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/metal_sheet_03.ogg",
+  "sha256": "f7938996a1271dcd4e54e0b3fcbbbaa9960ec93dcc745dd4d0dbd7d300b0a9bc",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/clatter"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/metal_slam_01.ogg",
+  "sha256": "a335ccf202578bd740f930f0648a4dcbbbce3ebb2519335be023532578f56176",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/gate"
   ],
   "author": "rubberduck",
   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
@@ -44,6 +161,110 @@
   "licence": "CC0-1.0",
   "used": [
    "foes/snap"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_falling_02.ogg",
+  "sha256": "b5f8794539fb13d73444d1b955877dbf5e5bf4ad37723dc08e7d3eb1d75273f5",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/clatter"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_falling_05.ogg",
+  "sha256": "b3ed00cd0113912a28b65f56488ecf66002ab7f3dba68a675eca81684f9b10d5",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/clatter"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_hammer_01.ogg",
+  "sha256": "7af2b82ed659153da6c3dd69024e15bdb3c3c5b101c4086ee2181c1f846fe28a",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/hammer"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_hammer_02.ogg",
+  "sha256": "f3e8812f053d35d5ebbaec39c7d7136ccfcf4ad7b420beded1401c9aaca13625",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/hammer"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_slam_01.ogg",
+  "sha256": "a6c0789f549c57bf2022d2bc131b5d78b66c2ea9483d7bf2f6d2d5f74302137c",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/gate"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_slam_02.ogg",
+  "sha256": "73606869502682f640ebc0ab330c66801650a58a363f90c93c7882cd1abb587f",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/gate"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_slam_03.ogg",
+  "sha256": "fe61f296255b041c3bad6bbde0c7cf1325965b252d03833fe35deebaa7a1bd76",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/gate"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/100-CC0-wood-metal-SFX.zip"
+ },
+ {
+  "file": "oga/r-10/100-cc0-metal-and-wood-sfx/100-CC0-wood-metal-SFX/wood_slam_04.ogg",
+  "sha256": "a1b97f2f3821eb52ab42852fb4538b7bd0a6f080e1608fba0a813105ba85cace",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/gate"
   ],
   "author": "rubberduck",
   "page": "https://opengameart.org/content/100-cc0-metal-and-wood-sfx",
@@ -377,6 +598,19 @@
   "download": "https://opengameart.org/sites/default/files/sfx_breaking_and_falling.zip"
  },
  {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/alien_02.ogg",
+  "sha256": "a28c192579824352a0177d71d9f2fe32560d17b00fbc16297488bddd07ddcdc9",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/shriek"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
   "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/bug_01.ogg",
   "sha256": "a7afae8bd3b448184e92bbb6162702e86322e5df58045715176c450ba4bbea3a",
   "licence": "CC0-1.0",
@@ -429,11 +663,167 @@
   "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
  },
  {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/burble_02.ogg",
+  "sha256": "7cc51b6cf28a5d0ac13f34e54cb18ebb8d2b66aa144281d321d0af826f56a85b",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/slime"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/cough_01.ogg",
+  "sha256": "ab4335a796373e46114e56ea9b8f2d5e3592d7f6e76c22c8b29b3aa985e8831c",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/spit"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/grunt_01.ogg",
+  "sha256": "73ee84f2bb3e1b371a72dd66a09f150c98c9000bcb735c3bdd7f607e59385206",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/bellow"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/grunt_03.ogg",
+  "sha256": "f2a23b32fcf9cbdabf059339d346ce7eead018fda778067827e71b96936989f1",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/moan"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/grunt_05.ogg",
+  "sha256": "164059a171a8a7d8f1a2fcfdb195a9d50da3ab67bed0b52f4c2c3409fe5df049",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/moan"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/howl.ogg",
+  "sha256": "e63e29a219dfbe64724525600f36db7aab6017145650ffbc92763f87181c7825",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/murmur"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/hurt_01.ogg",
+  "sha256": "619f9f2b4bc6cb013b4a62d0ef515a11e4be3a73c9d78c7c12ec5669b166d2cd",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/shriek"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/hurt_02.ogg",
+  "sha256": "b90ca3a0f5f48e1141ec6326f08ebf9f597efb6b2ca4ceeccc285b203c1ccbe1",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/shriek"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/misc_04.ogg",
+  "sha256": "9aac0a8a8e887b0d1ea7d18875037fb4a9742d3c00ce5445b1b43cd32b8884cc",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/bellow"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/misc_08.ogg",
+  "sha256": "1d9b267f80f51d90b996ea38caf423451e6add588c78844791080601a7833236",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/moan"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/misc_09.ogg",
+  "sha256": "4a4c30321fd1132100da595c01769c4750410fcd4dee1e42e75a34a8484c35e9",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/murmur"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
   "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/monster_03.ogg",
   "sha256": "1208729886f3f66e7d8018e8880dff073275fd37b30e1016dd5b164161482df1",
   "licence": "CC0-1.0",
   "used": [
    "foes/imp"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/monster_04.ogg",
+  "sha256": "04b556b93bf3f99255ac362ebe7f905f750a8bcbb653f78ef7191adb91e71f49",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/bellow"
   ],
   "author": "rubberduck",
   "page": "https://opengameart.org/content/80-cc0-creature-sfx",
@@ -460,6 +850,110 @@
   "licence": "CC0-1.0",
   "used": [
    "foes/imp"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/ooh.ogg",
+  "sha256": "6e2323960b6eaa931a75e4f75e3f13926cf3b67d4c21767cae88f2b2f7c83613",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/murmur"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/roar_02.ogg",
+  "sha256": "ceb532ee0fe775d6f86a821099b75f1790ab8022b963cb837c8c1fa4fffee5c2",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/bellow"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/scream_01.ogg",
+  "sha256": "54da7bba4c4272b0b77dc3fe26a91d0a26d9280797fecb8197d716b47745eb85",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/shriek"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/scream_02.ogg",
+  "sha256": "73aedfbcc7e5b3004507d5a79e95ae53954026036bf8d6f65aa0a4ca298dd372",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/shriek"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/spit_01.ogg",
+  "sha256": "11185484afda924711008f5e565d0baa5ebb271457c028b7e19b9ed487f8c6bd",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/spit"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/spit_02.ogg",
+  "sha256": "aa65f01311e914d2861f1992a4e59f431c03edcf020e09961e422728562a2657",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/spit"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/spit_03.ogg",
+  "sha256": "dcc68b992278e58fc51776b23b4cf04a28f7d660c58fd5514b35cb3f0936277c",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/spit"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-creature-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-creature-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-creature-sfx/80-CC0-creature-SFX_0/weird_01.ogg",
+  "sha256": "f4a67e07911836cb90479e01c5a32e31627038e3227ecec7c6e029b3aa2d81ad",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/murmur"
   ],
   "author": "rubberduck",
   "page": "https://opengameart.org/content/80-cc0-creature-sfx",
@@ -507,6 +1001,45 @@
   "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
  },
  {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_die_01.ogg",
+  "sha256": "b34a816a401c5d80c77a61dabbedef7d1918a01320bbb67286c70f22db4acd43",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/bellow"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_hurt_01.ogg",
+  "sha256": "9948f9ce067e1aae7bd780e974d51ceae03f2611a52afffb0e092ba47e9dc8e1",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/moan"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_hurt_02.ogg",
+  "sha256": "a4ea983e62ace874754c51d78239bd8b6532227119bd511c38fa827b2ccbca70",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/moan"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
   "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_roar_02.ogg",
   "sha256": "4da0cf77a3506e1b573ec40e3688dc66400d1734853510db357fb3f843cde242",
   "licence": "CC0-1.0",
@@ -533,11 +1066,76 @@
   "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
  },
  {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_slime_01.ogg",
+  "sha256": "746d6ef073abfadd43fe184c50c6a2528350d4f566f2c0f54cd51ff0eb665118",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/slime"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
   "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_slime_02.ogg",
   "sha256": "8c26b66076752b712dad7be704a3e4e11d3a49847fbd804ba7f858024ff33c8d",
   "licence": "CC0-1.0",
   "used": [
    "foes/gore"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_slime_03.ogg",
+  "sha256": "0edd014144dbce5ff0386647c25e0c206ae3b382a16683240ab188bd926da8eb",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/slime"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/creature_slime_04.ogg",
+  "sha256": "720c15c73a7fae29a02a9cd3cb5b9940ae8213e4b50f8deb0c531796289290d9",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/slime"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/item_stone_02.ogg",
+  "sha256": "bc9d36c83f44415b16411878f460a5005bea1ede42259daeb179f59d82a754b5",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/brick"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/item_stone_04.ogg",
+  "sha256": "bfd2516d62b68f9c0fa02ad2924065b4d7dadbb2fba04e229da774df75ea45b6",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/brick"
   ],
   "author": "rubberduck",
   "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
@@ -577,6 +1175,32 @@
   "licence": "CC0-1.0",
   "used": [
    "foes/flare"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/stones_01.ogg",
+  "sha256": "d11ce95031c2c36ae2a00979620fa95a7a3f5c6d6f2ac86962ed292aa556be8d",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/brick"
+  ],
+  "author": "rubberduck",
+  "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-10",
+  "download": "https://opengameart.org/sites/default/files/80-CC0-RPG-SFX_0.zip"
+ },
+ {
+  "file": "oga/r-10/80-cc0-rpg-sfx/80-CC0-RPG-SFX_0/stones_04.ogg",
+  "sha256": "66f1cef820f66d86414d481b37a48a7b7ea11f4a5d7358372ebcfb506af0e652",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/brick"
   ],
   "author": "rubberduck",
   "page": "https://opengameart.org/content/80-cc0-rpg-sfx",
@@ -1196,6 +1820,58 @@
   "download": "https://opengameart.org/sites/default/files/amb_rain_loop_1.wav"
  },
  {
+  "file": "oga/r-8/cure-magic/curemagic/Cure1.wav",
+  "sha256": "559cc4826ef19ce466e5c40b7309d1ed9b50656cedda2dab8c9267e04a6a9fb1",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/cure"
+  ],
+  "author": "Someoneman",
+  "page": "https://opengameart.org/content/cure-magic",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/curemagic.zip"
+ },
+ {
+  "file": "oga/r-8/cure-magic/curemagic/Cure2.wav",
+  "sha256": "d3b2f85990def3ade8958f415a4b0e0dc74026a6de894f469838379be6586e2a",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/cure"
+  ],
+  "author": "Someoneman",
+  "page": "https://opengameart.org/content/cure-magic",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/curemagic.zip"
+ },
+ {
+  "file": "oga/r-8/cure-magic/curemagic/Cure3.wav",
+  "sha256": "7c3b6055105994bd8c7b9259a647099078b10bdfc1452d1efc4b556684958755",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/cure"
+  ],
+  "author": "Someoneman",
+  "page": "https://opengameart.org/content/cure-magic",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/curemagic.zip"
+ },
+ {
+  "file": "oga/r-8/cure-magic/curemagic/Cure5.wav",
+  "sha256": "3aa253d6a13ce8ba1b5579c8dd2d206c3a764b944bc2bb0e0c1841b5bca90565",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/cure"
+  ],
+  "author": "Someoneman",
+  "page": "https://opengameart.org/content/cure-magic",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-8",
+  "download": "https://opengameart.org/sites/default/files/curemagic.zip"
+ },
+ {
   "file": "oga/r-8/medieval-sound-effects-weapon-impacts/medieval_sfx_weapon_on_weapon_1_of_2/Axe Katana Blade on Blade.wav",
   "sha256": "b49802948f32a82a3fcc3431448341cf0ea94ecc4a0b8c8c196b1340f79c6606",
   "licence": "CC0-1.0",
@@ -1519,6 +2195,214 @@
   "licence_seen_at": "mirror",
   "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
   "download": "https://opengameart.org/sites/default/files/coins_-_starninjas.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_-_starninjas_1/sword - StarNinjas/sword.3.ogg",
+  "sha256": "ce09eb2987531d1323415065d7811a9cf0ea8639766d9fa77655d602e7e14989",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/edge"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_-_starninjas_1.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_-_starninjas_1/sword - StarNinjas/sword.4.ogg",
+  "sha256": "320aa8a77d35f9354c3d7e03a53e987ae67b0c5721f0dd2680100c5e6b5e4cc4",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/edge"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_-_starninjas_1.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_-_starninjas_1/sword - StarNinjas/sword.5.ogg",
+  "sha256": "135d1b26aad8d2f2205e56c14cd0162755a883e9419d6fd955cb978126a77452",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/edge"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_-_starninjas_1.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_-_starninjas_1/sword - StarNinjas/sword.6.ogg",
+  "sha256": "5b6eaaac9c552ce364cfdea3c12cef846c89796fc9bb880181615f43ee4e4779",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/edge"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_-_starninjas_1.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_-_starninjas_1/sword - StarNinjas/sword.7.ogg",
+  "sha256": "66f2a2e63182fa14470a63fc4a862ff77fa861f69a6a41d8e9874c9853c2d9dd",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/edge"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_-_starninjas_1.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_-_starninjas_1/sword - StarNinjas/sword.8.ogg",
+  "sha256": "97f55774d7f0602c5f87e4ef289fcdf7ff07eea987ddc52849909d74374458a6",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/edge"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_-_starninjas_1.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_clash_-_starninjas_0/sword_clash.1.ogg",
+  "sha256": "5c5e78e466ba78fe2414f2b7a2a6eb674822ccfc8a8bc9fda32be22f5dde5e69",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/steel"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_clash_-_starninjas_0/sword_clash.10.ogg",
+  "sha256": "61d40c241c5df7722249983938109564a8470245116fe34d23d2a35324d3a4f1",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/steel"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_clash_-_starninjas_0/sword_clash.2.ogg",
+  "sha256": "e09f222b70d53f2967514d076e2ae50c21526ac640fe4919965f964af043da1a",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/steel"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_clash_-_starninjas_0/sword_clash.3.ogg",
+  "sha256": "6c588bc79b7e4fe202e3b65fa849954d684d2d2342f6ad04813540854c421663",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/steel"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_clash_-_starninjas_0/sword_clash.4.ogg",
+  "sha256": "4c2c962f8703882b8a6f863c1f5a35c6ae518d0281755fac9a13e63a73b86fa5",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/steel"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_clash_-_starninjas_0/sword_clash.5.ogg",
+  "sha256": "09e36369f2556e6a234ce78ec797447518ef7671f8224fc64747a7fa66ea229a",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/steel"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_clash_-_starninjas_0/sword_clash.6.ogg",
+  "sha256": "4c7643dbcd813eb614a56451652987d37ba587fac3309303aa0ab9a27d3a7e71",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/steel"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_clash_-_starninjas_0/sword_clash.7.ogg",
+  "sha256": "6763e519e7b31250a78f514d2b8b4f4e73a3bb105c980844ea687d698364b80c",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/steel"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_clash_-_starninjas_0/sword_clash.8.ogg",
+  "sha256": "1466349e10779cfede4538657031bd87f3757d6cf5139cfad6552fa859007172",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/steel"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
+ },
+ {
+  "file": "oga/r-9/20-sword-sound-effects-attacks-and-clashes/sword_clash_-_starninjas_0/sword_clash.9.ogg",
+  "sha256": "aabd55ad99a1d171b50d741923077488a1021460fab35adf4fb7f36def49adc0",
+  "licence": "CC0-1.0",
+  "used": [
+   "foes/steel"
+  ],
+  "author": "StarNinjas",
+  "page": "https://opengameart.org/content/20-sword-sound-effects-attacks-and-clashes",
+  "licence_seen_at": "page",
+  "mirror": "https://github.com/zuujis-cc0/opengameart-sound-effect-9",
+  "download": "https://opengameart.org/sites/default/files/sword_clash_-_starninjas_0.zip"
  },
  {
   "file": "oga/r-9/25-cc0-bang-firework-sfx/25-CC0-bang-sfx/cannon_01.ogg",
