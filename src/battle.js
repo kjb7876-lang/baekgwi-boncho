@@ -1166,6 +1166,10 @@ const Battle = (() => {
     if(b.tiredUntil>b.elapsed)b.tiredUntil-=all?99:1.5;if(b.stroll?.home)b.stroll.left-=sec;
     for(const e of b.enemies)if(e.link)e.link.left-=sec;
   }
+  // The night is over, won or lost: everyone is in his own place and nothing of the arts follows him into the day.
+  function daybreak(){
+    rouse();if(S.battle)S.battle.tiredUntil=0;for(const u of S.units)u._hush=u._numb=u._blank=u._blaze=u._stiff=0;
+  }
   const tired=()=>(S.battle?.tiredUntil||0)>(S.battle?.elapsed||0);
   // No cure and no dose reaches a soldier whose name has been struck out.
   function heal(u,n){if(!(u._blank>0))u.hp=Math.min(Roster.stats(u).hp,u.hp+n);}
@@ -1595,7 +1599,7 @@ const Battle = (() => {
     if(b.spawned>=b.total && !b.enemies.length && S.phase==='combat'){
       // The last foe is allowed to fall before the night closes and dawn replaces the field.
       if(!Number.isFinite(b.clearAt)){b.clearAt=b.elapsed+(b.bossFell?2.1:.9);if(!b.bossFell)CombatFX.finale();}
-      if(b.elapsed>=b.clearAt){rouse();b.finished=true;return true;}
+      if(b.elapsed>=b.clearAt){daybreak();b.finished=true;return true;}
     }
     return false;
   }
@@ -2147,5 +2151,5 @@ const Battle = (() => {
     }
     return best;
   }
-  return {stand,home,rouse,tired,ranks,rankSpec,casting,shine,rally,packPay,chiefs:()=>kind()==='boss'?1:since(tune.chiefs),watches,WATCH,tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+  return {stand,home,daybreak,tired,ranks,rankSpec,casting,shine,rally,packPay,chiefs:()=>kind()==='boss'?1:since(tune.chiefs),watches,WATCH,tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();

@@ -69,7 +69,7 @@ test('모든 술법은 예고를 거쳐 떨어지고, 값이 망가지지 않으
     ArtsScene.show=(what,_,o)=>{shown+=what+' ';};
     for(const [name,book] of Object.entries({...Arts.SKIN,...Arts.LORDS}))for(const no of [0,1]){
       e.key=Arts.SKIN[name]?name:'armor';e.name=name;e.secondaryKey='';e.cast=no;e.castAt=0;e.channel=0;e.openUntil=0;e.settleAt=0;e.stun=0;e.x=420;e.maxHp=1e12;e.hp=9e11;e.shield=0;
-      b.enemies=[e];Battle.rouse();b.tiredUntil=0;e.veil=e.mend=0;e.link=null;b.storms=[];b.fields=[];b.shots=[];shown='';S.wall=S.maxWall;
+      b.enemies=[e];Battle.daybreak();e.veil=e.mend=0;e.link=null;b.storms=[];b.fields=[];b.shots=[];shown='';S.wall=S.maxWall;
       for(const u of S.units){u._cd=1e9;u.hp=1e9;u._bound=u._slow=u._hush=u._numb=u._blank=u._blaze=0;u.energy=50;}
       const line=S.units.filter(u=>u.slot<9),was=mark(e,line);
       for(let i=0;i<120&&!shown.includes('land');i++){tick(.05);e.breakHits=0;}
@@ -117,6 +117,14 @@ test('이름이 지워진 병사에게는 약첩과 치료가 닿지 않고, 등
   g.run("S.battle.storms=[{foe:{...foe},kind:'fire',lane:Math.floor(line[0].slot/3),clock:0,left:1,every:1,n:0,power:.02}]");
   wait(g,.2);assert.equal(g.run('line[0].rxShield'),ward);assert.ok(hp()[0]<was[0]);was.splice(0,was.length,...hp());
   g.run('S.battle.charms=9;for(let i=0;i<5;i++)Battle.shine(foe)');g.run("Battle.support('brew',3)");assert.ok(hp().every((v,i)=>v>was[i]));
+});
+
+test('밤이 끝나면 술법이 남긴 것이 낮까지 따라가지 않는다',()=>{
+  for(const end of ['S.battle.enemies=[];foe.hp=0;for(let i=0;i<400&&S.phase==="combat";i++)tick(.05)','S.wall=1;hurtWall(1e6)']){
+    const g=fell('erase');g.run("for(const u of line)u._hush=u._numb=u._blaze=6;S.battle.tiredUntil=S.battle.elapsed+6");
+    g.run(end);assert.notEqual(g.run('S.phase'),'combat');
+    assert.deepEqual(g.read("S.units.filter(u=>u._hush||u._numb||u._blank||u._blaze).map(u=>u.uid)"),[]);assert.equal(g.run('Battle.tired()'),false);
+  }
 });
 
 test('번지는 화독은 곁으로 옮겨붙고, 등불 하나가 한 사람의 불을 끄며, 다 꺼지면 끝난다',()=>{
