@@ -193,7 +193,7 @@ const NightStage=(()=>{
     list.forEach((n,i)=>{flag(n,'on',i<c.n);const v=i===c.n?Math.round(c.next*100)+'%':i<c.n?'100%':'0%';if(n._v!==v){n._v=v;n.style.setProperty('--fill',v);}});
   }
   function heroes(){
-    const list=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>a.slot-b.slot),host=el('nsHeroes');
+    const list=S.units.filter(u=>u.slot>=0&&u.slot<9).sort((a,b)=>Battle.home(a)-Battle.home(b)),host=el('nsHeroes');
     const key=list.map(u=>u.uid+u.type+u.star).join();
     if(key!==heroKey){
       heroKey=key;host.dataset.n=list.length>6?'many':'few';
@@ -208,7 +208,7 @@ const NightStage=(()=>{
         n.dataset.dose=dose;n.dataset.life=u.hp<=0?'down':hp<.35?'low':'ok';
         n.setAttribute('aria-label',Annals.name(u)+' · '+Roster.heroes[u.type].name+' '+u.star+'성 · 체력 '+Math.ceil(hp*100)+'% · 기력 '+Math.floor(en*100)+'%'+(dose==='hungry'?' · 미복용':''));
       }
-      flag(n,'full',en>=.98&&u.hp>0);flag(n,'bound',u._bound>0&&u.hp>0);
+      flag(n,'full',en>=.98&&u.hp>0);flag(n,'bound',u._bound>0&&u.hp>0);const ail=u.hp<=0?'':u._blaze>0?'fire':u._blank>0?'blank':u._hush>0?'hush':u._numb>0?'numb':'';if(n.dataset.ail!==ail)n.dataset.ail=ail;
       if(n._c===undefined)n._c=u.skillCasts||0;
       if((u.skillCasts||0)>n._c){n._c=u.skillCasts;kick(n,'cast',700);}
     }
@@ -277,8 +277,8 @@ const NightStage=(()=>{
   }
   // Under the day's name: where the night is fought, or how much the short brew costs the line.
   function supply(b){
-    const lack=S.phase==='combat'?Dosing.lack():0,rot=Dosing.spoiled(),bad=lack>0||rot;
-    text('nsPlace',rot?'약기 끊김 '+Math.ceil(b.spoilUntil-b.elapsed)+'초':lack>0?'약기 부족 · 공격 속도 −'+Math.round(100*(1-Dosing.drag(lack).rate))+'%':Battlefields.current().name+' · '+(DayClimate.current()?.label||'맑음'));
+    const lack=S.phase==='combat'?Dosing.lack():0,rot=Dosing.spoiled(),weak=Battle.tired(),bad=lack>0||rot||weak;
+    text('nsPlace',weak?'무거운 팔 · 공격력 −40% · '+Math.ceil(b.tiredUntil-b.elapsed)+'초':rot?'약기 끊김 '+Math.ceil(b.spoilUntil-b.elapsed)+'초':lack>0?'약기 부족 · 공격 속도 −'+Math.round(100*(1-Dosing.drag(lack).rate))+'%':Battlefields.current().name+' · '+(DayClimate.current()?.label||'맑음'));
     flag(el('nsPlace'),'short',bad);flag(hudEl,'short',bad);
   }
   function hud(){

@@ -260,3 +260,6 @@ body[data-nightstage] #toast{top:auto;bottom:calc(var(--deck,240px) + 10px);z-in
   .nsIntro.show{animation:nsStill 2.5s linear both!important}
 }
 @keyframes nsStill{0%,92%{opacity:1}100%{opacity:0}}
+/* What an art has left on a soldier, on his card as well: fire, a name struck out, a silenced skill, freezing hands. */
+.nsHero[data-ail=fire]{border-color:#ff7a2c;box-shadow:0 0 12px #ff5a1ab0,inset 0 -14px 16px -8px #ff6a1ecc}.nsHero[data-ail=numb]{border-color:#9fe6ff;box-shadow:inset 0 0 12px #9fe6ffb0}
+.nsHero[data-ail=hush]{border-color:#b08cff}.nsHero[data-ail=hush] .en{background:#5b4a86}.nsHero[data-ail=blank] .nsName{color:#0000;text-shadow:none}.nsHero[data-ail=blank] .nsName:after{content:"";position:absolute;inset:9px 5px 1px;background:#0b080a;border:solid #e6dcc4;border-width:1px 0;border-radius:45% 20%/60% 40%;rotate:-3deg}

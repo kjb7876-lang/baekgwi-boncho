@@ -627,7 +627,7 @@ const Rx = (() => {
       const active=Math.min(dt,u.rxBuff.left);
       if(u.hp>0&&active>0){
         const regen=effects(u,null).regen;
-        if(regen)u.hp=Math.min(Roster.stats(u).hp,u.hp+regen*active);
+        if(regen&&!(u._blank>0))u.hp=Math.min(Roster.stats(u).hp,u.hp+regen*active);
       }
       u.rxBuff.left-=dt;
       if(u.rxBuff.left<=0){u.rxBuff=null;u.rxShield=0;}

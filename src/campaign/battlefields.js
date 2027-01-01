@@ -89,7 +89,7 @@ const Battlefields=(()=>{
   function step(dt){
     if(!active()||current().terrain!=='garden')return;
     const lane=current().lane;
-    for(const u of S.units)if(u.slot>=0&&u.slot<9&&Math.floor(u.slot/3)===lane&&u.hp>0)u.hp=Math.min(Roster.stats(u).hp,u.hp+dt);
+    for(const u of S.units)if(u.slot>=0&&u.slot<9&&Math.floor(u.slot/3)===lane&&u.hp>0&&!(u._blank>0))u.hp=Math.min(Roster.stats(u).hp,u.hp+dt);
   }
   function summary(f=current()){const t=terrain[f.terrain];return ['윗길','가운뎃길','아랫길'][f.lane]+' · '+t.tip+' / '+approachNames[f.approach]+' / '+traitNames[f.trait];}
   // The tall night sees the ground from above: the same terrain, laid as objects on the lane instead of a painted band.
