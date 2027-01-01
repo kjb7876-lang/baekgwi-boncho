@@ -74,6 +74,13 @@ const MusterScene=(()=>{
   }
   const mid=c=>(c%3*100+50)+' '+(Math.floor(c/3)*100+50);
   // from: the first soldier of this turn who has not been shown yet. only: the rows to light.
+  /* 대박: 반 박자 어두워졌다가 금빛이 터진다. 명장이 나왔을 때와 별 셋으로 합쳤을 때만 쓴다. 돌려주는 값은 터지기까지의 시간(ms). */
+  const HUSH=500;
+  function jackpot(card=''){
+    if(typeof document==='undefined'||!document.body?.append)return 0;
+    const n=document.createElement('div');n.className='jackpot';n.setAttribute('aria-hidden','true');n.innerHTML='<i class="cmRays"></i>'+(card?'<div>'+card+'</div>':'');document.body.append(n);
+    play('drum');setTimeout(()=>{play('fever');buzz('success');},still()?0:HUSH);setTimeout(()=>n.remove(),HUSH+1250);return still()?0:HUSH;
+  }
   function tell(t,from,only){
     const box=el('mrBoard');if(!box||!t)return;
     box.classList.remove('run','tense');for(const n of box.querySelectorAll('.hope'))n.classList.remove('hope');
@@ -82,9 +89,10 @@ const MusterScene=(()=>{
       const cells=Muster.ROWS[r.row];el('mrLines').insertAdjacentHTML('beforeend','<path d="M'+cells.map(mid).join('L')+'"/>');
       for(const c of cells)box.querySelector('[data-c="'+c+'"]')?.classList.add('win');play('match',4+i*2);
     }));
-    wait(rows.length?rows.length*260+60:40,()=>{
+    const lit=rows.length?rows.length*260+60:40;if(top)wait(lit,()=>jackpot());
+    wait(lit+(top&&!still()?HUSH:0),()=>{
       const coins=rows.some(r=>r.kind==='coin'),best=rows.find(r=>r.kind!=='coin');
-      if(top){box.classList.add('top');play('fever');buzz('success');call('명장!',Muster.TIERS.legend.star,'top');}
+      if(top){box.classList.add('top');call('명장!',Muster.TIERS.legend.star,'top');}
       else if(best){box.classList.add('hit');play('relic');buzz('success');call(best.kind==='flag'?'깃발 셋!':name(best.kind)+' 셋!',2);}
       else if(coins){play('chink',5);call('엽전 +'+t.coins+'냥');}
       else{box.querySelector('[data-c="4"]')?.classList.add('win');play(got.length?'recruit':'chink');}
@@ -126,5 +134,5 @@ const MusterScene=(()=>{
       else{play('move');wait(55+i*i*3.2,flip);}
     };flip();
   }
-  return {open,wants,able,go,more,nudge,hurry,left,busy:()=>busy};
+  return {jackpot,open,wants,able,go,more,nudge,hurry,left,busy:()=>busy};
 })();

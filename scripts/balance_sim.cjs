@@ -268,8 +268,8 @@ function campaign({seed=18210321,difficulty='standard',policy='steady',maxDays=2
     const fed=game.run('SimPlayer.camp(__p)');
     const odds=game.read('typeof Captain==="undefined"?null:({ours:Captain.might(),foe:Battle.forecast().hp,p:Captain.odds(),stars:S.units.map(u=>u.star),jars:Jars.left()})');
     const before=game.read('({day:S.wave,gold:Math.floor(S.gold),wall:S.wall,maxWall:S.maxWall,node:Campaign.nodeId(),field:Battlefields.current().id,fields:Battlefields.total(),level:S.level,score:S.day.formula?.score??null,squad:SimPlayer.squad()})');
-    // Boss nights can be kept as they stood at the camp, to be fought again under other numbers (scripts/boss_lab.cjs).
-    if(process.env.SAVES&&game.run("Battle.forecast().kind==='boss'"))saves.push({day:game.run('S.wave'),final:!!game.run('CampaignEnemies.leadBoss()'),state:game.run('JSON.stringify(S)')});
+    // Boss nights can be kept as they stood at the camp, to be fought again under other numbers (scripts/boss_lab.cjs). SAVE_DAYS=all keeps every night.
+    if(process.env.SAVES&&(process.env.SAVE_DAYS==='all'||game.run("Battle.forecast().kind==='boss'")))saves.push({day:game.run('S.wave'),final:!!game.run('CampaignEnemies.leadBoss()'),state:game.run('JSON.stringify(S)')});
     if(!game.run('startWave()'))throw Error('night did not start on day '+days);
     const purse=game.read('({in:{...S.day.purse?.in},out:{...S.day.purse?.out}})');
     const threat=game.run('S.battle.threat'),kind=game.run('Battle.status().kind'),doses=game.read('S.battle.doses||null');

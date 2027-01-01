@@ -76,13 +76,13 @@ const NightStage=(()=>{
       '<div class="nsBoss" id="nsBoss" hidden><i class="nsBossFace" id="nsBossFace"></i><div><span class="nsBossName"><i id="nsBossRank"></i><b id="nsBossName"></b><small id="nsBossNote"></small></span><span class="nsBossBar"><i class="lag" id="nsBossLag"></i><i class="hp" id="nsBossHp"></i><i class="sh" id="nsBossSh"></i></span></div></div>'+
       '<div class="nsSignal" id="nsSignal"><b id="nsSigTitle"></b><span id="nsSigText"></span><em id="nsSigClock"></em></div>'+
       '<div class="nsIntro" id="nsIntro" aria-hidden="true"></div>'+
-      '<div class="nsStreak" id="nsStreak" aria-hidden="true"><b></b><span>연속 퇴치</span></div><div class="nsSurge" id="nsSurge" aria-hidden="true"><b>기세!</b><span>공격 +30%</span></div>'+
+      '<div class="nsStreak" id="nsStreak" aria-hidden="true"><b></b><span></span></div>'+
       '<div class="nsLanes" id="nsLanes">'+['윗길','가운뎃길','아랫길'].map((n,i)=>'<button type="button" id="nsLane'+i+'" onclick="NightStage.drum('+i+')" aria-label="'+n+' 집중 공격 북"><span>'+art.drum+'</span></button>').join('')+'</div>'+
       '<div class="nsRest" id="nsRest" hidden><div class="nsRestCard"><h2>잠시 멈춤</h2><p id="nsRestInfo"></p><button type="button" class="nsGo" onclick="togglePause()">계속 지키기</button>'+
       '<div class="nsRestRow"><button type="button" id="nsSnd" onclick="NightStage.sound(\'sound\')"></button><button type="button" id="nsMus" onclick="NightStage.sound(\'music\')"></button></div>'+
       '<div class="nsRestRow"><button type="button" onclick="openPanel(\'settings\')">설정</button><button type="button" onclick="openPanel(\'help\')">도움말</button></div>'+SaveRoom.rest()+'</div></div>';
     deckEl=document.createElement('div');deckEl.id='nightDeck';
-    deckEl.innerHTML='<div class="nsGateRow"><span class="nsGateIcon">'+icon('gate')+'</span><div class="nsGate" id="nsGate"><i class="lag" id="nsWallLag"></i><i class="hp" id="nsWallHp"></i><i class="ward" id="nsWallWard"></i><b id="nsWallNum"></b></div>'+
+    deckEl.innerHTML='<div class="nsGateRow"><span class="nsGateIcon">'+icon('gate')+'</span><div class="nsGate" id="nsGate"><i class="lag" id="nsWallLag"></i><i class="hp" id="nsWallHp"></i><i class="omen" id="nsWallOmen"></i><i class="ward" id="nsWallWard"></i><b id="nsWallNum"></b></div>'+
       '<div class="nsCharms" id="nsCharms" aria-label="남은 등불"><small>등불</small><i></i><i></i><i></i></div></div>'+
       '<div class="nsHeroes" id="nsHeroes"></div>'+
       '<div class="nsActs" id="nsActs"><button type="button" class="nsAct" id="nsJar" onclick="NightStage.jar()" hidden><span class="nsArt">'+Jars.icon+'</span><b>탕약</b><small><em></em></small><i id="nsJarTip"></i></button>'+SKILLS.map(s=>'<button type="button" class="nsAct" id="nsAct-'+s.id+'" onclick="NightStage.use(\''+s.id+'\')"><span class="nsArt">'+art[s.id]+'</span><b>'+s.name+'</b><small><i class="nsCoin"></i><em></em></small></button>').join('')+
@@ -157,28 +157,29 @@ const NightStage=(()=>{
       if(!same)kick(box,'enter',700);
     }
     text('nsBossName',e.name);
-    // The lower ranks have a narrow gauge; the ribbon beneath it carries the count.
-    text('nsBossNote',e.channel>0?Arts.title(e)+(e.boss?' '+Math.ceil(e.channel)+'초 · '+(e.breakHits||0)+'/'+(e.need||2):''):(e.boss?Duel.open(e):Arts.open(e))?(e.boss?'빈틈 · 지금 몰아치세요':'빈틈!'):e.campaignFinal&&e.phase===2&&e.seals>0?'계약 '+e.seals+'겹':'대응 '+e.rx);
+    // The clock over its head says what is coming; the gauge only says what answers it.
+    text('nsBossNote',e.channel>0?'':(e.boss?Duel.open(e):Arts.open(e))?'빈틈!':e.campaignFinal&&e.phase===2&&e.seals>0?'계약 '+e.seals+'겹':'대응 '+e.rx);
     flag(box,'channel',e.channel>0);flag(box,'open',e.boss?Duel.open(e):Arts.open(e));flag(box,'turn',e.boss&&Duel.turning(e));
     const k=e.hp/e.maxHp;width('nsBossHp',k);width('nsBossLag',k);width('nsBossSh',(e.shield||0)/e.maxHp);
   }
-  // Coming-up notices stay small; only what needs a hand grows into a red ribbon.
+  // One line under the gauges, and only when a hand is needed or something has just happened. Everything else is drawn on the field.
   function signal(){
-    const s=Battle.status(),box=el('nsSignal'),secs=Number.isFinite(s.seconds)?Math.max(0,Math.ceil(s.seconds)):'';
-    const quiet=!s.alert&&secs==='';
-    // The art's own name stands over the one who casts it; here is only what to do about it.
-    text('nsSigTitle',s.chant?'지금 끊으세요':s.label);text('nsSigText',quiet?'':s.chant?s.brief:s.detail);text('nsSigClock',secs===''?'':secs);
-    flag(box,'alert',s.alert);flag(box,'quiet',quiet);
+    const s=Battle.status(),box=el('nsSignal'),loud=s.alert&&!s.plain,secs=loud&&Number.isFinite(s.seconds)?Math.max(0,Math.ceil(s.seconds)):'';
+    // In the first week the line also says what stops the blow.
+    text('nsSigTitle',loud?s.label:'');text('nsSigText',!loud?'':s.chant?S.wave<=7?'등불로 막기':'':s.detail);text('nsSigClock',secs);
+    flag(box,'alert',loud);flag(box,'chant',s.chant);flag(box,'quiet',!loud);
     // A boss is speaking, or its next stand is being named, where this ribbon hangs; its own gauge still counts the blow down.
     flag(hudEl,'naming',CombatFX.naming());flag(hudEl,'speech',CombatFX.naming()||!!el('fieldVfx').querySelector('.bossLine'));
     flag(el('fieldArt'),'coach',!el('firstDayGuideNight').hidden);
-    const key=s.alert?s.label:'';
+    const key=loud?s.label:'';
     if(key!==signalKey){signalKey=key;if(key)kick(box,'pop',420);}
   }
   function gate(b){
     const k=S.wall/Math.max(1,S.maxWall),box=el('nsGate');
     width('nsWallHp',k);width('nsWallLag',k);
     const ward=(b.wardTime||0)>0?(b.wardHP||0):0;
+    // The part of the gate that the blow now being wound up will take, if nobody breaks it.
+    const loss=clamp(Battle.omen()-ward/S.maxWall,0,k),om=el('nsWallOmen');if(loss>0)om.style.left=(100*(k-loss)).toFixed(1)+'%';width('nsWallOmen',loss);flag(box,'omen',loss>0);
     width('nsWallWard',ward/S.maxWall*1.6);
     text('nsWallNum',Math.ceil(S.wall)+' / '+S.maxWall+(ward?'  +'+Math.ceil(ward):''));
     flag(box,'mid',k<=.6&&k>.3);flag(box,'low',k<=.3);flag(hudEl,'peril',k<=.3&&S.phase==='combat');
@@ -197,7 +198,7 @@ const NightStage=(()=>{
     const key=list.map(u=>u.uid+u.type+u.star).join();
     if(key!==heroKey){
       heroKey=key;host.dataset.n=list.length>6?'many':'few';
-      host.innerHTML=list.map(u=>'<button type="button" class="nsHero" id="nsHero'+u.uid+'" onclick="Roster.inspect('+u.uid+')"><span class="nsFace" style="'+face(u.type)+'"></span><span class="nsStars">'+'★'.repeat(u.star)+'</span><span class="nsName">'+Annals.name(u)+'</span><span class="nsBars"><i class="hp"></i><i class="en"></i></span></button>').join('');
+      host.innerHTML=list.map(u=>'<button type="button" class="nsHero" id="nsHero'+u.uid+'" onclick="Roster.inspect('+u.uid+')"><span class="nsFace" style="'+face(u.type)+'"></span><span class="nsStars">'+'★'.repeat(u.star)+'</span><span class="nsBars"><i class="hp"></i><i class="en"></i></span></button>').join('');
     }
     for(const u of list){
       const n=el('nsHero'+u.uid);if(!n?.querySelector)continue;
@@ -297,27 +298,23 @@ const NightStage=(()=>{
   // Called when coins leave a fallen foe, so the counter waits for them.
   function expect(){if(on)goldHold=performance.now()+1500;}
   function hideStreak(){clearTimeout(streakTimer);if(hudEl)el('nsStreak').className='nsStreak';}
-  function streak(n){
+  // The run of kills: a small figure in the corner that grows, and jumps when many fall at once (`burst` 1 to 3).
+  function streak(n,burst=0){
     if(!on||n<3)return;
     const box=el('nsStreak');box.children[0].textContent=n;
-    box.className='nsStreak';void box.offsetWidth;box.className='nsStreak show '+(n>=30?'t3':n>=15?'t2':n>=7?'t1':'t0');
+    box.className='nsStreak';void box.offsetWidth;box.className='nsStreak show '+(n>=30?'t3':n>=15?'t2':n>=7?'t1':'t0')+(burst?' b'+burst:'');
     ember(box);clearTimeout(streakTimer);streakTimer=setTimeout(hideStreak,2300);
   }
-  // While the surge lasts the count itself burns: one place on the screen says it, for as long as it is true.
-  let hotUntil=0;
-  function ember(box){const hot=performance.now()<hotUntil;box.classList.toggle('hot',hot);box.children[1].textContent=hot?'기세 · 공격 +30%':'연속 퇴치';}
-  // 기세: seconds of harder shots that a run of kills has brought. The great shout is kept for the first nights, when it has to be
-  // learned, and for the longest run. Shouted three times a night it was only noise over the leader's words.
-  let surgeTimer=0;
+  // While the surge lasts the figure itself burns: one place on the screen says it, for as long as it is true.
+  let hotUntil=0,surgeTimer=0;
+  function ember(box){const hot=performance.now()<hotUntil;box.classList.toggle('hot',hot);box.children[1].textContent=hot?'+30%':'';}
   function surge(sec){
     if(typeof sfx==='function')sfx('streak',sec>5?2:sec>3?1:0);if(typeof haptic==='function')haptic('combo');
     if(!on)return;
-    const last=sec*1000/(S.speed||1),n=el('nsSurge'),shout=sec>=7||S.wave<=3&&(S.battle?.surges||0)<=1;
-    hotUntil=performance.now()+last;ember(el('nsStreak'));
-    n.className='nsSurge';if(shout){void n.offsetWidth;n.className='nsSurge show';flag(hudEl,'surge',true);}
-    clearTimeout(surgeTimer);surgeTimer=setTimeout(()=>{n.className='nsSurge';flag(hudEl,'surge',false);hotUntil=0;ember(el('nsStreak'));},last);
+    const last=sec*1000/(S.speed||1);hotUntil=performance.now()+last;ember(el('nsStreak'));
+    clearTimeout(surgeTimer);surgeTimer=setTimeout(()=>{hotUntil=0;ember(el('nsStreak'));},last);
   }
-  // A leader's name or the great shout is on the screen: a passing note would only be printed through it.
-  const busy=()=>on&&(!!CombatFX.state().banner||!!hudEl?.classList.contains('surge'));
+  // A passing note would only be printed over the fight.
+  const busy=()=>on&&S.phase==='combat';
   return {hud,active:()=>on,busy,wanted,use,drum,rite,jar,help,surge,sound,coin,expect,streak,face,crop,head:HEAD,art,resize(){size='';if(on)paint();}};
 })();

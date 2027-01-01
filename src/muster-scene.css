@@ -76,3 +76,13 @@
 .s4 .cmTurns i{animation:cmStamp .32s calc(var(--i)*120ms) cubic-bezier(.2,.8,.3,1.2) both}
 .s4 .cmTurns i:not(.on){animation:cmFade .3s calc(var(--i)*120ms) both}
 @media(max-height:620px){.cm-reel{--side:min(80vw,38vh)}.cm-reel .cmKicker{display:none}.cm-reel .cmBody{gap:4px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(8px + env(safe-area-inset-bottom,0px))}}
+
+.jackpot{position:fixed;inset:0;z-index:9999;overflow:hidden;pointer-events:none;display:grid;place-items:center;animation:jpDark 1.7s both}
+.jackpot .cmRays{position:absolute;opacity:0;animation:cmTurn 60s linear infinite,jpRays 1.2s .5s both}
+.jackpot div{position:relative;display:grid;justify-items:center;gap:4px;color:#ffe9b0;text-shadow:0 2px #3a1206,0 0 18px #ff9a3c;animation:jpCard 1.2s .5s both}
+.jackpot div :is(svg,.ro-face){width:128px;height:128px;filter:drop-shadow(0 0 22px #ffd76a)}
+.jackpot b{font:900 30px/1.1 var(--serif)}.jackpot strong{font-size:30px;letter-spacing:4px;color:#ffd24a}
+@keyframes jpDark{0%{background:#05030300}6%,28%{background:#050303eb}30%{background:#fff0bcf2}42%{background:#3a1c06c9}80%{background:#3a1c0699}to{background:#3a1c0600}}
+@keyframes jpRays{0%{opacity:1}70%{opacity:.8}to{opacity:0}}
+@keyframes jpCard{0%{opacity:0;transform:scale(2.3)}16%{opacity:1;transform:scale(.94)}24%,82%{opacity:1;transform:none}to{opacity:0;transform:translateY(-14px)}}
+@media(prefers-reduced-motion:reduce){.jackpot{animation:none;background:#3a1c0699}}

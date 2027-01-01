@@ -86,7 +86,7 @@ const CombatSprites=(()=>{
   // Each picture is lit once: ours by the lanterns on the wall behind them, theirs from behind by the fires on the horizon.
   // A dark contour goes under both, so a figure keeps its shape on any ground.
   const lit=new Map();
-  const LAMP={ours:{tone:'#fff8ea',lift:.07,rim:'#ffcf86',from:[-1,-.55],glow:.9},theirs:{tone:'#939cb4',lift:0,rim:'#ff7443',from:[1,-.6],glow:.95}};
+  const LAMP={ours:{tone:'#ffffff',lift:.16,rim:'#ffe09a',from:[-1,-.55],glow:1},theirs:{tone:'#a3a9c0',lift:.05,rim:'#ff6a3c',from:[1,-.6],glow:1}};
   const ourSide=key=>!!RIGS[key]||key==='missionary';
   function lamplight(key,image){
     if(!dark||typeof CombatFX!=='undefined'&&CombatFX.thrifty())return image;
@@ -113,8 +113,8 @@ const CombatSprites=(()=>{
         const ink=flat('#070b0d'),r=2.1*k;
         for(let i=0;i<8;i++)x.drawImage(ink,Math.cos(i*Math.PI/4)*r,Math.sin(i*Math.PI/4)*r);
         x.drawImage(body,0,0);
-        x.globalAlpha=.3*to.glow;x.drawImage(rim(6),0,0);
-        x.globalAlpha=to.glow;x.drawImage(rim(1.9),0,0);
+        x.globalAlpha=.36*to.glow;x.drawImage(rim(6),0,0);
+        x.globalAlpha=to.glow;x.drawImage(rim(2.6),0,0);
       });
     }catch{out=null;}
     lit.set(key,out);

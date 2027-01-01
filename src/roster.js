@@ -304,8 +304,9 @@ const Roster = (() => {
     S.units=S.units.filter(u=>!ids.has(u.uid));const joined=Annals.join(keep,fuel);keep.star++;train(type,mod('fusionXP'));keep.hp=stats(keep).hp;keep.energy=skills[type].start;S.gold+=mod('fusionGold');S.rosterSelected=null;Captain.seat(keep);
     const voucher=familyCount('camp')>=4;
     if(voucher)S.relicCampRefresh=true;
-    toast(`${H[type].name} ${keep.star}성 합성 · ${joined.join(', ')}, ${Annals.say('{a:과}',{a:Annals.name(keep)})} 한 대열${voucher?' · 명단 무료 갱신 1회':''}`);sound('fusion');commit();
-    if(typeof document!=='undefined'){const fx=document.createElement('div');fx.className='ro-fusion-fx';fx.innerHTML=`${portrait(type,keep.star)}<strong>${'★'.repeat(keep.star)}</strong>`;document.body.append(fx);setTimeout(()=>fx.remove(),1150);}return keep;
+    toast(`${H[type].name} ${keep.star}성 합성 · ${joined.join(', ')}, ${Annals.say('{a:과}',{a:Annals.name(keep)})} 한 대열${voucher?' · 명단 무료 갱신 1회':''}`);if(keep.star<3)sound('fusion');commit();
+    if(keep.star===3)MusterScene.jackpot(portrait(type,3)+'<b>'+H[type].name+'</b><strong>★★★</strong>');
+    else if(typeof document!=='undefined'){const fx=document.createElement('div');fx.className='ro-fusion-fx';fx.innerHTML=`${portrait(type,keep.star)}<strong>${'★'.repeat(keep.star)}</strong>`;document.body.append(fx);setTimeout(()=>fx.remove(),1150);}return keep;
   }
   function drill(uid){const u=S.units.find(a=>a.uid===uid);if(!u||u.star!==3||!preparing())return false;const cost=10+2*trainingLv(u.type);if(S.gold<cost)return fail(`수련에 ${cost}냥이 필요합니다.`);const before=stats(u).hp;S.gold-=cost;train(u.type,48);u.hp=Math.min(stats(u).hp,u.hp+stats(u).hp-before);toast(`${H[u.type].name} 영구 수련 경험치 +48`);commit();return true;}
   function relicChoices(){

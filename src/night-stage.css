@@ -66,13 +66,13 @@ body[data-nightstage] #nightHud{display:block;position:absolute;inset:0;z-index:
 .nsSignal{display:flex;align-items:center;justify-content:center;gap:7px;width:fit-content;max-width:100%;margin:9px auto 0;padding:5px 11px;border-radius:14px;background:#0b1415b8;border:1px solid #6f7a5f8c;color:#e8e2c8;font-size:12px;line-height:1.25;text-shadow:0 1px 2px #000}
 .nsSignal b{font:700 13.5px/1.2 var(--serif);color:#f3e2b4;white-space:nowrap}
 .nsSignal span:empty,.nsSignal em:empty{display:none}
-.nsSignal span{min-width:0;color:#d5d8c4;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:keep-all}
+.nsSignal span{min-width:0;color:#d5d8c4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .nsSignal em{flex:none;font:800 17px/1 var(--serif);font-style:normal;color:#ffe0a0;min-width:1.1em;text-align:center}
-.nsSignal.quiet{background:none;border-color:transparent}
-.nsSignal.alert{padding:8px 16px;border-radius:5px;border-color:#f0a56b;background:linear-gradient(90deg,#54180fcc,#8b2b1af2 22% 78%,#54180fcc);box-shadow:0 3px 18px #0009}
-.nsSignal.alert b{font-size:16px;color:#ffedc6}
+.nsSignal.quiet{visibility:hidden}
+.nsSignal.alert{padding:5px 14px;border-radius:5px;border-color:#c9a268;background:#1c1512e6}.nsSignal.chant{border-color:#ff8a5c;background:#7a2013ee}
+.nsSignal.alert b{font-size:15px;color:#ffedc6}
 .nsSignal.alert span{color:#ffdcbb}
-.nsSignal.alert em{font-size:23px;color:#fff0be}
+.nsSignal.alert em{font-size:19px;color:#fff0be}
 .nsSignal.pop{animation:nsPop .42s cubic-bezier(.2,1.5,.4,1)}
 body[data-nightstage=after] :is(.nsWave,.nsSignal,.nsBoss,.nsLanes,.nsPurse,.nsBtn){visibility:hidden}
 
@@ -83,26 +83,23 @@ body[data-nightstage=after] :is(.nsWave,.nsSignal,.nsBoss,.nsLanes,.nsPurse,.nsB
 .nsIntro span{font:700 16px/1.2 var(--serif);color:#e7c88b;letter-spacing:.02em}
 .nsIntro small{font-size:13px;color:#d9dccb}
 .nsIntro em{font:700 13.5px/1.4 var(--sans);color:#ffb39a;background:#3a120bd9;border-radius:6px;padding:4px 10px;margin-top:4px;max-width:92%}
-#nightHud.naming .nsSurge{visibility:hidden}.nsTitle small.short{color:#ffae95;font-weight:700}#nightHud.short:before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px #5c1a0f66}
+.nsTitle small.short{color:#ffae95;font-weight:700}#nightHud.short:before{content:"";position:absolute;inset:0;pointer-events:none;box-shadow:inset 0 0 70px #5c1a0f66}
 
 /* 연속 퇴치 */
-.nsStreak{display:none;position:absolute;left:14px;top:28.5%;text-align:left;line-height:1;text-shadow:0 2px 0 #26130a,0 0 14px #000a;transform-origin:0 50%}
+.nsStreak{display:none;position:absolute;left:12px;top:23%;text-align:left;line-height:1;text-shadow:0 2px 0 #26130a,0 0 14px #000a;transform-origin:0 50%}
 .nsStreak.show{display:block;animation:nsStreak .36s cubic-bezier(.2,1.7,.4,1)}
-.nsStreak b{position:relative;display:block;font:900 42px/.95 var(--serif);letter-spacing:-.06em;color:#f3ead2}
-.nsSurge{display:none;position:absolute;left:26%;right:0;top:24%;justify-items:center;gap:2px}
-.nsSurge.show{display:grid;animation:nsSurge 1.5s ease-out both}
-.nsSurge b{font:900 58px/1 var(--serif);letter-spacing:-.04em;color:#ffe27a;-webkit-text-stroke:8px #6a1c0a;paint-order:stroke fill}
-.nsSurge span{padding:3px 13px 4px;border-radius:13px;background:#6a1c0ae0;color:#fff0c4;font:800 15px/1.1 var(--serif)}
+.nsStreak b{position:relative;display:block;font:900 27px/.95 var(--serif);letter-spacing:-.06em;color:#f3ead2}
 #nightHud:after{content:"";position:absolute;inset:0;opacity:0;transition:opacity .3s;box-shadow:inset 0 -26px 60px -18px #ff8a2e70,inset 0 0 26px #ffb52e3d;pointer-events:none}
 #nightHud.surge:after{opacity:1}
 .nsStreak span{position:relative;display:inline-block;margin-top:3px;font:700 12.5px/1 var(--serif);color:#d9cfae}
-.nsStreak:before{content:"";position:absolute;left:-22px;top:-30px;width:150px;height:118px;opacity:0;background:radial-gradient(50% 50% at 42% 62%,#ff7a2a9e,#d23a1452 48%,#0000);transition:opacity .25s}
+.nsStreak:before{content:"";position:absolute;left:-18px;top:-20px;width:96px;height:78px;opacity:0;background:radial-gradient(50% 50% at 42% 62%,#ff7a2a9e,#d23a1452 48%,#0000);transition:opacity .25s}
 .nsStreak.hot:before{opacity:1;animation:nsEmber .42s ease-in-out infinite alternate}
 .nsStreak.hot b{color:#ffe9b0;text-shadow:0 0 9px #ff9a3c,0 -5px 14px #ff6a1f,0 -13px 22px #d2321499,0 2px 0 #3a1206}
 .nsStreak.hot span{padding:4px 8px 5px;border-radius:2px;background:#a32a17;color:#fff0d2;text-shadow:none}
-.nsStreak.t1 b{font-size:46px}
-.nsStreak.t2 b{font-size:50px}
-.nsStreak.t3 b{font-size:56px}
+.nsStreak.t1 b{font-size:30px}
+.nsStreak.t2 b{font-size:33px}
+.nsStreak.t3 b{font-size:37px}
+.nsStreak.b1{animation-duration:.5s}.nsStreak.b2,.nsStreak.b3{animation:nsBurst .7s cubic-bezier(.2,1.6,.4,1)}.nsStreak.b3 b{color:#ffe27a}
 
 /* 길마다 놓인 북: 전장 왼쪽 끝, 성벽 안마당 */
 .nsLanes button{position:absolute;left:0;width:50px;height:52px;padding:0;border:0;background:none;display:grid;place-items:center}
@@ -137,6 +134,7 @@ body[data-nightstage=after] #nightDeck>div{visibility:hidden}
 .nsGate i{position:absolute;left:0;top:0;bottom:0}
 .nsGate .lag{background:#ffd9a5;transition:width .8s cubic-bezier(.4,0,.6,1) .2s}
 .nsGate .hp{background:linear-gradient(#b6e397,#5b9a5e 48%,#2f6241);transition:width .18s linear}
+.nsGate .omen{background:repeating-linear-gradient(115deg,#ff5a3c 0 5px,#ffd0a0 5px 8px);animation:nsChannel .3s ease-in-out infinite alternate}
 .nsGate .ward{top:auto;height:5px;background:linear-gradient(#e3fbff,#6fc3dd);box-shadow:0 0 8px #8fe3ff;transition:width .2s}
 .nsGate:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(90deg,#0000 0 calc(10% - 1px),#0006 calc(10% - 1px) 10%),linear-gradient(#ffffff4d,#fff0 42%)}
 .nsGate b{position:absolute;z-index:1;inset:0;display:grid;place-items:center;font:800 13px/1 var(--sans);color:#fff;text-shadow:0 1px 2px #000,0 0 3px #000;font-variant-numeric:tabular-nums}
@@ -158,7 +156,6 @@ body[data-nightstage=after] #nightDeck>div{visibility:hidden}
 .nsHero[data-dose=backlash]{border-color:#a978c4}
 .nsFace{position:absolute;left:50%;top:0;width:60px;height:48px;margin-left:-30px;background-repeat:no-repeat}
 .nsStars{position:absolute;left:3px;top:2px;font:700 11px/1 var(--sans);letter-spacing:-2px;color:#ffe08a;text-shadow:0 0 2px #000,0 1px 1px #000}
-.nsName{position:absolute;left:0;right:0;bottom:11px;padding:9px 0 1px;text-align:center;font:700 11px/1 var(--sans);letter-spacing:-.04em;white-space:nowrap;color:#f7ecd0;background:linear-gradient(#0a121100,#0a1211d9 62%);text-shadow:0 1px 2px #000}
 .nsBars{position:absolute;left:0;right:0;bottom:0;height:11px;background:#090e0e;border-top:1px solid #000}
 .nsBars i{position:absolute;left:1px;border-radius:1px;transition:width .24s linear}
 .nsBars .hp{top:1px;height:5px;width:calc(var(--hp,100%) - 2px);background:linear-gradient(#c2ee9e,#57a05c)}
@@ -167,7 +164,7 @@ body[data-nightstage=after] #nightDeck>div{visibility:hidden}
 .nsHero[data-life=low]{animation:nsChannel .6s ease-in-out infinite alternate}
 .nsHero[data-life=down]{filter:grayscale(1) brightness(.62);animation:none}
 .nsHero[data-life=down]:after{content:"×";position:absolute;inset:0 0 11px;display:grid;place-items:center;color:#e9b1a0;font:900 34px/1 var(--sans)}
-.nsHero.bound{filter:saturate(.4) brightness(.8);border-color:#9fd4ee}.nsHero.bound:after{content:"縛";position:absolute;inset:0 0 11px;display:grid;place-items:center;color:#eafaff;font:900 24px/1 var(--serif);text-shadow:0 0 6px #1c3f55,0 1px 2px #000}
+.nsHero.bound{filter:saturate(.4) brightness(.8);border-color:#9fd4ee}
 .nsHero.full .en{background:#e8fbff;box-shadow:0 0 6px #8fe9ff}
 .nsHero.full{box-shadow:0 0 0 1px #8fe9ff,0 0 12px #58cfe8b0,inset 0 0 0 1px #0c1312}
 .nsHero.cast{animation:nsCast .7s ease-out}
@@ -249,8 +246,8 @@ body[data-nightstage] #toast{top:auto;bottom:calc(var(--deck,240px) + 10px);z-in
 @keyframes nsBeat{to{transform:scale(1.18)}}
 @keyframes nsFade{from{opacity:0}}
 @keyframes nsNow{to{transform:translateY(-4px);box-shadow:0 7px 0 #05090a,0 0 20px #ffd06ad0,inset 0 0 0 2px #0a100f}}
-@keyframes nsSurge{0%{transform:scale(2.2);opacity:0}16%{transform:scale(.94);opacity:1}24%{transform:scale(1)}72%{opacity:1}100%{transform:translateY(-14px);opacity:0}}
 @keyframes nsEmber{to{transform:translateY(-5px) scale(1.07);opacity:.78}}
+@keyframes nsBurst{from{transform:scale(3.2);filter:brightness(2)}}
 @keyframes nsStreak{from{transform:scale(2);opacity:0}}
 @keyframes nsFlash{0%{opacity:.95;transform:scale(.6)}100%{opacity:0;transform:scale(1.35)}}
 @keyframes nsCast{0%{filter:brightness(1.45);transform:translateY(-7px) scale(1.08)}100%{filter:none;transform:none}}
@@ -262,4 +259,4 @@ body[data-nightstage] #toast{top:auto;bottom:calc(var(--deck,240px) + 10px);z-in
 @keyframes nsStill{0%,92%{opacity:1}100%{opacity:0}}
 /* What an art has left on a soldier, on his card as well: fire, a name struck out, a silenced skill, freezing hands. */
 .nsHero[data-ail=fire]{border-color:#ff7a2c;box-shadow:0 0 12px #ff5a1ab0,inset 0 -14px 16px -8px #ff6a1ecc}.nsHero[data-ail=numb]{border-color:#9fe6ff;box-shadow:inset 0 0 12px #9fe6ffb0}
-.nsHero[data-ail=hush]{border-color:#b08cff}.nsHero[data-ail=hush] .en{background:#5b4a86}.nsHero[data-ail=blank] .nsName{color:#0000;text-shadow:none}.nsHero[data-ail=blank] .nsName:after{content:"";position:absolute;inset:9px 5px 1px;background:#0b080a;border:solid #e6dcc4;border-width:1px 0;border-radius:45% 20%/60% 40%;rotate:-3deg}
+.nsHero[data-ail=hush]{border-color:#b08cff}.nsHero[data-ail=hush] .en{background:#5b4a86}.nsHero[data-ail=blank]{border-color:#e6dcc4;filter:sepia(.6)}

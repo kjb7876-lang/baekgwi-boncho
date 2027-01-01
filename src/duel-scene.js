@@ -25,7 +25,7 @@ const DuelScene=(()=>{
     const m=mark(e),kind=matter[e.key]||'rock';m[what]=clock;
     if(what==='wind'&&e.move==='art'){
       sound('roar');sound('windup',voice(e),e);add({what:'ring',x:e.x,y:e.y,color:e.color||'#c88573',r:210,life:.9});
-      CombatFX.cutIn(e,Duel.title(e),'등불 '+e.need+'번으로 끊으세요');return;
+      CombatFX.cutIn(e,Duel.title(e),'등불 '+e.need+'번으로 끊기');return;
     }
     if(what==='wind'){m.struck=undefined;sound('windup',voice(e),e);return;}
     if(what==='land'){
@@ -198,28 +198,11 @@ const DuelScene=(()=>{
       }
     }
     const e=chief(b);
-    if(e){const y=dial(g,l,e,l.tall?160*k:112,l.tall?20:14);if(e.move!=='art'||e.channel<3.2)ArtsScene.label(g,l,e.x,y-(l.tall?40:28),Duel.title(e),'#ff8a5c');}
+    if(e)ArtsScene.warn(g,l,e,l.tall?160*k:112,t);
     g.restore();
-  }
-  // The hand of the clock over one who winds up, and one small flame for every hit it takes. Returns where it stands.
-  function dial(g,l,e,up,r){
-      const w=clamp(1-e.channel/(e.windup||4),0,1),x=l.tall?Math.min(e.x,l.f.left+l.f.span-r-14):e.x,y=l.gy(e.y+(marks.get(e)?.leap||0))-up,need=e.need||2,got=e.breakHits||0;
-      oval(g,x,y,r+3.5,r+3.5,'rgba(16,12,11,.78)');
-      g.strokeStyle='rgba(255,190,150,.25)';g.lineWidth=4;g.beginPath();g.arc(x,y,r,0,TAU);g.stroke();
-      g.strokeStyle=w>.7?'#ff7650':'#ffab7e';g.beginPath();g.arc(x,y,r,-Math.PI/2,-Math.PI/2+TAU*Math.max(.003,1-w));g.stroke();
-      // One small flame for every hit it takes to break the blow; a lit one has been struck.
-      for(let i=0;i<need;i++){
-        // Up to three stand inside the ring; an art asks for more, and they go round it.
-        const turn=-Math.PI/2+(i-(need-1)/2)*.62,many=need>3,fx=many?x+Math.cos(turn)*(r+13):x+(i-(need-1)/2)*(need>2?10.6:12.6),fy=many?y+Math.sin(turn)*(r+13):y,lit=i<got,s=need>2?.7:.9;
-        if(lit)NightScene.glow(g,fx,fy,11,'#ffd37a',.8);
-        g.save();g.translate(fx,fy);g.scale(s,s);g.beginPath();g.moveTo(0,-9);g.bezierCurveTo(1,-4,6,-1,5,4);g.bezierCurveTo(4,8,-4,8,-5,4);g.bezierCurveTo(-6,-1,-1,-4,0,-9);g.closePath();
-        if(lit){g.fillStyle='#ffe6a3';g.fill();}else{g.strokeStyle='rgba(255,222,176,.85)';g.lineWidth=1.8;g.stroke();}g.restore();
-      }
-      if(e.need>3){g.fillStyle='#ffe6bd';g.font='800 '+(r*1.1).toFixed(0)+'px Seogwan, serif';g.textAlign='center';g.textBaseline='middle';g.fillText(Math.max(0,need-got),x,y+1);}
-      return y;
   }
   // The colour of the fire round it: its own, or lamplight while it stands open.
   const aura=e=>Duel.open(e)?'#ffd27a':e.color||'#af6b57';
   const note=(what,e)=>{const m=mark(e);m[what]=clock;if(what==='land')m.blow=e.move;};
-  return {dial,note,brush:{clamp,out,chance,oval,trail,smoke,add},step,show,tread,pose,act,limelight,leap:e=>marks.get(e)?.leap||0,front:e=>(e.boss||e.grade)&&since(e,'land')<.6?20:0,ground,over,aura,reset,since,state:()=>({acts:acts.length,scars:scars.length,dim})};
+  return {note,brush:{clamp,out,chance,oval,trail,smoke,add},step,show,tread,pose,act,limelight,leap:e=>marks.get(e)?.leap||0,front:e=>(e.boss||e.grade)&&since(e,'land')<.6?20:0,ground,over,aura,reset,since,state:()=>({acts:acts.length,scars:scars.length,dim})};
 })();

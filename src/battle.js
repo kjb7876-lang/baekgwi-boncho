@@ -289,14 +289,6 @@ const Battle = (() => {
     g.beginPath();for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,q=i%2?r*.46:r;g.lineTo(x+Math.cos(a)*q,y+Math.sin(a)*q);}g.closePath();
     g.lineJoin='round';g.lineWidth=2.2;g.strokeStyle='#2a1608';g.stroke();g.fillStyle='#ffd95e';g.fill();
   }
-  // One voice at a time: of six skills going off together only the first is named over the field. The cards below flash for the rest.
-  let call={uid:null,at:-9};
-  function called(u,t){
-    if(call.uid===u.uid&&t>=call.at&&t-call.at<1)return true;
-    if(t>=call.at&&t-call.at<1.9)return false;
-    if(u._skillGlow<.6)return false;
-    call={uid:u.uid,at:t};return true;
-  }
   // What holds a soldier caught by a great foe's art: ice, a coffin, a spell from above, or a ringing head. The ring overhead runs out with it.
   function snare(g,u,t){
     const how=u._bondage,left=clamp(u._bound,0,1),y=-34,bright=CombatFX.thrifty()?()=>{}:(r,color,a)=>NightScene.glow(g,0,y,r,color,a);
@@ -320,7 +312,7 @@ const Battle = (() => {
       for(let i=0;i<5;i++){const x=-18+i*9,s=i%2?1:-1;strand(x,4,x+s*15,-22,x*.3+s*3,-46-i%2*9,'#2f2413',5.4);strand(x,4,x+s*15,-22,x*.3+s*3,-46-i%2*9,'#8d9c58',2.4);}
     }else if(how==='sleep'){
       bright(38,'#93abff',.4);
-      for(let i=0;i<3;i++){const q=(t*.55+i/3)%1;g.save();g.globalAlpha*=Math.sin(Math.PI*q);g.translate(10+q*15,-62-q*30);g.rotate(.25*Math.sin(t*2+i));g.font='800 '+(9+8*q).toFixed(1)+'px Seogwan, serif';g.textAlign='center';g.lineWidth=2.4;g.strokeStyle='#1c2446';g.strokeText('꿈',0,0);g.fillStyle='#dfe6ff';g.fillText('꿈',0,0);g.restore();}
+      for(let i=0;i<3;i++){const q=(t*.55+i/3)%1;g.globalAlpha=Math.min(1,.35+left)*Math.sin(Math.PI*q);ellipse(g,9+q*15,-60-q*26,2+3.4*q,2+3.4*q,'rgba(214,224,255,.85)');}
     }else if(how==='thrall'){
       bright(40,'#d77cc0',.45);
       for(const [x,h] of [[-13,-30],[0,-52],[13,-30]])strand(x,h,x+5*Math.sin(t*3+x),-84,x*.35,-128,'rgba(232,150,212,.85)',1.5);
@@ -330,7 +322,9 @@ const Battle = (() => {
     }
     g.restore();
   }
-  const girth=u=>(.94+Math.floor(u.slot/3)*.055+Math.min(2,(u.star||1)-1)*.075)*lens.k;
+  const girth=u=>(.92+Math.floor(u.slot/3)*.055+Math.min(2,(u.star||1)-1)*.095)*lens.k;
+  // Over a fight rank is told without a word: a taller figure and the light at his feet, pale, blue, gold.
+  const AURA=['#c3ccb8','#62c4ff','#ffd04f'];
   function heroArt(g,u,p,t) {
     const star=u.star||1,tall=lens.tall;
     const fired=(u._fire||0)>.08,stunned=u.hp<=0,fight=S.phase==='combat';
@@ -348,7 +342,11 @@ const Battle = (() => {
       g.beginPath();g.ellipse(0,1,23,5.8*lens.flat,0,0,TAU);g.stroke();g.restore();
       if(dose==='hungry'&&!stunned)g.globalAlpha=.8;
     }
-    if(star>=2&&!(tall&&fight) || u.rxShield>0 || u.skillShield>0){
+    if(tall&&fight&&!stunned){
+      const n=Math.min(3,star)-1,ry=5.8*lens.flat;
+      if(n&&!CombatFX.thrifty())NightScene.glow(g,0,1,23+3*n,AURA[n],.26+.1*n,ry*1.4);
+      g.strokeStyle=AURA[n];g.lineWidth=1.1+.3*n;const was=g.globalAlpha;g.globalAlpha*=n?.72:.45;g.beginPath();g.ellipse(0,1,20+n*1.5,ry*(.86+.07*n),0,0,TAU);g.stroke();g.globalAlpha=was;
+    }else if(star>=2||u.rxShield>0||u.skillShield>0){
       g.strokeStyle=u.skillShield>0?'#9edfd2':u.rxShield>0?'#b9e8bd':'#ccb464';g.lineWidth=1.45;g.beginPath();g.ellipse(0,0,18+star,4.6*lens.flat,0,0,TAU);g.stroke();
     }
     if(!stunned&&u._skillGlow>0&&!CombatFX.thrifty()){
@@ -381,6 +379,7 @@ const Battle = (() => {
         const y=7*lens.flat*.78;
         // Only the wounded show a bar; spirit is on the cards.
         if(life<.995)meter(g,-14,y,28,3.4,life,life<.32?'#e0644a':life<.6?'#e3b85c':'#8fd07f');
+        const guard=(u.rxShield||0)+(u.skillShield||0);if(guard>0){g.fillStyle='rgba(168,222,255,.9)';g.fillRect(-14,y-2.6,28*clamp(guard/(stats.hp*.5),.12,1),1.8);}
       }else{
         g.fillStyle='rgba(18,34,31,.68)';g.fillRect(-11,5,22,2.5);
         g.fillStyle=life<.32?'#cb765a':'#a4ce9b';g.fillRect(-11,5,22*clamp(life,0,1),2.5);
@@ -392,12 +391,6 @@ const Battle = (() => {
           g.fillStyle='rgba(45,44,32,.62)';g.fillRect(-11,8.2,22,1.7);g.fillStyle='#d4bc82';
           g.fillRect(-11,8.2,22*clamp(1-u._cd/(u._reload||stats.period),0,1),1.7);
         }
-      }
-      if(tech&&u._skillGlow>0&&(!tall||called(u,t))){
-        const k=clamp(u._skillGlow/.8,0,1),rise=(1-k)*7,size=tall?12.5:10,label=tall?Annals.name(u)+' · '+tech.name:tech.name;
-        g.globalAlpha=Math.min(1,k*2.4);g.textAlign='center';g.lineJoin='round';g.font='800 '+size+'px Seogwan, serif';
-        g.lineWidth=3;g.strokeStyle='rgba(13,20,17,.92)';g.strokeText(label,0,crown-5-rise);
-        g.fillStyle='#ffe7a4';g.fillText(label,0,crown-5-rise);
       }
     }
     g.restore();
@@ -741,8 +734,8 @@ const Battle = (() => {
     beats:[0,10.5,22.5,35.5,48],trialBeats:[0,13,25,37,49], // latest arrival of each watch; an empty field calls the next one sooner
     bossRank:.44,                                   // extra health for every boss met before this one in the run
     bossBeats:[0,26,52],                            // latest arrival of the three beats of a boss night; each turn of the fight calls the next one sooner
-    siegeBase:8,siegeGrow:.15,siegeCap:12,siegeBeat:1.6,siegeRise:.06, // a boss at the gate
-    leak:6,leakElite:16,leakChief:26,leakTiny:4,leakSiege:4,
+    siegeBase:5,siegeGrow:.15,siegeCap:9,siegeBeat:1.6,siegeRise:.06, // a boss at the gate
+    leak:4,leakElite:10,leakChief:16,leakTiny:3,leakSiege:3,
     // Every beat brings a pack of small foes behind its leaders. They fall to a stray blow but come in numbers.
     packBase:6,packBoss:4,packGrow:.4,packCap:8,packLast:2,packHp:.13,packHarm:.22,packLeak:1,packPay:7,packEdge:596,packRush:1.4, // packPay: every 7th pays a coin
     // More packs run in on the heels of the first, each on another lane, so a watch keeps coming: [day, [[seconds after, how many], …]].
@@ -760,7 +753,6 @@ const Battle = (() => {
     grudgePay:3,                                    // coins each step of the grudge pays at dawn
     leadHp:.7,                                      // leaders carry a little less now that they do not come alone
     jarPower:.37,jarBoss:.5,jarWide:97,jarDeep:37,jarSlow:.7,jarSoak:3, // a thrown jar: share of an ordinary foe's health, at bosses, half width along the lane and across it, pace, seconds
-    curseBase:10,curseCap:14,
     veteranLevels:1,veteranCap:7,                   // owner levels kept per recovered region after a restart
     repair:0                                        // gate repaired for free after each night (repairs now cost coins: Purse.repair)
   };
@@ -926,12 +918,14 @@ const Battle = (() => {
   function spawn(spec,x,y,small=false){
     const b=S.battle;if(!b||b.enemies.length>=MAX_ENEMIES&&!Arts.grade(spec))return null;
     const e=makeEnemy(spec,x,y,small);b.enemies.push(e);
-    if(e.boss)CombatFX.bossEnter(e,e.campaignFinal?'백두산 결전':'스테이지 보스');else if(Arts.mine(e)){ArtsScene.enter(e);if(e.grade===1&&b.spawned)notify(b,'중간보스 출현',e.name+' · 대응 약첩 '+e.rx);}
+    if(e.boss)CombatFX.bossEnter(e,e.campaignFinal?'백두산 결전':'스테이지 보스');else if(Arts.mine(e)){ArtsScene.enter(e);if(e.grade===1&&b.spawned)notify(b,e.name,NightStage.active()?'중간보스':'중간보스 출현 · 대응 약첩 '+e.rx);}
     return e;
   }
   function spawnWave(index){
     const event=S.battle.plan[index];
     if(!event)return null;
+    // The drum is beaten for one thing only: the next watch is coming in.
+    if(event.first&&index&&typeof sfx==='function')sfx('wave');
     const y=207+event.lane*47;
     if(event.pack){const e=spawn(packSpec(S.wave),event.x,y+event.dy,true);if(e)e.tempo=threatWave()===1?0:event.near?.65:tune.packRush;return e;}
     const e=spawn(event.rank?rankSpec(event):wavespec(S.wave,event.n??index),event.x,y+rngn()*7);
@@ -993,7 +987,7 @@ const Battle = (() => {
     return true;
   }
   function status(){
-    const k=kind(),b=S.battle||{},make=(label,detail,seconds=null,alert=false)=>({kind:k,label,detail,seconds,alert});
+    const k=kind(),b=S.battle||{},make=(label,detail,seconds=null,alert=false,plain=!alert)=>({kind:k,label,detail,seconds,alert,plain});
     if(S.phase!=='combat'){
       const lane=shadowLane();
       if(CampaignEnemies.leadBoss())return make('백두산 결전','시근귀 소환 → 축귀로 계약 두 겹 해제 → 재의 한기. 대응 약첩을 품은 영웅이 축귀를 거듭니다.');
@@ -1011,19 +1005,20 @@ const Battle = (() => {
     if(b.message&&b.messageUntil>b.elapsed)return make(b.message,b.messageDetail||'',null,true);
     if(k==='judgment'&&b.verdict==='pending')return make('심판 · 선봉장','선봉장을 처치하면 총돌격 해제',Math.max(0,tune.verdict-b.elapsed),tune.verdict-b.elapsed<=5);
     const incoming=(b.plan||[]).slice(b.spawned).find(ev=>ev.first);
-    if(incoming&&incoming.at-b.elapsed<=3)return make(incoming.near?'매복 출현':'증원 도착',laneName[incoming.lane]+(incoming.near?' · 전방 안개':' · 주술귀 집결'),Math.max(0,incoming.at-b.elapsed),true);
+    if(incoming&&incoming.at-b.elapsed<=3)return make(incoming.near?'매복 출현':'증원 도착',laneName[incoming.lane]+(incoming.near?' · 전방 안개':' · 주술귀 집결'),Math.max(0,incoming.at-b.elapsed),true,!incoming.near);
     if(boss?.campaignFinal&&boss.phase===2&&(boss.seals||0)>0)return make('악령의 계약 '+boss.seals+'겹','축귀로 계약 해제 · 사물탕 지원 영웅이 있으면 두 겹 해제',null,true);
     if(boss?.campaignFinal)return make('백귀무당 '+boss.phase+'단계 · '+CampaignEnemies.phases[boss.phase].label,boss.trait+' · 대응 약첩 '+boss.rx,null,true);
     const nearest=enemies.reduce((a,e)=>!a||e.x<a.x?e:a,null);
-    if(nearest&&nearest.x<337)return make('방어선 접근',nearest.name+' · '+laneName[clamp(Math.round((nearest.y-210)/47),0,2)],null,true);
+    if(nearest&&nearest.x<337)return make('방어선 접근',nearest.name+' · '+laneName[clamp(Math.round((nearest.y-210)/47),0,2)],null,true,true);
     if(boss&&boss.castAt>boss.age)return make('보스 주술 예고',boss.rx+' 준비',boss.castAt-boss.age);
     if(incoming)return make(incoming.near?'다음 매복':'다음 공세',laneName[incoming.lane]+' · '+(incoming.near?'진형 앞에서 출현':'후속 병력 도착'),Math.max(0,incoming.at-b.elapsed));
     return make(k==='judgment'?'심판 잔당':'잔여 병력',enemies.length+'마리를 저지하세요.');
   }
   function notify(b,title,detail){
     b.message=title;b.messageDetail=detail;b.messageUntil=b.elapsed+1.6;
-    if(typeof sfx==='function')sfx('wave');
   }
+  // What the blows now being wound up will take from the gate if nobody breaks them, as a share of it.
+  const omen=()=>(S.battle?.enemies||[]).reduce((n,e)=>n+(e.hp>0&&e.channel>0?(e.boss?Duel:Arts).bite(e):0),0);
   function strikeWall(amount){
     const b=S.battle,damage=Math.max(1,Math.round(amount*curve().impact));
     const absorbed=(b.wardTime||0)>0?Math.min(b.wardHP||0,damage):0;
@@ -1197,7 +1192,8 @@ const Battle = (() => {
     chill(u,e,sec){u._slow=Math.max(u._slow||0,sec*(1-(outcomes(u,e).resist||0)));},
     pool(e){const lane=e.aim>=0&&e.aim<3?e.aim:laneOf(e);if(S.battle.fields.length<12)S.battle.fields.push({x:300,y:210+lane*48,r:84,life:5});},
     brood(e,i){spawn(e.campaignFinal?{...FOES[2],name:'무당의 시근귀',key:'fast',campaignFamily:'시근귀'}:e.key==='ooze'?FOES[6]:{...FOES[0],name:'상여 시귀'},e.x-26-i*20,e.y+(i%2?-13:11),true);},
-    curse(e,share){const before=S.wall;strikeWall((tune.curseBase+Math.min(tune.curseCap,Math.ceil(threatWave()/3)))*share);return before-S.wall;},
+    // A share of the whole gate, and never more than `top` of it on any difficulty.
+    curse(share,top){const before=S.wall,more=Dosing.drag().gate;strikeWall(S.maxWall*Math.min(top,share*curve().impact*more)/curve().impact/more);return before-S.wall;},
     breath(share){for(const u of kit.line())heal(u,Roster.stats(u).hp*share);},
     // Its second form answers to another formula; in the last one it falls back on the first, and both still count.
     change(e){
@@ -1214,16 +1210,16 @@ const Battle = (() => {
     art(e,power){
       const line=kit.line(),b=S.battle,best=[...line].sort((a,c)=>Captain.strength([c])-Captain.strength([a]))[0];
       const all=(share,sec,how)=>{for(const u of line){if(share)kit.strike(u,e,share*power);if(sec&&u.hp>0)bind(u,e,sec,how);}};
-      if(e.key==='charge'){all(1.15,1.4,'stun');return kit.curse(e,power);}
-      if(e.key==='iceking'){all(.45,2.2+.3*(e.rank||1),'ice');return 0;}
-      if(e.key==='plague'){b.spoilUntil=b.elapsed+6+(e.rank||1)*.6;all(.6);return kit.curse(e,.7*power);}
+      if(e.key==='charge'){all(1.15,1.4,'stun');return;}
+      if(e.key==='iceking'){all(.45,2.2+.3*(e.rank||1),'ice');return;}
+      if(e.key==='plague'){b.spoilUntil=b.elapsed+6+(e.rank||1)*.6;all(.6);return;}
       if(e.key==='ooze'){
         for(const lane of [0,1,2])b.fields.push({x:290,y:210+lane*48,r:92,life:6});
         for(const u of line)kit.chill(u,e,5);
-        e.hp=Math.min(e.maxHp*Duel.roof(e),e.hp+e.maxHp*.06);kit.brood(e,0);kit.brood(e,1);return kit.curse(e,.5*power);
+        e.hp=Math.min(e.maxHp*Duel.roof(e),e.hp+e.maxHp*.06);kit.brood(e,0);kit.brood(e,1);return;
       }
-      if(e.key==='mudang'){if(best)bind(best,e,6.5,'thrall');all(.35);kit.brood(e,0);return kit.curse(e,.5*power);}
-      if(best)bind(best,e,7,'coffin');all(.4);kit.brood(e,0);kit.brood(e,1);return kit.curse(e,.5*power);
+      if(e.key==='mudang'){if(best)bind(best,e,6.5,'thrall');all(.35);kit.brood(e,0);return;}
+      if(best)bind(best,e,7,'coffin');all(.4);kit.brood(e,0);kit.brood(e,1);
     }
   };
   // The dose that answers this foe halves the time a soldier is held.
@@ -1235,12 +1231,12 @@ const Battle = (() => {
     if(what==='broken'){
       b.interrupts=(b.interrupts||0)+1;fx(e.x,e.y-32,'explosion','#9ec89a',1.3);CombatFX.spatter(e.x,e.y-40,'#9ec89a',9,1.3);
       // In its second form the news is how many contracts are left, and the rite has just told it.
-      if(!(e.campaignFinal&&e.phase===2))notify(b,'빈틈!',name+' 차단 · 지금 몰아치세요');
+      if(!(e.campaignFinal&&e.phase===2))notify(b,'빈틈!','몰아치세요');
     }else if(what==='land'){
       if(o.how==='slam')return;
       if(o.how==='art'){fx(e.x,e.y-38,'hex',e.color,2.4);notify(b,name,Duel.style(e).harm);return;}
       fx(e.x,e.y-38,'ray','#e1987b',1.4,146,219);fx(146,219,'impact','#ff9a6a',3.2);
-      notify(b,name,o.lost?'성문 내구 −'+Math.ceil(o.lost):'빛의 방패가 피해를 흡수했습니다.');
+      notify(b,name,o.lost?'성문 −'+Math.ceil(o.lost):'방패가 막음');
     }else if(what==='turn'){
       fx(e.x,e.y-30,'hex',e.color,2);CombatFX.phaseShift(e);CombatFX.announce(e.phase===3?'마지막 고비':'둘째 고비',e.name+' · '+e.trait,e.color,1.8);
       // The tall night's own gauge already names the new formula.
@@ -1250,8 +1246,8 @@ const Battle = (() => {
   // The same news from the two lower ranks.
   function tell(what,e,o){
     const b=S.battle,name=Arts.title(e);ArtsScene.show(what,e,o);
-    if(what==='broken'){b.interrupts=(b.interrupts||0)+1;notify(b,'빈틈!',name+' 차단 · 지금 몰아치세요');}
-    else if(what==='land'){b.suffered=(b.suffered||0)+1;notify(b,name,o.how==='gate'?(o.lost?'성문 내구 −'+Math.ceil(o.lost):'빛의 방패가 피해를 흡수했습니다.'):Arts.harm(e)||Arts.label(e)+' '+e.name);}
+    if(what==='broken'){b.interrupts=(b.interrupts||0)+1;notify(b,'빈틈!','몰아치세요');}
+    else if(what==='land'){b.suffered=(b.suffered||0)+1;notify(b,name,o.how==='gate'?(o.lost?'성문 −'+Math.ceil(o.lost):'방패가 막음'):Arts.harm(e));}
   }
   function info(){
     const b=S.battle,list=S.phase==='combat'&&b?b.enemies.filter(e=>e.hp>0&&!e.fence):[];
@@ -1262,7 +1258,8 @@ const Battle = (() => {
   function tagFx(u){const f=S.battle?.fx,last=f?.[f.length-1];if(last&&!last.from)last.from=u.uid;}
   function fx(x,y,kind,color,size=1,x2=x,y2=y){
     const f=S.battle?.fx;if(!f||f.length>=MAX_FX)return;
-    const life=kind==='ash'?1.5:kind==='jar'?JAR_FLIGHT:kind==='brew'?.9:kind==='slash'?.24:kind==='explosion'||kind==='grace'||kind==='surge'?.55:kind==='hex'?.7:kind==='prayer'?.62:kind==='slow'?.75:.34;
+    // Gone again before the next blow falls: the field must stay open to the eye.
+    const life=kind==='jar'?JAR_FLIGHT:kind==='brew'||kind==='ash'?.6:kind==='prayer'?.55:kind==='slash'?.2:kind==='explosion'||kind==='hex'?.38:.3;
     f.push({x,y,x2,y2,kind,color,size,life,max:life});
   }
   function outcomes(u,e) {return Rx.effects(u._blank>0?{...u,rxBuff:null}:u,e);}
@@ -1355,14 +1352,17 @@ const Battle = (() => {
   function landShot(p,e){
     if(typeof sfx==='function'){if(p.kind==='shell')sfx('blast',p.heavy?1:0,side(e.x));else if(p.kind==='sigil')sfx('ward',0,side(e.x));}
     const dealt=damage(e,p.raw,p.pierce);CombatFX.credit(p.from,dealt);
-    if(p.heavy)CombatFX.number(e.x,e.y-58,dealt,p.color);else CombatFX.tally(e.x,e.y-52,dealt);
+    // A soldier's great shot is felt: a dull crack, two frames of stillness, a nudge of the camera.
+    if(p.heavy&&dealt>=1)CombatFX.crit(side(e.x));
+    // Over one who is casting stands its clock; no figure may cover that.
+    if(p.heavy){if(!(e.channel>0))CombatFX.number(e.x,e.y-58,dealt,p.color);}else CombatFX.tally(e.x,e.y-52,dealt);
     if(e.hp>0&&e.channel>0&&p.counterName===e.castRx){
       chip(e,1,'shot');
     }
     if(p.aoe>0) {
       CombatFX.credit(p.from,area(e.x,e.y,p.aoe,p.raw*(p.areaFactor||1)*.73,e,p.pierce));
       fx(e.x,e.y-24,'explosion',p.color,p.aoe/73);
-      if(p.aoe>=60)CombatFX.shake(p.heavy?.3:.16);
+      if(p.aoe>=60)CombatFX.thump(p.heavy?.36:.2);
     }else fx(e.x,e.y-28,'impact',p.color,Math.min(1.55,.85+p.star*.15));
     if(p.pierceCount>0){
       const others=S.battle.enemies.filter(o=>o!==e&&o.hp>0&&o.x>=e.x-5&&o.x<=e.x+190&&Math.abs(o.y-e.y)<24).sort((a,b)=>a.x-b.x).slice(0,p.pierceCount);
@@ -1646,7 +1646,7 @@ const Battle = (() => {
   let blasts=1;
   // x,y and x2,y2 arrive in drawing coordinates; a flash is ink shapes with light added on top.
   function drawFX(g,f,x,y,x2,y2){
-    const k=lens.k,dx=x2-x,dy=y2-y;let t=clamp(1-f.life/f.max,0,1),s=(f.size||1)*k*(f.hand?1:hush(x2??x,y2??y));
+    const k=lens.k,dx=x2-x,dy=y2-y;let t=clamp(1-f.life/f.max,0,1),s=Math.min(f.size||1,lens.tall?f.kind==='slash'?1.05:f.kind==='brew'?9:1.5:9)*k*(f.hand?1:hush(x2??x,y2??y));
     // A salvo walks across the field from the wall outward, no two bursts alike, instead of a dozen flashes in one frame.
     if(f.kind==='explosion'&&blasts>3){const odd=(f.x*.137+f.y*.311)%1,late=clamp((f.x-280)/560,0,1)*.3+odd*.1;if(t<late)return;t=(t-late)/(1-late);s*=.7+.66*((f.x*.071+f.y*.193)%1);}
     const out=1-t;
@@ -2153,5 +2153,5 @@ const Battle = (() => {
     }
     return best;
   }
-  return {stand,home,daybreak,tired,ranks,rankSpec,casting,shine,rally,packPay,chiefs:()=>kind()==='boss'?1:since(tune.chiefs),watches,WATCH,tune,curves,curve,mercy,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
+  return {curse:(share,top)=>kit.curse(share,top),stand,home,daybreak,tired,ranks,rankSpec,casting,shine,rally,packPay,chiefs:()=>kind()==='boss'?1:since(tune.chiefs),watches,WATCH,tune,curves,curve,mercy,omen,gateHarm,grudge,settle,hurl,crowd,spot,charms,strike,pray,forecast,fresh,start,dropLayer,threat:threatWave,nightThreat:campaignThreat,step,info,status,profile,support,barrage,commandLane,raidStatus,riteStatus,exorcise,draw,pick,view,cell,foes:FOES,bosses:BOSSES};
 })();

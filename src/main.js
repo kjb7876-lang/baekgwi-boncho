@@ -117,7 +117,7 @@ function resolveTactics(result){
  }
  fieldMessage(effects.join(' · '));sfx('relic');
 }
-function addXP(n){S.xp+=n;let threshold=12+S.level*8;while(S.xp>=threshold){const seats=Roster.cap();S.xp-=threshold;S.level++;threshold=12+S.level*8;toast('약방 주인 '+S.level+'레벨 · 편성 성장');Pacing.levelUp(S.level,seats,Roster.cap())}}
+function addXP(n){S.xp+=n;let threshold=12+S.level*8;while(S.xp>=threshold){const seats=Roster.cap();S.xp-=threshold;S.level++;threshold=12+S.level*8;if(!NightStage.busy())toast('약방 주인 '+S.level+'레벨 · 편성 성장');Pacing.levelUp(S.level,seats,Roster.cap())}}
 function onKill(e){
  if(e.fence)return;
  Campaign.onKill(e);S.kills++;const b=S.battle;b.killsThisWave=(b.killsThisWave||0)+1;

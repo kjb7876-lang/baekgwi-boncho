@@ -153,11 +153,14 @@ const Sound=(()=>{
   const run=(out,notes,t,gap,v,len)=>notes.forEach((f,i)=>pluck(out,f,t+i*gap,v,len));
 
   // Sound effects. The second value is the shortest gap, in seconds, before the same effect may repeat.
+  // A harvest says two things in one number: how deep the cascade is (the scale, 0 to 7) and, in eights, how many harvests have
+  // followed each other without a pause. Each of those lifts the whole phrase by a semitone, up to an octave.
+  const stepOf=n=>{n??=typeof S!=='undefined'&&S.chain||0;return n>7?n%8:clip(n,0,7);},lift=n=>2**(Math.min(12,n>7?Math.floor(n/8):0)/12);
   const FX={
     tap:[.05,(o,t)=>{hiss(o,t,{gain:.12,decay:.025,cut:3200,q:2});tone(o,'sine',880,t,{gain:.05,decay:.035})}],
     move:[.05,(o,t)=>{tone(o,'sine',620,t,{from:760,glide:.03,gain:.14,decay:.08});hiss(o,t,{gain:.1,decay:.03,cut:1500,q:2})}],
     // n is the step of the cascade: each one answers a note higher, and from the third the drum joins in.
-    match:[.05,(o,t,n)=>{const step=clip((n??(typeof S!=='undefined'&&S.chain)??0),0,7);pluck(o,BRIGHT[5+step],t,.17,.5);if(step>1)pluck(o,BRIGHT[Math.min(12,7+step)],t+.06,.1,.4);if(step>2)kung(o,t,.14+.02*step);if(step>4)bell(o,BRIGHT[Math.min(12,5+step)]*2,t+.09,.045)}],
+    match:[.05,(o,t,n)=>{const step=stepOf(n),up=lift(n);pluck(o,BRIGHT[5+step]*up,t,.17,.5);if(step>1)pluck(o,BRIGHT[Math.min(12,7+step)]*up,t+.06,.1,.4);if(step>2)kung(o,t,.14+.02*step);if(step>4)bell(o,BRIGHT[Math.min(12,5+step)]*2,t+.09,.045)}],
     beam:[.12,(o,t,n)=>{hiss(o,t,{attack:.03,gain:.11,decay:.26,cut:700,sweep:4200,q:1.5});run(o,[5,7,8,10,12].slice(0,3+clip(n||0,0,2)).map(i=>BRIGHT[i]),t+.02,.035,.1,.35);tone(o,'sine',70,t+.03,{from:180,glide:.12,gain:.18,decay:.2})}],
     fever:[1,(o,t)=>{kung(o,t,.3);kung(o,t+.14,.3);deok(o,t+.14,.12);run(o,[7,8,10,12].map(i=>BRIGHT[i]),t+.02,.06,.15,.6);clang(o,t+.28,.04)}],
     // 신명: 장단이 몰아치고 꽹과리가 받는다.
@@ -229,7 +232,7 @@ const Sound=(()=>{
     tap:[['tock'],(o,t)=>hit(o,'tock',t,{gain:.24})],
     tick:[['tock'],(o,t)=>hit(o,'tock',t,{gain:.28,rate:1.4})],
     move:[['leaf'],(o,t)=>{hit(o,'leaf',t,{gain:.75,rate:1.12,len:.26});hit(o,'tock',t,{gain:.3,rate:.8})}],
-    match:[['leaf'],(o,t,n)=>{const step=clip((n??(typeof S!=='undefined'&&S.chain)??0),0,7);FX.match[1](o,t,n);hit(o,'leaf',t,{gain:.8+.05*step,rate:.92+.05*step});if(step>2)hit(o,'leaf',t+.07,{gain:.6,rate:1.25});if(step>4)hit(o,'glitter',t+.08,{gain:.5,len:1.2,release:.7})}],
+    match:[['leaf'],(o,t,n)=>{const step=stepOf(n);FX.match[1](o,t,n);hit(o,'leaf',t,{gain:.8+.05*step,rate:.92+.05*step});if(step>2)hit(o,'leaf',t+.07,{gain:.6,rate:1.25});if(step>4)hit(o,'glitter',t+.08,{gain:.5,len:1.2,release:.7})}],
     beam:[['swing','leaf'],(o,t,n)=>{FX.beam[1](o,t,n);hit(o,'swing',t,{gain:.6,rate:.7});[0,.07,.15].forEach((d,i)=>hit(o,'leaf',t+.02+d,{gain:.8,rate:.85+i*.18}));hit(o,'drum',t+.03,{gain:.45})}],
     fever:[['cymbal','taiko'],(o,t)=>{FX.fever[1](o,t);hit(o,'taiko',t,{gain:.55,must:1});hit(o,'cymbal',t+.28,{gain:.3})}],
     festival:[['cymbal','taiko'],(o,t)=>{FX.festival[1](o,t);hit(o,'taiko',t,{gain:.6,must:1});hit(o,'taiko',t+.4,{gain:.7,must:1});hit(o,'cymbal',t+.4,{gain:.42});duck(t,.55,.8)}],
@@ -533,5 +536,5 @@ const Sound=(()=>{
     const made=await off.startRendering();
     return [made.getChannelData(0),made.getChannelData(1)];
   }
-  return {init,play,unlock,flip,settings,preview,muted:()=>!!meta().mute,extend,get effects(){return Object.keys(FX)},get recorded(){return Object.fromEntries([...Object.entries(REC),...Object.entries(LATE)].map(([k,v])=>[k,v[0]]))},tunes:Object.keys(TUNES),wave:ringing,RATE};
+  return {init,play,lift,unlock,flip,settings,preview,muted:()=>!!meta().mute,extend,get effects(){return Object.keys(FX)},get recorded(){return Object.fromEntries([...Object.entries(REC),...Object.entries(LATE)].map(([k,v])=>[k,v[0]]))},tunes:Object.keys(TUNES),wave:ringing,RATE};
 })();

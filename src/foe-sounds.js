@@ -101,6 +101,8 @@ Sound.extend(({hit,bass,duck,bell,clang,gong,drone,hiss,DARK,was})=>{
     blast:[['flame','quake'],(o,t,n)=>{was('blast')(o,t,n);hit(o,n?'quake':'flame',t,{gain:n?.45:.22,rate:n?1:1.3});if(n)hit(o,'flame',t+.03,{gain:.42});}],
     jar:[['balm','surge'],(o,t,n)=>{was('jar')(o,t,n);if(n)hit(o,'surge',t,{gain:n>1?.5:.28,rate:1.2});if(n>1)hit(o,'flame',t,{gain:.4});}],
     hit:[['quake','timber','gate'],(o,t)=>{was('hit')(o,t);hit(o,'gate',t,{gain:.42,loose:.09,must:1});hit(o,'quake',t,{gain:.24,rate:1.25,len:.8,release:.5});}],
+    // A soldier's great shot finds its mark: dull and short, under everything else.
+    crit:[['thud','snap'],(o,t)=>{hit(o,'thud',t,{gain:.62,rate:.62,must:1});hit(o,'snap',t,{gain:.3,rate:.8});bass(o,t,.14,150,60,.12);},[.16,(o,t)=>{hiss(o,t,{gain:.16,decay:.06,filter:'lowpass',cut:900});bass(o,t,.16,150,60,.12);}]],
     crumble:[['quake','collapse'],(o,t)=>{was('crumble')(o,t);hit(o,'quake',t,{gain:.7,rate:.75,must:1});hit(o,'quake',t+.6,{gain:.5,rate:.9,must:1});}],
     kill:[['wraith','thud','moan'],(o,t,n)=>{
       const own=VOICE[n];if(!own){was('kill')(o,t,n);return;}

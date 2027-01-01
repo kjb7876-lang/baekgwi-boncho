@@ -15,7 +15,7 @@ const FieldBoard=(()=>{
   ];
   const INK='#1d120a';
   let host=null,canvas=null,ctx=null,on=false,dpr=1,geo=null,bed=null,bedKey='';
-  let tiles=[],dying=[],bits=[],beams=[],rings=[],bolts=[],texts=[],lines=[],selected=-1,pressed=-1,pull=null,hinted=[];
+  let tiles=[],dying=[],bits=[],beams=[],rings=[],bolts=[],texts=[],lines=[],selected=-1,pressed=-1,pressAt=0,pull=null,hinted=[];
   let party=false,shake=0,punch=0,heat=0,last=0,busyUntil=0,dirty=true,lastIdle=0,intro=false;
   const sprites=new Map(),icons=new Map(),glows=new Map();
   const thrifty=()=>typeof CombatFX!=='undefined'&&CombatFX.thrifty();
@@ -284,7 +284,7 @@ const FieldBoard=(()=>{
     const p=pose(o,t);if(p.al<=0)return;
     const [x0,y0]=at(o.i);let x=x0+p.x*geo.cw,y=y0+p.y*geo.ch;
     if(o.i===pressed&&pull){x+=pull[0];y+=pull[1];p.sx*=1.06;p.sy*=1.06;}
-    else if(o.i===pressed){p.sx*=.93;p.sy*=.93;}
+    else if(o.i===pressed){const q=Math.min(1,(t-pressAt)/80),e=1-(1-q)*(1-q);p.sx*=1+.09*e;p.sy*=1-.17*e;y+=geo.ch*.05*e;}
     if(o.i===selected&&!o.a){const q=Math.sin(t/170);p.sx*=1.07+q*.025;p.sy*=1.07-q*.025;y-=2+q*1.2;p.r+=Math.sin(t/240)*.05;}
     // While the festival lasts the whole field steps to the drum.
     if(party&&!o.a&&!quiet){const q=Math.sin(t/118+(o.i%N)*.9+Math.floor(o.i/N)*.5);y-=Math.abs(q)*3.2;p.sx*=1+q*.022;p.sy*=1-q*.022;}
@@ -556,6 +556,8 @@ const FieldBoard=(()=>{
     dirty=true;
   }
   function touch(i,dx=0,dy=0){
+    // It gives under the finger at once and springs back when let go.
+    if(i!==pressed){if(pressed>=0&&!quiet){const o=tiles[pressed];if(o&&!o.a)o.a={kind:'land',t:now(),d:300,f:.3};}if(i>=0)pressAt=now();}
     pressed=i;pull=null;
     if(i>=0&&geo&&(dx||dy)){
       // The token follows the finger along the one line it can move on.

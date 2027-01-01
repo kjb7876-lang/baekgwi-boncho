@@ -201,7 +201,7 @@ const NightScene=(()=>{
     const haze=g.createLinearGradient(0,base*.5,0,base+6);
     haze.addColorStop(0,dusk?'rgba(255,190,130,0)':'rgba(120,146,160,0)');haze.addColorStop(1,dusk?'rgba(255,196,140,.26)':'rgba(126,150,160,.2)');
     g.fillStyle=haze;g.fillRect(x0,base*.5,x1-x0,base*.5+lip);
-    weatherWash(g,weather,x0,-top,x1-x0,top+base+lip);
+    weatherWash(g,weather,x0,-top,x1-x0,top+base+lip);if(!dusk)recede(g,x0,-top,x1-x0,top+base+lip,'#8792a8');
     const crown=g.createLinearGradient(0,-top,0,base*.42);
     crown.addColorStop(0,dusk?'rgba(36,20,50,.94)':'rgba(7,12,17,.96)');crown.addColorStop(clamp((inset.top*.8)/(top*scale+base*.42*scale),.1,.7),dusk?'rgba(60,30,66,.5)':'rgba(8,14,20,.62)');crown.addColorStop(1,dusk?'rgba(90,40,70,0)':'rgba(10,17,24,0)');
     g.fillStyle=crown;g.fillRect(x0,-top,x1-x0,top+base*.42);
@@ -212,6 +212,11 @@ const NightScene=(()=>{
     g.fillStyle=foot;g.fillRect(x0,base-4,x1-x0,lip+8);
     g.globalCompositeOperation='source-over';
     return {c,scale,x:(x0-40)*scale,y:-pad,w:(x1-x0)*scale,h:height};
+  }
+  // At night the picture steps back: half its colour and a share of its light are taken, so whoever moves on it is the brightest thing there.
+  function recede(g,x,y,w,h,shade){
+    g.save();g.globalCompositeOperation='saturation';g.globalAlpha=.55;g.fillStyle='#808080';g.fillRect(x,y,w,h);
+    g.globalCompositeOperation='multiply';g.globalAlpha=1;g.fillStyle=shade;g.fillRect(x,y,w,h);g.restore();
   }
   // The sun goes down behind the gate side; the dark comes from the road the enemy will take.
   function sunset(g,x0,x1,y0,base,lip){
@@ -274,7 +279,7 @@ const NightScene=(()=>{
     g.globalCompositeOperation='source-over';
     // A thin even veil takes the busy grain out of the soil under the fighters.
     if(!dusk){g.fillStyle='rgba(24,34,36,.3)';g.fillRect(x0,y0,W,H);}
-    weatherWash(g,weather,x0,y0,W,H);
+    weatherWash(g,weather,x0,y0,W,H);if(!dusk)recede(g,x0,y0,W,H,'#a3adbd');
     dress(g,f,x0,x1,y0,y1,key,weather);
     paintWall(g,f);
     if(dusk){

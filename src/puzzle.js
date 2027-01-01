@@ -519,7 +519,7 @@ globalThis.Puzzle = (() => {
       if(swapped&&!frame.festival&&frame.triggered.length&&typeof haptic==='function')haptic('combo');
       if(frame.festival){if(typeof haptic==='function')haptic('success');if(stage)HarvestStage.shout('신명 난다!','해가 멈추고 맞출 때마다 꽃폭죽이 터집니다.',4,5);if(typeof sfx==='function')sfx('festival');}
       if(art)for(const line of frame.bingo||[])FieldBoard.bingo(line);
-      if(typeof sfx==='function'){sfx('match',frame.depth);if(frame.triggered.length)sfx('beam',Math.min(4,frame.triggered.length));if(frame.ate)sfx('meal');}
+      if(typeof sfx==='function'){sfx('match',Math.min(7,frame.depth)+8*rise.n);rise.at=performance.now();if(frame.triggered.length)sfx('beam',Math.min(4,frame.triggered.length));if(frame.ate)sfx('meal');}
       delay(()=>{
         active.landing=n===result.steps.length-1&&!result.reshuffled;
         // The final drop already shows the next playable board and can accept one new swipe.
@@ -557,11 +557,14 @@ globalThis.Puzzle = (() => {
       if(Joy.fill(stage,automatic)){stage.festival=true;encore=ENCORE;if(!painted())fieldMessage('신명 난다! 해가 멈추고 맞출 때마다 꽃폭죽이 터집니다.');}
     }
   }
+  const RISE=3700,rise={n:0,at:-RISE};
   function exchange(a,b,automatic=false) {
     if(!allowed() || !adjacent(a,b))return false;
     const h=S.day.harvest,result=settleMove(S.puzzle,a,b,{keys:growing(),random:randomUnit,weights:liveWeights(),fever:Joy.fever(),meal:!automatic&&Joy.mealDue()&&!S.puzzle.some(p=>p.t),...rules()});
     selected=-1;hinted=[];hintToken++;idle=0;status('');
     updateLink(result,a,b,automatic);
+    // Harvests that follow each other closely climb a semitone each; the fifth and the tenth ring out.
+    if(!automatic){rise.n=result.valid&&performance.now()-rise.at<RISE?rise.n+1:0;if(rise.n&&rise.n%5===0&&typeof sfx==='function')sfx('streak',Math.min(2,rise.n/5-1));}
     if(!automatic&&typeof haptic==='function')haptic(!result.valid?'invalid':result.merged||result.steps.length>1?'combo':'match');
     if(result.valid){
       S.puzzle=result.board;shown=result.board;

@@ -9,12 +9,12 @@ const CombatFX=(()=>{
   let ghosts=[],splats=[],numbers=[],ticks=[],loot=[],hurt=new Map(),streak=0,streakLeft=0,purse=null;
   let trauma=0,clock=0,last=NaN,flash=0,wallGlow=0,slow=0,drag=.3,banner=null,lastBuzz=-Infinity,seed=1821,blows=new WeakMap();
   const spare={};
-  const calm=()=>!!motion?.matches;
+  const calm=()=>!!motion?.matches,tall=()=>typeof NightStage!=='undefined'&&NightStage.active();
   const thrifty=()=>typeof S!=='undefined'&&S?.meta?.graphics==='economy';
   // Spatter directions only need to look irregular.
   function scatter(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296;}
   function reset(){
-    reels=[];sweep={n:0,left:0};feat=null;ghosts=[];splats=[];numbers=[];ticks=[];loot=[];hurt=new Map();trauma=0;flash=0;wallGlow=0;slow=0;banner=null;streak=0;streakLeft=0;blows=new WeakMap();delete spare.tale;if(typeof S!=='undefined'&&S?.battle)delete S.battle.tale;
+    reels=[];sweep={n:0,left:0};ghosts=[];splats=[];numbers=[];ticks=[];loot=[];hurt=new Map();trauma=0;flash=0;wallGlow=0;slow=0;banner=null;streak=0;streakLeft=0;blows=new WeakMap();delete spare.tale;if(typeof S!=='undefined'&&S?.battle)delete S.battle.tale;
   }
   function buzz(pattern){
     if(typeof S==='undefined'||!S?.meta?.haptics||typeof navigator==='undefined'||typeof navigator.vibrate!=='function')return;
@@ -42,8 +42,9 @@ const CombatFX=(()=>{
     // Heavy hits on the same foe pile onto one figure that grows, instead of printing over each other.
     const same=numbers.find(n=>n.age<1.1&&Math.abs(n.x-x)<34&&Math.abs(n.y-y)<26);
     if(same){same.sum+=value;same.text=String(Math.round(same.sum));same.life=same.max;same.size=Math.min(1.7,Math.max(same.size,size)+.09);same.color=size>=same.top?color:same.color;same.top=Math.max(same.top,size);return;}
-    if(numbers.length>=MAX_NUMBERS)numbers.shift();
-    numbers.push({x:x+(scatter()-.5)*16,y,sum:value,text:String(Math.round(value)),color,size,top:size,age:0,life:.8,max:.8});
+    // On the phone only the heaviest blows are worth reading: three figures at a time, each gone in half a second.
+    while(numbers.length>=(tall()?3:MAX_NUMBERS))numbers.shift();const life=tall()?.55:.8;
+    numbers.push({x:x+(scatter()-.5)*16,y,sum:value,text:String(Math.round(value)),color,size,top:size,age:0,life,max:life});
   }
   // Every ordinary hit leaves a small pale figure, so a line of soldiers visibly wears a foe down.
   // For the dawn report and the book of names (annals.js): who did how much, whose last blows, who fell, which chief.
@@ -56,7 +57,7 @@ const CombatFX=(()=>{
   function blow(e,uid){if(uid!=null&&!blows.has(e)){blows.set(e,uid);add(tale().k,uid,1);}}
   const credits=t=>Object.entries(told(t).sum).map(([uid,sum])=>({uid:+uid,sum})).sort((a,b)=>b.sum-a.sum);
   function tally(x,y,value){
-    if(!(value>=1)||thrifty())return;
+    if(!(value>=1)||thrifty()||tall())return;
     if(ticks.length>=MAX_TICKS)ticks.shift();
     const under=numbers.some(n=>Math.abs(n.x-x)<34&&Math.abs(n.y-y)<30)?26:0;
     ticks.push({x:x+(scatter()-.5)*26,y:y+under+(scatter()-.5)*10,dx:(scatter()-.5)*26,text:String(Math.round(value)),life:.55,max:.55});
@@ -73,24 +74,27 @@ const CombatFX=(()=>{
     }
   }
   /* 전리품 패: 이름 있는 적이 떨군 것을 도는 엽전으로 보인다. 무엇인지는 전투가 이미 정했고 여기서는 멈출 때까지 가릴 뿐이다. */
-  const SPOIL={jar:['약','탕약 단지 +1','#ffb765'],lamp:['등','등불 가득','#ffe08a'],wall:['성','성문 수리','#a9dfaa']},SPIN=.62;
+  const SPOIL={jar:['jar','#ffb765'],lamp:['flame','#ffe08a'],wall:['gate','#a9dfaa']},SPIN=.62;
   let reels=[];
   function spoil(e,got){
     if(reels.length>=4)reels.shift();
     reels.push({x:e.x,y:e.y,got,age:e.boss?-1.1:-.12,rung:false});
   }
-  /* 한꺼번에 쓰러진 수. 잇따라 넘어지는 동안 숫자가 자라고, 많을수록 손맛이 무거워진다. */
-  const SWEEP=[[5,'한꺼번에'],[9,'일망타진'],[15,'싹쓸이']];
-  let sweep={n:0,left:0},feat=null;
-  function mow(e){
-    if(sweep.left<=0)sweep={n:0,x:0,y:0,left:0};
-    sweep.n++;sweep.x+=e.x;sweep.y+=e.y;sweep.left=.45;
-    const n=sweep.n,step=SWEEP.findIndex(s=>s[0]===n);if(n<5)return;
-    if(step>=0){shake(.3+.2*step);hold([.09,.14,.24][step],.08);buzz([14,24,44][step]);if(typeof sfx==='function')sfx('streak',step);if(step===2)flash=Math.max(flash,.22);}
-    feat={n,x:sweep.x/n,y:sweep.y/n,title:SWEEP.filter(s=>s[0]<=n).pop()[1],life:1.25,pop:step>=0?1:.45,top:n>=15?2:n>=9?1:0};
+  /* 한꺼번에 쓰러진 수. 글자로 외치지 않고 연속 퇴치 숫자가 튀어 오르며, 많을수록 손맛이 무거워진다. */
+  const SWEEP=[5,9,15];
+  let sweep={n:0,left:0};
+  function mow(){
+    if(sweep.left<=0)sweep.n=0;
+    sweep.n++;sweep.left=.45;
+    const step=SWEEP.indexOf(sweep.n);if(step<0)return;
+    shake(.2+.15*step);hold([.07,.12,.24][step],.08);buzz([14,24,44][step]);if(typeof sfx==='function')sfx('streak',step);if(step===2)flash=Math.max(flash,.22);
+    if(typeof NightStage!=='undefined')NightStage.streak(streak,step+1);
   }
   // The last of the night goes down slowly.
   function finale(){hold(.85,.16);shake(.55);flash=Math.max(flash,.16);if(typeof sfx==='function')sfx('sunder');}
+  // 회심의 일격: 둔탁한 파열음, 두 프레임의 멈춤, 약한 흔들림.
+  let lastCrit=-9;
+  function crit(side){if(clock-lastCrit<.16)return;lastCrit=clock;thump(.34);hold(.034,.05);if(typeof sfx==='function')sfx('crit',0,side);}
   const STREAK=2.6;
   function chain(){
     streak=streakLeft>0?streak+1:1;streakLeft=STREAK;
@@ -102,7 +106,7 @@ const CombatFX=(()=>{
     ghosts.push({e:{...e,hit:0,shield:0},life,max:life,burst:.16});
     spatter(e.x,e.y-26,e.color||'#af6b57',e.boss?16:e.elite?9:e.tiny?3:5,e.boss?1.5:1);
     if(!e.boss&&typeof sfx==='function')sfx('kill',e.key,(e.x-450)/450);
-    drop(e);Fray.fall(e);if(!e.tiny||e.pack){chain();mow(e);}
+    drop(e);Fray.fall(e);if(!e.tiny||e.pack){chain();mow();}
     if(e.boss){tale().boss={key:CombatSprites.enemyKey(e),name:e.name||'',by:blows.get(e)};shake(.95);flash=.5;slow=0;hold(.8);buzz([40,50,90]);}
     else if(e.elite){
       // One with a name falls inside a held breath: longer for a boss than for a mid-boss.
@@ -168,7 +172,7 @@ const CombatFX=(()=>{
     for(const n of ticks)n.life-=gdt;
     ticks=ticks.filter(n=>n.life>0);
     streakLeft=Math.max(0,streakLeft-gdt);
-    sweep.left-=gdt;if(feat){feat.life-=dt;feat.pop=Math.max(0,feat.pop-dt*5);if(feat.life<=0)feat=null;}
+    sweep.left-=gdt;
     for(const r of reels){r.age+=dt;if(!r.rung&&r.age>=SPIN){r.rung=true;if(typeof sfx==='function')sfx('glint');buzz(18);}}
     reels=reels.filter(r=>r.age<2.1);
     for(const c of loot){
@@ -200,11 +204,11 @@ const CombatFX=(()=>{
   const ease=k=>1-(1-k)*(1-k)*(1-k);
   function paintBanner(g,v){
     const b=banner,age=b.max-b.life,arrive=clamp(age/.24,0,1),leave=clamp(b.life/.36,0,1),env=Math.min(arrive,leave);
-    const s=v.scale||1,size=v.tall?clamp(v.w*.092,42,62):clamp(24/s,36,54),small=size*(v.tall?.34:.4),face=b.face?.naturalWidth?b.face:null,band=size*(face?3.1:1.86);
-    // On the tall screen the band hangs clear of the boss's gauge, however short the phone.
-    const cy=v.y+Math.max(v.tall?(NightScene.inset().top+74)/s+band*.5:band*.6,v.h*(v.tall?.34:.27)),x1=v.x+v.w+40,x0=x1-(v.w+80)*ease(arrive);
+    const s=v.scale||1,size=v.tall?clamp(v.w*.066,29,42):clamp(24/s,36,54),small=size*.4,face=b.face?.naturalWidth?b.face:null,band=size*(v.tall?face?2.5:1.7:face?3.1:1.86);
+    // On the phone the strip lies in the sky under the gauges and never over the field.
+    const cy=v.y+(v.tall?(NightScene.inset().top+8)/s+band*.5:Math.max(band*.6,v.h*.27)),x1=v.x+v.w+40,x0=x1-(v.w+80)*ease(arrive);
     g.save();
-    g.fillStyle='rgba(8,12,10,'+(.3*env).toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);
+    if(!v.tall||face){g.fillStyle='rgba(8,12,10,'+((v.tall?.16:.3)*env).toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);}
     g.globalAlpha=leave;
     // One loaded brush stroke swept in from the side the enemy marches from.
     g.beginPath();g.moveTo(x1,cy-band/2);g.lineTo(x0+22,cy-band/2+2);g.lineTo(x0+7,cy-band*.2);g.lineTo(x0+16,cy-band*.06);
@@ -222,38 +226,27 @@ const CombatFX=(()=>{
     g.moveTo(x0+42,cy+band/2-size*.13);g.lineTo(x1,cy+band/2-size*.11);g.stroke();
     g.globalAlpha=env;g.textAlign='center';g.textBaseline='alphabetic';
     const cx=face?v.x+v.w*.045:v.x+v.w/2+(1-ease(arrive))*70;if(face)g.textAlign='left';
-    g.font='700 '+small.toFixed(1)+'px Seogwan, serif';g.fillStyle='#dc9a78';g.fillText(b.detail,cx,cy-size*.36,v.w*.92);
+    g.font='700 '+small.toFixed(1)+'px Seogwan, serif';g.fillStyle='#dc9a78';if(!v.tall)g.fillText(b.detail,cx,cy-size*.36,v.w*.92);
     g.font='800 '+size.toFixed(1)+'px Seogwan, serif';
-    g.lineWidth=size*.1;g.strokeStyle='rgba(8,10,9,.8)';g.strokeText(b.title,cx,cy+size*.56,v.w*.92);
-    g.fillStyle='#f3dfae';g.fillText(b.title,cx,cy+size*.56,v.w*.92);
+    g.lineWidth=size*.1;g.strokeStyle='rgba(8,10,9,.8)';const ty=cy+size*(v.tall?.34:.56);g.strokeText(b.title,cx,ty,v.w*.92);
+    g.fillStyle='#f3dfae';g.fillText(b.title,cx,ty,v.w*.92);
     g.restore();
   }
   function paintReels(g,v,up,k){
-    const R=v.tall?17:13,keys=Object.keys(SPOIL);g.save();g.textAlign='center';g.textBaseline='middle';g.lineJoin='round';
+    const R=v.tall?17:13,keys=Object.keys(SPOIL);g.save();
     for(const r of reels){
       if(r.age<0)continue;const done=r.age>=SPIN,since=r.age-SPIN,leave=clamp((2.1-r.age)/.3,0,1),n=r.got.length,gap=R*(n>1?5.7:0);
       const mid=clamp(r.x,v.x+gap*(n-1)/2+R*3,v.x+v.w-gap*(n-1)/2-R*3);
       r.got.forEach((what,i)=>{
         const x=mid+(i-(n-1)/2)*gap,y=up(r.y)-58*k-26*ease(clamp(r.age/.3,0,1))*k-(done?8*ease(clamp(since/.8,0,1)):0),pop=done?1+.5*Math.max(0,1-since/.16):1,spin=done?0:r.age*21+i;
-        const [glyph,text,color]=SPOIL[done?what:keys[Math.floor(r.age*15+i)%3]];g.globalAlpha=leave;
+        const [sign,color]=SPOIL[done?what:keys[Math.floor(r.age*15+i)%3]];g.globalAlpha=leave;
         if(done&&typeof NightScene!=='undefined')NightScene.glow(g,x,y,R*(2.4+1.6*Math.max(0,1-since/.4)),color,.8*leave);
         g.save();g.translate(x,y);g.scale(pop*(Math.abs(Math.cos(spin))*.8+.2),pop);
         g.fillStyle='#4a2410';g.beginPath();g.arc(0,1.5,R+2,0,TAU);g.fill();g.fillStyle=done?color:'#d9a24a';g.beginPath();g.arc(0,0,R,0,TAU);g.fill();g.strokeStyle='#fff2c8';g.lineWidth=2;g.beginPath();g.arc(0,0,R*.82,0,TAU);g.stroke();
-        g.fillStyle='#3b1a0a';g.font='900 '+(R*1.15).toFixed(1)+'px Seogwan, serif';g.fillText(glyph,0,1);g.restore();
-        if(done){g.font='800 '+(v.tall?15.5:12)+'px Seogwan, serif';g.lineWidth=4;g.strokeStyle='rgba(20,12,8,.9)';g.strokeText(text,x,y+R*1.75);g.fillStyle='#ffeec2';g.fillText(text,x,y+R*1.75);}
+        ArtsScene.glyph(g,sign,0,0,R*.82,'#3b1a0a',done?color:'#d9a24a');g.restore();
       });
     }
     g.restore();
-  }
-  function paintFeat(g,v,up,k){
-    const f=feat,px=(v.tall?[34,44,56]:[22,28,36])[f.top]*(1+.7*f.pop),a=clamp(f.life/.35,0,1),x=clamp(f.x,v.x+px*2.6,v.x+v.w-px*2.6);
-    let y=up(f.y)-(74+26*(1.25-f.life))*k;
-    // A name or a clock already stands over a ranked foe: the count goes above it.
-    for(const e of S.battle?.enemies||[])if(Arts.grade(e)&&e.hp>0&&Math.abs(e.x-f.x)<120&&Math.abs(e.y-f.y)<90)y=Math.min(y,Math.max(up(e.y)-((e.boss?236:e.grade===2?214:196)+(e.channel>0?34:0))*k,up(180)-150*k));
-    g.save();g.globalAlpha=a;g.textAlign='center';g.textBaseline='alphabetic';g.lineJoin='round';
-    if(typeof NightScene!=='undefined'&&f.top)NightScene.glow(g,x,y-px*.3,px*2.6,'#ff9a3c',.55*a,px*1.3);
-    g.font='900 '+px.toFixed(1)+'px Seogwan, serif';g.lineWidth=px*.2;g.strokeStyle='#5a1a08';const n=f.n+'마리!';g.strokeText(n,x,y);g.fillStyle=['#ffe9b8','#ffd765','#fff2a8'][f.top];g.fillText(n,x,y);
-    g.font='800 '+(px*.42).toFixed(1)+'px Seogwan, serif';g.lineWidth=px*.1;g.strokeText(f.title,x,y-px*1.12);g.fillStyle='#ffbf7a';g.fillText(f.title,x,y-px*1.12);g.restore();
   }
   function coin(g,x,y,r,spin){
     const w=Math.abs(Math.cos(spin))*.82+.18;
@@ -319,10 +312,9 @@ const CombatFX=(()=>{
       g.restore();
     }
     if(reels.length)paintReels(g,v,up,k);
-    if(feat)paintFeat(g,v,up,k);
     if(flash>0){g.fillStyle='rgba(255,243,214,'+(.4*Math.min(1,flash/.5)).toFixed(3)+')';g.fillRect(v.x-40,v.y-40,v.w+80,v.h+80);}
     if(banner)paintBanner(g,v);
   }
-  return {spoil,finale,reset,calm,shake,thump,hold,buzz,spatter,number,tally,credit,credits,blow,deeds:()=>told(),tolls:()=>told().k,downs:()=>told().f,felled:t=>told(t).boss,kill,wall,allyHit,hurtOf,announce,cutIn,hush,naming,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
+  return {crit,spoil,finale,reset,calm,shake,thump,hold,buzz,spatter,number,tally,credit,credits,blow,deeds:()=>told(),tolls:()=>told().k,downs:()=>told().f,felled:t=>told(t).boss,kill,wall,allyHit,hurtOf,announce,cutIn,hush,naming,bossEnter,phaseShift,pace,step,camera,jolt,overlay,
     thrifty,ghosts:()=>ghosts,setPurse(x,y){purse=x==null?null:[x,y];},state:()=>({ghosts:ghosts.length,splats:splats.length,numbers:numbers.length,trauma,flash,slow,banner:banner?{title:banner.title,detail:banner.detail}:null})};
 })();

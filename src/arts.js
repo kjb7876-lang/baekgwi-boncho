@@ -9,7 +9,10 @@ const Arts=(()=>{
   const NAMES=['','중간보스','보스','스테이지 보스'];
   const rule={
     first:[0,3,2.6],rest:[0,7.5,5],          // seconds before the first art, and between two of them
-    wind:{common:2.6,own:3.4},need:{common:2,own:3}, // seconds of warning, and the hits that break it off
+    wind:{common:3,own:3.6},need:{common:2,own:3}, // seconds of warning, never under three, and the hits that break it off
+    // What any art that lands costs the gate, as a share of the whole gate: whatever it does besides, missing it is paid at one place
+    // and in one size. Only the one that is thrown at the gate itself costs more, and none of them more than `top`.
+    bite:{common:.015,own:.022,gate:.026,top:.12},
     help:.45,                                // the share of them the night's helper can break without a finger
     gather:1,settle:.8,open:3,soft:1.7,      // seen at least this long; stillness afterwards; a broken one stands open, and hits count for more
     hold:[[],[.5],[.67,.34]],                // it does not fall below this share of its health before that art has been shown
@@ -18,37 +21,38 @@ const Arts=(()=>{
     // The later the night, the heavier every art lands, and from the fifteenth on its own art takes one more hit to break.
     grow:.018,late:15
   };
-  // By trait: the art its kind opens with, and the one only its bosses have. The third word is what the line suffers.
+  // By trait: the art its kind opens with, and the one only its bosses have. The third word is what the line suffers, short enough to read at a glance.
   const SKIN={
-    armor:[['rush','응혈 갑주 돌진','한 줄이 들이받혀 비틀거립니다.'],['burst','어혈 터뜨리기','핏덩이 파편이 온 진영을 덮쳤습니다.']],
-    aura:[['rally','허기의 북소리','귀신들이 빨라지고 단단해졌습니다.'],['famine','기력 들이마시기','온 진영의 기력이 바닥났습니다.']],
-    fast:[['flank','삭풍 질주','가장 지친 둘이 등 뒤를 베였습니다.'],['dash','세 길 가르기','세 줄이 차례로 베였습니다.']],
-    regen:[['mend','기력 나누기','둘레의 귀신들이 아물어 갑니다.'],['drain','남의 피로 아물기','병사들의 피로 제 상처를 메웠습니다.']],
-    ward:[['veil','혈막 두르기','핏빛 막이 몇 대를 막아 냅니다.'],['thread','붉은 실로 묶기','가장 강한 두 병사가 묶였습니다. 등불이 실을 태웁니다.']],
-    ranged:[['bolt','담무 화살','가장 강한 병사가 꿰뚫렸습니다.'],['rain','하늘 덮는 담침','독침이 온 진영에 쏟아집니다.']],
-    split:[['brood','점액 새끼 부르기','새끼 여섯이 쏟아져 나왔습니다.'],['clone','둘로 갈라지기','갈라진 몸이 저마다 걸어옵니다.']],
-    siege:[['gate','불씨 던지기'],['inferno','불길 두르기','두 길이 불길에 휩싸였습니다.']],
-    slow:[['hush','가위눌림','강한 둘의 기술이 막혔습니다.'],['sleep','이름 부르기','이름을 들은 셋이 잠들었습니다. 등불로 깨우세요.']],
-    frost:[['chain','서리 손톱','서리가 병사에서 병사로 옮아갔습니다.'],['rime','한 줄 얼리기','한 줄이 통째로 얼었습니다. 등불로 녹이세요.']]
+    armor:[['rush','응혈 갑주 돌진','한 줄 기절'],['burst','어혈 터뜨리기','모두 기절']],
+    aura:[['rally','허기의 북소리','귀신이 빨라짐'],['famine','기력 들이마시기','기력 바닥']],
+    fast:[['flank','삭풍 질주','지친 둘 베임'],['dash','세 길 가르기','세 줄 베임']],
+    regen:[['mend','기력 나누기','귀신 회복'],['drain','남의 피로 아물기','피를 빼앗김']],
+    ward:[['veil','혈막 두르기','귀신에게 막'],['thread','붉은 실로 묶기','둘 묶임']],
+    ranged:[['bolt','담무 화살','한 명 꿰뚫림'],['rain','하늘 덮는 담침','독침 비']],
+    split:[['brood','점액 새끼 부르기','새끼 여섯'],['clone','둘로 갈라지기','셋으로 늘어남']],
+    siege:[['gate','불씨 던지기'],['inferno','불길 두르기','두 길 불길']],
+    slow:[['hush','가위눌림','둘 기술 막힘'],['sleep','이름 부르기','셋 잠듦']],
+    frost:[['chain','서리 손톱','서리가 옮음'],['rime','한 줄 얼리기','한 줄 얼음']]
   };
   // The leaders of the regions keep to their own story.
   const LORDS={
-    '당귀 귀약수':[['brood','곁뿌리 뻗기','곁뿌리 여섯이 땅을 뚫고 나왔습니다.'],['root','뿌리로 옭아매기','뿌리가 한 줄을 옭아맸습니다. 등불이 뿌리를 태웁니다.']],
-    '나루 시근귀':[['rush','뱃전 들이받기','한 줄이 들이받혀 비틀거립니다.'],['rope','밧줄로 끌어내기','뒷줄의 둘이 밧줄에 걸렸습니다. 등불로 끊으세요.']],
-    '허약귀':[['mend','빼앗은 기력','둘레의 귀신들이 아물어 갑니다.'],['weary','천근만근','팔이 무거워 공격이 약해졌습니다.']],
-    '혈허귀':[['veil','피의 문양','피의 문양이 몇 대를 막아 냅니다.'],['link','붉은 실','귀신의 상처를 두 병사가 나눠 받습니다.']],
-    '불면귀':[['hush','가위눌림','강한 둘의 기술이 막혔습니다.'],['stroll','꿈속의 부름','잠결에 앞뒤 자리가 바뀌었습니다.']],
-    '역참 융합귀':[['rally','여럿의 아우성','귀신들이 빨라지고 단단해졌습니다.'],['fence','길 틀어막기','뿌리 울타리가 공격을 대신 맞습니다.']],
-    '열독귀':[['gate','불붙은 장부'],['blaze','번지는 화독','불이 곁으로 번집니다. 등불로 끄세요.']],
-    '한궐귀':[['chain','성에 손톱','성에가 병사에서 병사로 옮아갔습니다.'],['numb','손끝부터 굳히기','칠수록 손끝이 얼어붙습니다.']],
-    '습담귀':[['bolt','점액 뱉기','가장 강한 병사가 점액을 뒤집어썼습니다.'],['mire','선창 가라앉히기','세 길이 모두 늪에 잠겼습니다.']],
-    '향약 융합귀':[['flank','발밑 파고들기','가장 지친 둘의 발밑에서 뿌리가 솟았습니다.'],['erase','이름 지우기','약도 치료도 닿지 않습니다.']]
+    '당귀 귀약수':[['brood','곁뿌리 뻗기','곁뿌리 여섯'],['root','뿌리로 옭아매기','한 줄 묶임']],
+    '나루 시근귀':[['rush','뱃전 들이받기','한 줄 기절'],['rope','밧줄로 끌어내기','뒷줄 둘 묶임']],
+    '허약귀':[['mend','빼앗은 기력','귀신 회복'],['weary','천근만근','공격 약화']],
+    '혈허귀':[['veil','피의 문양','귀신에게 막'],['link','붉은 실','상처 나눠 받음']],
+    '불면귀':[['hush','가위눌림','둘 기술 막힘'],['stroll','꿈속의 부름','앞뒤 바뀜']],
+    '역참 융합귀':[['rally','여럿의 아우성','귀신이 빨라짐'],['fence','길 틀어막기','울타리 셋']],
+    '열독귀':[['gate','불붙은 장부'],['blaze','번지는 화독','불이 번짐']],
+    '한궐귀':[['chain','성에 손톱','성에가 옮음'],['numb','손끝부터 굳히기','손끝이 얼어감']],
+    '습담귀':[['bolt','점액 뱉기','한 명 꿰뚫림'],['mire','선창 가라앉히기','세 길 늪']],
+    '향약 융합귀':[['flank','발밑 파고들기','지친 둘 베임'],['erase','이름 지우기','약·치료 막힘']]
   };
   const grade=e=>e.boss?3:e.grade||0,label=e=>NAMES[grade(e)];
   const book=e=>LORDS[e.name]||SKIN[e.key]||SKIN.armor,list=e=>book(e).slice(0,grade(e));
   const mine=e=>grade(e)===1||grade(e)===2,own=e=>e.artNo===1;
   const now=e=>book(e)[e.artNo||0],title=e=>e.boss?Duel.title(e):now(e)[1],harm=e=>now(e)[2]||'';
   const open=e=>(e.openUntil||0)>e.age,shown=e=>e.artsShown||0;
+  const bite=e=>rule.bite[e.move==='gate'?'gate':own(e)?'own':'common'];
   function enter(e){e.artsShown=0;e.channel=0;e.breakHits=0;e.castAt=rule.first[grade(e)];}
   // How much of a hit goes through: a strong line still wins sooner, but not before the art has been seen.
   const taken=e=>open(e)?rule.soft/(1+(e.wear||0)/(rule.hide[grade(e)]*3)):1/(1+(e.wear||0)/rule.hide[grade(e)]);
@@ -71,9 +75,9 @@ const Arts=(()=>{
   const LAND={
     rush(e,k,p){const to=k.front(e.aim)+34;if(e.x>to)e.x=to;for(const u of k.row(e.aim)){k.strike(u,e,1.15*p);k.bind(u,e,.9,'stun');}},
     bolt(e,k,p){for(const u of k.those(e.prey)){k.strike(u,e,2.1*p);k.chill(u,e,3);}},
-    rally(e,k){for(const o of k.foes())if(o===e||Math.hypot(o.x-e.x,o.y-e.y)<260){o.tempo=Math.max(o.tempo||0,4);o.shield=Math.max(o.shield||0,o.maxHp*(o===e?.12:.6)/(k.late()**2));}},
+    rally(e,k){for(const o of k.foes())if(o===e||Math.hypot(o.x-e.x,o.y-e.y)<260){o.tempo=Math.max(o.tempo||0,3.4);o.shield=Math.max(o.shield||0,o.maxHp*(o===e?.1:.45)/(k.late()**2));}},
     brood(e,k){for(let i=0;i<6;i++)k.call(e,i);},
-    gate(e,k,p){return k.curse(e,.6*p);},
+    gate(){},
     burst(e,k,p){for(const u of k.line()){k.strike(u,e,.8*p);k.bind(u,e,.8,'stun');}},
     famine(e,k){for(const u of k.line()){u.energy=0;k.chill(u,e,4);}},
     dash(e,k,p){for(const n of [0,1,2])for(const u of k.row(n))k.strike(u,e,.95*p);const to=k.front(3)+40;if(e.x>to)e.x=to;},
@@ -91,7 +95,7 @@ const Arts=(()=>{
     flank(e,k,p){for(const u of k.those(e.prey)){k.strike(u,e,1.35*p);u._cd=Math.max(u._cd||0,1.2);}},
     mend(e,k){for(const o of k.foes())if(o===e||Math.hypot(o.x-e.x,o.y-e.y)<280)o.mend=5;},
     veil(e,k){for(const o of k.foes())if(o===e||Math.hypot(o.x-e.x,o.y-e.y)<260)o.veil=Math.max(o.veil||0,o===e?9:2);},
-    hush(e,k,p){for(const u of k.those(e.prey)){k.strike(u,e,.7*p);k.ail(u,e,'_hush',6);}},
+    hush(e,k,p){for(const u of k.those(e.prey)){k.strike(u,e,1.4*p);k.ail(u,e,'_hush',8);}},
     chain(e,k,p){e.prey.forEach((id,i)=>{for(const u of k.those([id])){k.strike(u,e,[1.2,.95,.75,.6][i]*p);k.chill(u,e,2.6);}});},
     weary(e,k){k.tire(7);},
     link(e,k){e.link={left:7,ids:[...e.prey]};},
@@ -103,7 +107,7 @@ const Arts=(()=>{
   };
   function land(e,kit){
     const p=rule.power[grade(e)]*(1+rule.grow*Math.min(30,kit.day()-1)),kind=e.move;after(e);
-    const was=e.x,lost=LAND[kind]?.(e,kit,p)||0;kit.show('land',e,{how:kind,lost,was});
+    const was=e.x,lost=(LAND[kind]?.(e,kit,p),kit.curse(bite(e),rule.bite.top));kit.show('land',e,{how:kind,lost,was});
   }
   function broken(e,kit){after(e);e.stun=Math.max(e.stun||0,.9);e.openUntil=e.age+rule.open;kit.show('broken',e);}
   /* One step of a mid-boss or a boss. True while it does nothing else. */
@@ -123,7 +127,7 @@ const Arts=(()=>{
     if(e.x<=628&&kit.line().length&&(e.age>=e.castAt||due&&e.hp<=due+1e-6)){wind(e,kit);return true;}
     return false;
   }
-  return {rule,SKIN,LORDS,NAMES,grade,label,mine,list,title,harm,open,enter,taken,floor,worn,step,shown};
+  return {rule,SKIN,LORDS,NAMES,bite,grade,label,mine,list,title,harm,open,enter,taken,floor,worn,step,shown};
 })();
 // How the arts look arrives with arts-scene.js once the page stands; until then nothing is drawn and the rules run all the same.
-const ArtsScene={light:e=>e.color||'#ff8a4e',casters:()=>[],state:()=>({acts:0})};for(const k of ['label','show','enter','drop','step','reset','ground','over','fence'])ArtsScene[k]=()=>{};
+const ArtsScene={light:e=>e.color||'#ff8a4e',casters:()=>[],state:()=>({acts:0})};for(const k of ['warn','glyph','show','enter','drop','step','reset','ground','over','fence'])ArtsScene[k]=()=>{};

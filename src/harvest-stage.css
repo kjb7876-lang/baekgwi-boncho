@@ -96,7 +96,7 @@ body[data-harveststage] #harvestHud{display:block;position:absolute;inset:0;z-in
 .hvNeeds .asleep .hvSeed{filter:saturate(.35) brightness(.8);transform:scale(.8)}
 .hvNeeds .asleep b{color:#2f2010}
 .hvNeeds .sprout{animation:hvSprout .9s cubic-bezier(.2,.9,.3,1.1)}
-.hvNeeds .got{animation:hvGot .24s ease-out}
+.hvNeeds .got{animation:hvPunch .24s ease-out}
 .hvNeeds .fill{animation:hvFill .76s ease-out}
 
 /* 아래 손잡이판: 볏짚 엮은 광주리 빛깔 */
@@ -233,7 +233,7 @@ body[data-harveststage] #harvestCue[data-mode=go] .harvestCueCard strong{font-si
 @keyframes hvSpin{to{transform:rotate(1turn)}}
 @keyframes hvRope{to{background-position:28px 0,0 0}}
 @keyframes hvSprout{0%{transform:translateY(12px) scale(.6)}40%{transform:translateY(-7px) scale(1.2);box-shadow:0 0 22px 7px #c8ff8a}100%{transform:none}}
-@keyframes hvGot{40%{transform:scale(1.13)}}
+@keyframes hvGot{40%{transform:scale(1.13)}}@keyframes hvPunch{30%{transform:scale(1.24);filter:brightness(1.35)}65%{transform:scale(.96)}}
 @keyframes hvFill{0%{box-shadow:0 2px 0 #4a2b12,0 0 0 0 #ffe27a}35%{transform:scale(1.16);box-shadow:0 2px 0 #4a2b12,0 0 22px 7px #ffe27a}100%{box-shadow:0 2px 0 #4a2b12,0 0 0 12px #ffe27a00}}
 @keyframes hvHot{to{box-shadow:0 3px 0 #1b0f05,0 0 18px 3px #ffd56a,inset 0 0 0 2px #1a0f06}}
 @keyframes hvCall{0%{opacity:0;transform:scale(2.3) rotate(-7deg)}16%{opacity:1;transform:scale(.92) rotate(-3deg)}26%{transform:scale(1.06) rotate(-3deg)}36%,70%{opacity:1;transform:scale(1) rotate(-3deg)}100%{opacity:0;transform:translateY(-46px) scale(1.04) rotate(-3deg)}}
