@@ -573,7 +573,8 @@ const Rx = (() => {
     const hp=Roster.stats(u).hp;
     const power=bad?0:strength()*(batch?(.44+.0078*batch.score+(batch.refined?.08:0)):1);
     u.rxShield=d.kind==='shield'?Math.round(hp*.36*power):0;
-    if(d.kind==='vigor')u.hp=Math.min(hp,u.hp+.22*hp*power);
+    // A dose given while the name is struck out reaches the soldier only when the name is back (erase in arts.js).
+    if(d.kind==='vigor'&&!(u._blank>0))u.hp=Math.min(hp,u.hp+.22*hp*power);
     if(!bad&&d.kind==='clear')u._slow=0;
     const log=codex(name);
     if(verbs(name).route==='oral'){

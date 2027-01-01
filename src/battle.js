@@ -1310,7 +1310,7 @@ const Battle = (() => {
     const dose=typeof Dosing!=='undefined'?Dosing.factor(u):null;
     let dmg=Math.max(.8,amount*35/(35+stats.def)*(ex.defense??1)*Battlefields.bonus(u).incoming*(dose?dose.incoming:1));
     const guard=Math.min(u.skillShield||0,dmg);u.skillShield=(u.skillShield||0)-guard;dmg-=guard;
-    const shield=Math.min(u.rxShield||0,dmg);u.rxShield=(u.rxShield||0)-shield;dmg-=shield;
+    const shield=u._blank>0?0:Math.min(u.rxShield||0,dmg);u.rxShield=(u.rxShield||0)-shield;dmg-=shield;
     const lost=Math.min(u.hp,dmg);u.hp-=lost;
     const tech=Roster.skills?.[u.type];if(tech&&lost>0)charge(u,tech,Math.min(tech.taken,lost*.45));
     const c=cell(u.slot);fx(c.x,c.y-31,'impact',(guard||shield)?'#c0e4af':'#cb8b72',.7);

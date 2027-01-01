@@ -111,6 +111,11 @@ test('꿈속의 부름은 앞뒤 자리를 바꾸고, 깨거나 밤이 끝나면
 test('이름이 지워진 병사에게는 약첩과 치료가 닿지 않고, 등불이 이름을 되찾아 준다',()=>{
   const g=fell('erase'),hp=()=>g.read('line.map(u=>u.hp)');g.run('foe.x=620;foe.cool=1e9');
   const was=hp();g.run("Battle.support('brew',3)");assert.deepEqual(hp(),was);
+  // Nor does a dose given by hand: it heals nobody, and its shield stands aside until the name is back.
+  g.run("S.rx.stock['쌍화탕']=S.rx.stock['사물탕']=9");assert.ok(g.run("Rx.give('쌍화탕',line[0].uid,false)"));assert.deepEqual(hp(),was);
+  assert.ok(g.run("Rx.give('사물탕',line[0].uid,false)"));const ward=g.run('line[0].rxShield');assert.ok(ward>0);
+  g.run("S.battle.storms=[{foe:{...foe},kind:'fire',lane:Math.floor(line[0].slot/3),clock:0,left:1,every:1,n:0,power:.02}]");
+  wait(g,.2);assert.equal(g.run('line[0].rxShield'),ward);assert.ok(hp()[0]<was[0]);was.splice(0,was.length,...hp());
   g.run('S.battle.charms=9;for(let i=0;i<5;i++)Battle.shine(foe)');g.run("Battle.support('brew',3)");assert.ok(hp().every((v,i)=>v>was[i]));
 });
 
