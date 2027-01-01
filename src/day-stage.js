@@ -236,7 +236,7 @@ const DayStage=(()=>{
     if(got){
       const last=feats.list.find(f=>f.kind===got.kind);if(last)last.n++;else feats.list.push({kind:got.kind,n:1});
       feats.gain+=got.gain;
-      if(typeof sfx==='function')sfx(got.kind==='fusion'?'streak':got.kind==='build'?'match':'recruit',Math.min(7,got.times));
+      if(typeof sfx==='function')sfx(got.kind==='fusion'?'streak':got.kind==='build'?'build':'recruit',Math.min(7,got.times));
       if(typeof haptic==='function')haptic(got.kind==='fusion'?'combo':'match');
     }
     if(done){

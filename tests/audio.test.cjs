@@ -123,6 +123,14 @@ test('모든 술법과 우두머리의 큰 공격에 저마다의 소리가 있�
   for (const name of [...Object.values(kinds), ...Object.values(lords).flat()]) assert.ok(matter.has(name), name);
 });
 
+test('작은 귀신은 성질마다 다른 소리로 스러진다', () => {
+  const foes = fs.readFileSync(path.resolve('src/foe-sounds.js'), 'utf8'), battle = fs.readFileSync(path.resolve('src/battle.js'), 'utf8');
+  const from = foes.indexOf('const VOICE={'), voices = foes.slice(from, foes.indexOf('};', from));
+  const traits = new Set([...battle.matchAll(/\{name:'[^']+',rx:'[^']+',trait:'[^']+',key:'([a-z]+)'/g)].map(m => m[1]));
+  assert.ok(traits.size >= 10);
+  for (const key of traits) assert.match(voices, new RegExp('\\b' + key + ':\\[\\['), key);
+});
+
 test('이름이 다른 큰 공격은 서로의 소리를 막지 않는다', () => {
   const source = fs.readFileSync(path.resolve('src/audio.js'), 'utf8');
   assert.match(source, /id=typeof n==='string'\?key\+n:key/);

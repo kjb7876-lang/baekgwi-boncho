@@ -1036,6 +1036,7 @@ const Battle = (() => {
     if(S.phase!=='combat'||!b||!['gun','ward','brew'].includes(type))return false;
     const n=clamp(Math.floor(Number(lines)||1),1,3);
     if(type==='brew'){
+      if(typeof sfx==='function')sfx('heal');
       for(const u of S.units){
         if(u.slot<0||u.slot>8||u.hp<=0)continue;
         const p=cell(u.slot);
@@ -1304,6 +1305,7 @@ const Battle = (() => {
     if(!injured.length)return false;
     const ally=lowest(injured),q=cell(ally.slot);
     ally.hp=Math.min(Roster.stats(ally).hp,ally.hp+stats.skillPower);
+    if(typeof sfx==='function')sfx('heal',0,side(q.x));
     invoke(u,tech);fx(p.x,p.y-29,'ray','#a9dfaa',1,q.x,q.y-28);fx(q.x,q.y-28,'grace','#b5e8b8',1.25);
     return true;
   }

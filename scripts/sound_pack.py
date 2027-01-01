@@ -42,7 +42,7 @@ READ = {"gunshots", "ambient-bird-sounds", "80-cc0-rpg-sfx", "medieval-sound-eff
         "25-cc0-bang-firework-sfx", "100-cc0-metal-and-wood-sfx", "battle-at-sea", "cave-in", "wind1", "amb-rain-loop-1",
         "rain-long-thunder", "fireplace-sound-loop", "fantasy-accessory-sfx-library", "moving-boulder", "monster-or-beast-sounds",
         "sack-of-gold", "ghost-breath", "ice-breakingshattering", "25-cc0-mud-sfx", "energy-drain", "big-scary-troll-sounds",
-        "80-cc0-creature-sfx"}
+        "80-cc0-creature-sfx", "20-sword-sound-effects-attacks-and-clashes", "cure-magic"}
 # Part of "150 Combat Sound Effects" is the work of lentikula, whose own pages were read as well (2027-01-01): CC0, made without AI.
 BY_LENTIKULA = {"_s06.wav": "freecc0-basic-spell-impacts-sfx", "_s07.wav": "druid-spell-impacts", "_s08.wav": "healing-spell-impacts"}
 REPO = {"r": "opengameart-sound-effect", **{f"r-{n}": f"opengameart-sound-effect-{n}" for n in range(2, 13)}}
@@ -156,6 +156,36 @@ cut(foes, "jingle", "sleighbell2_hit_loud.wav", (0,), 1.2, low=900, level=-21, p
 cut(foes, "hum", "Vibes_bowed_D4_rr1_Main.wav", (1.9,), 3.6, low=90, level=-20, fade=1.4, rise=.5, snap=False)
 cut(foes, "hum", "Vibes_bowed_E3_rr1_Main.wav", (1.8,), 3.6, low=70, level=-20, fade=1.4, rise=.5, snap=False)
 cut(foes, "drain", "qubodup-PowerDrain.ogg", (0,), 2.8, low=60, high=11000, level=-17, fade=.8)
+
+# The six packs the owner of the game chose (2027-01-01): blades, cures, creatures, wood and metal.
+for n in range(1, 11):
+    cut(foes, "steel", f"sword_clash.{n}.ogg", (0,), .6, low=420, high=11000, level=-18, pitch=.8, fade=.3)
+for n in (3, 4, 5, 6, 7, 8):
+    cut(foes, "edge", f"sword - StarNinjas/sword.{n}.ogg", (0,), .5, low=420, high=11000, level=-20, pitch=.84, fade=.25)
+# An octave down, where the instruments of the game live; takes whose notes lie in its scales.
+for n in (1, 2, 3, 5):
+    cut(foes, "cure", f"curemagic/Cure{n}.wav", (0,), 1.9, low=150, high=8000, level=-20, pitch=.5, fade=.9, rise=.02, snap=False)
+CREATURE, RPG, WOOD = "80-CC0-creature-SFX*/%s.ogg", "80-CC0-RPG-SFX*/%s.ogg", "100-CC0-wood-metal-SFX/%s.ogg"
+# The last breath of the small foes, by what they are made of.
+for group, pitch, names in (
+        ("moan", .8, (RPG % "creature_hurt_01", RPG % "creature_hurt_02", CREATURE % "grunt_03", CREATURE % "grunt_05", CREATURE % "misc_08")),
+        ("shriek", .86, (CREATURE % "hurt_01", CREATURE % "hurt_02", CREATURE % "scream_01", CREATURE % "scream_02", CREATURE % "alien_02")),
+        ("spit", .8, (CREATURE % "spit_01", CREATURE % "spit_02", CREATURE % "spit_03", CREATURE % "cough_01")),
+        ("slime", .8, (RPG % "creature_slime_01", RPG % "creature_slime_03", RPG % "creature_slime_04", CREATURE % "burble_02")),
+        ("bellow", .9, (RPG % "creature_die_01", CREATURE % "roar_02", CREATURE % "monster_04", CREATURE % "misc_04", CREATURE % "grunt_01")),
+        ("murmur", .74, (CREATURE % "howl", CREATURE % "weird_01", CREATURE % "misc_09", CREATURE % "ooh"))):
+    for name in names:
+        cut(foes, group, name, (0,), .8, low=70, high=9000, level=-18, pitch=pitch, fade=.25)
+for name in ("metal_falling_01", "metal_falling_02", "wood_falling_02", "wood_falling_05", "metal_sheet_03"):
+    cut(foes, "clatter", WOOD % name, (0,), .8, low=160, high=10000, level=-19, pitch=.85, fade=.3)
+for name in ("hammer_01", "hammer_03", "hammer_04", "wood_hammer_01", "wood_hammer_02"):
+    cut(foes, "hammer", WOOD % name, (0,), .4, low=110, high=10000, level=-18, pitch=.9, fade=.15)
+for name in ("stones_04", "item_stone_02", "item_stone_04", "stones_01"):
+    cut(foes, "brick", RPG % name, (0,), .5, low=90, high=9000, level=-18, pitch=.72, fade=.2)
+for name in ("wood_slam_01", "wood_slam_02", "wood_slam_03", "wood_slam_04", "metal_slam_01"):
+    cut(foes, "gate", WOOD % name, (0,), .9, low=45, high=9000, level=-14, pitch=.7, fade=.35)
+for name in ("keys_05", "keys_06"):
+    cut(foes, "keys", WOOD % name, (0,), .6, low=500, high=12000, level=-21, pitch=.9, fade=.25)
 
 # 단소·가야금·장구·징을 대신하는 실제 악기. hz: the pitch that was measured, not the one in the file name.
 for name, hz in {"B1": 123.5, "D#2": 157.8, "F#2": 186.7, "G#2": 210.6, "B2": 250.3, "D#3": 313.2, "F#3": 369.1, "G#3": 414.2,
