@@ -189,7 +189,7 @@ const NightStage=(()=>{
   function charms(){
     const c=Battle.charms(),box=el('nsCharms');
     // A vigil card adds flames beside the usual three.
-    while(box.children.length-1<c.max)box.append(document.createElement('i'));while(box.children.length-1>c.max)box.lastChild.remove();flag(box,'many',c.max>4);
+    while(box.children.length-1<c.max)box.append(document.createElement('i'));while(box.children.length-1>c.max)box.lastChild.remove();flag(box,'many',c.max>4);flag(box,'crowd',c.max>7);
     const list=box.querySelectorAll('i');
     list.forEach((n,i)=>{flag(n,'on',i<c.n);const v=i===c.n?Math.round(c.next*100)+'%':i<c.n?'100%':'0%';if(n._v!==v){n._v=v;n.style.setProperty('--fill',v);}});
   }

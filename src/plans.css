@@ -52,7 +52,7 @@
 /* 넓은 화면 */
 .plWide{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:0 8px 10px}
 .plWide button{display:flex;align-items:center;gap:9px;padding:9px;text-align:left}.plWide [aria-pressed=true]{outline:3px solid #d99a2b}.plWide b,.plWide small{display:block}.plWide em{color:#a42f18;font-style:normal}
-.nsCharms.many{gap:2px}.nsCharms.many i{width:11px;height:21px}
+.nsCharms.many{gap:2px}.nsCharms.many i{width:11px;height:21px}.nsCharms.crowd{gap:1px}.nsCharms.crowd i{width:6px;border-radius:4px}.nsCharms.crowd i:after{width:4px;height:4px;margin:-2px 0 0 -2px}
 @media(max-height:760px){.dsRx.plans{--tall:184px}.plArt svg{width:54px;height:54px}}
 @media(max-height:660px){.dsRx.plans{--tall:158px}.plArt svg{width:40px;height:40px}.plTop h2{font-size:19px}.plPlate{min-height:72px;padding-block:6px 7px;gap:3px}.plan .ft>b{font-size:15.5px}#dayStage .plan .ft{gap:2px;padding-bottom:5px}[data-desk=quick] .dsMain{gap:7px}.plRoad span{font-size:12px;line-height:1.3}}
 @media(max-width:345px){.plan .ft>b{font-size:15px}.plan .ft>small{font-size:11.5px}.plSeals li{gap:3px}}

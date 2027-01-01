@@ -138,7 +138,7 @@ const DayStage=(()=>{
     const done=!!s.tier&&YutScene.revealed(),tier=done?Weather.tiers.find(t=>t.id===s.tier):null,first=S.wave===1;
     root.dataset.sky=done?s.weather:'morning';root.dataset.step=done?'done':s.tier?'roll':'ask';
     text('dsPlace',S.day.formula?'오늘 처방 · '+S.day.formula.base:'날씨 윷');
-    if(done)setHTML('dsMain','<div class="dsWord"><i class="dsBurst"></i><span class="dsEmblem">'+SKY[s.weather]+'</span><b>'+Weather.specs[s.weather].name+'</b><em>'+tier.name+'</em></div><p class="dsNote">'+Weather.specs[s.weather].note+'</p>'+Plans.chip('h'));
+    if(done)setHTML('dsMain','<div class="dsWord"><i class="dsBurst"></i><span class="dsEmblem">'+SKY[s.weather]+'</span><b>'+Weather.specs[s.weather].name+'</b><em>'+tier.name+'</em></div><p class="dsNote">'+Weather.specs[s.weather].note+'</p>'+(Plans.bonds('h')||Plans.chip('h')));
     else setHTML('dsMain','<div class="dsAsk"><b>오늘 하늘은?</b><span>'+(Plans.note('w')?Plans.note('w'):first?'첫날은 하늘이 돕습니다. 좋은 끗만 나옵니다.':'윷가락 넷이 오늘 날씨를 정합니다.')+'</span></div>');
     if(done){
       const w=DayClimate.preview(s.weather),chip=(key,name,value,good)=>{
@@ -256,7 +256,7 @@ const DayStage=(()=>{
     text('dsPlace',Battlefields.current().name+' · '+(DayClimate.current()?.label||'맑음'));
     // The deeds hang in the sky until another card is drawn.
     const busy=feats.day===S.day&&feats.list.length>0&&feats.draws===Muster.drawn().length;flag(root,'busy',busy);
-    setHTML('dsMain',busy?deeds():'<div class="dsRibbon'+(boss?' boss':'')+'"><i>'+(boss?'鬼':/심판/.test(s.label)?'判':'夜')+'</i><div><b>'+s.label+'</b><small>'+s.detail+'</small></div></div>'+(Plans.chip('n')||Plans.chip('c'))+cards(S.day.muster));
+    setHTML('dsMain',busy?deeds():'<div class="dsRibbon'+(boss?' boss':'')+'"><i>'+(boss?'鬼':/심판/.test(s.label)?'判':'夜')+'</i><div><b>'+s.label+'</b><small>'+s.detail+'</small></div></div>'+(Plans.bonds('n')||Plans.chip('n')||Plans.chip('c'))+cards(S.day.muster));
     const pick=chosen(),open=handy();flag(root,'picking',!!pick);
     el('dsMight').hidden=!!pick&&!open;might();
     const wall=Unlocks.open('masonry')&&Masonry.available()&&!S.day.masonry;

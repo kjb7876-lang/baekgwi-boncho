@@ -9,6 +9,14 @@ const MusterScene=(()=>{
   const COIN='<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="15.5" fill="#d9a441" stroke="#3a210c" stroke-width="2.4"/><circle cx="20" cy="20" r="11.5" fill="none" stroke="#fbe3a0" stroke-width="1.6"/><path d="M15.4 15.4h9.200v9.200h-9.200z" fill="#4a2a10" stroke="#3a210c" stroke-width="1.6"/></svg>';
   const name=k=>k==='flag'?'깃발':k==='coin'?'엽전':Roster.heroes[k].name.split(' ').pop();
   const face=k=>k==='flag'?'<i>'+NightStage.art.rush+'</i>':k==='coin'?'<i>'+COIN+'</i>':'<i class="man" style="'+NightStage.crop(k,92)+'"></i>';
+  // Two of a kind already wait for a third: what one more soldier, or one more row, of them makes.
+  const due=k=>{const n=star=>S.units.filter(u=>u.type===k&&u.star===star&&!u.contractEnd).length;return n(1)===2?'한 명 더 '+(n(2)===2?'★★★':'★★'):n(2)===2?'한 줄 더 ★★★':'';};
+  // Said only once every free turn has been shown: until then the camp already holds people the board has not told about.
+  function goals(){
+    for(const n of document.querySelectorAll('#mrReels .mrDue'))n.remove();
+    const t=board()?.turns?.[at];if(busy||left()||!t)return;
+    t.cells.forEach((k,c)=>{const word=Roster.heroes[k]&&due(k);if(word)document.querySelector('#mrReels [data-c="'+c+'"]')?.insertAdjacentHTML('beforeend','<em class="mrDue">'+word+'</em>');});
+  }
   const tile=(k,c)=>'<div class="mrTile '+(k==='flag'||k==='coin'?k:'who')+'"'+(c==null?'':' data-c="'+c+'"')+' style="--hue:'+(Roster.heroes[k]?.color||'#8a4a22')+'">'+face(k)+'<b>'+name(k)+'</b></div>';
   const any=()=>{const t=board().types;return Math.random()<.12?'coin':Math.random()<.08?'flag':t[Math.floor(Math.random()*t.length)];};
   const able=()=>Ceremony.able()&&typeof DayStage!=='undefined'&&DayStage.wanted()==='camp'&&S.mode!=='auto';
@@ -19,7 +27,7 @@ const MusterScene=(()=>{
     const o=Muster.odds(m.score,m.types);at=(m.seen||0)-1;busy=false;again=null;
     const last=m.turns[at]?.cells||Array.from({length:9},any);
     const up=Ceremony.raise('reel',{label:'저녁 모병 판',back:'<div class="cmDusk"><i class="cmSky"></i><i class="cmSun"></i><i class="cmHills" style="background-image:url('+HarvestStage.pictures[0]+')"></i><i class="cmGround"></i></div><i class="mrDim"></i>',
-      body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘</small>'+Ceremony.letters('모병 판')+'<p class="mrOdds"><span>한 줄 맞을 확률 <b>'+pct(o.row)+'</b></span><span>명장 <b>'+(o.legend*100).toFixed(1)+'%</b></span></p></header>'+
+      body:'<header><small class="cmKicker">'+Daybook.dayName(S.wave)+' 해 질 녘</small>'+Ceremony.letters('모병 판')+'<p class="mrOdds"><span>한 줄 <i>맞을 확률 </i><b>'+pct(o.row)+'</b></span><span>명장 <b>'+(o.legend*100).toFixed(1)+'%</b></span>'+(m.dry?'<span'+(m.dry>=Muster.SURE?' class="sure">오늘 <b>명장 확정</b>':'>확정까지 <b>'+(Muster.SURE-m.dry)+'밤</b>')+'</span>':'')+'</p></header>'+
         '<div class="mrBoard" id="mrBoard"><i class="cmRays" aria-hidden="true"></i><i class="mrLamps" aria-hidden="true">'+'<u></u>'.repeat(9)+'</i><div class="mrReels" id="mrReels">'+[0,1,2].map(c=>'<div class="mrReel"><div class="mrStrip">'+[0,1,2].map(r=>tile(last[r*3+c],r*3+c)).join('')+'</div></div>').join('')+
         '<svg class="mrLines" id="mrLines" viewBox="0 0 300 300" aria-hidden="true"></svg></div><i class="mrLamps b" aria-hidden="true">'+'<u></u>'.repeat(9)+'</i><p class="mrCall" id="mrCall" aria-live="polite"></p></div>'+
         '<ol class="mrTray" id="mrTray" aria-label="오늘 모인 병사"></ol><footer><div class="mrSide" id="mrSide"></div><button type="button" class="cmGo" id="cmGo" onclick="MusterScene.go()"></button></footer>',
@@ -35,7 +43,7 @@ const MusterScene=(()=>{
   function buttons(){
     const go=el('cmGo'),side=el('mrSide'),m=board();if(!go)return;
     const n=left(),more=!n&&Muster.canExtra(),price=Muster.extraCost();again=!busy&&at>=0?Muster.near(at):null;
-    go.classList.toggle('calm',busy);
+    go.classList.toggle('calm',busy);goals();
     go.innerHTML=busy?'<b>바로 멈추기</b>':n?'<b>판 돌리기</b><small>거저 '+n+'번 남음</small>':'<b>진영으로</b><small>'+(shown.length?'병사 '+shown.length+'명 합류':'오늘 모병 마침')+'</small>';
     for(const t of document.querySelectorAll('#mrReels .near'))t.classList.remove('near');
     if(again)document.querySelector('#mrReels [data-c="'+again.cell+'"]')?.classList.add('near');

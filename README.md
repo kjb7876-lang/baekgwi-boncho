@@ -44,6 +44,7 @@ Windows에서는 `python3` 대신 `py -3`를 쓸 수 있다. PowerShell에서 �
 | 보스 스킬의 몸동작: 조각, 관절, 자세 | `art-source/puppets/`, `src/data/boss-acts.json`, `src/data/foe-acts.json`, `src/boss-acts.js`. 고치는 법은 [동작 그림 문서](docs/boss-motion-2026-12-31.md) |
 | 우두머리전: 세 고비, 큰 공격과 끊는 법, 빈틈, 길이 | 규칙과 수치는 `src/duel.js`의 `rule`, 맷집은 `src/battle.js`의 `tune.bossHp`, 연출은 `src/duel-scene.js`(표시 전용). 수치를 바꾸면 `scripts/boss_lab.cjs`로 다시 잰다 ([왜 이 값인가](docs/boss-fight-2026-12-31.md)) |
 | 술법이 성문을 깎는 몫과 상한, 글자 없는 밤 화면의 그림말 | 몫은 `src/arts.js`와 `src/duel.js`의 `bite`, `top`. 그림말은 `src/arts-scene.js`의 `GLYPH`, 한 줄 안내는 `src/night-stage.js`. 술법 하나의 무게는 `scripts/art_weight.cjs`로 잰다 ([왜 이 값인가](docs/night-clarity-2027-01-01.md)). 사람 시험은 [안내지](docs/playtest-sheet.md)로 한다 |
+| 낮에 거둔 것을 밤의 힘으로 바꾸는 방책, 일곱 밤째의 명장 확정 | `src/plans.js`의 `LINK`, `src/muster.js`의 `SURE` ([왜 이 값인가](docs/day-night-links-2027-01-01.md)) |
 | 폰 세로 화면의 무대: 타이틀, 새벽 책상, 날씨 마당, 밭, 저녁 야영, 밤 전장 | `src/title.js`, `dawn-desk.js`와 `desk-scene.js`, `yut-scene.js`, `harvest-stage.js`와 `harvest-board.js`, `camp-scene.js`, `night-stage.js`와 `night-scene.js`. 낮 화면의 뼈대는 `day-stage.js` |
 | 밭 수확 퍼즐: 맞추기와 합치기 규칙, 신명·새참·다섯 약재, 해의 길이, 엽전 값 | `src/puzzle.js`, `src/joy.js`, `src/weather.js`의 `SUN`, `src/core-loops.js`의 `FIELD` ([왜 이 값인가](docs/harvest-2026-12-26.md)) |
 | 야영 한 번에 끝내기, 병사 자동 배치, 전투력과 승산, 밤 맡기기 | `src/captain.js`. 한 번에 처리할 일의 순서는 `src/mobile.js`의 `campNudge()`, 기세는 `src/battle.js`의 `MOMENTUM` ([왜 이 값인가](docs/easy-camp-2026-12-27.md)) |

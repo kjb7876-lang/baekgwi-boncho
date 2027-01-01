@@ -9,7 +9,13 @@ const Plans=(()=>{
   const KEY={gentle:['w','나쁜 날씨 없음'],sun:['h','해 #초'],power:['h','빛나는 약재 #개'],specialRadius:['h','꽃폭죽 #칸 넓게'],joy:['h','신명 가득 찬 시작'],
     luck:['c','깃발 운 #'],draw:['c','모병 #번'],flag:['c','깃발 확률 %'],kin:['c','합칠 두 병종 몫 #배'],spare:['c','한 칸 다시 거저 #번'],gold:['c','엽전 #냥'],jar:['n','탕약 단지 #개'],dose:['n','약 먹은 병사 공격 %'],charm:['n','등불 #번'],
     barrage:['n','포격 #번'],volley:['n','전군 강화 #초'],gunPower:['n','포수 공격 %'],attackSpeed:['n','공격 속도 %'],range:['n','사거리 %'],eliteDamage:['n','정예·보스 피해 %'],
-    areaDamage:['n','폭발 피해 %'],hp:['n','병사 체력 %'],gate:['n','성문 방비 %'],foe:['n','주술귀 체력 %']};
+    areaDamage:['n','폭발 피해 %'],hp:['n','병사 체력 %'],gate:['n','성문 방비 %'],foe:['n','주술귀 체력 %'],smoke:['n','첫 습격 쑥 연기 #초'],
+    lampLink:['n','켠 등롱마다 등불 #번'],rowLink:['n','밭 빙고 7줄마다 성문 방비 %'],joyLink:['n','신명 한 번마다 포격 #번'],smokeLink:['n','켠 등롱마다 쑥 연기 #초'],
+    breakLink:['h','간밤에 끊은 술법마다 빛나는 약재 #개'],cleanLink:['h','성문이 멀쩡한 밤 뒤 해 #초']};
+  /* 낮과 밤을 잇는 카드: 낮에 거둔 만큼 밤이 세지고, 밤에 막은 만큼 이튿날 밭이 산다. 무엇을 세어, 어느 힘에, 얼마까지 더하는지. */
+  const field=()=>S.day?.harvest||{},eve=()=>S.lastNight?.number===S.wave-1?S.lastNight:null;
+  const LINK={lampLink:['charm',()=>field().feast||0,7],rowLink:['gate',()=>Math.floor((field().bingo||0)/7),.37],joyLink:['barrage',()=>field().joys||0,4],smokeLink:['smoke',()=>field().feast||0,17],
+    breakLink:['power',()=>eve()?.breaks||0,7],cleanLink:['sun',()=>eve()&&!eve().damage?1:0,7]};
   // Seals of one family open these for the rest of the run.
   const STEPS=[3,7,14],LEVELS={
     field:[{sun:3,hp:.07},{power:3,hp:.07},{sun:3,power:3,hp:.07}],
@@ -59,7 +65,14 @@ const Plans=(()=>{
     ['fc','field camp','R:auto','두레 군영',{sun:7,luck:1},'gold'],
     ['bg','brew gun','R:triple','약 바른 탄환',{dose:.07,gunPower:.07},'gold'],
     ['bc','brew camp','R:stars','등불 켠 군영',{charm:2,hp:.13},'gold'],
-    ['gc','gun camp','R:fusion','선봉대',{volley:7,attackSpeed:.07},'gold']
+    ['gc','gun camp','R:fusion','선봉대',{volley:7,attackSpeed:.07},'gold'],
+    ['smoke','field','R:seeds','쑥 연기',{smokeLink:3},'gold'],
+    ['regain','field','R:farm','되찾은 밭',{breakLink:1},'gold'],
+    ['lamps','brew','N:ward','등롱 단 성문',{lampLink:1},'gold'],
+    ['sundown','brew','R:stars','해넘이 등불',{lampLink:2}],
+    ['drumfire','gun','N:drum','신명 난 포수',{joyLink:1},'gold'],
+    ['ridge','camp','N:repair','밭두렁 성벽',{rowLink:.02},'gold'],
+    ['calm','camp','S:clear','평온한 아침',{cleanLink:7},'gold']
   ].map(([id,fam,art,name,mods,kind='',later=null])=>[id,{id,fam:fam.split(' '),art,name,mods,kind,later}]));
   const card=id=>Object.prototype.hasOwnProperty.call(DECK,id)?DECK[id]:null;
 
@@ -172,9 +185,23 @@ const Plans=(()=>{
     for(const id of t?.back||[])add(DECK[id].later);
     return sum;
   }
-  const mod=key=>typeof S!=='undefined'&&S?.plans?totals()[key]||0:0;
+  const bond=k=>{const [,count,top]=LINK[k],v=totals()[k];return v?Math.min(top,count()*v):0;};
+  const mod=key=>{if(typeof S==='undefined'||!S?.plans)return 0;let n=totals()[key]||0;for(const k in LINK)if(LINK[k][0]===key)n+=bond(k);return n;};
+  // What the field has sent to the night, and the night to the field, in one line.
+  function bonds(stage){
+    if(!S.plans)return '';
+    const got=Object.keys(LINK).filter(k=>KEY[k][0]===stage&&bond(k)>0).map(k=>say(LINK[k][0],bond(k)));
+    return got.length?'<p class="plChip plBond">'+(stage==='n'?'<i class="plMark field">耕</i>':'<i class="plMark camp">營</i>')+'<span>'+(stage==='n'?'낮에 얻은 힘':'간밤에 얻은 힘')+' · '+got.join(' · ')+'</span></p>':'';
+  }
+  // Mugwort smoke hangs over the road while the first raid comes up, and slows whatever walks through it.
+  function smoke(b){
+    if(!(b.elapsed<mod('smoke')))return;
+    for(const e of b.enemies)if(!e.boss&&e.hp>0&&!e.gone)e.soaked=Math.max(e.soaked||0,.3);
+    if(Math.floor(b.elapsed/.5)!==b.smoked){b.smoked=Math.floor(b.elapsed/.5);const e=b.enemies.filter(e=>e.hp>0&&!e.gone)[b.smoked%5];CombatFX.spatter(e?e.x:560+40*(b.smoked%5),e?e.y-14:250,'#a9bf9a',4,1.5);}
+  }
   // Guns that go off by themselves once the crowd is out: one every seven seconds of the night.
   function salvo(b){
+    smoke(b);
     if(!b.planTold&&b.elapsed>2.4){b.planTold=true;const n=note('n');if(n&&typeof fieldMessage==='function')fieldMessage(n);}
     const n=b.planned||0;if(n>=mod('barrage')||b.elapsed<7*(n+1)||!b.enemies.some(e=>e.hp>0&&!e.gone))return;
     b.planned=n+1;Battle.barrage(2);if(typeof fieldMessage==='function')fieldMessage('방책 포격 '+(n+1)+'번째');if(typeof sfx==='function')sfx('cannon');
@@ -241,5 +268,5 @@ const Plans=(()=>{
     const p=book();if(!p.log.length)return '';
     return '<p><b>이번 판의 방책</b> '+ORDER.filter(seals).sort((a,b)=>seals(b)-seals(a)).map(f=>FAM[f][0]+' '+seals(f)).join(' · ')+(p.kept.length?'<br>'+p.kept.map(id=>DECK[id].name).join(' · '):'')+'</p>';
   }
-  return {init,dawn,resize,lock,choose,reroll,open,mod,level,seals,chance,advice,salvo,dusk,today,card,face,plate,foot,sheet,note,chip,seal,panel,recap,words,deck:DECK,LEVELS,STEPS,FEE};
+  return {LINK,bonds,init,dawn,resize,lock,choose,reroll,open,mod,level,seals,chance,advice,salvo,dusk,today,card,face,plate,foot,sheet,note,chip,seal,panel,recap,words,deck:DECK,LEVELS,STEPS,FEE};
 })();

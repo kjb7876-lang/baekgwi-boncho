@@ -162,7 +162,7 @@ test('방책이 생기기 전에 시작한 판은 지나온 날만큼 인장을 
 
 test('카드의 수는 행운의 셋과 일곱으로만 적고, 모든 카드가 말로 읽힌다',()=>{
   const game=openGame(),cards=game.read('Object.values(Plans.deck).map(c=>[c.id,c.kind,Plans.words(c.mods).concat(c.later?Plans.words(c.later):[]),Plans.face(c.id,0)])');
-  assert.equal(cards.length,41);
+  assert.equal(cards.length,48);
   for(const [id,kind,words,face] of cards){
     assert.ok(words.length&&words.every(w=>!/[#%]$|undefined|NaN/.test(w.replace(/\d%$/,''))),id+' '+words);
     assert.ok(!/undefined|NaN/.test(face),id);

@@ -27,6 +27,8 @@ const Muster=(()=>{
   /* 판의 다섯 줄과 한 칸에 나올 것. 줄은 왼쪽 칸부터 적는다(화면이 그 차례로 멈춘다). 병종 다섯이 남은 몫을 나눠 갖는다. */
   const ROWS=[[0,1,2],[3,4,5],[6,7,8],[0,4,8],[6,4,2]],MID=4;
   const REEL={types:5,coin:.13,flag:.02,luck:.007,pay:5,row:17};
+  /* 불운의 바닥: 일곱 밤째까지 명장이 오지 않으면 그날 거저 도는 마지막 판에 반드시 온다. 화면에 몇 밤째인지 적는다. */
+  const SURE=7,dry=()=>Math.max(0,Math.min(SURE,Math.floor(Number(S.masterDry))||0));
   const pct=x=>(Math.round(x*1000)/10).toLocaleString('ko-KR',{maximumFractionDigits:1})+'%';
   function harvest(){return S.day?.harvest||null;}
   function stampString(h){return typeof h?.stamps==='string'&&h.stamps.length===SIZE?h.stamps:'0'.repeat(SIZE);}
@@ -109,7 +111,7 @@ const Muster=(()=>{
   function sound(k){if(typeof sfx==='function'&&!dealt())sfx(k);}
   /* 한 사람을 들인다. 대기석이 가득하면 합칠 짝이 가장 먼 사람이 노자를 받고 돌아가 자리를 낸다. */
   function enlist(tier,type,where){
-    const spec=TIERS[tier];
+    const spec=TIERS[tier];if(tier==='legend')S.masterDry=0;
     let u=Roster.give(type),left=null;
     if(!u){left=Captain.makeRoom();u=Roster.give(type);}
     if(!u){
@@ -125,8 +127,11 @@ const Muster=(()=>{
   }
   const anyOf=a=>a[Math.floor(rng()*a.length)];
   /* 판을 한 번 돌린다. 줄이 가운데 칸을 지나가지 않으면 가운데 칸에 선 사람도 함께 온다. */
-  function turn(types,score,where='camp'){
-    const b=bag(types,score),cells=Array.from({length:9},()=>draw(b)),rows=wins(cells),t={cells,rows,got:[],coins:0};
+  function turn(types,score,where='camp',sure=false){
+    const b=bag(types,score),cells=Array.from({length:9},()=>draw(b));
+    // Two rows of the kind closest to a merge: the same board a lucky evening would show.
+    if(sure)for(let c=0;c<6;c++)cells[c]=types[0];
+    const rows=wins(cells),t={cells,rows,got:[],coins:0};
     reward(t,prizes(rows),types,where);
     if(!rows.some(r=>ROWS[r.row].includes(MID))){
       const k=cells[MID];
@@ -154,8 +159,8 @@ const Muster=(()=>{
   function muster(){
     if(S.phase!=='prep'||S.day?.stage!=='camp')return null;
     if(S.day.muster)return S.day.muster;
-    const l=luck(),m=S.day.muster={score:l.score,plan:l.plan,yut:l.yut,bingo:l.bingo,free:l.turns,types:callers(),turns:[],merged:0,seen:0,again:0};
-    for(let i=0;i<l.turns;i++){const t=turn(m.types,m.score);m.turns.push(t);settle(m,t);}
+    const l=luck(),m=S.day.muster={score:l.score,plan:l.plan,yut:l.yut,bingo:l.bingo,free:l.turns,types:callers(),turns:[],merged:0,seen:0,again:0,dry:S.masterDry=Math.min(SURE,dry()+1)};
+    for(let i=0;i<l.turns;i++){const t=turn(m.types,m.score,'camp',i===l.turns-1&&dry()>=SURE);m.turns.push(t);settle(m,t);}
     Captain.arrange();
     if(typeof toast==='function'&&!dealt()){const d=drawn(m);if(d.length)toast('저녁 모병 · '+d.map(d=>TIERS[d.tier].name+' '+Roster.heroes[d.type].name).join(' · ')+(m.merged?' · 합성 '+m.merged+'회':''));}
     return m;
@@ -279,7 +284,7 @@ const Muster=(()=>{
   function rules(){
     const o=[0,2,5,7].map(L=>{const x=odds(L);return '운 '+L+': 깃발 '+pct(x.flag)+' · 한 줄 '+pct(x.row)+' · 명장 '+pct(x.legend);}).join('<br>');
     return '<p>해 질 녘마다 아홉 칸짜리 모병 판을 돌립니다. 한 번은 거저이고, 낮 밭의 빙고(일곱 칸을 모두 거둔 가로·세로·대각선)가 '+TURNS.join('줄, ')+'줄이 될 때마다 한 번씩 더 돌립니다. 가로 세 줄과 대각선 두 줄 가운데 한 줄에 같은 병종 셋이 서면 별 둘 정예가, 같은 병종이 두 줄이면 별 셋 명장이 옵니다. 깃발은 어느 병종으로도 치고, 깃발 셋이면 명장입니다. 줄이 가운데를 지나지 않으면 가운데 칸에 선 사람도 함께 옵니다.</p>'+
-      '<p>깃발이 나올 확률은 아침 윷(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)과 방책의 운을 더해 정합니다.</p><p>'+o+'</p><p>판에는 다섯 병종이 나오고, 합치기에 가까운 병종 둘은 꼭 들어갑니다. 하나가 모자란 줄이 있으면 판마다 한 번 그 칸만 다시 돌릴 수 있고, 맞을 확률이 단추에 적힙니다. 그렇게 같은 병종의 둘째 줄이 서도 명장이 옵니다. 엽전을 내면 저녁마다 '+EXTRA_MAX+'번까지 더 돌립니다.</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 확률은 게임 장치일 뿐 실제 인물의 능력과 무관합니다.</p>';
+      '<p>깃발이 나올 확률은 아침 윷(백도 0 · 도 1 · 개 2 · 걸 3 · 윷 4 · 모 5)과 방책의 운을 더해 정합니다.</p><p>'+o+'</p><p>판에는 다섯 병종이 나오고, 합치기에 가까운 병종 둘은 꼭 들어갑니다. 하나가 모자란 줄이 있으면 판마다 한 번 그 칸만 다시 돌릴 수 있고, 맞을 확률이 단추에 적힙니다. 그렇게 같은 병종의 둘째 줄이 서도 명장이 옵니다. 엽전을 내면 저녁마다 '+EXTRA_MAX+'번까지 더 돌립니다.</p><p>명장 없이 '+SURE+'밤째가 되면 그날 거저 도는 마지막 판에 명장이 반드시 옵니다. 명장이 오면 처음으로 돌아갑니다.</p><p>같은 병종·성급 상비병 셋은 저절로 합성하고 진형도 저절로 세웁니다. 확률은 게임 장치일 뿐 실제 인물의 능력과 무관합니다.</p>';
   }
-  return {LINES,ROWS,REEL,TURNS,lines,fresh,turnsOf,toward,TIERS,EXTRA_MAX,extra,extraCost,canExtra,near,again,odds,bag,wins,prizes,luck,bingo,stamp,stamped,muster,drawn,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
+  return {SURE,LINES,ROWS,REEL,TURNS,lines,fresh,turnsOf,toward,TIERS,EXTRA_MAX,extra,extraCost,canExtra,near,again,odds,bag,wins,prizes,luck,bingo,stamp,stamped,muster,drawn,autoFuse,ward,rush,wardCost,rushCost,campCard,fieldLine,nightButtons,live,rules,countLines};
 })();
