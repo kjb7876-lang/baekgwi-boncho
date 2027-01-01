@@ -68,8 +68,8 @@ const Plans=(()=>{
     ['gc','gun camp','R:fusion','선봉대',{volley:7,attackSpeed:.07},'gold'],
     ['smoke','field','R:seeds','쑥 연기',{smokeLink:3},'gold'],
     ['regain','field','R:farm','되찾은 밭',{breakLink:1},'gold'],
-    ['lamps','brew','N:ward','등롱 단 성문',{lampLink:1},'gold'],
-    ['sundown','brew','R:stars','해넘이 등불',{lampLink:2}],
+    ['lamps','brew','N:ward','등롱 단 성문',{lampLink:1,dose:.07},'gold'],
+    ['sundown','brew','R:stars','해넘이 등불',{lampLink:2,dose:.07}],
     ['drumfire','gun','N:drum','신명 난 포수',{joyLink:1},'gold'],
     ['ridge','camp','N:repair','밭두렁 성벽',{rowLink:.02},'gold'],
     ['calm','camp','S:clear','평온한 아침',{cleanLink:7},'gold']
